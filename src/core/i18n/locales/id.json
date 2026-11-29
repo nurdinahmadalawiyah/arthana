@@ -408,5 +408,34 @@
         }
       }
     }
+  },
+  "budget": {
+    "income": {
+      "back_a11y": "Kembali ke konfirmasi profil",
+      "title": "Pemasukan Bulanan",
+      "subtitle": "Isi angka penghasilan kamu per bulan biar budget makin akurat dari awal.",
+      "field_label": "Pemasukan bulanan",
+      "field_placeholder": "0",
+      "currency_prefix": "Rp",
+      "period_suffix": "/ bulan",
+      "field_helper": "Gaji bersih, freelance, atau pendapatan rutin per bulan.",
+      "presets": {
+        "4m": "Rp 4 jt",
+        "6m": "Rp 6 jt",
+        "8m": "Rp 8 jt",
+        "12m": "Rp 12 jt"
+      },
+      "tips_title": "Tips memasukkan angka",
+      "tips_desc": "Gaji bersih + pendapatan rutin; kalau freelance, pakai rata-rata per bulan.",
+      "cta_preview": "Lihat preview budget",
+      "cta_preview_a11y": "Lihat preview alokasi budget berdasarkan pemasukan",
+      "persona_notes": {
+        "rule_50_30_20": "Dari angka ini, budget kamu dibagi 50/30/20 di langkah berikutnya.",
+        "kakeibo": "Angka ini jadi patokan awal catatan & target tabungan Kakeibo kamu.",
+        "zero_based": "Seluruh angka ini akan dialokasikan habis sampai sisa Rp 0.",
+        "sinking_fund": "Dari angka ini, kami hitung porsi kontribusi rutin ke targetmu.",
+        "fire_mode": "Dari angka ini, 70% diarahkan ke investasi demi kebebasan finansial."
+      }
+    }
   }
 }

@@ -46,8 +46,10 @@ export function ProfileConfirmScreen() {
   };
 
   const handleContinue = () => {
-    // TODO: Navigasi ke halaman Income Setup sesuai metode terpilih
-    router.replace("/(tabs)/dashboard");
+    router.push({
+      pathname: "/income-setup",
+      params: { persona: personaId },
+    });
   };
 
   return (
