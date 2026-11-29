@@ -24,23 +24,26 @@ export function QuizRevealScreen() {
   const recommendedPersonaId = resolveBudgetingPersonaId(persona);
   const [selectedPersonaId, setSelectedPersonaId] =
     useState<BudgetingPersonaId>(recommendedPersonaId);
+  const [previewPersonaId, setPreviewPersonaId] = useState<BudgetingPersonaId | null>(null);
   const [isMethodPickerOpen, setIsMethodPickerOpen] = useState(false);
 
-  useEffect(() => {
-    applyPersonaAccentTheme(selectedPersonaId);
-  }, [selectedPersonaId]);
+  const displayedPersonaId = previewPersonaId ?? selectedPersonaId;
 
-  const config = PERSONA_REVEAL_CONFIG[selectedPersonaId];
+  useEffect(() => {
+    applyPersonaAccentTheme(displayedPersonaId);
+  }, [displayedPersonaId]);
+
+  const config = PERSONA_REVEAL_CONFIG[displayedPersonaId];
 
   const metrics: QuizRevealMetricItem[] = useMemo(
     () =>
       config.metricKeys.map((metricKey, index) => ({
         id: metricKey,
-        value: t(`quiz.reveal.personas.${selectedPersonaId}.metrics.${metricKey}.value`),
-        label: t(`quiz.reveal.personas.${selectedPersonaId}.metrics.${metricKey}.label`),
+        value: t(`quiz.reveal.personas.${displayedPersonaId}.metrics.${metricKey}.value`),
+        label: t(`quiz.reveal.personas.${displayedPersonaId}.metrics.${metricKey}.label`),
         highlighted: index === 0,
       })),
-    [config.metricKeys, selectedPersonaId, t]
+    [config.metricKeys, displayedPersonaId, t]
   );
 
   const handleChooseAnotherMethod = () => {
@@ -86,10 +89,10 @@ export function QuizRevealScreen() {
         }
       >
         <QuizRevealView
-          personaId={selectedPersonaId}
+          personaId={displayedPersonaId}
           chipLabel={t("quiz.reveal.chip")}
-          personaName={t(`quiz.reveal.personas.${selectedPersonaId}.name`)}
-          subtitle={t(`quiz.reveal.personas.${selectedPersonaId}.subtitle`)}
+          personaName={t(`quiz.reveal.personas.${displayedPersonaId}.name`)}
+          subtitle={t(`quiz.reveal.personas.${displayedPersonaId}.subtitle`)}
           metrics={metrics}
         />
       </BodyWrapper>
@@ -99,6 +102,7 @@ export function QuizRevealScreen() {
         onOpenChange={setIsMethodPickerOpen}
         selectedPersonaId={selectedPersonaId}
         recommendedPersonaId={recommendedPersonaId}
+        onPreviewChange={setPreviewPersonaId}
         onApply={setSelectedPersonaId}
         onRetakeQuiz={handleRetakeQuiz}
       />

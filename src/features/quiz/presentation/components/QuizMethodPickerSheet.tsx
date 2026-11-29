@@ -18,6 +18,7 @@ export interface QuizMethodPickerSheetProps {
   onOpenChange: (open: boolean) => void;
   selectedPersonaId: BudgetingPersonaId;
   recommendedPersonaId: BudgetingPersonaId;
+  onPreviewChange?: (personaId: BudgetingPersonaId | null) => void;
   onApply: (personaId: BudgetingPersonaId) => void;
   onRetakeQuiz: () => void;
 }
@@ -27,6 +28,7 @@ export function QuizMethodPickerSheet({
   onOpenChange,
   selectedPersonaId,
   recommendedPersonaId,
+  onPreviewChange,
   onApply,
   onRetakeQuiz,
 }: QuizMethodPickerSheetProps) {
@@ -61,19 +63,23 @@ export function QuizMethodPickerSheet({
   const handleSelectDraft = (next: string) => {
     const nextPersonaId = next as BudgetingPersonaId;
     setDraftPersonaId(nextPersonaId);
+    onPreviewChange?.(nextPersonaId);
     applyPersonaAccentTheme(nextPersonaId);
   };
 
   const handleDismiss = () => {
+    onPreviewChange?.(null);
     applyPersonaAccentTheme(selectedPersonaId);
   };
 
   const handleApply = () => {
+    onPreviewChange?.(null);
     onApply(draftPersonaId);
     onOpenChange(false);
   };
 
   const handleConfirmRetake = () => {
+    onPreviewChange?.(null);
     setIsRetakeConfirmOpen(false);
     onOpenChange(false);
     onRetakeQuiz();
