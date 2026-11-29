@@ -49,7 +49,7 @@ export function AuthScreen() {
       {!isTablet && <AppBarWrapper backAccessibilityLabel={t("login.back_a11y")} />}
 
       <HeroSplitLayout
-        showLogo={isTablet}
+        showLogo={false}
         headline={t("login.headline")}
         subtitle={t("login.subtitle")}
         fullBleedIllustration

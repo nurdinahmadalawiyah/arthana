@@ -3,10 +3,11 @@ import { Text, View, type ViewProps } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useThemeColor } from "heroui-native/hooks";
-import { Button } from "@/shared/components/ui";
+import { ArthanaLogo, Button } from "@/shared/components/ui";
 
 export interface AppBarWrapperProps extends ViewProps {
   showBackButton?: boolean;
+  showLogo?: boolean;
   onBackPress?: () => void;
   backAccessibilityLabel?: string;
   title?: string;
@@ -16,6 +17,7 @@ export interface AppBarWrapperProps extends ViewProps {
 
 export function AppBarWrapper({
   showBackButton = true,
+  showLogo = true,
   onBackPress,
   backAccessibilityLabel = "Kembali",
   title,
@@ -66,6 +68,13 @@ export function AppBarWrapper({
             >
               {title}
             </Text>
+          ) : showLogo ? (
+            <View className="flex-1 items-start justify-center px-3">
+              <ArthanaLogo
+                style={{ marginBottom: 0, lineHeight: 28, includeFontPadding: false }}
+                className="text-[22px] md:text-[24px]"
+              />
+            </View>
           ) : (
             <View className="flex-1" />
           )}

@@ -2,8 +2,6 @@ import React, { useMemo, useState } from "react";
 import { View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { Ionicons } from "@expo/vector-icons";
-import { useThemeColor } from "heroui-native/hooks";
 import { AppBarWrapper, BodyWrapper, FooterWrapper } from "@/shared/components/layout";
 import { ArthanaButton, ArthanaProgressBar } from "@/shared/components/ui";
 import { QuizOptionList, type QuizOptionItem } from "../components/QuizOptionList";
@@ -13,7 +11,6 @@ import { BudgetingPersonaId, QUIZ_QUESTIONS } from "../../domain/quizConfig";
 export function QuizScreen() {
   const router = useRouter();
   const { t } = useTranslation();
-  const foregroundColor = useThemeColor("foreground");
 
   const [currentStep, setCurrentStep] = useState(1);
   const [answers, setAnswers] = useState<Record<string, BudgetingPersonaId>>({});
@@ -60,24 +57,13 @@ export function QuizScreen() {
       scrollable
       withScrollShadow
       header={
-        <AppBarWrapper>
-          <View className="w-full flex-row items-center gap-3">
-            <ArthanaButton
-              isIconOnly
-              variant="secondary"
-              size="md"
-              accessibilityLabel={t("quiz.back")}
-              className="h-11 w-11"
-              onPress={handleBack}
-            >
-              <Ionicons name="arrow-back" size={20} color={foregroundColor} />
-            </ArthanaButton>
-
-            <View className="flex-1">
-              <ArthanaProgressBar currentStep={currentStep} totalSteps={totalSteps} />
-            </View>
-          </View>
-        </AppBarWrapper>
+        <View className="gap-2">
+          <AppBarWrapper
+            backAccessibilityLabel={t("quiz.back")}
+            onBackPress={handleBack}
+          />
+          <ArthanaProgressBar currentStep={currentStep} totalSteps={totalSteps} />
+        </View>
       }
       footer={
         <FooterWrapper alignOnTablet="end" contentClassName="md:max-w-135">
