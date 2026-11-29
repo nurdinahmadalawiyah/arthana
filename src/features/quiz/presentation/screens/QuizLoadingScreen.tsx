@@ -16,7 +16,7 @@ export function QuizLoadingScreen() {
   }, []);
 
   const handleFinished = useCallback(() => {
-    // router.replace("/reveal");
+    router.replace("/reveal");
   }, [router]);
 
   const { progress } = useProfileCraftingProgress({

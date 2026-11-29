@@ -177,6 +177,98 @@
         "crafting": "Menyiapkan badge & template budget..."
       },
       "footer_note": "Badge & profil finansialmu akan muncul sebentar lagi."
+    },
+    "reveal": {
+      "chip": "Profil finansialmu",
+      "cta_secondary": "Pilih metode lain",
+      "cta_secondary_a11y": "Pilih metode budgeting lain",
+      "cta_primary": "Lanjut atur budget",
+      "cta_primary_a11y": "Lanjut mengatur budget dengan metode ini",
+      "method_picker": {
+        "title": "Pilih metode yang cocok",
+        "subtitle": "Rekomendasi awal tetap jadi pilihan utama.",
+        "recommended_tag": "Rekomendasi",
+        "cta_apply": "Pakai metode ini",
+        "cta_apply_a11y": "Terapkan metode budgeting yang dipilih",
+        "retake_prompt": "Masih belum yakin?",
+        "retake_action": "Ulangi quiz",
+        "retake_a11y": "Ulangi quiz dari awal",
+        "retake_confirm": {
+          "title": "Ulangi quiz dari awal?",
+          "description": "Hasil profil finansial dan pilihan metode saat ini akan direset. Kamu akan menjawab 5 pertanyaan lagi.",
+          "cancel": "Batal",
+          "confirm": "Ya, ulangi"
+        },
+        "methods": {
+          "rule_50_30_20": {
+            "title": "50/30/20 Rule",
+            "desc": "Seimbang buat hari ini & masa depan"
+          },
+          "kakeibo": {
+            "title": "Okane Kakeibo",
+            "desc": "Sadar sebelum setiap pengeluaran"
+          },
+          "zero_based": {
+            "title": "Zero-Based Budgeting",
+            "desc": "Setiap rupiah punya tugas"
+          },
+          "sinking_fund": {
+            "title": "Sinking Fund Strategy",
+            "desc": "Target yang nyata, nabung konsisten"
+          },
+          "fire_mode": {
+            "title": "FIRE Mode",
+            "desc": "Kejar kebebasan finansial"
+          }
+        }
+      },
+      "personas": {
+        "rule_50_30_20": {
+          "name": "The Balanced Harmonist",
+          "subtitle": "Rekomendasi awal: 50/30/20. Seimbang buat hari ini, tetap jalan ke masa depan.",
+          "metrics": {
+            "m1": { "value": "50%", "label": "Kebutuhan" },
+            "m2": { "value": "30%", "label": "Gaya hidup" },
+            "m3": { "value": "20%", "label": "Masa depan" }
+          }
+        },
+        "kakeibo": {
+          "name": "The Zen Accountant",
+          "subtitle": "Rekomendasi awal: Okane Kakeibo. Kamu akan lebih sadar sebelum setiap pengeluaran.",
+          "metrics": {
+            "m1": { "value": "Needs", "label": "Pokok wajib" },
+            "m2": { "value": "Wants", "label": "Keinginan" },
+            "m3": { "value": "Culture", "label": "Pengalaman" }
+          }
+        },
+        "zero_based": {
+          "name": "The Money Architect",
+          "subtitle": "Rekomendasi awal: Zero-Based Budgeting. Setiap rupiah punya tugas sebelum bulan dimulai.",
+          "metrics": {
+            "m1": { "value": "100%", "label": "Semua income" },
+            "m2": { "value": "Rp 0", "label": "Sisa tanpa tugas" },
+            "m3": { "value": "1 tujuan", "label": "Tiap rupiah" }
+          }
+        },
+        "sinking_fund": {
+          "name": "The Goal Crusher",
+          "subtitle": "Rekomendasi awal: Sinking Fund. Target yang nyata bikin kamu lebih konsisten menabung.",
+          "metrics": {
+            "m1": { "value": "1", "label": "Target utama" },
+            "m2": { "value": "Rutin", "label": "Kontribusi" },
+            "m3": { "value": "Next", "label": "Milestone" }
+          }
+        },
+        "fire_mode": {
+          "name": "The Freedom Fighter",
+          "subtitle": "Rekomendasi awal: FIRE Mode. Kamu siap menukar sebagian kenyamanan hari ini dengan kebebasan lebih cepat.",
+          "metrics": {
+            "m1": { "value": "70%", "label": "Investasi" },
+            "m2": { "value": "20%", "label": "Kebutuhan" },
+            "m3": { "value": "10%", "label": "Gaya hidup" }
+          }
+        }
+      }
     }
   }
 }

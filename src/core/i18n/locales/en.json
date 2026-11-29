@@ -177,6 +177,98 @@
         "crafting": "Preparing your badge & budget template..."
       },
       "footer_note": "Your financial profile & badge will appear shortly."
+    },
+    "reveal": {
+      "chip": "Your financial profile",
+      "cta_secondary": "Choose another",
+      "cta_secondary_a11y": "Choose another budgeting method",
+      "cta_primary": "Continue budget setup",
+      "cta_primary_a11y": "Continue setting up your budget with this method",
+      "method_picker": {
+        "title": "Pick a method that fits",
+        "subtitle": "Your initial recommendation stays highlighted as the top pick.",
+        "recommended_tag": "Recommended",
+        "cta_apply": "Use this method",
+        "cta_apply_a11y": "Apply the selected budgeting method",
+        "retake_prompt": "Still not sure?",
+        "retake_action": "Retake quiz",
+        "retake_a11y": "Retake the quiz from the beginning",
+        "retake_confirm": {
+          "title": "Retake quiz from the start?",
+          "description": "Your current financial profile and selected method will be reset. You'll answer the 5 questions again.",
+          "cancel": "Cancel",
+          "confirm": "Yes, retake"
+        },
+        "methods": {
+          "rule_50_30_20": {
+            "title": "50/30/20 Rule",
+            "desc": "Balanced for today & the future"
+          },
+          "kakeibo": {
+            "title": "Okane Kakeibo",
+            "desc": "Mindful before every single spend"
+          },
+          "zero_based": {
+            "title": "Zero-Based Budgeting",
+            "desc": "Every dollar has a clear job"
+          },
+          "sinking_fund": {
+            "title": "Sinking Fund Strategy",
+            "desc": "Real targets, consistent saving"
+          },
+          "fire_mode": {
+            "title": "FIRE Mode",
+            "desc": "Accelerate toward financial freedom"
+          }
+        }
+      },
+      "personas": {
+        "rule_50_30_20": {
+          "name": "The Balanced Harmonist",
+          "subtitle": "Starter pick: 50/30/20. Balanced for today while keeping your future on track.",
+          "metrics": {
+            "m1": { "value": "50%", "label": "Needs" },
+            "m2": { "value": "30%", "label": "Lifestyle" },
+            "m3": { "value": "20%", "label": "Future" }
+          }
+        },
+        "kakeibo": {
+          "name": "The Zen Accountant",
+          "subtitle": "Starter pick: Okane Kakeibo. Stay mindful before every single purchase.",
+          "metrics": {
+            "m1": { "value": "Needs", "label": "Essentials" },
+            "m2": { "value": "Wants", "label": "Desires" },
+            "m3": { "value": "Culture", "label": "Experiences" }
+          }
+        },
+        "zero_based": {
+          "name": "The Money Architect",
+          "subtitle": "Starter pick: Zero-Based Budgeting. Every dollar gets a clear job before the month starts.",
+          "metrics": {
+            "m1": { "value": "100%", "label": "All income" },
+            "m2": { "value": "$0", "label": "Unassigned" },
+            "m3": { "value": "1 job", "label": "Per dollar" }
+          }
+        },
+        "sinking_fund": {
+          "name": "The Goal Crusher",
+          "subtitle": "Starter pick: Sinking Fund. Concrete targets keep your saving habit consistent.",
+          "metrics": {
+            "m1": { "value": "1", "label": "Main goal" },
+            "m2": { "value": "Steady", "label": "Contribution" },
+            "m3": { "value": "Next", "label": "Milestone" }
+          }
+        },
+        "fire_mode": {
+          "name": "The Freedom Fighter",
+          "subtitle": "Starter pick: FIRE Mode. Trade a slice of today's comfort for faster financial freedom.",
+          "metrics": {
+            "m1": { "value": "70%", "label": "Invest" },
+            "m2": { "value": "20%", "label": "Needs" },
+            "m3": { "value": "10%", "label": "Lifestyle" }
+          }
+        }
+      }
     }
   }
 }

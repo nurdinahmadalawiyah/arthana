@@ -6,15 +6,24 @@ export interface QuizOptionItem {
   id: string;
   title: string;
   description: string;
+  badge?: string;
 }
 
 export interface QuizOptionListProps {
   options: QuizOptionItem[];
   selectedValue: string;
   onValueChange: (value: string) => void;
+  itemSurface?: "surface" | "surface-secondary";
 }
 
-export function QuizOptionList({ options, selectedValue, onValueChange }: QuizOptionListProps) {
+export function QuizOptionList({
+  options,
+  selectedValue,
+  onValueChange,
+  itemSurface = "surface",
+}: QuizOptionListProps) {
+  const surfaceClass = itemSurface === "surface-secondary" ? "bg-surface-secondary" : "bg-surface";
+
   return (
     <RadioGroup value={selectedValue} onValueChange={onValueChange} className="w-full gap-2">
       {options.map((option) => {
@@ -24,8 +33,8 @@ export function QuizOptionList({ options, selectedValue, onValueChange }: QuizOp
           <RadioGroup.Item
             key={option.id}
             value={option.id}
-            className={`w-full flex-row items-center gap-4 rounded-3xl border-2 px-5 py-4 ${
-              isSelected ? "border-accent bg-surface" : "border-transparent bg-surface"
+            className={`w-full flex-row items-center gap-4 rounded-3xl border-2 px-5 py-4 ${surfaceClass} ${
+              isSelected ? "border-accent" : "border-transparent"
             }`}
           >
             <View
@@ -37,9 +46,16 @@ export function QuizOptionList({ options, selectedValue, onValueChange }: QuizOp
             </View>
 
             <View className="flex-1 gap-1">
-              <Text className="text-[17px] font-bold leading-5.5 text-foreground">
-                {option.title}
-              </Text>
+              <View className="flex-row items-center justify-between gap-2">
+                <Text className="flex-1 text-[17px] font-bold leading-5.5 text-foreground">
+                  {option.title}
+                </Text>
+                {option.badge && (
+                  <Text className="text-[12px] font-semibold leading-4 text-accent">
+                    {option.badge}
+                  </Text>
+                )}
+              </View>
               <Text className="text-[14px] leading-5 text-muted">{option.description}</Text>
             </View>
           </RadioGroup.Item>

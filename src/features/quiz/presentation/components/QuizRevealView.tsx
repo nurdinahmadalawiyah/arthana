@@ -1,0 +1,78 @@
+import React from "react";
+import { Text, View } from "react-native";
+import { Chip } from "heroui-native/chip";
+import { useResponsive } from "@/shared/hooks/useResponsive";
+import type { BudgetingPersonaId } from "../../domain/quizConfig";
+import { QuizPersonaBadge } from "./QuizPersonaBadge";
+import { QuizRevealMetricCards, type QuizRevealMetricItem } from "./QuizRevealMetricCards";
+
+export interface QuizRevealViewProps {
+  personaId: BudgetingPersonaId;
+  chipLabel: string;
+  personaName: string;
+  subtitle: string;
+  metrics: QuizRevealMetricItem[];
+}
+
+export function QuizRevealView({
+  personaId,
+  chipLabel,
+  personaName,
+  subtitle,
+  metrics,
+}: QuizRevealViewProps) {
+  const { isTablet } = useResponsive();
+
+  const chipElement = (
+    <Chip
+      variant="soft"
+      size="sm"
+      color="accent"
+      animation="disable-all"
+      className="self-center rounded-full px-3 py-1 md:self-start"
+    >
+      <Chip.Label className="text-[12px] font-semibold leading-4">{chipLabel}</Chip.Label>
+    </Chip>
+  );
+
+  if (isTablet) {
+    return (
+      <View className="flex-1 flex-row items-center justify-center gap-16">
+        <View className="items-center justify-center">
+          <QuizPersonaBadge personaId={personaId} size={260} />
+        </View>
+
+        <View className="max-w-145 flex-1 items-start">
+          <View className="mb-3">{chipElement}</View>
+
+          <Text className="mb-2 text-[32px] font-extrabold leading-10 tracking-tight text-foreground">
+            {personaName}
+          </Text>
+
+          <Text className="mb-8 text-[15px] leading-6 text-muted">{subtitle}</Text>
+
+          <QuizRevealMetricCards metrics={metrics} />
+        </View>
+      </View>
+    );
+  }
+
+  return (
+    <View className="flex-1 items-center justify-center gap-6 py-4">
+      {chipElement}
+
+      <QuizPersonaBadge personaId={personaId} size={156} />
+
+      <View className="w-full items-center gap-2">
+        <Text className="text-center text-[26px] font-extrabold leading-8 tracking-tight text-foreground">
+          {personaName}
+        </Text>
+        <Text className="max-w-80 text-center text-[14px] leading-5.5 text-muted">
+          {subtitle}
+        </Text>
+      </View>
+
+      <QuizRevealMetricCards metrics={metrics} />
+    </View>
+  );
+}
