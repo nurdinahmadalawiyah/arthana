@@ -2,6 +2,7 @@ import React from "react";
 import { Text, View, type ViewProps } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import { useThemeColor } from "heroui-native/hooks";
 import { Button } from "@/shared/components/ui";
 
 export interface AppBarWrapperProps extends ViewProps {
@@ -24,6 +25,7 @@ export function AppBarWrapper({
   ...rest
 }: AppBarWrapperProps) {
   const router = useRouter();
+  const foregroundColor = useThemeColor("foreground");
 
   const handleBack = () => {
     if (onBackPress) {
@@ -52,7 +54,7 @@ export function AppBarWrapper({
                 className="h-11 w-11 rounded-full bg-surface"
                 onPress={handleBack}
               >
-                <Ionicons name="arrow-back" size={20} color="#F9FAFB" />
+                <Ionicons name="arrow-back" size={20} color={foregroundColor} />
               </Button>
             )}
           </View>

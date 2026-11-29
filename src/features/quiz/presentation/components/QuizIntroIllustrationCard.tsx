@@ -1,19 +1,25 @@
 import React from "react";
 import { Text, View } from "react-native";
+import { useThemeColor } from "heroui-native/hooks";
 import { Surface } from "heroui-native/surface";
 import { Ionicons } from "@expo/vector-icons";
 
 export function QuizIntroIllustrationCard() {
+  const [accentForeground, warningForeground] = useThemeColor([
+    "accent-foreground",
+    "warning-foreground",
+  ]);
+
   return (
     <View className="relative h-85 w-75 items-center justify-center overflow-hidden rounded-[28px] border border-border bg-surface">
       <View className="absolute -bottom-14 -right-14 h-52 w-52 rounded-full bg-accent-soft" />
 
       <View className="absolute left-7 top-9 z-10 h-11 w-11 items-center justify-center rounded-full bg-accent shadow-md">
-        <Ionicons name="sparkles" size={20} color="#06110D" />
+        <Ionicons name="sparkles" size={20} color={accentForeground} />
       </View>
 
       <View className="absolute right-8 top-11 z-10 h-10 w-10 items-center justify-center rounded-full bg-warning shadow-md">
-        <Ionicons name="ribbon" size={18} color="#111214" />
+        <Ionicons name="ribbon" size={18} color={warningForeground} />
       </View>
 
       <Surface className="w-49 rounded-2xl border border-border bg-background p-4 shadow-lg">
