@@ -60,7 +60,7 @@ export function HeroSplitLayout({
   if (isTablet && fullBleedIllustration) {
     return (
       <View className="flex-1 flex-row items-stretch">
-        <View className="flex-1 px-12">
+        <View className="w-1/2 px-12">
           {tabletHeader && <View className="w-full">{tabletHeader}</View>}
 
           <View className="flex-1 items-center justify-center">
@@ -81,7 +81,7 @@ export function HeroSplitLayout({
           </View>
         </View>
 
-        {illustration && <View className="flex-1 py-4 pr-4">{illustration}</View>}
+        {illustration && <View className="w-1/2 py-4 pr-4">{illustration}</View>}
       </View>
     );
   }

@@ -4,7 +4,7 @@ import {
   FooterWrapper,
   HeroSplitLayout,
 } from "@/shared/components/layout";
-import { ArthanaInlineActionText, ArthanaSocialButton } from "@/shared/components/ui";
+import { ArthanaButton, ArthanaInlineActionText, ArthanaSocialButton } from "@/shared/components/ui";
 import { useResponsive } from "@/shared/hooks/useResponsive";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
@@ -23,6 +23,15 @@ export function AuthScreen() {
         accessibilityLabel={t("login.cta_a11y")}
         onPress={() => router.push("/quiz")}
       />
+
+      <ArthanaButton
+        variant="tertiary"
+        size="md"
+        accessibilityLabel={t("login.cta_guest_a11y")}
+        onPress={() => router.push("/quiz-intro")}
+      >
+        {t("login.cta_guest")}
+      </ArthanaButton>
 
       <ArthanaInlineActionText
         stacked

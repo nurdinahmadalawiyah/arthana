@@ -19,6 +19,8 @@
     "subtitle": "Just need a Google account. No password, no memorization required.",
     "cta_login": "Continue with Google",
     "cta_a11y": "Sign in with Google account",
+    "cta_guest": "Continue as Guest",
+    "cta_guest_a11y": "Continue using the app as a guest",
     "terms_prompt": "By continuing, you agree to our",
     "terms_service": "Terms of Service",
     "privacy_policy": "Privacy Policy",

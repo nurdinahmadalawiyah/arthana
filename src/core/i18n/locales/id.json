@@ -19,6 +19,8 @@
     "subtitle": "Cuma butuh akun Google. Nggak perlu bikin password, nggak perlu hafal apa-apa.",
     "cta_login": "Lanjut dengan Google",
     "cta_a11y": "Masuk dengan akun Google",
+    "cta_guest": "Masuk sebagai Tamu",
+    "cta_guest_a11y": "Lanjut menggunakan aplikasi sebagai tamu",
     "terms_prompt": "Dengan lanjut, kamu setuju sama",
     "terms_service": "Syarat Layanan",
     "privacy_policy": "Kebijakan Privasi",
