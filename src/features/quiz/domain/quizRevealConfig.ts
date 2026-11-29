@@ -26,6 +26,45 @@ export const BUDGETING_METHOD_ORDER: readonly BudgetingPersonaId[] = [
   "fire_mode",
 ];
 
+export type ConfirmItemTone = "accent" | "warning" | "neutral";
+
+export interface PersonaConfirmItemConfig {
+  key: "item1" | "item2" | "item3";
+  tone: ConfirmItemTone;
+  barPercent?: number;
+}
+
+export const PERSONA_CONFIRM_ITEMS: Record<
+  BudgetingPersonaId,
+  readonly [PersonaConfirmItemConfig, PersonaConfirmItemConfig, PersonaConfirmItemConfig]
+> = {
+  rule_50_30_20: [
+    { key: "item1", tone: "accent", barPercent: 50 },
+    { key: "item2", tone: "neutral", barPercent: 30 },
+    { key: "item3", tone: "warning", barPercent: 20 },
+  ],
+  kakeibo: [
+    { key: "item1", tone: "accent" },
+    { key: "item2", tone: "neutral" },
+    { key: "item3", tone: "warning" },
+  ],
+  zero_based: [
+    { key: "item1", tone: "accent" },
+    { key: "item2", tone: "neutral" },
+    { key: "item3", tone: "warning" },
+  ],
+  sinking_fund: [
+    { key: "item1", tone: "accent" },
+    { key: "item2", tone: "neutral" },
+    { key: "item3", tone: "warning" },
+  ],
+  fire_mode: [
+    { key: "item1", tone: "accent", barPercent: 70 },
+    { key: "item2", tone: "neutral", barPercent: 20 },
+    { key: "item3", tone: "warning", barPercent: 10 },
+  ],
+};
+
 export const PERSONA_REVEAL_CONFIG: Record<BudgetingPersonaId, PersonaRevealConfig> = {
   rule_50_30_20: {
     id: "rule_50_30_20",

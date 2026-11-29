@@ -51,8 +51,10 @@ export function QuizRevealScreen() {
   };
 
   const handleContinueBudgetSetup = () => {
-    // TODO: Navigasi ke halaman income setup / auto-budget preview
-    router.replace("/(tabs)/dashboard");
+    router.push({
+      pathname: "/profile-confirm",
+      params: { persona: selectedPersonaId },
+    });
   };
 
   const handleRetakeQuiz = () => {
@@ -65,7 +67,7 @@ export function QuizRevealScreen() {
       <BodyWrapper
         scrollable
         footer={
-          <FooterWrapper direction="row" alignOnTablet="end">
+          <FooterWrapper direction="row" alignOnTablet="end" contentClassName="md:max-w-120">
             <ArthanaButton
               variant="secondary"
               size="md"
