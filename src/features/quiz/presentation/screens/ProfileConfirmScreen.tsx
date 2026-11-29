@@ -76,7 +76,7 @@ export function ProfileConfirmScreen() {
         </FooterWrapper>
       }
     >
-      <View className="flex-1 justify-center py-2 md:py-6">
+      <View className="flex-1 justify-start py-2 md:justify-center md:py-6">
         <View className="mb-4 w-full md:mb-7 md:max-w-235 md:self-center">
           <Text className="mb-1.5 text-[26px] font-extrabold leading-8 tracking-tight text-foreground md:mb-2 md:text-[32px] md:leading-9.5">
             {t("quiz.confirm.title")}

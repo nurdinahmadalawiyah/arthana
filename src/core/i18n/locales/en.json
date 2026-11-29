@@ -436,6 +436,52 @@
         "sinking_fund": "We'll use this amount to size your steady monthly goal contributions.",
         "fire_mode": "From this amount, 70% is routed toward long-term investing."
       }
+    },
+    "preview": {
+      "back_a11y": "Go back to income setup",
+      "eyebrow": "Financial profile · {{persona}}",
+      "title": "Your 3 budget pockets are ready.",
+      "subtitle": "Tailored to your spending style and goals. Amounts are calculated from your monthly income.",
+      "income_label": "Monthly income",
+      "currency_prefix": "Rp",
+      "remaining_zero": "Rp 0 left · All pockets balanced!",
+      "remaining_positive": "Unassigned: Rp {{amount}}",
+      "remaining_negative": "Over-allocated by: Rp {{amount}}",
+      "reset_split": "Reset default",
+      "decrease_a11y": "Decrease percentage for {{label}}",
+      "increase_a11y": "Increase percentage for {{label}}",
+      "amount_a11y": "Amount for {{label}}",
+      "cta_edit": "Edit income",
+      "cta_edit_a11y": "Go back to edit your monthly income",
+      "cta_apply": "Apply pockets",
+      "cta_apply_a11y": "Apply these budget pockets",
+      "buckets": {
+        "rule_50_30_20": {
+          "bucket1": "Needs Pocket",
+          "bucket2": "Lifestyle Pocket",
+          "bucket3": "Savings & Future Pocket"
+        },
+        "kakeibo": {
+          "bucket1": "Needs Pocket",
+          "bucket2": "Wants Pocket",
+          "bucket3": "Culture & Savings Pocket"
+        },
+        "zero_based": {
+          "bucket1": "Bills & Essentials Pocket",
+          "bucket2": "Daily Spending Pocket",
+          "bucket3": "Savings & Goals Pocket"
+        },
+        "sinking_fund": {
+          "bucket1": "Fixed Needs Pocket",
+          "bucket2": "Primary Goal Pocket",
+          "bucket3": "Lifestyle Pocket"
+        },
+        "fire_mode": {
+          "bucket1": "Investing & Freedom Pocket",
+          "bucket2": "Essential Needs Pocket",
+          "bucket3": "Lifestyle Pocket"
+        }
+      }
     }
   }
 }

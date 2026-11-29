@@ -35,8 +35,13 @@ export function IncomeSetupScreen() {
   };
 
   const handlePreviewBudget = () => {
-    // TODO: Navigasi ke halaman Auto-Budget Preview (/budget-preview) dengan persona & incomeAmount
-    router.replace("/(tabs)/dashboard");
+    router.push({
+      pathname: "/budget-preview",
+      params: {
+        persona: personaId,
+        income: String(incomeAmount),
+      },
+    });
   };
 
   return (
@@ -92,7 +97,7 @@ export function IncomeSetupScreen() {
           </View>
         </View>
       ) : (
-        <View className="flex-1 justify-center py-2">
+        <View className="flex-1 justify-start py-2">
           <View className="mb-4 w-full">
             <Text className="mb-1.5 text-[26px] font-extrabold leading-8 tracking-tight text-foreground">
               {t("budget.income.title")}
