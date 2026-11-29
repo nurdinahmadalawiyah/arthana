@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Modal, Pressable, Text, useWindowDimensions, View } from "react-native";
+import { Modal, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
 import { Gesture, GestureDetector, GestureHandlerRootView } from "react-native-gesture-handler";
 import Animated, {
   Easing,
@@ -10,8 +10,12 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
+import { Ionicons } from "@expo/vector-icons";
 import { BottomSheet, type BottomSheetRef } from "heroui-native/bottom-sheet";
+import { useThemeColor } from "heroui-native/hooks";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useResponsive } from "@/shared/hooks/useResponsive";
+import { ArthanaButton } from "./ArthanaButton";
 
 export interface ArthanaBottomSheetProps {
   isOpen: boolean;
@@ -25,10 +29,16 @@ export interface ArthanaBottomSheetProps {
    * with `presentation="overlay"`) so it stacks cleanly above the open sheet.
    */
   overlay?: React.ReactNode;
-  /** Called when the user dismisses via backdrop tap, swipe down, or hardware back. */
+  /** Called when the user dismisses via backdrop tap, swipe gesture, close button, or hardware back. */
   onDismiss?: () => void;
   /** Return `true` to handle hardware back press yourself (e.g. close an active overlay). */
   onBackPress?: () => boolean;
+  /**
+   * Presentation on tablet screens (`>= 768px`).
+   * - `"side-sheet"` (default): slides in from the right edge at full height.
+   * - `"bottom-sheet"`: stays docked at the bottom.
+   */
+  tabletPresentation?: "side-sheet" | "bottom-sheet";
 }
 
 const SHEET_SPRING = {
@@ -114,6 +124,199 @@ function NativeArthanaBottomSheet({
 
       {overlay}
     </>
+  );
+}
+
+function TabletSideSheet({
+  isOpen,
+  onOpenChange,
+  title,
+  description,
+  children,
+  footer,
+  overlay,
+  onDismiss,
+  onBackPress,
+}: ArthanaBottomSheetProps) {
+  const insets = useSafeAreaInsets();
+  const { width: windowWidth } = useWindowDimensions();
+  const foregroundColor = useThemeColor("foreground");
+
+  const panelWidth = Math.min(460, Math.max(380, Math.round(windowWidth * 0.44)));
+
+  const [mounted, setMounted] = useState(isOpen);
+  const [prevIsOpen, setPrevIsOpen] = useState(isOpen);
+
+  if (isOpen !== prevIsOpen) {
+    setPrevIsOpen(isOpen);
+    if (isOpen) {
+      setMounted(true);
+    }
+  }
+
+  const translateX = useSharedValue(panelWidth);
+  const backdropOpacity = useSharedValue(0);
+
+  const finishClose = useCallback(() => {
+    setMounted(false);
+  }, []);
+
+  const handleUserDismiss = useCallback(() => {
+    onDismiss?.();
+    onOpenChange(false);
+  }, [onDismiss, onOpenChange]);
+
+  useEffect(() => {
+    if (isOpen) {
+      translateX.set(panelWidth);
+      backdropOpacity.set(0);
+
+      translateX.set(withSpring(0, SHEET_SPRING));
+      backdropOpacity.set(
+        withTiming(1, {
+          duration: 240,
+          easing: Easing.out(Easing.cubic),
+        })
+      );
+    } else if (mounted) {
+      backdropOpacity.set(
+        withTiming(0, {
+          duration: 200,
+          easing: Easing.in(Easing.cubic),
+        })
+      );
+      translateX.set(
+        withTiming(
+          panelWidth,
+          {
+            duration: 220,
+            easing: Easing.in(Easing.cubic),
+          },
+          (finished) => {
+            if (finished) {
+              scheduleOnRN(finishClose);
+            }
+          }
+        )
+      );
+    }
+  }, [isOpen, mounted, panelWidth, translateX, backdropOpacity, finishClose]);
+
+  const panGesture = useMemo(
+    () =>
+      Gesture.Pan()
+        .activeOffsetX(10)
+        .onUpdate((event) => {
+          const clampedX = Math.max(0, event.translationX);
+          translateX.set(clampedX);
+          backdropOpacity.set(interpolate(clampedX, [0, panelWidth * 0.85], [1, 0], "clamp"));
+        })
+        .onEnd((event) => {
+          const currentX = translateX.get();
+          if (currentX > panelWidth * 0.28 || event.velocityX > 650) {
+            scheduleOnRN(handleUserDismiss);
+          } else {
+            translateX.set(withSpring(0, SHEET_SPRING));
+            backdropOpacity.set(withTiming(1, { duration: 180 }));
+          }
+        }),
+    [backdropOpacity, handleUserDismiss, panelWidth, translateX]
+  );
+
+  const backdropStyle = useAnimatedStyle(() => ({
+    opacity: backdropOpacity.get(),
+  }));
+
+  const panelStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: translateX.get() }],
+  }));
+
+  if (!mounted) {
+    return null;
+  }
+
+  return (
+    <Modal
+      visible={mounted}
+      transparent
+      statusBarTranslucent
+      animationType="none"
+      onRequestClose={() => {
+        if (onBackPress?.()) {
+          return;
+        }
+        handleUserDismiss();
+      }}
+    >
+      <GestureHandlerRootView
+        style={{ flex: 1, flexDirection: "row", justifyContent: "flex-end" }}
+      >
+        <Animated.View
+          style={[backdropStyle, { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }]}
+          className="bg-black/55"
+        >
+          <Pressable
+            className="flex-1"
+            onPress={handleUserDismiss}
+            accessibilityRole="button"
+            accessibilityLabel="Close side sheet"
+          />
+        </Animated.View>
+
+        <GestureDetector gesture={panGesture}>
+          <Animated.View
+            style={[
+              panelStyle,
+              {
+                width: panelWidth,
+                paddingTop: Math.max(insets.top, 24),
+                paddingBottom: Math.max(insets.bottom, 24),
+                paddingRight: Math.max(insets.right, 28),
+                paddingLeft: 28,
+              },
+            ]}
+            className="h-full rounded-l-[28px] bg-overlay"
+          >
+            <View className="mb-5 flex-row items-start justify-between gap-4">
+              <View className="flex-1 gap-1">
+                {title && (
+                  <Text className="text-[22px] font-extrabold leading-7 tracking-tight text-foreground">
+                    {title}
+                  </Text>
+                )}
+                {description && (
+                  <Text className="text-[13px] leading-5 text-muted">{description}</Text>
+                )}
+              </View>
+
+              <ArthanaButton
+                isIconOnly
+                variant="secondary"
+                size="sm"
+                className="h-9 w-9 bg-surface-secondary"
+                accessibilityLabel="Close"
+                onPress={handleUserDismiss}
+              >
+                <Ionicons name="close" size={18} color={foregroundColor} />
+              </ArthanaButton>
+            </View>
+
+            <ScrollView
+              className="flex-1"
+              showsVerticalScrollIndicator={false}
+              bounces={false}
+              contentContainerClassName="pb-4"
+            >
+              {children}
+            </ScrollView>
+
+            {footer && <View className="pt-4">{footer}</View>}
+          </Animated.View>
+        </GestureDetector>
+
+        {overlay}
+      </GestureHandlerRootView>
+    </Modal>
   );
 }
 
@@ -283,10 +486,20 @@ function FallbackArthanaBottomSheet({
   );
 }
 
-export function ArthanaBottomSheet(props: ArthanaBottomSheetProps) {
+export function ArthanaBottomSheet({
+  tabletPresentation = "side-sheet",
+  ...props
+}: ArthanaBottomSheetProps) {
+  const { isTablet } = useResponsive();
+
+  if (isTablet && tabletPresentation === "side-sheet") {
+    return <TabletSideSheet {...props} />;
+  }
+
   if (HAS_NATIVE_BOTTOM_SHEET) {
     return <NativeArthanaBottomSheet {...props} />;
   }
+
   return <FallbackArthanaBottomSheet {...props} />;
 }
 

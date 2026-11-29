@@ -7,6 +7,7 @@ import {
   ArthanaButton,
   HAS_NATIVE_BOTTOM_SHEET,
 } from "@/shared/components/ui";
+import { useResponsive } from "@/shared/hooks/useResponsive";
 import type { BudgetingPersonaId } from "../../domain/quizConfig";
 import { BUDGETING_METHOD_ORDER } from "../../domain/quizRevealConfig";
 import { QuizOptionList, type QuizOptionItem } from "./QuizOptionList";
@@ -30,6 +31,7 @@ export function QuizMethodPickerSheet({
   onRetakeQuiz,
 }: QuizMethodPickerSheetProps) {
   const { t } = useTranslation();
+  const { isTablet } = useResponsive();
   const [draftPersonaId, setDraftPersonaId] = useState<BudgetingPersonaId>(selectedPersonaId);
   const [prevIsOpen, setPrevIsOpen] = useState(isOpen);
   const [isRetakeConfirmOpen, setIsRetakeConfirmOpen] = useState(false);
@@ -121,7 +123,7 @@ export function QuizMethodPickerSheet({
           isOpen={isRetakeConfirmOpen}
           onOpenChange={setIsRetakeConfirmOpen}
           onConfirm={handleConfirmRetake}
-          presentation={HAS_NATIVE_BOTTOM_SHEET ? "portal" : "overlay"}
+          presentation={HAS_NATIVE_BOTTOM_SHEET && !isTablet ? "portal" : "overlay"}
         />
       }
     >
