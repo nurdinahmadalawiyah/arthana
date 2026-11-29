@@ -21,7 +21,12 @@
     "cta_a11y": "Sign in with Google account",
     "terms_prompt": "By continuing, you agree to our",
     "terms_service": "Terms of Service",
-    "privacy_policy": "Privacy Policy"
+    "privacy_policy": "Privacy Policy",
+    "mascot_tips": [
+      "No password needed, just one tap!",
+      "Your financial data stays safe & private 🛡️",
+      "Instant sync so you never lose track!"
+    ]
   },
   "quiz": {
     "intro": {

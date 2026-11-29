@@ -14,6 +14,8 @@ export interface HeroSplitLayoutProps {
   extraContent?: React.ReactNode;
   /** Rendered below subtitle in the left column on tablet (e.g. primary CTA & inline link). */
   tabletActions?: React.ReactNode;
+  /** Optional header (e.g. AppBarWrapper) pinned at top of the left column on tablet full-bleed mode. */
+  tabletHeader?: React.ReactNode;
   /** Stretches the right illustration panel to fill the right half on tablet with tight edge padding. */
   fullBleedIllustration?: boolean;
 }
@@ -27,6 +29,7 @@ export function HeroSplitLayout({
   eyebrow,
   extraContent,
   tabletActions,
+  tabletHeader,
   fullBleedIllustration = false,
 }: HeroSplitLayoutProps) {
   const { isTablet } = useResponsive();
@@ -57,18 +60,24 @@ export function HeroSplitLayout({
   if (isTablet && fullBleedIllustration) {
     return (
       <View className="flex-1 flex-row items-stretch">
-        <View className="flex-1 items-center justify-center px-12">
-          <View className="w-full max-w-110">
-            {eyebrow && (
-              <Text className="mb-3 text-[12px] font-bold tracking-widest text-accent">
-                {eyebrow}
-              </Text>
-            )}
-            {showLogo && <ArthanaLogo />}
-            <ArthanaHeadline>{headline}</ArthanaHeadline>
-            <ArthanaSubtitle>{subtitle}</ArthanaSubtitle>
-            {extraContent}
-            {tabletActions && <View className="mt-8 w-full max-w-95 gap-3">{tabletActions}</View>}
+        <View className="flex-1 px-12">
+          {tabletHeader && <View className="w-full">{tabletHeader}</View>}
+
+          <View className="flex-1 items-center justify-center">
+            <View className="w-full max-w-110">
+              {eyebrow && (
+                <Text className="mb-3 text-[12px] font-bold tracking-widest text-accent">
+                  {eyebrow}
+                </Text>
+              )}
+              {showLogo && <ArthanaLogo />}
+              <ArthanaHeadline>{headline}</ArthanaHeadline>
+              <ArthanaSubtitle>{subtitle}</ArthanaSubtitle>
+              {extraContent}
+              {tabletActions && (
+                <View className="mt-8 w-full max-w-95 gap-3">{tabletActions}</View>
+              )}
+            </View>
           </View>
         </View>
 

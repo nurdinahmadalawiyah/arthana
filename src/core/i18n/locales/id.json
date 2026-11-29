@@ -21,7 +21,12 @@
     "cta_a11y": "Masuk dengan akun Google",
     "terms_prompt": "Dengan lanjut, kamu setuju sama",
     "terms_service": "Syarat Layanan",
-    "privacy_policy": "Kebijakan Privasi"
+    "privacy_policy": "Kebijakan Privasi",
+    "mascot_tips": [
+      "Tanpa password, tinggal sekali klik!",
+      "Data keuanganmu aman & privat 🛡️",
+      "Langsung sinkron, nggak takut hilang!"
+    ]
   },
   "quiz": {
     "intro": {
