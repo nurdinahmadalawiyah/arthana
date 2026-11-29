@@ -5,7 +5,13 @@
     "cta_start": "Let's go",
     "cta_a11y": "Start budgeting onboarding",
     "already_have_account": "Already have an account?",
-    "login": "Sign in"
+    "login": "Sign in",
+    "mascot_tips": [
+      "Let's budget without the drama!",
+      "50/30/20 or Kakeibo? We'll find your fit!",
+      "Every dollar gets a clear job!",
+      "Consistent saving starts today ✨"
+    ]
   },
   "login": {
     "back_a11y": "Go back to previous screen",

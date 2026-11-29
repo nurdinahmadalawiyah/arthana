@@ -7,20 +7,75 @@ export interface HeroSplitLayoutProps {
   headline: string;
   subtitle: string;
   illustration?: React.ReactNode;
+  /** Optional illustration shown above the headline on mobile screens (`< 768px`). */
+  mobileIllustration?: React.ReactNode;
   showLogo?: boolean;
   eyebrow?: string;
   extraContent?: React.ReactNode;
+  /** Rendered below subtitle in the left column on tablet (e.g. primary CTA & inline link). */
+  tabletActions?: React.ReactNode;
+  /** Stretches the right illustration panel to fill the right half on tablet with tight edge padding. */
+  fullBleedIllustration?: boolean;
 }
 
 export function HeroSplitLayout({
   headline,
   subtitle,
   illustration,
+  mobileIllustration,
   showLogo = true,
   eyebrow,
   extraContent,
+  tabletActions,
+  fullBleedIllustration = false,
 }: HeroSplitLayoutProps) {
   const { isTablet } = useResponsive();
+
+  if (!isTablet && mobileIllustration) {
+    return (
+      <View className="flex-1 justify-between pb-4 pt-3">
+        <View>
+          {showLogo && <ArthanaLogo className="mb-0 text-[28px] leading-9" />}
+        </View>
+
+        <View className="items-center justify-center">{mobileIllustration}</View>
+
+        <View>
+          {eyebrow && (
+            <Text className="mb-2 text-[12px] font-bold tracking-widest text-accent">
+              {eyebrow}
+            </Text>
+          )}
+          <ArthanaHeadline className="mb-3 text-[34px] leading-10">{headline}</ArthanaHeadline>
+          <ArthanaSubtitle className="text-[15px] leading-5.5">{subtitle}</ArthanaSubtitle>
+          {extraContent}
+        </View>
+      </View>
+    );
+  }
+
+  if (isTablet && fullBleedIllustration) {
+    return (
+      <View className="flex-1 flex-row items-stretch">
+        <View className="flex-1 items-center justify-center px-12">
+          <View className="w-full max-w-110">
+            {eyebrow && (
+              <Text className="mb-3 text-[12px] font-bold tracking-widest text-accent">
+                {eyebrow}
+              </Text>
+            )}
+            {showLogo && <ArthanaLogo />}
+            <ArthanaHeadline>{headline}</ArthanaHeadline>
+            <ArthanaSubtitle>{subtitle}</ArthanaSubtitle>
+            {extraContent}
+            {tabletActions && <View className="mt-8 w-full max-w-95 gap-3">{tabletActions}</View>}
+          </View>
+        </View>
+
+        {illustration && <View className="flex-1 py-4 pr-4">{illustration}</View>}
+      </View>
+    );
+  }
 
   return (
     <View className="flex-1 justify-center pb-12 md:flex-row md:items-center md:justify-between md:gap-12 md:pb-0">
@@ -32,6 +87,9 @@ export function HeroSplitLayout({
         <ArthanaHeadline>{headline}</ArthanaHeadline>
         <ArthanaSubtitle>{subtitle}</ArthanaSubtitle>
         {extraContent}
+        {isTablet && tabletActions && (
+          <View className="mt-8 w-full max-w-95 gap-3">{tabletActions}</View>
+        )}
       </View>
 
       {isTablet && illustration && (

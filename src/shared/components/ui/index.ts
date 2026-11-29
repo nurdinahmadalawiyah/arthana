@@ -12,3 +12,8 @@ export {
   type BottomSheetRef,
 } from "./ArthanaBottomSheet";
 export { ArthanaDialog, Dialog, type ArthanaDialogProps } from "./ArthanaDialog";
+export {
+  ArthanaCatMascot,
+  type ArthanaCatMascotProps,
+  type ArthanaCatPose,
+} from "./ArthanaCatMascot";

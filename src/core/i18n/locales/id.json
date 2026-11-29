@@ -5,7 +5,13 @@
     "cta_start": "Lanjut, gas",
     "cta_a11y": "Mulai onboarding budgeting",
     "already_have_account": "Udah punya akun?",
-    "login": "Masuk"
+    "login": "Masuk",
+    "mascot_tips": [
+      "Yuk atur budget tanpa drama!",
+      "50/30/20 atau Kakeibo? Kita cariin!",
+      "Setiap rupiah punya tujuan jelas!",
+      "Nabung konsisten mulai dari sekarang ✨"
+    ]
   },
   "login": {
     "back_a11y": "Kembali ke halaman sebelumnya",

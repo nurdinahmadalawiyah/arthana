@@ -1,48 +1,132 @@
-import React from "react";
-import { Text, View } from "react-native";
+import React, { useState } from "react";
+import { Pressable, Text, View } from "react-native";
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
+import { Ionicons } from "@expo/vector-icons";
+import { useThemeColor } from "heroui-native/hooks";
 import { Surface } from "heroui-native/surface";
+import { useTranslation } from "react-i18next";
+import Svg, { Circle } from "react-native-svg";
+import { ArthanaCatMascot } from "@/shared/components/ui";
 
-export function WelcomeIllustrationCard() {
-  return (
-    <View className="relative h-85 w-75 items-center justify-center overflow-hidden rounded-[28px] border border-border bg-surface">
-      {/* Soft accent circular decoration in the bottom right corner */}
-      <View className="absolute -bottom-14 -right-14 h-52 w-52 rounded-full bg-accent-soft" />
+export interface WelcomeIllustrationCardProps {
+  fullBleed?: boolean;
+  frameless?: boolean;
+}
 
-      {/* Badge Koin Emas (Kiri Atas) */}
-      <View className="absolute left-7 top-9 z-10 h-11 w-11 items-center justify-center rounded-full bg-warning shadow-md">
-        <Text className="text-[18px] font-extrabold text-warning-foreground">$</Text>
-      </View>
+export function WelcomeIllustrationCard({
+  fullBleed = false,
+  frameless = false,
+}: WelcomeIllustrationCardProps) {
+  const { t } = useTranslation();
+  const [accentColor, borderColor] = useThemeColor(["accent", "border"]);
+  const [tipIndex, setTipIndex] = useState(0);
+  const bounceScale = useSharedValue(1);
 
-      {/* Checkmark Badge (Top Right) */}
-      <View className="absolute right-8 top-11 z-10 h-10 w-10 items-center justify-center rounded-full bg-accent shadow-md">
-        <Text className="text-[16px] font-bold text-accent-foreground">✓</Text>
-      </View>
+  const tips = t("welcome.mascot_tips", { returnObjects: true }) as string[];
+  const activeTip = Array.isArray(tips) && tips.length > 0 ? tips[tipIndex % tips.length] : "";
 
-      {/* Centered App Mini-Card Mockup */}
-      <Surface className="w-44 rounded-2xl border border-border bg-background p-4 shadow-lg">
-        <Text className="mb-4 text-[11px] font-bold tracking-widest text-muted">
-          ARTHANA
-        </Text>
+  const handleMascotPress = () => {
+    if (Array.isArray(tips) && tips.length > 1) {
+      setTipIndex((prev) => (prev + 1) % tips.length);
+    }
+    bounceScale.set(0.93);
+    bounceScale.set(
+      withSpring(1, {
+        damping: 12,
+        stiffness: 260,
+      })
+    );
+  };
 
-        {/* Budget Indicator Bar */}
-        <View className="gap-3">
-          <View className="h-2.5 w-full rounded-full bg-accent" />
-          <View className="h-2.5 w-4/5 rounded-full bg-warning" />
-          <View className="h-2.5 w-3/5 rounded-full bg-muted/40" />
+  const bounceStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: bounceScale.get() }],
+  }));
+
+  if (frameless) {
+    return (
+      <View className="relative items-center justify-center py-2">
+        {/* Soft accent halo behind floating mascot */}
+        <View
+          pointerEvents="none"
+          className="absolute h-48 w-48 rounded-full bg-accent-soft"
+        />
+
+        <View className="items-center gap-2">
+          <Surface className="flex-row items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-2 shadow-sm">
+            <Ionicons name="chatbubble-ellipses" size={13} color={accentColor} />
+            <Text className="text-[12px] font-semibold text-foreground">{activeTip}</Text>
+          </Surface>
+
+          <Pressable
+            onPress={handleMascotPress}
+            accessibilityRole="button"
+            accessibilityLabel="Artha finance cat mascot"
+          >
+            <Animated.View style={bounceStyle}>
+              <ArthanaCatMascot pose="coin" size={188} />
+            </Animated.View>
+          </Pressable>
         </View>
+      </View>
+    );
+  }
 
-        <View className="my-5 h-px w-full bg-border" />
-        <View className="h-2 w-1/2 self-center rounded-full bg-muted/30" />
-      </Surface>
-
-      {/* Active Circle Badge (Center Right of Card) */}
-      <View className="absolute right-11.5 top-33.5 z-10 h-7 w-7 items-center justify-center rounded-full bg-accent">
-        <View className="h-2 w-2 rounded-full bg-accent-foreground" />
+  return (
+    <View
+      className={`relative items-center justify-center overflow-hidden border border-border bg-surface ${
+        fullBleed ? "h-full w-full flex-1 rounded-[32px] p-8" : "h-85 w-75 rounded-[28px] p-5"
+      }`}
+    >
+      {/* Subtle architectural rings */}
+      <View
+        pointerEvents="none"
+        className="absolute inset-0 items-center justify-center opacity-45"
+      >
+        <Svg width={fullBleed ? 500 : 300} height={fullBleed ? 500 : 300} viewBox="0 0 400 400">
+          <Circle cx={200} cy={200} r={130} stroke={borderColor} strokeWidth={1} fill="none" />
+          <Circle
+            cx={200}
+            cy={200}
+            r={182}
+            stroke={borderColor}
+            strokeWidth={1}
+            strokeDasharray="4 6"
+            fill="none"
+          />
+        </Svg>
       </View>
 
-      {/* Yellow Dot Decorations at the Bottom */}
-      <View className="absolute bottom-14 left-12 h-7 w-7 rounded-full bg-warning" />
-      <View className="absolute bottom-12 right-12 h-6 w-6 rounded-full bg-warning" />
+      {/* Soft ambient accent glow */}
+      <View
+        pointerEvents="none"
+        className={`absolute rounded-full bg-accent-soft ${
+          fullBleed ? "-bottom-28 -right-24 h-80 w-80" : "-bottom-16 -right-16 h-48 w-48"
+        }`}
+      />
+      {fullBleed && (
+        <View
+          pointerEvents="none"
+          className="absolute -left-24 -top-24 h-64 w-64 rounded-full bg-accent-soft/60"
+        />
+      )}
+
+      {/* Single-pose Cat Mascot Showcase */}
+      <View className="items-center gap-4">
+        <Surface className="flex-row items-center gap-2 rounded-full border border-border bg-background px-4 py-2.5 shadow-sm">
+          <Ionicons name="chatbubble-ellipses" size={14} color={accentColor} />
+          <Text className="text-[13px] font-semibold text-foreground">{activeTip}</Text>
+        </Surface>
+
+        <Pressable
+          onPress={handleMascotPress}
+          accessibilityRole="button"
+          accessibilityLabel="Artha finance cat mascot"
+        >
+          <Animated.View style={bounceStyle}>
+            <ArthanaCatMascot pose="coin" size={fullBleed ? 330 : 220} />
+          </Animated.View>
+        </Pressable>
+      </View>
     </View>
   );
 }
