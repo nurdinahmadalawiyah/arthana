@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import { View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Ionicons } from "@expo/vector-icons";
@@ -60,26 +61,29 @@ export function QuizScreen() {
       withScrollShadow
       header={
         <AppBarWrapper>
-          <ArthanaProgressBar currentStep={currentStep} totalSteps={totalSteps} />
+          <View className="w-full flex-row items-center gap-3">
+            <ArthanaButton
+              isIconOnly
+              variant="secondary"
+              size="md"
+              accessibilityLabel={t("quiz.back")}
+              className="h-11 w-11"
+              onPress={handleBack}
+            >
+              <Ionicons name="arrow-back" size={20} color={foregroundColor} />
+            </ArthanaButton>
+
+            <View className="flex-1">
+              <ArthanaProgressBar currentStep={currentStep} totalSteps={totalSteps} />
+            </View>
+          </View>
         </AppBarWrapper>
       }
       footer={
-        <FooterWrapper direction="row" alignOnTablet="end">
-          <ArthanaButton
-            isIconOnly
-            variant="secondary"
-            size="md"
-            accessibilityLabel={t("quiz.back")}
-            className="bg-surface"
-            onPress={handleBack}
-          >
-            <Ionicons name="arrow-back" size={20} color={foregroundColor} />
-          </ArthanaButton>
-
+        <FooterWrapper alignOnTablet="end" contentClassName="md:max-w-135">
           <ArthanaButton
             variant="primary"
             size="md"
-            className="flex-1"
             isDisabled={!selectedOption}
             onPress={handleNext}
           >

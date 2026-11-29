@@ -8,6 +8,7 @@ export interface FooterWrapperProps extends ViewProps {
   constraintOnTablet?: boolean;
   direction?: "column" | "row";
   alignOnTablet?: "center" | "end";
+  contentClassName?: string;
 }
 
 export function FooterWrapper({
@@ -16,6 +17,7 @@ export function FooterWrapper({
   constraintOnTablet = true,
   direction = "column",
   alignOnTablet = "center",
+  contentClassName = "",
   className = "",
   style,
   ...rest
@@ -24,6 +26,11 @@ export function FooterWrapper({
 
   const tabletAlignClass = alignOnTablet === "end" ? "md:items-end" : "items-center";
   const directionClass = direction === "row" ? "flex-row items-center" : "flex-col";
+  const tabletWidthClass = contentClassName
+    ? contentClassName
+    : constraintOnTablet
+      ? "md:max-w-100"
+      : "";
 
   return (
     <View
@@ -31,9 +38,7 @@ export function FooterWrapper({
       style={[{ paddingBottom: Math.max(insets.bottom, 16) }, style]}
       {...rest}
     >
-      <View
-        className={`w-full gap-3 pb-3 ${directionClass} ${constraintOnTablet ? "md:max-w-100" : ""}`}
-      >
+      <View className={`w-full gap-3 pb-3 ${directionClass} ${tabletWidthClass}`}>
         {children}
       </View>
     </View>

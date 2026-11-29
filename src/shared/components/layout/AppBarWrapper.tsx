@@ -51,7 +51,7 @@ export function AppBarWrapper({
                 variant="secondary"
                 size="md"
                 accessibilityLabel={backAccessibilityLabel}
-                className="h-11 w-11 rounded-full bg-surface"
+                className="h-11 w-11 rounded-full"
                 onPress={handleBack}
               >
                 <Ionicons name="arrow-back" size={20} color={foregroundColor} />

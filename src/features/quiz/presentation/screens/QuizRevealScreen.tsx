@@ -69,7 +69,7 @@ export function QuizRevealScreen() {
             <ArthanaButton
               variant="secondary"
               size="md"
-              className="w-auto bg-surface px-5"
+              className="w-auto px-5"
               accessibilityLabel={t("quiz.reveal.cta_secondary_a11y")}
               onPress={handleChooseAnotherMethod}
             >
