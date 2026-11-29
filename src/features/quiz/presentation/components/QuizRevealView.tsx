@@ -1,5 +1,6 @@
 import React from "react";
 import { Text, View } from "react-native";
+import Animated, { FadeIn, FadeInDown, ZoomIn } from "react-native-reanimated";
 import { Chip } from "heroui-native/chip";
 import { useResponsive } from "@/shared/hooks/useResponsive";
 import type { BudgetingPersonaId } from "../../domain/quizConfig";
@@ -24,34 +25,43 @@ export function QuizRevealView({
   const { isTablet } = useResponsive();
 
   const chipElement = (
-    <Chip
-      variant="soft"
-      size="sm"
-      color="accent"
-      animation="disable-all"
-      className="self-center rounded-full px-3 py-1 md:self-start"
-    >
-      <Chip.Label className="text-[12px] font-semibold leading-4">{chipLabel}</Chip.Label>
-    </Chip>
+    <Animated.View entering={FadeIn.duration(260).delay(60)}>
+      <Chip
+        variant="soft"
+        size="sm"
+        color="accent"
+        animation="disable-all"
+        className="self-center rounded-full px-3 py-1 md:self-start"
+      >
+        <Chip.Label className="text-[12px] font-semibold leading-4">{chipLabel}</Chip.Label>
+      </Chip>
+    </Animated.View>
   );
 
   if (isTablet) {
     return (
       <View className="flex-1 flex-row items-center justify-center gap-16">
-        <View className="items-center justify-center">
+        <Animated.View
+          entering={ZoomIn.duration(360).delay(100)}
+          className="items-center justify-center"
+        >
           <QuizPersonaBadge personaId={personaId} size={260} />
-        </View>
+        </Animated.View>
 
         <View className="max-w-145 flex-1 items-start">
           <View className="mb-3">{chipElement}</View>
 
-          <Text className="mb-2 text-[32px] font-extrabold leading-10 tracking-tight text-foreground">
-            {personaName}
-          </Text>
+          <Animated.View entering={FadeInDown.duration(320).delay(140)}>
+            <Text className="mb-2 text-[32px] font-extrabold leading-10 tracking-tight text-foreground">
+              {personaName}
+            </Text>
 
-          <Text className="mb-8 text-[15px] leading-6 text-muted">{subtitle}</Text>
+            <Text className="mb-8 text-[15px] leading-6 text-muted">{subtitle}</Text>
+          </Animated.View>
 
-          <QuizRevealMetricCards metrics={metrics} />
+          <Animated.View entering={FadeInDown.duration(340).delay(220)} className="w-full">
+            <QuizRevealMetricCards metrics={metrics} />
+          </Animated.View>
         </View>
       </View>
     );
@@ -61,18 +71,25 @@ export function QuizRevealView({
     <View className="flex-1 items-center justify-center gap-6 py-4">
       {chipElement}
 
-      <QuizPersonaBadge personaId={personaId} size={156} />
+      <Animated.View entering={ZoomIn.duration(360).delay(100)}>
+        <QuizPersonaBadge personaId={personaId} size={156} />
+      </Animated.View>
 
-      <View className="w-full items-center gap-2">
+      <Animated.View
+        entering={FadeInDown.duration(320).delay(160)}
+        className="w-full items-center gap-2"
+      >
         <Text className="text-center text-[26px] font-extrabold leading-8 tracking-tight text-foreground">
           {personaName}
         </Text>
         <Text className="max-w-80 text-center text-[14px] leading-5.5 text-muted">
           {subtitle}
         </Text>
-      </View>
+      </Animated.View>
 
-      <QuizRevealMetricCards metrics={metrics} />
+      <Animated.View entering={FadeInDown.duration(340).delay(240)} className="w-full">
+        <QuizRevealMetricCards metrics={metrics} />
+      </Animated.View>
     </View>
   );
 }

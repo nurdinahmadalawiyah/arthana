@@ -18,7 +18,16 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <HeroUINativeProvider>
-        <Stack screenOptions={{ headerShown: false }} />
+        <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Screen
+            name="(onboarding)/reveal"
+            options={{
+              animation: "fade",
+              animationDuration: 320,
+              gestureEnabled: false,
+            }}
+          />
+        </Stack>
         <DevThemeToggleButton />
       </HeroUINativeProvider>
     </GestureHandlerRootView>
