@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import { View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { applyPersonaAccentTheme } from "@/core/theme/personaTheme";
 import {
@@ -91,27 +92,29 @@ export function QuizMethodPickerSheet({
         return false;
       }}
       footer={
-        <>
-          <ArthanaButton
-            variant="primary"
-            size="md"
-            className="md:w-64 md:self-center"
-            accessibilityLabel={t("quiz.reveal.method_picker.cta_apply_a11y")}
-            onPress={handleApply}
-          >
-            {t("quiz.reveal.method_picker.cta_apply")}
-          </ArthanaButton>
+        <View className="w-full flex-col gap-2 md:flex-row-reverse md:items-center md:gap-3">
+          <View className="w-full md:w-auto md:flex-1">
+            <ArthanaButton
+              variant="primary"
+              size="md"
+              accessibilityLabel={t("quiz.reveal.method_picker.cta_apply_a11y")}
+              onPress={handleApply}
+            >
+              {t("quiz.reveal.method_picker.cta_apply")}
+            </ArthanaButton>
+          </View>
 
-          <ArthanaButton
-            variant="secondary"
-            size="md"
-            className="md:w-64 md:self-center"
-            accessibilityLabel={t("quiz.reveal.method_picker.retake_a11y")}
-            onPress={() => setIsRetakeConfirmOpen(true)}
-          >
-            {t("quiz.reveal.method_picker.retake_action")}
-          </ArthanaButton>
-        </>
+          <View className="w-full md:w-auto md:flex-1">
+            <ArthanaButton
+              variant="secondary"
+              size="md"
+              accessibilityLabel={t("quiz.reveal.method_picker.retake_a11y")}
+              onPress={() => setIsRetakeConfirmOpen(true)}
+            >
+              {t("quiz.reveal.method_picker.retake_action")}
+            </ArthanaButton>
+          </View>
+        </View>
       }
       overlay={
         <QuizRetakeConfirmDialog
