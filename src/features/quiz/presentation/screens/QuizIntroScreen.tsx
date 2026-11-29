@@ -8,12 +8,14 @@ import {
   HeroSplitLayout,
 } from "@/shared/components/layout";
 import { ArthanaButton } from "@/shared/components/ui";
+import { useResponsive } from "@/shared/hooks/useResponsive";
 import { QuizIntroHighlights, type QuizHighlightItem } from "../components/QuizIntroHighlights";
 import { QuizIntroIllustrationCard } from "../components/QuizIntroIllustrationCard";
 
 export function QuizIntroScreen() {
   const router = useRouter();
   const { t } = useTranslation();
+  const { isTablet } = useResponsive();
 
   const highlights: QuizHighlightItem[] = useMemo(
     () => [
@@ -33,9 +35,20 @@ export function QuizIntroScreen() {
     [t]
   );
 
+  const actions = (
+    <ArthanaButton
+      variant="primary"
+      size="md"
+      accessibilityLabel={t("quiz.intro.cta_a11y")}
+      onPress={() => router.push("/quiz")}
+    >
+      {t("quiz.intro.cta_start")}
+    </ArthanaButton>
+  );
+
   return (
-    <BodyWrapper>
-      <AppBarWrapper backAccessibilityLabel={t("quiz.intro.back_a11y")} />
+    <BodyWrapper noPadding={isTablet} scrollable={!isTablet}>
+      {!isTablet && <AppBarWrapper backAccessibilityLabel={t("quiz.intro.back_a11y")} />}
 
       <HeroSplitLayout
         showLogo={false}
@@ -43,19 +56,14 @@ export function QuizIntroScreen() {
         headline={t("quiz.intro.headline")}
         subtitle={t("quiz.intro.subtitle")}
         extraContent={<QuizIntroHighlights items={highlights} />}
-        illustration={<QuizIntroIllustrationCard />}
+        fullBleedIllustration
+        tabletHeader={<AppBarWrapper backAccessibilityLabel={t("quiz.intro.back_a11y")} />}
+        tabletActions={actions}
+        illustration={<QuizIntroIllustrationCard fullBleed={isTablet} />}
+        mobileIllustration={<QuizIntroIllustrationCard frameless />}
       />
 
-      <FooterWrapper>
-        <ArthanaButton
-          variant="primary"
-          size="md"
-          accessibilityLabel={t("quiz.intro.cta_a11y")}
-          onPress={() => router.push("/quiz")}
-        >
-          {t("quiz.intro.cta_start")}
-        </ArthanaButton>
-      </FooterWrapper>
+      {!isTablet && <FooterWrapper>{actions}</FooterWrapper>}
     </BodyWrapper>
   );
 }

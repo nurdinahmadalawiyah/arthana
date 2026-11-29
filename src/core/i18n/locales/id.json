@@ -42,7 +42,12 @@
         "autobudget": "Langsung jadi template budget otomatis"
       },
       "cta_start": "Mulai Quiz",
-      "cta_a11y": "Mulai Arthana Quiz sekarang"
+      "cta_a11y": "Mulai Arthana Quiz sekarang",
+      "mascot_tips": [
+        "Cuma 5 pertanyaan ringan kok!",
+        "Jawab jujur ya, nggak ada yang salah ✨",
+        "Biar ketemu gaya cuan paling pas!"
+      ]
     },
     "back": "Kembali",
     "next": "Lanjut",

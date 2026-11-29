@@ -42,7 +42,12 @@
         "autobudget": "Instant auto-generated budget template"
       },
       "cta_start": "Start Quiz",
-      "cta_a11y": "Start Arthana Quiz now"
+      "cta_a11y": "Start Arthana Quiz now",
+      "mascot_tips": [
+        "Just 5 quick, bite-sized questions!",
+        "Be honest, there are no wrong answers ✨",
+        "Let's find your best money style!"
+      ]
     },
     "back": "Back",
     "next": "Next",
