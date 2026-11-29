@@ -4,6 +4,7 @@ import { StatusBar } from "expo-status-bar";
 import { ScrollShadow } from "heroui-native/scroll-shadow";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useUniwind } from "uniwind";
 
 export interface BodyWrapperProps extends ViewProps {
   children: React.ReactNode;
@@ -28,6 +29,7 @@ export function BodyWrapper({
   ...rest
 }: BodyWrapperProps) {
   const insets = useSafeAreaInsets();
+  const { theme } = useUniwind();
   const horizontalPadding = noPadding ? "" : "px-6 md:px-14";
 
   const scrollViewElement = (
@@ -47,7 +49,7 @@ export function BodyWrapper({
       style={[{ paddingTop: insets.top }, style]}
       {...rest}
     >
-      <StatusBar style="light" />
+      <StatusBar style={theme === "dark" ? "light" : "dark"} />
 
       {header && <View className={horizontalPadding}>{header}</View>}
 
