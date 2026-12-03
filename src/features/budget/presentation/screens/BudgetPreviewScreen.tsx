@@ -44,12 +44,16 @@ export function BudgetPreviewScreen() {
     calculateBucketAmount(incomeAmount, b.percent)
   );
   const [customAmounts, setCustomAmounts] = useState<number[]>(defaultAmounts);
+  const [fundingSources, setFundingSources] = useState<string[]>(() =>
+    PERSONA_BUDGET_BUCKETS[personaId].map(() => "")
+  );
   const [prevKey, setPrevKey] = useState(`${personaId}:${incomeAmount}`);
 
   const currentKey = `${personaId}:${incomeAmount}`;
   if (currentKey !== prevKey) {
     setPrevKey(currentKey);
     setCustomAmounts(defaultAmounts);
+    setFundingSources(PERSONA_BUDGET_BUCKETS[personaId].map(() => ""));
   }
 
   const totalAllocated = customAmounts.reduce((sum, val) => sum + val, 0);
@@ -74,6 +78,10 @@ export function BudgetPreviewScreen() {
     setCustomAmounts((prev) => prev.map((val, idx) => (idx === index ? nextAmount : val)));
   };
 
+  const handleFundingSourceChange = (index: number, nextSource: string) => {
+    setFundingSources((prev) => prev.map((val, idx) => (idx === index ? nextSource : val)));
+  };
+
   const buckets: AutoBudgetBucketItem[] = PERSONA_BUDGET_BUCKETS[personaId].map(
     (template, index) => {
       const amount = isEditable
@@ -88,6 +96,7 @@ export function BudgetPreviewScreen() {
         label: t(`budget.preview.buckets.${personaId}.${template.key}`),
         percent,
         amount,
+        fundingSource: fundingSources[index] ?? "",
         tone: template.tone,
         isPrimaryHighlight: template.isPrimaryHighlight,
       };
@@ -192,6 +201,9 @@ export function BudgetPreviewScreen() {
           onDecrement={() => handleAdjustPercent(index, -BUCKET_STEP_PERCENT)}
           onIncrement={() => handleAdjustPercent(index, BUCKET_STEP_PERCENT)}
           onAmountChange={(nextAmount) => handleAmountChange(index, nextAmount)}
+          onFundingSourceChange={(nextSource) =>
+            handleFundingSourceChange(index, nextSource)
+          }
         />
       ))}
     </View>

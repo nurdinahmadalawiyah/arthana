@@ -451,6 +451,9 @@
       "decrease_a11y": "Decrease percentage for {{label}}",
       "increase_a11y": "Increase percentage for {{label}}",
       "amount_a11y": "Amount for {{label}}",
+      "funding_source_label": "Pocket funding source (optional)",
+      "funding_source_placeholder": "e.g. Bank BRI, GoPay, Cash",
+      "funding_source_a11y": "Funding source for {{label}}",
       "cta_edit": "Edit income",
       "cta_edit_a11y": "Go back to edit your monthly income",
       "cta_apply": "Apply pockets",
@@ -482,6 +485,66 @@
           "bucket3": "Lifestyle Pocket"
         }
       }
+    }
+  },
+  "dashboard": {
+    "greeting": "Hey again,",
+    "total_balance_label": "Total finances",
+    "monthly_spent_label": "Spent this month",
+    "currency_prefix": "Rp",
+    "actions": {
+      "notifications_a11y": "Open notifications",
+      "profile_badge_a11y": "View financial profile and insights",
+      "add_money_a11y": "Record new income",
+      "record_expense_a11y": "Quick log expense",
+      "add_transaction_cta": "Add",
+      "add_transaction_a11y": "Add a new transaction"
+    },
+    "highlight": {
+      "monthly_budget_left": "Monthly budget left",
+      "daily_limit_pill": "Limit {{amount}}/day",
+      "weekly_limit_label": "Weekly {{amount}}",
+      "impulsive_this_week": "Impulsive spending this week ({{count}}x)",
+      "progress_a11y": "Monthly budget left {{percent}} percent"
+    },
+    "insight": {
+      "eyebrow": "Weekly Insight",
+      "top_category_sample": "Top spend: Coffee & Checkout",
+      "message_sample": "Bestie... impulsive treats hit {{amount}} this week 😭 Let's pace it so month-end stays chill!",
+      "cta": "See details"
+    },
+    "active_pockets": {
+      "title": "Active pockets",
+      "see_all": "See all",
+      "days_short": "{{count}}d left",
+      "gold_grams_progress": "2.5 / 10 gr"
+    },
+    "pockets": {
+      "sources": {
+        "bri": "Bank BRI",
+        "gopay": "GoPay",
+        "bibit": "Bibit"
+      },
+      "categories": {
+        "needs": "Essential Needs",
+        "lifestyle": "Lifestyle & Wants",
+        "saving": "Saving & Investing"
+      }
+    },
+    "badges": {
+      "auto_save": "Auto-save",
+      "gold_target": "Gold Goal"
+    },
+    "months": {
+      "dec": "DEC",
+      "jan": "JAN",
+      "feb": "FEB"
+    },
+    "tabs": {
+      "dashboard": "Home",
+      "transactions": "Activity",
+      "goals": "Goals",
+      "gold_vault": "Gold"
     }
   }
 }

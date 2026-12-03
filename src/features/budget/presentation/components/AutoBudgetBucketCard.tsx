@@ -1,5 +1,5 @@
 import React from "react";
-import { Text, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { Ionicons } from "@expo/vector-icons";
 import { Card } from "heroui-native/card";
@@ -9,6 +9,7 @@ import { Surface } from "heroui-native/surface";
 import { useTranslation } from "react-i18next";
 import type { ConfirmItemTone } from "@/features/quiz/domain/quizRevealConfig";
 import { ArthanaButton } from "@/shared/components/ui";
+import { FUNDING_SOURCE_PRESETS } from "../../domain/autoBudgetConfig";
 import { formatRupiahInput, parseCurrencyDigits } from "../../domain/incomeSetupConfig";
 
 export interface AutoBudgetBucketItem {
@@ -16,6 +17,7 @@ export interface AutoBudgetBucketItem {
   label: string;
   percent: number;
   amount: number;
+  fundingSource: string;
   tone: ConfirmItemTone;
   isPrimaryHighlight?: boolean;
 }
@@ -28,6 +30,7 @@ export interface AutoBudgetBucketCardProps {
   onDecrement?: () => void;
   onIncrement?: () => void;
   onAmountChange?: (amount: number) => void;
+  onFundingSourceChange?: (fundingSource: string) => void;
 }
 
 const TONE_CLASSES: Record<
@@ -47,9 +50,10 @@ export function AutoBudgetBucketCard({
   onDecrement,
   onIncrement,
   onAmountChange,
+  onFundingSourceChange,
 }: AutoBudgetBucketCardProps) {
   const { t } = useTranslation();
-  const foregroundColor = useThemeColor("foreground");
+  const [foregroundColor, mutedColor] = useThemeColor(["foreground", "muted"]);
   const toneStyle = TONE_CLASSES[item.tone];
   const formattedAmount = formatRupiahInput(item.amount);
 
@@ -143,6 +147,63 @@ export function AutoBudgetBucketCard({
               style={{ width: `${Math.min(item.percent, 100)}%` }}
               className={`h-full rounded-full ${toneStyle.bar}`}
             />
+          </View>
+
+          <View className="gap-2 pt-1">
+            <Text className="text-[12px] font-medium text-muted">
+              {t("budget.preview.funding_source_label")}
+            </Text>
+
+            <InputGroup>
+              <InputGroup.Prefix isDecorative>
+                <Ionicons name="wallet-outline" size={16} color={mutedColor} />
+              </InputGroup.Prefix>
+
+              <InputGroup.Input
+                value={item.fundingSource}
+                onChangeText={(text) => onFundingSourceChange?.(text)}
+                placeholder={t("budget.preview.funding_source_placeholder")}
+                returnKeyType="done"
+                className="text-[14px] font-semibold text-foreground"
+                accessibilityLabel={t("budget.preview.funding_source_a11y", {
+                  label: item.label,
+                })}
+              />
+            </InputGroup>
+
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerClassName="flex-row gap-1.5"
+            >
+              {FUNDING_SOURCE_PRESETS.map((preset) => {
+                const isSelected =
+                  item.fundingSource.trim().toLowerCase() === preset.label.toLowerCase();
+
+                return (
+                  <Pressable
+                    key={preset.id}
+                    accessibilityRole="button"
+                    onPress={() =>
+                      onFundingSourceChange?.(isSelected ? "" : preset.label)
+                    }
+                    className={`rounded-full border px-3 py-1 active:opacity-75 ${
+                      isSelected
+                        ? "border-accent/60 bg-accent-soft"
+                        : "border-border bg-default/50"
+                    }`}
+                  >
+                    <Text
+                      className={`text-[12px] font-semibold ${
+                        isSelected ? "text-accent" : "text-muted"
+                      }`}
+                    >
+                      {preset.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
           </View>
         </Card.Body>
       </Card>

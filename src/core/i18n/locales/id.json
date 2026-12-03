@@ -451,6 +451,9 @@
       "decrease_a11y": "Kurangi persentase {{label}}",
       "increase_a11y": "Tambah persentase {{label}}",
       "amount_a11y": "Nominal untuk kantong {{label}}",
+      "funding_source_label": "Sumber dana kantong (opsional)",
+      "funding_source_placeholder": "Misal: Bank BRI, GoPay, Cash",
+      "funding_source_a11y": "Sumber dana untuk {{label}}",
       "cta_edit": "Ubah pemasukan",
       "cta_edit_a11y": "Kembali untuk mengubah pemasukan",
       "cta_apply": "Terapkan kantong",
@@ -482,6 +485,66 @@
           "bucket3": "Kantong Gaya Hidup"
         }
       }
+    }
+  },
+  "dashboard": {
+    "greeting": "Halo lagi,",
+    "total_balance_label": "Total keuangan",
+    "monthly_spent_label": "Terpakai bulan ini",
+    "currency_prefix": "Rp",
+    "actions": {
+      "notifications_a11y": "Buka notifikasi",
+      "profile_badge_a11y": "Lihat profil finansial dan insight",
+      "add_money_a11y": "Catat pemasukan baru",
+      "record_expense_a11y": "Catat pengeluaran cepat",
+      "add_transaction_cta": "Transaksi",
+      "add_transaction_a11y": "Tambah transaksi baru"
+    },
+    "highlight": {
+      "monthly_budget_left": "Sisa budget bulan ini",
+      "daily_limit_pill": "Limit {{amount}}/hr",
+      "weekly_limit_label": "Mingguan {{amount}}",
+      "impulsive_this_week": "Pengeluaran impulsif minggu ini ({{count}}x)",
+      "progress_a11y": "Sisa budget {{percent}} persen"
+    },
+    "insight": {
+      "eyebrow": "Weekly Insight",
+      "top_category_sample": "Top jajan: Kopi & Checkout",
+      "message_sample": "Bestie... jajan impulsif minggu ini udah {{amount}} 😭 Pelan-pelan yuk biar akhir bulan tetap aman!",
+      "cta": "Cek detail"
+    },
+    "active_pockets": {
+      "title": "Kantong aktif",
+      "see_all": "Lihat semua",
+      "days_short": "Sisa {{count}} hr",
+      "gold_grams_progress": "2,5 / 10 gr"
+    },
+    "pockets": {
+      "sources": {
+        "bri": "Bank BRI",
+        "gopay": "GoPay",
+        "bibit": "Bibit"
+      },
+      "categories": {
+        "needs": "Essential Needs",
+        "lifestyle": "Lifestyle & Wants",
+        "saving": "Saving & Investing"
+      }
+    },
+    "badges": {
+      "auto_save": "Auto-nabung",
+      "gold_target": "Gold Goal"
+    },
+    "months": {
+      "dec": "DES",
+      "jan": "JAN",
+      "feb": "FEB"
+    },
+    "tabs": {
+      "dashboard": "Beranda",
+      "transactions": "Transaksi",
+      "goals": "Target",
+      "gold_vault": "Emas"
     }
   }
 }

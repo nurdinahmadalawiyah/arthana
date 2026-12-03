@@ -1,0 +1,105 @@
+import React from "react";
+import { Pressable, Text, View } from "react-native";
+import Animated, { FadeInDown } from "react-native-reanimated";
+import { Ionicons } from "@expo/vector-icons";
+import { Card } from "heroui-native/card";
+import { useThemeColor } from "heroui-native/hooks";
+import { useTranslation } from "react-i18next";
+import {
+  formatRupiahDisplay,
+  type DashboardHighlightBudget,
+} from "../../domain/dashboardConfig";
+import { CircularProgressRing } from "./CircularProgressRing";
+
+export interface DashboardHighlightCardProps {
+  budget: DashboardHighlightBudget;
+  onPress?: () => void;
+}
+
+export function DashboardHighlightCard({ budget, onPress }: DashboardHighlightCardProps) {
+  const { t } = useTranslation();
+  const [accentColor, warningColor] = useThemeColor(["accent", "warning"]);
+  const currencyPrefix = t("dashboard.currency_prefix");
+
+  return (
+    <Animated.View
+      entering={FadeInDown.duration(300).delay(60)}
+      className="mx-auto -mt-14 w-full max-w-2xl px-5"
+    >
+      <Pressable onPress={onPress} className="active:opacity-95">
+        <Card
+          variant="default"
+          className="w-full rounded-3xl border border-border bg-surface p-4 shadow-md md:p-5"
+        >
+          <Card.Body className="gap-4">
+            <View className="flex-row items-center justify-between gap-2">
+              <View className="shrink-0 flex-row items-center gap-1.5 rounded-full bg-accent-soft px-2.5 py-1">
+                <Ionicons name="shield-checkmark-outline" size={14} color={accentColor} />
+                <Text className="text-[11px] font-semibold text-accent">
+                  {t("dashboard.highlight.daily_limit_pill", {
+                    amount: formatRupiahDisplay(budget.dailyLimitAmount, currencyPrefix),
+                  })}
+                </Text>
+              </View>
+
+              <Text
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                style={{ fontVariant: ["tabular-nums"] }}
+                className="flex-1 text-right text-[11px] font-medium text-muted"
+              >
+                {t("dashboard.highlight.weekly_limit_label", {
+                  amount: formatRupiahDisplay(budget.weeklyLimitAmount, currencyPrefix),
+                })}
+              </Text>
+            </View>
+
+            <View className="flex-row items-center justify-between gap-4">
+              <View className="flex-1 gap-1">
+                <Text className="text-[15px] font-semibold text-foreground">
+                  {t(budget.pocketNameKey)}
+                </Text>
+                <Text
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  style={{ fontVariant: ["tabular-nums"] }}
+                  className="text-[26px] font-extrabold tracking-tight text-foreground"
+                >
+                  {formatRupiahDisplay(budget.remainingAmount, currencyPrefix)}
+                </Text>
+              </View>
+
+              <CircularProgressRing
+                percent={budget.progressPercent}
+                size={64}
+                strokeWidth={6}
+                accessibilityLabel={t("dashboard.highlight.progress_a11y", {
+                  percent: budget.progressPercent,
+                })}
+              />
+            </View>
+
+            <View className="h-[1px] w-full bg-border/60" />
+
+            <View className="flex-row items-center justify-between gap-3">
+              <View className="flex-1 flex-row items-center gap-1.5">
+                <Ionicons name="flame-outline" size={15} color={warningColor} />
+                <Text numberOfLines={1} className="text-[13px] font-medium text-muted">
+                  {t("dashboard.highlight.impulsive_this_week", {
+                    count: budget.impulsiveCount,
+                  })}
+                </Text>
+              </View>
+              <Text
+                style={{ fontVariant: ["tabular-nums"] }}
+                className="text-[14px] font-bold text-warning"
+              >
+                {formatRupiahDisplay(budget.impulsiveThisWeekAmount, currencyPrefix)}
+              </Text>
+            </View>
+          </Card.Body>
+        </Card>
+      </Pressable>
+    </Animated.View>
+  );
+}

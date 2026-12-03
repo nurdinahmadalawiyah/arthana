@@ -47,6 +47,19 @@ export const EDITABLE_BUCKET_PERSONAS: ReadonlySet<BudgetingPersonaId> = new Set
 
 export const BUCKET_STEP_PERCENT = 5;
 
+export interface FundingSourcePreset {
+  id: string;
+  label: string;
+}
+
+export const FUNDING_SOURCE_PRESETS: readonly FundingSourcePreset[] = [
+  { id: "bri", label: "Bank BRI" },
+  { id: "bca", label: "BCA" },
+  { id: "gopay", label: "GoPay" },
+  { id: "cash", label: "Cash" },
+  { id: "bibit", label: "Bibit" },
+];
+
 export function isBudgetEditablePersona(personaId: BudgetingPersonaId): boolean {
   return EDITABLE_BUCKET_PERSONAS.has(personaId);
 }
