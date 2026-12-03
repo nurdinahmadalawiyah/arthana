@@ -9,7 +9,18 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { useThemeColor } from "heroui-native/hooks";
-import Svg, { Circle, Defs, Ellipse, G, Line, LinearGradient, Path, Rect, Stop } from "react-native-svg";
+import Svg, {
+  Circle,
+  ClipPath,
+  Defs,
+  Ellipse,
+  G,
+  Line,
+  LinearGradient,
+  Path,
+  Rect,
+  Stop,
+} from "react-native-svg";
 
 export type ArthanaCatPose = "coin" | "thinking" | "celebrating" | "shield";
 
@@ -62,8 +73,8 @@ export function ArthanaCatMascot({ size = 220, pose = "coin" }: ArthanaCatMascot
               y2="210"
               gradientUnits="userSpaceOnUse"
             >
-              <Stop offset="0%" stopColor="#FAF4EC" />
-              <Stop offset="100%" stopColor="#E9DEC9" />
+              <Stop offset="0%" stopColor="#FFFDF9" />
+              <Stop offset="100%" stopColor="#F3ECE3" />
             </LinearGradient>
             <LinearGradient
               id="goldCoinGrad"
@@ -77,19 +88,25 @@ export function ArthanaCatMascot({ size = 220, pose = "coin" }: ArthanaCatMascot
               <Stop offset="50%" stopColor="#F5A524" />
               <Stop offset="100%" stopColor="#D97706" />
             </LinearGradient>
+            <ClipPath id="catHeadClip">
+              <Ellipse cx={116} cy={98} rx={54} ry={46} />
+            </ClipPath>
+            <ClipPath id="catBodyClip">
+              <Path d="M68 188 C68 148 86 126 116 126 C146 126 164 148 164 188 C164 203 152 210 136 210 H96 C80 210 68 203 68 188 Z" />
+            </ClipPath>
           </Defs>
 
           {/* Ground shadow */}
           <Ellipse cx={116} cy={214} rx={58} ry={9} fill="#000000" fillOpacity="0.16" />
 
-          {/* Curved tail */}
+          {/* Curved pale-orange tabby tail with soft rings */}
           <Path
             d={
               isCelebrating
                 ? "M158 190 C192 184 204 156 196 132 C192 122 183 122 181 130"
                 : "M158 192 C188 190 198 166 190 146 C186 136 177 136 175 144"
             }
-            stroke="#3B3E4A"
+            stroke="#F4A261"
             strokeWidth={14}
             strokeLinecap="round"
             fill="none"
@@ -100,56 +117,71 @@ export function ArthanaCatMascot({ size = 220, pose = "coin" }: ArthanaCatMascot
                 ? "M195 135 C193 126 186 124 182 129"
                 : "M188 148 C186 140 179 138 176 143"
             }
-            stroke="#FAF4EC"
+            stroke="#FFFDF9"
             strokeWidth={10}
             strokeLinecap="round"
             fill="none"
           />
 
-          {/* Body */}
+          {/* Mostly white body */}
           <Path
             d="M68 188 C68 148 86 126 116 126 C146 126 164 148 164 188 C164 203 152 210 136 210 H96 C80 210 68 203 68 188 Z"
             fill="url(#catBodyGrad)"
           />
 
-          {/* Belly patch */}
-          <Ellipse cx={116} cy={178} rx={27} ry={25} fill="#FFFBF5" />
+          {/* Soft pale-orange side/hip patch */}
+          <G clipPath="url(#catBodyClip)">
+            <Ellipse cx={155} cy={176} rx={22} ry={26} fill="#F4A261" fillOpacity="0.85" />
+          </G>
 
-          {/* Left ear */}
-          <Path d="M68 92 L58 46 C57 41 62 37 67 40 L102 62 Z" fill="#3B3E4A" />
-          <Path d="M71 84 L65 53 L92 68 Z" fill="#F4A7B9" />
+          {/* Left ear (soft orange) */}
+          <Path d="M68 92 L58 46 C57 41 62 37 67 40 L102 62 Z" fill="#F4A261" />
+          <Path d="M71 84 L65 53 L92 68 Z" fill="#FCD5CE" />
 
-          {/* Right ear */}
-          <Path d="M164 92 L174 46 C175 41 170 37 165 40 L130 62 Z" fill="#3B3E4A" />
-          <Path d="M161 84 L167 53 L140 68 Z" fill="#F4A7B9" />
+          {/* Right ear (soft orange) */}
+          <Path d="M164 92 L174 46 C175 41 170 37 165 40 L130 62 Z" fill="#F4A261" />
+          <Path d="M161 84 L167 53 L140 68 Z" fill="#FCD5CE" />
 
-          {/* Head */}
+          {/* Mostly white head */}
           <Ellipse cx={116} cy={98} rx={54} ry={46} fill="url(#catBodyGrad)" />
 
-          {/* Forehead tabby stripes */}
-          <Rect x={112.5} y={54} width={7} height={15} rx={3.5} fill="#3B3E4A" />
-          <Rect
-            x={100}
-            y={58}
-            width={6}
-            height={12}
-            rx={3}
-            fill="#3B3E4A"
-            transform="rotate(-14 103 64)"
-          />
-          <Rect
-            x={126}
-            y={58}
-            width={6}
-            height={12}
-            rx={3}
-            fill="#3B3E4A"
-            transform="rotate(14 129 64)"
-          />
+          {/* Pale-orange cap patches on forehead/temples with white center blaze */}
+          <G clipPath="url(#catHeadClip)">
+            <Path
+              d="M56 50 H108 C108 72 95 90 62 96 Z"
+              fill="#F4A261"
+            />
+            <Path
+              d="M176 50 H124 C124 72 137 90 170 96 Z"
+              fill="#F4A261"
+            />
+            {/* Subtle pale-orange tabby stripes inside the cap */}
+            <Rect
+              x={84}
+              y={58}
+              width={5}
+              height={13}
+              rx={2.5}
+              fill="#E07A38"
+              transform="rotate(-18 86 64)"
+            />
+            <Rect
+              x={143}
+              y={58}
+              width={5}
+              height={13}
+              rx={2.5}
+              fill="#E07A38"
+              transform="rotate(18 145 64)"
+            />
+          </G>
+
+          {/* Cute tiny pale-orange freckle near nose like the photo */}
+          <Ellipse cx={104} cy={112} rx={4.5} ry={3} fill="#F4A261" fillOpacity="0.7" />
 
           {/* Soft blush cheeks */}
-          <Ellipse cx={79} cy={109} rx={8} ry={4.5} fill="#F4A7B9" fillOpacity="0.55" />
-          <Ellipse cx={153} cy={109} rx={8} ry={4.5} fill="#F4A7B9" fillOpacity="0.55" />
+          <Ellipse cx={79} cy={112} rx={7.5} ry={4} fill="#F4A7B9" fillOpacity="0.6" />
+          <Ellipse cx={153} cy={112} rx={7.5} ry={4} fill="#F4A7B9" fillOpacity="0.6" />
 
           {/* Eyes per pose */}
           {isCelebrating ? (
@@ -255,10 +287,10 @@ export function ArthanaCatMascot({ size = 220, pose = "coin" }: ArthanaCatMascot
           )}
 
           {/* Whiskers */}
-          <Line x1={52} y1={102} x2={70} y2={105} stroke="#3B3E4A" strokeWidth={2} strokeLinecap="round" />
-          <Line x1={50} y1={111} x2={69} y2={111} stroke="#3B3E4A" strokeWidth={2} strokeLinecap="round" />
-          <Line x1={162} y1={105} x2={180} y2={102} stroke="#3B3E4A" strokeWidth={2} strokeLinecap="round" />
-          <Line x1={163} y1={111} x2={182} y2={111} stroke="#3B3E4A" strokeWidth={2} strokeLinecap="round" />
+          <Line x1={52} y1={102} x2={70} y2={105} stroke="#9C8F84" strokeWidth={2} strokeLinecap="round" />
+          <Line x1={50} y1={111} x2={69} y2={111} stroke="#9C8F84" strokeWidth={2} strokeLinecap="round" />
+          <Line x1={162} y1={105} x2={180} y2={102} stroke="#9C8F84" strokeWidth={2} strokeLinecap="round" />
+          <Line x1={163} y1={111} x2={182} y2={111} stroke="#9C8F84" strokeWidth={2} strokeLinecap="round" />
 
           {/* Arthana accent scarf */}
           <Path
@@ -270,21 +302,21 @@ export function ArthanaCatMascot({ size = 220, pose = "coin" }: ArthanaCatMascot
           {/* Gold collar coin charm */}
           <Circle cx={116} cy={154} r={7} fill={warningColor} stroke="#FFFFFF" strokeWidth={1.8} />
 
-          {/* Bottom paws */}
-          <Ellipse cx={92} cy={205} rx={15} ry={9} fill="#FAF4EC" stroke="#E2D5C0" strokeWidth={1.5} />
-          <Ellipse cx={140} cy={205} rx={15} ry={9} fill="#FAF4EC" stroke="#E2D5C0" strokeWidth={1.5} />
+          {/* Bottom white paws */}
+          <Ellipse cx={92} cy={205} rx={15} ry={9} fill="#FFFDF9" stroke="#E5DDD3" strokeWidth={1.5} />
+          <Ellipse cx={140} cy={205} rx={15} ry={9} fill="#FFFDF9" stroke="#E5DDD3" strokeWidth={1.5} />
 
           {/* POSE 1: COIN */}
           {isCoin && (
             <G>
               <Path
                 d="M156 156 C172 146 184 134 188 120"
-                stroke="#FAF4EC"
+                stroke="#FFFDF9"
                 strokeWidth={16}
                 strokeLinecap="round"
                 fill="none"
               />
-              <Circle cx={189} cy={117} r={9} fill="#FAF4EC" stroke="#E2D5C0" strokeWidth={1.5} />
+              <Circle cx={189} cy={117} r={9.5} fill="#FFFDF9" stroke="#E5DDD3" strokeWidth={1.5} />
 
               <Circle cx={194} cy={78} r={20} fill="url(#goldCoinGrad)" />
               <Circle
@@ -326,12 +358,12 @@ export function ArthanaCatMascot({ size = 220, pose = "coin" }: ArthanaCatMascot
               {/* Paw resting thoughtfully on chin */}
               <Path
                 d="M152 162 C158 144 146 130 132 126"
-                stroke="#FAF4EC"
+                stroke="#FFFDF9"
                 strokeWidth={15}
                 strokeLinecap="round"
                 fill="none"
               />
-              <Circle cx={130} cy={126} r={9.5} fill="#FAF4EC" stroke="#E2D5C0" strokeWidth={1.5} />
+              <Circle cx={130} cy={126} r={9.5} fill="#FFFDF9" stroke="#E5DDD3" strokeWidth={1.5} />
 
               {/* Floating thought dots + question badge */}
               <Circle cx={175} cy={92} r={4} fill={accentColor} fillOpacity="0.5" />
@@ -360,21 +392,21 @@ export function ArthanaCatMascot({ size = 220, pose = "coin" }: ArthanaCatMascot
               {/* Both paws raised in celebration */}
               <Path
                 d="M74 156 C54 142 42 126 38 108"
-                stroke="#FAF4EC"
+                stroke="#FFFDF9"
                 strokeWidth={16}
                 strokeLinecap="round"
                 fill="none"
               />
-              <Circle cx={38} cy={106} r={9} fill="#FAF4EC" stroke="#E2D5C0" strokeWidth={1.5} />
+              <Circle cx={38} cy={106} r={9.5} fill="#FFFDF9" stroke="#E5DDD3" strokeWidth={1.5} />
 
               <Path
                 d="M158 156 C178 142 190 126 194 108"
-                stroke="#FAF4EC"
+                stroke="#FFFDF9"
                 strokeWidth={16}
                 strokeLinecap="round"
                 fill="none"
               />
-              <Circle cx={194} cy={106} r={9} fill="#FAF4EC" stroke="#E2D5C0" strokeWidth={1.5} />
+              <Circle cx={194} cy={106} r={9.5} fill="#FFFDF9" stroke="#E5DDD3" strokeWidth={1.5} />
 
               {/* Confetti & sparkles */}
               <Path
@@ -418,7 +450,7 @@ export function ArthanaCatMascot({ size = 220, pose = "coin" }: ArthanaCatMascot
               {/* Shield held neatly at front-right */}
               <Path
                 d="M154 156 C164 154 170 158 172 164"
-                stroke="#FAF4EC"
+                stroke="#FFFDF9"
                 strokeWidth={15}
                 strokeLinecap="round"
                 fill="none"
