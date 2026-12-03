@@ -46,17 +46,17 @@ export function AppBarWrapper({
         children
       ) : (
         <>
-          <View className="min-w-11 items-start">
+          <View className="h-9 min-w-9 items-start justify-center">
             {showBackButton && (
               <Button
                 isIconOnly
                 variant="secondary"
-                size="md"
+                size="sm"
                 accessibilityLabel={backAccessibilityLabel}
-                className="h-11 w-11 rounded-full"
+                className="h-9 w-9 rounded-full"
                 onPress={handleBack}
               >
-                <Ionicons name="arrow-back" size={20} color={foregroundColor} />
+                <Ionicons name="arrow-back" size={18} color={foregroundColor} />
               </Button>
             )}
           </View>
@@ -69,17 +69,20 @@ export function AppBarWrapper({
               {title}
             </Text>
           ) : showLogo ? (
-            <View className="flex-1 items-start justify-center px-3">
+            <View className="h-9 flex-1 items-start justify-center px-3">
               <ArthanaLogo
-                style={{ marginBottom: 0, lineHeight: 28, includeFontPadding: false }}
-                className="text-[22px] md:text-[24px]"
+                style={{
+                  includeFontPadding: false,
+                  textAlignVertical: "center",
+                }}
+                className="mb-0 text-[20px] leading-[26px] md:text-[22px] md:leading-7"
               />
             </View>
           ) : (
             <View className="flex-1" />
           )}
 
-          <View className="min-w-11 items-end">{rightElement}</View>
+          <View className="h-9 min-w-9 items-end justify-center">{rightElement}</View>
         </>
       )}
     </View>
