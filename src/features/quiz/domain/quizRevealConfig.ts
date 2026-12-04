@@ -83,7 +83,7 @@ export const PERSONA_REVEAL_CONFIG: Record<BudgetingPersonaId, PersonaRevealConf
     id: "kakeibo",
     palette: {
       primary: "#17C964",
-      onPrimary: "#06110D",
+      onPrimary: "#FFFFFF",
       hover: "#12A150",
       secondary: "#74DFA2",
       softFill: "rgba(23, 201, 100, 0.14)",
@@ -96,7 +96,7 @@ export const PERSONA_REVEAL_CONFIG: Record<BudgetingPersonaId, PersonaRevealConf
     id: "zero_based",
     palette: {
       primary: "#F5A524",
-      onPrimary: "#111214",
+      onPrimary: "#FFFFFF",
       hover: "#D97706",
       secondary: "#FCD34D",
       softFill: "rgba(245, 165, 36, 0.14)",

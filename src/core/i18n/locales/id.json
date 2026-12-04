@@ -227,7 +227,7 @@
             "desc": "Sadar sebelum setiap pengeluaran"
           },
           "zero_based": {
-            "title": "Zero-Based Budgeting",
+            "title": "Zero Based Budgeting",
             "desc": "Setiap rupiah punya tugas"
           },
           "sinking_fund": {
@@ -279,7 +279,7 @@
         },
         "zero_based": {
           "name": "The Money Architect",
-          "subtitle": "Rekomendasi awal: Zero-Based Budgeting. Setiap rupiah punya tugas sebelum bulan dimulai.",
+          "subtitle": "Rekomendasi awal: Zero Based Budgeting. Setiap rupiah punya tugas sebelum bulan dimulai.",
           "metrics": {
             "m1": {
               "value": "100%",
@@ -386,8 +386,8 @@
           }
         },
         "zero_based": {
-          "method_label": "Metode Zero-Based Budgeting",
-          "section_label": "Cara Kerja Zero-Based Budgeting",
+          "method_label": "Metode Zero Based Budgeting",
+          "section_label": "Cara Kerja Zero Based Budgeting",
           "note": "Setiap rupiah punya tugas sebelum bulan dimulai; nominal final dihitung otomatis setelah pemasukan diisi.",
           "items": {
             "item1": {

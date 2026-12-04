@@ -227,7 +227,7 @@
             "desc": "Mindful before every single spend"
           },
           "zero_based": {
-            "title": "Zero-Based Budgeting",
+            "title": "Zero Based Budgeting",
             "desc": "Every dollar has a clear job"
           },
           "sinking_fund": {
@@ -279,7 +279,7 @@
         },
         "zero_based": {
           "name": "The Money Architect",
-          "subtitle": "Starter pick: Zero-Based Budgeting. Every dollar gets a clear job before the month starts.",
+          "subtitle": "Starter pick: Zero Based Budgeting. Every dollar gets a clear job before the month starts.",
           "metrics": {
             "m1": {
               "value": "100%",
@@ -386,8 +386,8 @@
           }
         },
         "zero_based": {
-          "method_label": "Zero-Based Budgeting Method",
-          "section_label": "How Zero-Based Works",
+          "method_label": "Zero Based Budgeting Method",
+          "section_label": "How Zero Based Works",
           "note": "Every dollar gets a job before the month starts; exact amounts are calculated after you enter income.",
           "items": {
             "item1": {
