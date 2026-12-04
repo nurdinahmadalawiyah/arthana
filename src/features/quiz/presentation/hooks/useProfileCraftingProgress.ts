@@ -15,7 +15,10 @@ export function useProfileCraftingProgress({
     const taskDoneRef = useRef(false);
     const completedRef = useRef(false);
     const onCompleteRef = useRef(onComplete);
-    onCompleteRef.current = onComplete;
+
+    useEffect(() => {
+        onCompleteRef.current = onComplete;
+    }, [onComplete]);
 
     useEffect(() => {
         let isMounted = true;
@@ -31,6 +34,7 @@ export function useProfileCraftingProgress({
 
     useEffect(() => {
         const startTime = Date.now();
+        let completionTimeout: ReturnType<typeof setTimeout> | undefined;
 
         const timer = setInterval(() => {
             const elapsed = Date.now() - startTime;
@@ -48,13 +52,18 @@ export function useProfileCraftingProgress({
             if (ratio >= 1 && taskDoneRef.current && !completedRef.current) {
                 completedRef.current = true;
                 clearInterval(timer);
-                setTimeout(() => {
+                completionTimeout = setTimeout(() => {
                     onCompleteRef.current();
                 }, 250);
             }
         }, 30);
 
-        return () => clearInterval(timer);
+        return () => {
+            clearInterval(timer);
+            if (completionTimeout !== undefined) {
+                clearTimeout(completionTimeout);
+            }
+        };
     }, [minDurationMs]);
 
     return { progress };

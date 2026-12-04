@@ -51,7 +51,7 @@ export function QuizProfileLoadingView({
           {subtitle}
         </Text>
 
-        <View className="w-full md:max-w-115s">
+        <View className="w-full md:max-w-115">
           <View className="mb-2.5 flex-row items-center justify-between">
             <Text className="text-[14px] font-semibold text-foreground">{statusText}</Text>
             <Text className="text-[14px] font-bold text-accent">{clampedProgress}%</Text>

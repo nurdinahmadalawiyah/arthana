@@ -1,15 +1,18 @@
-import { BodyWrapper } from "@/shared/components/layout";
+import { useMemo, useState } from "react";
+import { View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { BodyWrapper, FLOATING_TAB_BAR_OFFSET } from "@/shared/components/layout";
 import { TransactionHeaderSummary } from "../components/TransactionHeaderSummary";
 import {
   MOCK_TRANSACTIONS,
   TransactionFilterType,
   TransactionListItem,
 } from "../../domain/transactionConfig";
-import { useMemo, useState } from "react";
 import { TransactionFilterBar } from "../components/TransactionFilterBar";
 import { TransactionHistoryList } from "../components/TransactionHistoryList";
 
 export function TransactionScreen() {
+  const insets = useSafeAreaInsets();
   const [selectedFilter, setSelectedFilter] = useState<TransactionFilterType>("all");
 
   const { totalIncome, totalExpense, impulsiveCount } = useMemo(() => {
@@ -69,6 +72,8 @@ export function TransactionScreen() {
         transactions={filteredTransactions}
         onPressTransaction={handleSelectTransaction}
       />
+
+      <View style={{ height: Math.max(insets.bottom, 14) + FLOATING_TAB_BAR_OFFSET }} />
     </BodyWrapper>
   );
 }
