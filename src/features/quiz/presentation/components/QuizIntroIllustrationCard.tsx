@@ -70,7 +70,7 @@ export function QuizIntroIllustrationCard({
   return (
     <View
       className={`relative items-center justify-center overflow-hidden border border-border bg-surface ${
-        fullBleed ? "h-full w-full flex-1 rounded-[32px] p-8" : "h-85 w-75 rounded-[28px] p-5"
+        fullBleed ? "h-full w-full flex-1 rounded-4xl p-8" : "h-85 w-75 rounded-[28px] p-5"
       }`}
     >
       {/* Subtle architectural rings */}

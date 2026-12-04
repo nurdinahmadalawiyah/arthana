@@ -89,7 +89,7 @@ function FloatingTabItem({
       onPressOut={() => {
         pressScale.value = withSpring(1, ITEM_SPRING_CONFIG);
       }}
-      className="min-h-[50px] flex-1 items-center justify-center rounded-[22px] px-1 py-2"
+      className="min-h-12.5 flex-1 items-center justify-center rounded-[22px] px-1 py-2"
     >
       <Animated.View style={animatedContentStyle} className="items-center justify-center gap-1">
         {icon}
@@ -138,7 +138,7 @@ function FloatingCtaButton({
         onPress={onPress}
         onPressIn={() => setIsPressed(true)}
         onPressOut={() => setIsPressed(false)}
-        className="h-[46px] w-[46px] items-center justify-center rounded-full bg-accent"
+        className="h-11.5 w-11.5 items-center justify-center rounded-full bg-accent"
       >
         <ArthanaIcon name="add" size={24} color={iconColor} />
       </Pressable>

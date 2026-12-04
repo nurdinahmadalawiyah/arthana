@@ -48,7 +48,7 @@ export function DashboardPocketList({
               <ArthanaGroupedCard.Row onPress={() => onPressPocket?.(pocket)}>
                 <ArthanaIconBox
                   name={pocket.iconName}
-                  tone={pocket.isHighlighted ? "accent" : "neutral"}
+                  tone={"neutral"}
                 />
 
                 <View className="flex-1 gap-2">

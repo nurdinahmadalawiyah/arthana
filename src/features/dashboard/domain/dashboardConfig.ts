@@ -27,7 +27,6 @@ export interface DashboardActivePocket {
   amount: number;
   progressPercent: number;
   metaKey?: string;
-  isHighlighted?: boolean;
 }
 
 export interface DashboardSummary {
@@ -70,7 +69,6 @@ export const MOCK_DASHBOARD_SUMMARY: DashboardSummary = {
       iconName: "transactionsOutline",
       amount: 2_800_000,
       progressPercent: 70,
-      isHighlighted: true,
     },
     {
       id: "lifestyle-wants",
