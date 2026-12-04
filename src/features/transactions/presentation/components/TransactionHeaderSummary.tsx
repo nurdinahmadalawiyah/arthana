@@ -4,7 +4,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Card } from "heroui-native/card";
 import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
-import { formatRupiahDisplay } from "@/features/dashboard/domain/dashboardConfig";
+import { formatRupiahDisplay } from "@/core/utils/currency";
 
 export interface TransactionHeaderSummaryProps {
   totalIncome: number;

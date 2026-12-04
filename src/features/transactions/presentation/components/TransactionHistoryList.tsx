@@ -1,15 +1,16 @@
 import React, { useMemo } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { Ionicons } from "@expo/vector-icons";
 import { Card } from "heroui-native/card";
 import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
+import { formatRupiahDisplay } from "@/core/utils/currency";
+import { ArthanaGroupedCard, ArthanaIconBox } from "@/shared/components/ui";
 import {
   groupTransactionsByDate,
   type TransactionListItem,
 } from "../../domain/transactionConfig";
-import { formatRupiahDisplay } from "@/features/dashboard/domain/dashboardConfig";
 
 export interface TransactionHistoryListProps {
   transactions: readonly TransactionListItem[];
@@ -21,10 +22,7 @@ export function TransactionHistoryList({
   onPressTransaction,
 }: TransactionHistoryListProps) {
   const { t } = useTranslation();
-  const [foregroundColor, warningColor] = useThemeColor([
-    "foreground",
-    "warning",
-  ]);
+  const warningColor = useThemeColor("warning");
   const currencyPrefix = t("transactions.currency_prefix");
 
   const dateGroups = useMemo(
@@ -43,9 +41,7 @@ export function TransactionHistoryList({
           className="w-full rounded-3xl border border-border bg-surface p-6"
         >
           <Card.Body className="items-center gap-2 p-0">
-            <View className="mb-1 h-12 w-12 items-center justify-center rounded-2xl bg-default/70">
-              <Ionicons name="receipt-outline" size={22} color={foregroundColor} />
-            </View>
+            <ArthanaIconBox name="receipt-outline" size={22} className="mb-1 h-12 w-12" />
             <Text className="text-[16px] font-bold text-foreground">
               {t("transactions.empty.title")}
             </Text>
@@ -70,76 +66,60 @@ export function TransactionHistoryList({
             {group.dateGroupLabel}
           </Text>
 
-          <Card
-            variant="default"
-            className="w-full overflow-hidden rounded-3xl border border-border bg-surface p-0"
-          >
-            <Card.Body className="p-0">
-              {group.items.map((item, index) => {
-                const isLast = index === group.items.length - 1;
-                const isIncome = item.type === "income";
-                const amountPrefix = isIncome ? "+" : "-";
+          <ArthanaGroupedCard>
+            {group.items.map((item, index) => {
+              const isLast = index === group.items.length - 1;
+              const isIncome = item.type === "income";
+              const amountPrefix = isIncome ? "+" : "-";
 
-                const iconBgClass = "bg-default/70";
-                const iconColor = foregroundColor;
+              return (
+                <React.Fragment key={item.id}>
+                  <ArthanaGroupedCard.Row onPress={() => onPressTransaction?.(item)}>
+                    <ArthanaIconBox name={item.iconName} tone="neutral" />
 
-                return (
-                  <React.Fragment key={item.id}>
-                    <Pressable
-                      onPress={() => onPressTransaction?.(item)}
-                      accessibilityRole="button"
-                      className="flex-row items-center gap-3.5 px-4 py-4 active:bg-default/40"
-                    >
-                      <View
-                        className={`h-11 w-11 items-center justify-center rounded-2xl ${iconBgClass}`}
+                    <View className="flex-1 gap-1">
+                      <Text
+                        numberOfLines={1}
+                        className="text-[15px] font-semibold text-foreground"
                       >
-                        <Ionicons name={item.iconName} size={20} color={iconColor} />
-                      </View>
+                        {item.title}
+                      </Text>
 
-                      <View className="flex-1 gap-1">
-                        <Text
-                          numberOfLines={1}
-                          className="text-[15px] font-semibold text-foreground"
+                      <Text
+                        numberOfLines={1}
+                        className="text-[12px] font-medium text-muted"
+                      >
+                        {item.pocketLabel} · {item.timeLabel}
+                      </Text>
+                    </View>
+
+                    <View className="flex-row items-center gap-1.5">
+                      <Text
+                        style={{ fontVariant: ["tabular-nums"] }}
+                        className={`text-[15px] font-bold ${
+                          isIncome ? "text-accent" : "text-foreground"
+                        }`}
+                      >
+                        {amountPrefix}
+                        {formatRupiahDisplay(item.amount, currencyPrefix)}
+                      </Text>
+
+                      {item.isImpulsive && (
+                        <View
+                          accessible
+                          accessibilityLabel={t("transactions.badges.impulsive")}
                         >
-                          {item.title}
-                        </Text>
+                          <Ionicons name="alert-circle" size={15} color={warningColor} />
+                        </View>
+                      )}
+                    </View>
+                  </ArthanaGroupedCard.Row>
 
-                        <Text
-                          numberOfLines={1}
-                          className="text-[12px] font-medium text-muted"
-                        >
-                          {item.pocketLabel} · {item.timeLabel}
-                        </Text>
-                      </View>
-
-                      <View className="flex-row items-center gap-1.5">
-                        <Text
-                          style={{ fontVariant: ["tabular-nums"] }}
-                          className={`text-[15px] font-bold ${
-                            isIncome ? "text-accent" : "text-foreground"
-                          }`}
-                        >
-                          {amountPrefix}
-                          {formatRupiahDisplay(item.amount, currencyPrefix)}
-                        </Text>
-
-                        {item.isImpulsive && (
-                          <View
-                            accessible
-                            accessibilityLabel={t("transactions.badges.impulsive")}
-                          >
-                            <Ionicons name="alert-circle" size={15} color={warningColor} />
-                          </View>
-                        )}
-                      </View>
-                    </Pressable>
-
-                    {!isLast ? <View className="mx-4 h-px bg-border/50" /> : null}
-                  </React.Fragment>
-                );
-              })}
-            </Card.Body>
-          </Card>
+                  {!isLast ? <ArthanaGroupedCard.Divider /> : null}
+                </React.Fragment>
+              );
+            })}
+          </ArthanaGroupedCard>
         </Animated.View>
       ))}
     </View>
