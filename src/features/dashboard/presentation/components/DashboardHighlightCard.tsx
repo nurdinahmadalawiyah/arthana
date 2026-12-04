@@ -83,7 +83,7 @@ export function DashboardHighlightCard({ budget, onPress }: DashboardHighlightCa
 
             <View className="flex-row items-center justify-between gap-3">
               <View className="flex-1 flex-row items-center gap-1.5">
-                <Ionicons name="flame-outline" size={15} color={warningColor} />
+                <Ionicons name="alert-circle" size={16} color={warningColor} />
                 <Text numberOfLines={1} className="text-[13px] font-medium text-muted">
                   {t("dashboard.highlight.impulsive_this_week", {
                     count: budget.impulsiveCount,

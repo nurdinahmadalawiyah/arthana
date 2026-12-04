@@ -1,25 +1,74 @@
-import { useRouter } from "expo-router";
-import { ScrollView, Text, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { BodyWrapper } from "@/shared/components/layout";
+import { TransactionHeaderSummary } from "../components/TransactionHeaderSummary";
+import {
+  MOCK_TRANSACTIONS,
+  TransactionFilterType,
+  TransactionListItem,
+} from "../../domain/transactionConfig";
+import { useMemo, useState } from "react";
+import { TransactionFilterBar } from "../components/TransactionFilterBar";
+import { TransactionHistoryList } from "../components/TransactionHistoryList";
 
 export function TransactionScreen() {
-  const router = useRouter();
-  const insets = useSafeAreaInsets();
+  const [selectedFilter, setSelectedFilter] = useState<TransactionFilterType>("all");
+
+  const { totalIncome, totalExpense, impulsiveCount } = useMemo(() => {
+    let income = 0;
+    let expense = 0;
+    let impulsive = 0;
+
+    for (const tx of MOCK_TRANSACTIONS) {
+      if (tx.type === "income") {
+        income += tx.amount;
+      } else {
+        expense += tx.amount;
+        if (tx.isImpulsive) impulsive += 1;
+      }
+    }
+
+    return {
+      totalIncome: income,
+      totalExpense: expense,
+      impulsiveCount: impulsive,
+    };
+  }, []);
+
+  const filteredTransactions = useMemo(() => {
+    switch (selectedFilter) {
+      case "income":
+        return MOCK_TRANSACTIONS.filter((tx) => tx.type === "income");
+      case "expense":
+        return MOCK_TRANSACTIONS.filter((tx) => tx.type === "expense");
+      case "impulsive":
+        return MOCK_TRANSACTIONS.filter((tx) => tx.isImpulsive);
+      default:
+        return MOCK_TRANSACTIONS;
+    }
+  }, [selectedFilter]);
+
+  const handleOpenAddSheet = () => {
+    // TODO: Buka AddTransactionSheet (@lodev09/react-native-true-sheet)
+  };
+
+  const handleSelectTransaction = (_transaction: TransactionListItem) => {
+    // TODO: Buka detail / edit transaksi
+  };
 
   return (
-    <View className="flex-1 bg-background">
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentInsetAdjustmentBehavior="never"
-        contentContainerStyle={{
-          paddingBottom: Math.max(insets.bottom, 14),
-        }}
-        className="flex-1"
-      >
-        <View className="h-10 w-10 items-center justify-center rounded-full border border-accent-foreground/20 bg-accent-foreground/15">
-          <Text className="text-[15px] font-bold text-accent-foreground">Transaction Screen</Text>
-        </View>
-      </ScrollView>
-    </View>
+    <BodyWrapper scrollable noPadding>
+      <TransactionHeaderSummary
+        totalIncome={totalIncome}
+        totalExpense={totalExpense}
+        impulsiveCount={impulsiveCount}
+        onPressAdd={handleOpenAddSheet}
+      />
+
+      <TransactionFilterBar selectedFilter={selectedFilter} onSelectFilter={setSelectedFilter} />
+
+      <TransactionHistoryList
+        transactions={filteredTransactions}
+        onPressTransaction={handleSelectTransaction}
+      />
+    </BodyWrapper>
   );
 }

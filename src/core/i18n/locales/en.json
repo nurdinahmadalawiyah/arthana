@@ -245,45 +245,90 @@
           "name": "The Balanced Harmonist",
           "subtitle": "Starter pick: 50/30/20. Balanced for today while keeping your future on track.",
           "metrics": {
-            "m1": { "value": "50%", "label": "Needs" },
-            "m2": { "value": "30%", "label": "Lifestyle" },
-            "m3": { "value": "20%", "label": "Future" }
+            "m1": {
+              "value": "50%",
+              "label": "Needs"
+            },
+            "m2": {
+              "value": "30%",
+              "label": "Lifestyle"
+            },
+            "m3": {
+              "value": "20%",
+              "label": "Future"
+            }
           }
         },
         "kakeibo": {
           "name": "The Zen Accountant",
           "subtitle": "Starter pick: Okane Kakeibo. Stay mindful before every single purchase.",
           "metrics": {
-            "m1": { "value": "Needs", "label": "Essentials" },
-            "m2": { "value": "Wants", "label": "Desires" },
-            "m3": { "value": "Culture", "label": "Experiences" }
+            "m1": {
+              "value": "Needs",
+              "label": "Essentials"
+            },
+            "m2": {
+              "value": "Wants",
+              "label": "Desires"
+            },
+            "m3": {
+              "value": "Culture",
+              "label": "Experiences"
+            }
           }
         },
         "zero_based": {
           "name": "The Money Architect",
           "subtitle": "Starter pick: Zero-Based Budgeting. Every dollar gets a clear job before the month starts.",
           "metrics": {
-            "m1": { "value": "100%", "label": "All income" },
-            "m2": { "value": "$0", "label": "Unassigned" },
-            "m3": { "value": "1 job", "label": "Per dollar" }
+            "m1": {
+              "value": "100%",
+              "label": "All income"
+            },
+            "m2": {
+              "value": "$0",
+              "label": "Unassigned"
+            },
+            "m3": {
+              "value": "1 job",
+              "label": "Per dollar"
+            }
           }
         },
         "sinking_fund": {
           "name": "The Goal Crusher",
           "subtitle": "Starter pick: Sinking Fund. Concrete targets keep your saving habit consistent.",
           "metrics": {
-            "m1": { "value": "1", "label": "Main goal" },
-            "m2": { "value": "Steady", "label": "Contribution" },
-            "m3": { "value": "Next", "label": "Milestone" }
+            "m1": {
+              "value": "1",
+              "label": "Main goal"
+            },
+            "m2": {
+              "value": "Steady",
+              "label": "Contribution"
+            },
+            "m3": {
+              "value": "Next",
+              "label": "Milestone"
+            }
           }
         },
         "fire_mode": {
           "name": "The Freedom Fighter",
           "subtitle": "Starter pick: FIRE Mode. Trade a slice of today's comfort for faster financial freedom.",
           "metrics": {
-            "m1": { "value": "70%", "label": "Invest" },
-            "m2": { "value": "20%", "label": "Needs" },
-            "m3": { "value": "10%", "label": "Lifestyle" }
+            "m1": {
+              "value": "70%",
+              "label": "Invest"
+            },
+            "m2": {
+              "value": "20%",
+              "label": "Needs"
+            },
+            "m3": {
+              "value": "10%",
+              "label": "Lifestyle"
+            }
           }
         }
       }
@@ -440,49 +485,46 @@
     "preview": {
       "back_a11y": "Go back to income setup",
       "eyebrow": "Financial profile · {{persona}}",
-      "title": "Your 3 budget pockets are ready.",
+      "title": "Your 3 category limits are ready.",
       "subtitle": "Tailored to your spending style and goals. Amounts are calculated from your monthly income.",
       "income_label": "Monthly income",
       "currency_prefix": "Rp",
-      "remaining_zero": "Rp 0 left · All pockets balanced!",
+      "remaining_zero": "Rp 0 left · All categories balanced!",
       "remaining_positive": "Unassigned: Rp {{amount}}",
       "remaining_negative": "Over-allocated by: Rp {{amount}}",
       "reset_split": "Reset default",
       "decrease_a11y": "Decrease percentage for {{label}}",
       "increase_a11y": "Increase percentage for {{label}}",
-      "amount_a11y": "Amount for {{label}}",
-      "funding_source_label": "Pocket funding source (optional)",
-      "funding_source_placeholder": "e.g. Bank BRI, GoPay, Cash",
-      "funding_source_a11y": "Funding source for {{label}}",
+      "amount_a11y": "Limit amount for {{label}}",
       "cta_edit": "Edit income",
       "cta_edit_a11y": "Go back to edit your monthly income",
-      "cta_apply": "Apply pockets",
-      "cta_apply_a11y": "Apply these budget pockets",
+      "cta_apply": "Apply limits",
+      "cta_apply_a11y": "Apply these category budget limits",
       "buckets": {
         "rule_50_30_20": {
-          "bucket1": "Needs Pocket",
-          "bucket2": "Lifestyle Pocket",
-          "bucket3": "Savings & Future Pocket"
+          "bucket1": "Essential Needs",
+          "bucket2": "Lifestyle & Wants",
+          "bucket3": "Saving & Investing"
         },
         "kakeibo": {
-          "bucket1": "Needs Pocket",
-          "bucket2": "Wants Pocket",
-          "bucket3": "Culture & Savings Pocket"
+          "bucket1": "Needs",
+          "bucket2": "Wants",
+          "bucket3": "Culture & Savings"
         },
         "zero_based": {
-          "bucket1": "Bills & Essentials Pocket",
-          "bucket2": "Daily Spending Pocket",
-          "bucket3": "Savings & Goals Pocket"
+          "bucket1": "Bills & Essentials",
+          "bucket2": "Daily Spending",
+          "bucket3": "Savings & Goals"
         },
         "sinking_fund": {
-          "bucket1": "Fixed Needs Pocket",
-          "bucket2": "Primary Goal Pocket",
-          "bucket3": "Lifestyle Pocket"
+          "bucket1": "Fixed Needs",
+          "bucket2": "Primary Goal",
+          "bucket3": "Lifestyle"
         },
         "fire_mode": {
-          "bucket1": "Investing & Freedom Pocket",
-          "bucket2": "Essential Needs Pocket",
-          "bucket3": "Lifestyle Pocket"
+          "bucket1": "Investing & Freedom",
+          "bucket2": "Essential Needs",
+          "bucket3": "Lifestyle"
         }
       }
     }
@@ -545,6 +587,30 @@
       "transactions": "Activity",
       "goals": "Goals",
       "gold_vault": "Gold"
+    }
+  },
+  "transactions": {
+    "title": "Transactions",
+    "subtitle": "Your cashflow log & impulse spending tracker.",
+    "add_a11y": "Add new transaction",
+    "currency_prefix": "Rp",
+    "summary": {
+      "income": "Income",
+      "expense": "Expenses",
+      "impulsive_alert": "{{count}} impulsive transactions this month"
+    },
+    "filters": {
+      "all": "All",
+      "expense": "Expenses",
+      "income": "Income",
+      "impulsive": "Impulsive"
+    },
+    "badges": {
+      "impulsive": "Impulsive"
+    },
+    "empty": {
+      "title": "No transactions yet",
+      "subtitle": "Log your first income or expense to keep your cashflow in check."
     }
   }
 }

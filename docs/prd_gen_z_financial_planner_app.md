@@ -54,7 +54,9 @@ Aplikasi *financial planner* mobile-first yang dirancang khusus untuk Gen Z dan 
   * Dashboard visual untuk ringkasan sisa limit harian/mingguan/bulanan.
   * **Aturan Perhitungan Limit Universal (5 Profil Finansial):**
     * Limit aman harian dan mingguan harus dihitung **hanya dari sisa kantong pengeluaran (*spending pockets*)** dibagi sisa hari pada siklus bulan berjalan, **tidak termasuk** porsi tabungan, *sinking fund*, atau investasi yang sudah disisihkan (misal: pada *50/30/20* dihitung dari 50% Needs + 30% Wants; pada *Kakeibo* dari 50% Needs + 25% Wants; pada *Zero-Based* dari 55% Tagihan + 25% Harian; pada *Sinking Fund* dari 55% Rutin + 15% Gaya Hidup; dan pada *FIRE Mode* hanya dari 20% Pokok + 10% Gaya Hidup agar porsi investasi 70% tetap terkunci).
-  * *Toggle* khusus untuk menandai "Pengeluaran Impulsif".
+  * **Pengeluaran Impulsif (*Smart Auto-Flag + Manual Override*):**
+    * Terdapat *toggle* "Pengeluaran Impulsif" pada form input transaksi yang bisa dinyalakan/dimatikan secara manual oleh pengguna.
+    * **Deteksi Otomatis (*Over-Limit*):** Saat pengguna mencatat pengeluaran dan transaksi tersebut melewati **sisa limit harian** atau **sisa limit kategori terkait** (limit habis/minus), *toggle* otomatis aktif (*auto-ON*) sebagai pengingat, namun pengguna tetap dapat mematikannya jika transaksi tersebut merupakan kebutuhan mendesak.
 
 ### 4.4. Goals & Sinking Fund Module
 * **Deskripsi:** Modul untuk melacak tabungan dengan tujuan spesifik (contoh: Nikah, Liburan, Dana Darurat).

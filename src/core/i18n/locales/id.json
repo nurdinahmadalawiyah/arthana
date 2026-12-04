@@ -245,45 +245,90 @@
           "name": "The Balanced Harmonist",
           "subtitle": "Rekomendasi awal: 50/30/20. Seimbang buat hari ini, tetap jalan ke masa depan.",
           "metrics": {
-            "m1": { "value": "50%", "label": "Kebutuhan" },
-            "m2": { "value": "30%", "label": "Gaya hidup" },
-            "m3": { "value": "20%", "label": "Masa depan" }
+            "m1": {
+              "value": "50%",
+              "label": "Kebutuhan"
+            },
+            "m2": {
+              "value": "30%",
+              "label": "Gaya hidup"
+            },
+            "m3": {
+              "value": "20%",
+              "label": "Masa depan"
+            }
           }
         },
         "kakeibo": {
           "name": "The Zen Accountant",
           "subtitle": "Rekomendasi awal: Okane Kakeibo. Kamu akan lebih sadar sebelum setiap pengeluaran.",
           "metrics": {
-            "m1": { "value": "Needs", "label": "Pokok wajib" },
-            "m2": { "value": "Wants", "label": "Keinginan" },
-            "m3": { "value": "Culture", "label": "Pengalaman" }
+            "m1": {
+              "value": "Needs",
+              "label": "Pokok wajib"
+            },
+            "m2": {
+              "value": "Wants",
+              "label": "Keinginan"
+            },
+            "m3": {
+              "value": "Culture",
+              "label": "Pengalaman"
+            }
           }
         },
         "zero_based": {
           "name": "The Money Architect",
           "subtitle": "Rekomendasi awal: Zero-Based Budgeting. Setiap rupiah punya tugas sebelum bulan dimulai.",
           "metrics": {
-            "m1": { "value": "100%", "label": "Semua income" },
-            "m2": { "value": "Rp 0", "label": "Sisa tanpa tugas" },
-            "m3": { "value": "1 tujuan", "label": "Tiap rupiah" }
+            "m1": {
+              "value": "100%",
+              "label": "Semua income"
+            },
+            "m2": {
+              "value": "Rp 0",
+              "label": "Sisa tanpa tugas"
+            },
+            "m3": {
+              "value": "1 tujuan",
+              "label": "Tiap rupiah"
+            }
           }
         },
         "sinking_fund": {
           "name": "The Goal Crusher",
           "subtitle": "Rekomendasi awal: Sinking Fund. Target yang nyata bikin kamu lebih konsisten menabung.",
           "metrics": {
-            "m1": { "value": "1", "label": "Target utama" },
-            "m2": { "value": "Rutin", "label": "Kontribusi" },
-            "m3": { "value": "Next", "label": "Milestone" }
+            "m1": {
+              "value": "1",
+              "label": "Target utama"
+            },
+            "m2": {
+              "value": "Rutin",
+              "label": "Kontribusi"
+            },
+            "m3": {
+              "value": "Next",
+              "label": "Milestone"
+            }
           }
         },
         "fire_mode": {
           "name": "The Freedom Fighter",
           "subtitle": "Rekomendasi awal: FIRE Mode. Kamu siap menukar sebagian kenyamanan hari ini dengan kebebasan lebih cepat.",
           "metrics": {
-            "m1": { "value": "70%", "label": "Investasi" },
-            "m2": { "value": "20%", "label": "Kebutuhan" },
-            "m3": { "value": "10%", "label": "Gaya hidup" }
+            "m1": {
+              "value": "70%",
+              "label": "Investasi"
+            },
+            "m2": {
+              "value": "20%",
+              "label": "Kebutuhan"
+            },
+            "m3": {
+              "value": "10%",
+              "label": "Gaya hidup"
+            }
           }
         }
       }
@@ -440,49 +485,46 @@
     "preview": {
       "back_a11y": "Kembali ke pengaturan pemasukan",
       "eyebrow": "Profil finansial · {{persona}}",
-      "title": "3 kantong budgetmu udah jadi.",
+      "title": "3 limit kategori budgetmu udah jadi.",
       "subtitle": "Berdasarkan gaya spending & tujuan kamu. Angka ini otomatis dihitung dari pemasukan bulananmu.",
       "income_label": "Gaji / bulan",
       "currency_prefix": "Rp",
-      "remaining_zero": "Sisa Rp 0 · Semua kantong pas!",
-      "remaining_positive": "Sisa belum masuk kantong: Rp {{amount}}",
+      "remaining_zero": "Sisa Rp 0 · Semua kategori pas!",
+      "remaining_positive": "Sisa belum dialokasikan: Rp {{amount}}",
       "remaining_negative": "Kelebihan alokasi: Rp {{amount}}",
       "reset_split": "Reset default",
       "decrease_a11y": "Kurangi persentase {{label}}",
       "increase_a11y": "Tambah persentase {{label}}",
-      "amount_a11y": "Nominal untuk kantong {{label}}",
-      "funding_source_label": "Sumber dana kantong (opsional)",
-      "funding_source_placeholder": "Misal: Bank BRI, GoPay, Cash",
-      "funding_source_a11y": "Sumber dana untuk {{label}}",
+      "amount_a11y": "Limit nominal untuk {{label}}",
       "cta_edit": "Ubah pemasukan",
       "cta_edit_a11y": "Kembali untuk mengubah pemasukan",
-      "cta_apply": "Terapkan kantong",
-      "cta_apply_a11y": "Terapkan pembagian kantong budget ini",
+      "cta_apply": "Terapkan limit",
+      "cta_apply_a11y": "Terapkan pembagian limit kategori budget ini",
       "buckets": {
         "rule_50_30_20": {
-          "bucket1": "Kantong Kebutuhan",
-          "bucket2": "Kantong Gaya Hidup",
-          "bucket3": "Kantong Nabung & Masa Depan"
+          "bucket1": "Essential Needs",
+          "bucket2": "Lifestyle & Wants",
+          "bucket3": "Saving & Investing"
         },
         "kakeibo": {
-          "bucket1": "Kantong Needs · Pokok",
-          "bucket2": "Kantong Wants · Keinginan",
-          "bucket3": "Kantong Culture & Tabungan"
+          "bucket1": "Needs · Pokok",
+          "bucket2": "Wants · Keinginan",
+          "bucket3": "Culture & Tabungan"
         },
         "zero_based": {
-          "bucket1": "Kantong Tagihan & Kebutuhan",
-          "bucket2": "Kantong Pengeluaran Harian",
-          "bucket3": "Kantong Tabungan & Tujuan"
+          "bucket1": "Tagihan & Kebutuhan",
+          "bucket2": "Pengeluaran Harian",
+          "bucket3": "Tabungan & Tujuan"
         },
         "sinking_fund": {
-          "bucket1": "Kantong Kebutuhan Rutin",
-          "bucket2": "Kantong Target Utama",
-          "bucket3": "Kantong Gaya Hidup"
+          "bucket1": "Kebutuhan Rutin",
+          "bucket2": "Target Utama",
+          "bucket3": "Gaya Hidup"
         },
         "fire_mode": {
-          "bucket1": "Kantong Investasi & Kebebasan",
-          "bucket2": "Kantong Kebutuhan Pokok",
-          "bucket3": "Kantong Gaya Hidup"
+          "bucket1": "Investasi & Kebebasan",
+          "bucket2": "Kebutuhan Pokok",
+          "bucket3": "Gaya Hidup"
         }
       }
     }
@@ -545,6 +587,30 @@
       "transactions": "Transaksi",
       "goals": "Target",
       "gold_vault": "Emas"
+    }
+  },
+  "transactions": {
+    "title": "Transaksi",
+    "subtitle": "Catatan cashflow & pantauan jajanmu.",
+    "add_a11y": "Tambah transaksi baru",
+    "currency_prefix": "Rp",
+    "summary": {
+      "income": "Pemasukan",
+      "expense": "Pengeluaran",
+      "impulsive_alert": "{{count}} transaksi impulsif bulan ini"
+    },
+    "filters": {
+      "all": "Semua",
+      "expense": "Pengeluaran",
+      "income": "Pemasukan",
+      "impulsive": "Impulsif"
+    },
+    "badges": {
+      "impulsive": "Impulsif"
+    },
+    "empty": {
+      "title": "Belum ada transaksi",
+      "subtitle": "Catat pemasukan atau pengeluaran pertamamu biar cashflow tetap terkontrol."
     }
   }
 }
