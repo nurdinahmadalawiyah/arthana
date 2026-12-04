@@ -1,7 +1,6 @@
-import type { ComponentProps } from "react";
-import type { Ionicons } from "@expo/vector-icons";
+import type { ArthanaIconName } from "@/shared/components/icons";
 
-export type DashboardPocketIconName = ComponentProps<typeof Ionicons>["name"];
+export type DashboardPocketIconName = ArthanaIconName;
 
 export interface DashboardHighlightBudget {
   id: string;
@@ -68,7 +67,7 @@ export const MOCK_DASHBOARD_SUMMARY: DashboardSummary = {
     {
       id: "essential-needs",
       nameKey: "dashboard.pockets.categories.needs",
-      iconName: "receipt-outline",
+      iconName: "transactionsOutline",
       amount: 2_800_000,
       progressPercent: 70,
       isHighlighted: true,
@@ -76,14 +75,14 @@ export const MOCK_DASHBOARD_SUMMARY: DashboardSummary = {
     {
       id: "lifestyle-wants",
       nameKey: "dashboard.pockets.categories.lifestyle",
-      iconName: "bag-handle-outline",
+      iconName: "shoppingBag",
       amount: 1_250_000,
       progressPercent: 52,
     },
     {
       id: "saving-investing",
       nameKey: "dashboard.pockets.categories.saving",
-      iconName: "trending-up-outline",
+      iconName: "trendingUp",
       amount: 1_600_000,
       progressPercent: 80,
     },

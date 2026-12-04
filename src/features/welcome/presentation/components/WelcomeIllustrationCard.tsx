@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
-import { Ionicons } from "@expo/vector-icons";
 import { useThemeColor } from "heroui-native/hooks";
+import { ArthanaIcon } from "@/shared/components/icons";
 import { Surface } from "heroui-native/surface";
 import { useTranslation } from "react-i18next";
 import Svg, { Circle } from "react-native-svg";
@@ -53,7 +53,7 @@ export function WelcomeIllustrationCard({
 
         <View className="items-center gap-2">
           <Surface className="flex-row items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-2 shadow-sm">
-            <Ionicons name="chatbubble-ellipses" size={13} color={accentColor} />
+            <ArthanaIcon name="chat" size={13} color={accentColor} />
             <Text className="text-[12px] font-semibold text-foreground">{activeTip}</Text>
           </Surface>
 
@@ -113,7 +113,7 @@ export function WelcomeIllustrationCard({
       {/* Single-pose Cat Mascot Showcase */}
       <View className="items-center gap-4">
         <Surface className="flex-row items-center gap-2 rounded-full border border-border bg-background px-4 py-2.5 shadow-sm">
-          <Ionicons name="chatbubble-ellipses" size={14} color={accentColor} />
+          <ArthanaIcon name="chat" size={14} color={accentColor} />
           <Text className="text-[13px] font-semibold text-foreground">{activeTip}</Text>
         </Surface>
 

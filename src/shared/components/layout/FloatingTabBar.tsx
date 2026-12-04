@@ -6,10 +6,10 @@ import Animated, {
   withSpring,
   withTiming,
 } from "react-native-reanimated";
-import { Ionicons } from "@expo/vector-icons";
 import { useRouter, type Tabs } from "expo-router";
 import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
+import { ArthanaIcon } from "@/shared/components/icons";
 
 type TabBarRenderFn = NonNullable<ComponentProps<typeof Tabs>["tabBar"]>;
 export type FloatingTabBarProps = Parameters<TabBarRenderFn>[0] & {
@@ -140,7 +140,7 @@ function FloatingCtaButton({
         onPressOut={() => setIsPressed(false)}
         className="h-[46px] w-[46px] items-center justify-center rounded-full bg-accent"
       >
-        <Ionicons name="add" size={24} color={iconColor} />
+        <ArthanaIcon name="add" size={24} color={iconColor} />
       </Pressable>
     </Animated.View>
   );

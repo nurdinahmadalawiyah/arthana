@@ -1,10 +1,10 @@
 import React from "react";
 import { Pressable, Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
-import { Ionicons } from "@expo/vector-icons";
 import { Card } from "heroui-native/card";
 import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
+import { ArthanaIcon } from "@/shared/components/icons";
 import {
   formatRupiahDisplay,
   type DashboardHighlightBudget,
@@ -34,7 +34,7 @@ export function DashboardHighlightCard({ budget, onPress }: DashboardHighlightCa
           <Card.Body className="gap-4">
             <View className="flex-row items-center justify-between gap-2">
               <View className="shrink-0 flex-row items-center gap-1.5 rounded-full bg-accent-soft px-2.5 py-1">
-                <Ionicons name="shield-checkmark-outline" size={14} color={accentColor} />
+                <ArthanaIcon name="shieldOutline" size={14} color={accentColor} />
                 <Text className="text-[11px] font-semibold text-accent">
                   {t("dashboard.highlight.daily_limit_pill", {
                     amount: formatRupiahDisplay(budget.dailyLimitAmount, currencyPrefix),
@@ -83,7 +83,7 @@ export function DashboardHighlightCard({ budget, onPress }: DashboardHighlightCa
 
             <View className="flex-row items-center justify-between gap-3">
               <View className="flex-1 flex-row items-center gap-1.5">
-                <Ionicons name="alert-circle" size={16} color={warningColor} />
+                <ArthanaIcon name="alertCircle" size={16} color={warningColor} />
                 <Text numberOfLines={1} className="text-[13px] font-medium text-muted">
                   {t("dashboard.highlight.impulsive_this_week", {
                     count: budget.impulsiveCount,

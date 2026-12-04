@@ -1,12 +1,12 @@
-import React, { type ComponentProps } from "react";
+import React from "react";
 import { View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
 import { useThemeColor } from "heroui-native/hooks";
+import { ArthanaIcon, type ArthanaIconName } from "../icons/ArthanaIcon";
 
 export type ArthanaIconBoxTone = "neutral" | "accent" | "warning";
 
 export interface ArthanaIconBoxProps {
-  name: ComponentProps<typeof Ionicons>["name"];
+  name: ArthanaIconName;
   tone?: ArthanaIconBoxTone;
   size?: number;
   className?: string;
@@ -41,7 +41,7 @@ export function ArthanaIconBox({
     <View
       className={`h-11 w-11 items-center justify-center rounded-2xl ${TONE_BG_CLASS[tone]} ${className}`}
     >
-      <Ionicons name={name} size={size} color={iconColor} />
+      <ArthanaIcon name={name} size={size} color={iconColor} />
     </View>
   );
 }

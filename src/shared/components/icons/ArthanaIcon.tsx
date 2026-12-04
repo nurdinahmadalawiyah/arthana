@@ -1,0 +1,64 @@
+import React, { type ComponentProps } from "react";
+import { Ionicons } from "@expo/vector-icons";
+import type { ColorValue } from "react-native";
+
+type IoniconName = ComponentProps<typeof Ionicons>["name"];
+
+/**
+ * Semantic icon registry for Arthana.
+ * To switch icon libraries (e.g. Lucide, Phosphor), update only this map and render logic.
+ */
+export const ARTHANA_ICON_MAP = {
+  // Navigation & Tabs
+  home: "home",
+  homeOutline: "home-outline",
+  transactions: "receipt",
+  transactionsOutline: "receipt-outline",
+  goals: "flag",
+  goalsOutline: "flag-outline",
+  gold: "sparkles",
+  goldOutline: "sparkles-outline",
+
+  // Common Actions & UI
+  add: "add",
+  remove: "remove",
+  close: "close",
+  back: "arrow-back",
+  bell: "notifications-outline",
+  sun: "sunny-outline",
+  moon: "moon-outline",
+
+  // Status & Feedback
+  checkCircle: "checkmark-circle",
+  alertCircle: "alert-circle",
+  shield: "shield-checkmark",
+  shieldOutline: "shield-checkmark-outline",
+  incomeArrow: "arrow-down-circle",
+  expenseArrow: "arrow-up-circle",
+
+  // Categories, Finance & Onboarding
+  badge: "ribbon-outline",
+  clock: "time-outline",
+  pieChart: "pie-chart-outline",
+  chat: "chatbubble-ellipses",
+  shoppingBag: "bag-handle-outline",
+  trendingUp: "trending-up-outline",
+  coffee: "cafe-outline",
+  cart: "cart-outline",
+  wallet: "wallet-outline",
+  bolt: "flash-outline",
+} as const satisfies Record<string, IoniconName>;
+
+export type ArthanaIconName = keyof typeof ARTHANA_ICON_MAP;
+
+export interface ArthanaIconProps {
+  name: ArthanaIconName;
+  size?: number;
+  color?: ColorValue;
+}
+
+export function ArthanaIcon({ name, size = 20, color }: ArthanaIconProps) {
+  // RN 0.88's `ColorValue` also admits `null` and processed numbers, which Ionicons rejects.
+  const resolvedColor = color === null || typeof color === "number" ? undefined : color;
+  return <Ionicons name={ARTHANA_ICON_MAP[name]} size={size} color={resolvedColor} />;
+}

@@ -1,13 +1,12 @@
 import React, { useState } from "react";
 import { Text, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
 import { useThemeColor } from "heroui-native/hooks";
 import { Surface } from "heroui-native/surface";
 import { useTranslation } from "react-i18next";
 import { resolveBudgetingPersonaId } from "@/features/quiz/domain/quizRevealConfig";
 import { AppBarWrapper, BodyWrapper, FooterWrapper } from "@/shared/components/layout";
-import { ArthanaButton } from "@/shared/components/ui";
+import { ArthanaButton, ArthanaIcon } from "@/shared/components/ui";
 import { useResponsive } from "@/shared/hooks/useResponsive";
 import {
   BUCKET_STEP_PERCENT,
@@ -150,8 +149,8 @@ export function BudgetPreviewScreen() {
       {isEditable && (
         <View className="mt-3 flex-row items-center justify-between gap-2 px-1">
           <View className="flex-1 flex-row items-center gap-1.5">
-            <Ionicons
-              name={isAllocationValid ? "checkmark-circle" : "alert-circle"}
+            <ArthanaIcon
+              name={isAllocationValid ? "checkCircle" : "alertCircle"}
               size={15}
               color={isAllocationValid ? accentColor : dangerColor}
             />

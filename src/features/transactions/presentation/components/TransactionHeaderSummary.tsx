@@ -1,10 +1,10 @@
 import { Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
-import { Ionicons } from "@expo/vector-icons";
 import { Card } from "heroui-native/card";
 import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
 import { formatRupiahDisplay } from "@/core/utils/currency";
+import { ArthanaIcon } from "@/shared/components/icons";
 
 export interface TransactionHeaderSummaryProps {
   totalIncome: number;
@@ -47,7 +47,7 @@ export function TransactionHeaderSummary({
           <View className="flex-row items-center justify-between gap-3">
             <View className="flex-1 gap-1">
               <View className="flex-row items-center gap-1.5">
-                <Ionicons name="arrow-down-circle" size={15} color={accentColor} />
+                <ArthanaIcon name="incomeArrow" size={15} color={accentColor} />
                 <Text className="text-[12px] font-medium text-muted">
                   {t("transactions.summary.income")}
                 </Text>
@@ -63,7 +63,7 @@ export function TransactionHeaderSummary({
 
             <View className="flex-1 gap-1 pl-2">
               <View className="flex-row items-center gap-1.5">
-                <Ionicons name="arrow-up-circle" size={15} color={warningColor} />
+                <ArthanaIcon name="expenseArrow" size={15} color={warningColor} />
                 <Text className="text-[12px] font-medium text-muted">
                   {t("transactions.summary.expense")}
                 </Text>
@@ -79,7 +79,7 @@ export function TransactionHeaderSummary({
 
           {impulsiveCount > 0 && (
             <View className="flex-row items-center gap-2 rounded-2xl border border-border bg-default-soft-hover px-3.5 py-2.5">
-              <Ionicons name="alert-circle" size={16} color={warningColor} />
+              <ArthanaIcon name="alertCircle" size={16} color={warningColor} />
               <Text className="flex-1 text-[12px] font-semibold text-foreground">
                 {t("transactions.summary.impulsive_alert", { count: impulsiveCount })}
               </Text>

@@ -1,14 +1,13 @@
 import React from "react";
 import { Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
-import { Ionicons } from "@expo/vector-icons";
 import { Card } from "heroui-native/card";
 import { useThemeColor } from "heroui-native/hooks";
 import { InputGroup } from "heroui-native/input-group";
 import { Surface } from "heroui-native/surface";
 import { useTranslation } from "react-i18next";
 import type { ConfirmItemTone } from "@/features/quiz/domain/quizRevealConfig";
-import { ArthanaButton } from "@/shared/components/ui";
+import { ArthanaButton, ArthanaIcon } from "@/shared/components/ui";
 import { formatRupiahInput, parseCurrencyDigits } from "../../domain/incomeSetupConfig";
 
 export interface AutoBudgetBucketItem {
@@ -84,7 +83,7 @@ export function AutoBudgetBucketCard({
                   accessibilityLabel={t("budget.preview.decrease_a11y", { label: item.label })}
                   onPress={onDecrement}
                 >
-                  <Ionicons name="remove" size={14} color={foregroundColor} />
+                  <ArthanaIcon name="remove" size={14} color={foregroundColor} />
                 </ArthanaButton>
               )}
 
@@ -104,7 +103,7 @@ export function AutoBudgetBucketCard({
                   accessibilityLabel={t("budget.preview.increase_a11y", { label: item.label })}
                   onPress={onIncrement}
                 >
-                  <Ionicons name="add" size={14} color={foregroundColor} />
+                  <ArthanaIcon name="add" size={14} color={foregroundColor} />
                 </ArthanaButton>
               )}
             </View>

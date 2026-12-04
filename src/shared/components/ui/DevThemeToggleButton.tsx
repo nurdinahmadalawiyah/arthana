@@ -1,9 +1,9 @@
 import React from "react";
 import { View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
 import { useThemeColor } from "heroui-native/hooks";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Uniwind, useUniwind } from "uniwind";
+import { ArthanaIcon } from "../icons/ArthanaIcon";
 import { ArthanaButton } from "./ArthanaButton";
 
 export function DevThemeToggleButton() {
@@ -39,8 +39,8 @@ export function DevThemeToggleButton() {
         accessibilityLabel={isDark ? "Switch to light mode" : "Switch to dark mode"}
         onPress={handleToggle}
       >
-        <Ionicons
-          name={isDark ? "sunny-outline" : "moon-outline"}
+        <ArthanaIcon
+          name={isDark ? "sun" : "moon"}
           size={18}
           color={foregroundColor}
         />

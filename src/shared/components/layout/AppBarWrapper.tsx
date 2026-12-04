@@ -1,9 +1,8 @@
 import React from "react";
 import { Text, View, type ViewProps } from "react-native";
 import { useRouter } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
 import { useThemeColor } from "heroui-native/hooks";
-import { ArthanaLogo, Button } from "@/shared/components/ui";
+import { ArthanaIcon, ArthanaLogo, Button } from "@/shared/components/ui";
 
 export interface AppBarWrapperProps extends ViewProps {
   showBackButton?: boolean;
@@ -56,7 +55,7 @@ export function AppBarWrapper({
                 className="h-9 w-9 rounded-full"
                 onPress={handleBack}
               >
-                <Ionicons name="arrow-back" size={18} color={foregroundColor} />
+                <ArthanaIcon name="back" size={18} color={foregroundColor} />
               </Button>
             )}
           </View>

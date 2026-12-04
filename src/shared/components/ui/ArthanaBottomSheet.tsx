@@ -10,8 +10,8 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
-import { Ionicons } from "@expo/vector-icons";
 import { BottomSheet, type BottomSheetRef } from "heroui-native/bottom-sheet";
+import { ArthanaIcon } from "../icons/ArthanaIcon";
 import { useThemeColor } from "heroui-native/hooks";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useResponsive } from "@/shared/hooks/useResponsive";
@@ -297,7 +297,7 @@ function TabletSideSheet({
                 accessibilityLabel="Close"
                 onPress={handleUserDismiss}
               >
-                <Ionicons name="close" size={18} color={foregroundColor} />
+                <ArthanaIcon name="close" size={18} color={foregroundColor} />
               </ArthanaButton>
             </View>
 

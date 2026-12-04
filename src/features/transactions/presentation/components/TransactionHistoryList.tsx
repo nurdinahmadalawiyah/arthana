@@ -1,12 +1,15 @@
 import React, { useMemo } from "react";
 import { Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
-import { Ionicons } from "@expo/vector-icons";
 import { Card } from "heroui-native/card";
 import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
 import { formatRupiahDisplay } from "@/core/utils/currency";
-import { ArthanaGroupedCard, ArthanaIconBox } from "@/shared/components/ui";
+import {
+  ArthanaGroupedCard,
+  ArthanaIcon,
+  ArthanaIconBox,
+} from "@/shared/components/ui";
 import {
   groupTransactionsByDate,
   type TransactionListItem,
@@ -41,7 +44,7 @@ export function TransactionHistoryList({
           className="w-full rounded-3xl border border-border bg-surface p-6"
         >
           <Card.Body className="items-center gap-2 p-0">
-            <ArthanaIconBox name="receipt-outline" size={22} className="mb-1 h-12 w-12" />
+            <ArthanaIconBox name="transactionsOutline" size={22} className="mb-1 h-12 w-12" />
             <Text className="text-[16px] font-bold text-foreground">
               {t("transactions.empty.title")}
             </Text>
@@ -109,7 +112,7 @@ export function TransactionHistoryList({
                           accessible
                           accessibilityLabel={t("transactions.badges.impulsive")}
                         >
-                          <Ionicons name="alert-circle" size={15} color={warningColor} />
+                          <ArthanaIcon name="alertCircle" size={15} color={warningColor} />
                         </View>
                       )}
                     </View>

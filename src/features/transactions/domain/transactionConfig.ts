@@ -1,4 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
+import type { ArthanaIconName } from "@/shared/components/icons";
 
 export type TransactionType = "income" | "expense";
 export type TransactionFilterType = "all" | "expense" | "income" | "impulsive";
@@ -12,7 +12,7 @@ export interface TransactionListItem {
   dateGroupLabel: string;
   timeLabel: string;
   isImpulsive: boolean;
-  iconName: keyof typeof Ionicons.glyphMap;
+  iconName: ArthanaIconName;
 }
 
 export interface TransactionDateGroup {
@@ -37,7 +37,7 @@ export const MOCK_TRANSACTIONS: readonly TransactionListItem[] = [
     dateGroupLabel: "Hari ini",
     timeLabel: "14:20",
     isImpulsive: true,
-    iconName: "cafe-outline",
+    iconName: "coffee",
   },
   {
     id: "tx-2",
@@ -48,7 +48,7 @@ export const MOCK_TRANSACTIONS: readonly TransactionListItem[] = [
     dateGroupLabel: "Hari ini",
     timeLabel: "10:05",
     isImpulsive: false,
-    iconName: "cart-outline",
+    iconName: "cart",
   },
   {
     id: "tx-3",
@@ -59,7 +59,7 @@ export const MOCK_TRANSACTIONS: readonly TransactionListItem[] = [
     dateGroupLabel: "1 Des",
     timeLabel: "09:00",
     isImpulsive: false,
-    iconName: "wallet-outline",
+    iconName: "wallet",
   },
   {
     id: "tx-4",
@@ -70,7 +70,7 @@ export const MOCK_TRANSACTIONS: readonly TransactionListItem[] = [
     dateGroupLabel: "30 Nov",
     timeLabel: "21:45",
     isImpulsive: true,
-    iconName: "bag-handle-outline",
+    iconName: "shoppingBag",
   },
   {
     id: "tx-5",
@@ -81,7 +81,7 @@ export const MOCK_TRANSACTIONS: readonly TransactionListItem[] = [
     dateGroupLabel: "29 Nov",
     timeLabel: "16:10",
     isImpulsive: false,
-    iconName: "flash-outline",
+    iconName: "bolt",
   },
 ];
 

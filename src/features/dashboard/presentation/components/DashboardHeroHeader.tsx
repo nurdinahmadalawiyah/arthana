@@ -1,9 +1,9 @@
 import React from "react";
 import { Pressable, Text, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
 import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ArthanaIcon } from "@/shared/components/icons";
 import { formatRupiahDisplay } from "../../domain/dashboardConfig";
 
 export interface DashboardHeroHeaderProps {
@@ -58,7 +58,7 @@ export function DashboardHeroHeader({
                 </Text>
               </View>
               <View className="flex-row items-center gap-1 self-start rounded-full bg-accent-foreground/15 px-2.5 py-0.5">
-                <Ionicons name="ribbon-outline" size={12} color={accentForeground} />
+                <ArthanaIcon name="badge" size={12} color={accentForeground} />
                 <Text
                   numberOfLines={1}
                   className="text-[11px] font-semibold text-accent-foreground"
@@ -75,7 +75,7 @@ export function DashboardHeroHeader({
             accessibilityLabel={t("dashboard.actions.notifications_a11y")}
             className="h-10 w-10 items-center justify-center rounded-full border border-accent-foreground/20 bg-accent-foreground/15 active:opacity-75"
           >
-            <Ionicons name="notifications-outline" size={20} color={accentForeground} />
+            <ArthanaIcon name="bell" size={20} color={accentForeground} />
           </Pressable>
         </View>
 
@@ -95,7 +95,7 @@ export function DashboardHeroHeader({
           </View>
 
           <View className="flex-row items-center gap-1.5 self-start rounded-full border border-accent-foreground/15 bg-accent-foreground/15 px-3 py-1">
-            <Ionicons name="receipt-outline" size={13} color={accentForeground} />
+            <ArthanaIcon name="transactionsOutline" size={13} color={accentForeground} />
             <Text className="text-[12px] font-medium text-accent-foreground/85">
               {t("dashboard.monthly_spent_label")}
             </Text>

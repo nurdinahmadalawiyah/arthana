@@ -20,15 +20,15 @@ export function QuizIntroScreen() {
   const highlights: QuizHighlightItem[] = useMemo(
     () => [
       {
-        icon: "time-outline",
+        icon: "clock",
         text: t("quiz.intro.highlights.duration"),
       },
       {
-        icon: "ribbon-outline",
+        icon: "badge",
         text: t("quiz.intro.highlights.persona"),
       },
       {
-        icon: "pie-chart-outline",
+        icon: "pieChart",
         text: t("quiz.intro.highlights.autobudget"),
       },
     ],

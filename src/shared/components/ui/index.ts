@@ -6,6 +6,11 @@ export {
   type ArthanaGroupedRowProps,
 } from "./ArthanaGroupedCard";
 export {
+  ArthanaIcon,
+  type ArthanaIconName,
+  type ArthanaIconProps,
+} from "../icons/ArthanaIcon";
+export {
   ArthanaIconBox,
   type ArthanaIconBoxProps,
   type ArthanaIconBoxTone,
