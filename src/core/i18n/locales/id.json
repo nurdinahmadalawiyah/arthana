@@ -514,7 +514,7 @@
       "cta": "Cek detail"
     },
     "active_pockets": {
-      "title": "Kantong aktif",
+      "title": "Kategori budget",
       "see_all": "Lihat semua",
       "days_short": "Sisa {{count}} hr",
       "gold_grams_progress": "2,5 / 10 gr"

@@ -77,21 +77,13 @@ export function DashboardPocketList({
                   </View>
 
                   <View className="flex-1 gap-2">
-                    <View className="flex-row items-start justify-between gap-2">
-                      <View className="flex-1 gap-0.5">
-                        <Text
-                          numberOfLines={1}
-                          className="text-[15px] font-semibold text-foreground"
-                        >
-                          {t(pocket.nameKey)}
-                        </Text>
-                        <Text
-                          numberOfLines={1}
-                          className="text-[12px] font-medium text-muted"
-                        >
-                          {t(pocket.categoryKey)}
-                        </Text>
-                      </View>
+                    <View className="flex-row items-center justify-between gap-2">
+                      <Text
+                        numberOfLines={1}
+                        className="flex-1 text-[15px] font-semibold text-foreground"
+                      >
+                        {t(pocket.nameKey)}
+                      </Text>
                       <Text
                         style={{ fontVariant: ["tabular-nums"] }}
                         className="text-[15px] font-bold text-foreground"

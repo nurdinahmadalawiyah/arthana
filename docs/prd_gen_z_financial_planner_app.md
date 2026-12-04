@@ -37,8 +37,14 @@ Aplikasi *financial planner* mobile-first yang dirancang khusus untuk Gen Z dan 
 ### 4.2. Auto Budget Setup (Smart Templates)
 * **Deskripsi:** Pembuatan kategori dan limit otomatis setelah kuis selesai.
 * **Requirement:**
-  * Sistem men-generate **kategori budget** berdasarkan metode yang terpilih dan mengatur proporsi limit sesuai persentase metode tersebut terhadap *income* pengguna (misal *50/30/20*: *Essential Needs*, *Lifestyle & Wants*, *Saving & Investing*). Mencegah *blank state*.
-  * **Model Kantong Berbasis Sumber Dana (Model B):** Setiap **Kantong (*Pocket*)** merepresentasikan sumber dana / tempat penyimpanan uang pengguna (contoh: `BRI`, `GoPay`, `Cash`, `Bibit`) yang dipetakan ke salah satu **Kategori Budget** (*Essential Needs*, *Lifestyle & Wants*, *Saving & Investing*, dll.) agar pengguna tahu persis lokasi dana sekaligus tetap terhubung ke aturan alokasi profil finansialnya.
+  * Sistem men-generate **kategori budget** berdasarkan metode yang terpilih dan mengatur proporsi limit sesuai persentase metode tersebut terhadap *income* pengguna. Mencegah *blank state*.
+  * **Daftar Kategori & Persentase Default per Profil Finansial:**
+    1. **50/30/20 Rule (*The Balanced Harmonist*):** Kantong Kebutuhan (`50%`, *spending*), Kantong Gaya Hidup (`30%`, *spending*), Kantong Nabung & Masa Depan (`20%`, *saving/investing*).
+    2. **Okane Kakeibo (*The Zen Accountant* — *editable*):** Kantong Needs · Pokok (`50%`, *spending*), Kantong Wants · Keinginan (`25%`, *spending*), Kantong Culture & Tabungan (`25%`, *saving/culture*).
+    3. **Zero-Based Budgeting (*The Money Architect* — *editable*):** Kantong Tagihan & Kebutuhan (`55%`, *spending*), Kantong Pengeluaran Harian (`25%`, *spending*), Kantong Tabungan & Tujuan (`20%`, *saving/goals*).
+    4. **Sinking Fund Strategy (*The Goal Crusher* — *editable*):** Kantong Kebutuhan Rutin (`55%`, *spending*), Kantong Target Utama (`30%`, *saving/sinking fund*), Kantong Gaya Hidup (`15%`, *spending*).
+    5. **FIRE Mode (*The Freedom Fighter*):** Kantong Investasi & Kebebasan (`70%`, *investing*), Kantong Kebutuhan Pokok (`20%`, *spending*), Kantong Gaya Hidup (`10%`, *spending*).
+  * **Model Kantong Hybrid (Kategori Budget + Label Sumber Dana):** Setiap **Kantong (*Pocket*)** berbasis **Kategori Budget** di atas agar pembagian persentase profil dan limit harian tetap akurat, serta dilengkapi **label sumber dana opsional** (contoh: `BRI`, `GoPay`, `Cash`, `Bibit`) untuk menandai tempat uang tersebut disimpan.
 
 ### 4.3. Core Budget Tracker
 * **Deskripsi:** Fitur *survival* dasar untuk pencatatan *cashflow*.

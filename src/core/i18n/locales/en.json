@@ -514,7 +514,7 @@
       "cta": "See details"
     },
     "active_pockets": {
-      "title": "Active pockets",
+      "title": "Budget categories",
       "see_all": "See all",
       "days_short": "{{count}}d left",
       "gold_grams_progress": "2.5 / 10 gr"

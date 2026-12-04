@@ -24,7 +24,6 @@ export interface DashboardWeeklyInsight {
 export interface DashboardActivePocket {
   id: string;
   nameKey: string;
-  categoryKey: string;
   iconName: DashboardPocketIconName;
   amount: number;
   progressPercent: number;
@@ -67,26 +66,23 @@ export const MOCK_DASHBOARD_SUMMARY: DashboardSummary = {
   },
   activePockets: [
     {
-      id: "bri-needs",
-      nameKey: "dashboard.pockets.sources.bri",
-      categoryKey: "dashboard.pockets.categories.needs",
-      iconName: "business-outline",
+      id: "essential-needs",
+      nameKey: "dashboard.pockets.categories.needs",
+      iconName: "receipt-outline",
       amount: 2_800_000,
       progressPercent: 70,
       isHighlighted: true,
     },
     {
-      id: "gopay-lifestyle",
-      nameKey: "dashboard.pockets.sources.gopay",
-      categoryKey: "dashboard.pockets.categories.lifestyle",
-      iconName: "wallet-outline",
+      id: "lifestyle-wants",
+      nameKey: "dashboard.pockets.categories.lifestyle",
+      iconName: "bag-handle-outline",
       amount: 1_250_000,
       progressPercent: 52,
     },
     {
-      id: "bibit-saving",
-      nameKey: "dashboard.pockets.sources.bibit",
-      categoryKey: "dashboard.pockets.categories.saving",
+      id: "saving-investing",
+      nameKey: "dashboard.pockets.categories.saving",
       iconName: "trending-up-outline",
       amount: 1_600_000,
       progressPercent: 80,
