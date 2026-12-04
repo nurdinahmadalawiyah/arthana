@@ -11,9 +11,13 @@ import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
 import { ArthanaIcon } from "@/shared/components/icons";
 
+export type TabBarDesignVariant = "split" | "monochrome" | "docked";
+
 type TabBarRenderFn = NonNullable<ComponentProps<typeof Tabs>["tabBar"]>;
 export type FloatingTabBarProps = Parameters<TabBarRenderFn>[0] & {
   onPressAddTransaction?: () => void;
+  variant?: TabBarDesignVariant;
+  showVariantPreview?: boolean;
 };
 
 export const FLOATING_TAB_BAR_OFFSET = 96;
@@ -24,8 +28,8 @@ interface TabLayoutRect {
 }
 
 const PILL_SPRING_CONFIG = {
-  damping: 20,
-  stiffness: 220,
+  damping: 22,
+  stiffness: 240,
   mass: 0.8,
 } as const;
 
@@ -35,9 +39,29 @@ const ITEM_SPRING_CONFIG = {
   mass: 0.7,
 } as const;
 
+const VARIANT_PREVIEW_OPTIONS: readonly {
+  id: TabBarDesignVariant;
+  label: string;
+}[] = [
+  { id: "split", label: "1. Split" },
+  { id: "monochrome", label: "2. Mono" },
+  { id: "docked", label: "3. Docked" },
+];
+
+const FLOATING_SHADOW_STYLE =
+  Platform.OS === "android"
+    ? { elevation: 12 }
+    : {
+        shadowColor: "#000000",
+        shadowOffset: { width: 0, height: 8 },
+        shadowOpacity: 0.14,
+        shadowRadius: 18,
+      };
+
 interface FloatingTabItemProps {
   label: string;
   isFocused: boolean;
+  activeLabelClassName: string;
   icon: React.ReactNode;
   accessibilityLabel?: string;
   testID?: string;
@@ -49,6 +73,7 @@ interface FloatingTabItemProps {
 function FloatingTabItem({
   label,
   isFocused,
+  activeLabelClassName,
   icon,
   accessibilityLabel,
   testID,
@@ -64,12 +89,11 @@ function FloatingTabItem({
   }, [focusProgress, isFocused]);
 
   const animatedContentStyle = useAnimatedStyle(() => {
-    const scale = pressScale.value * (0.96 + focusProgress.value * 0.06);
-    const translateY = -1.5 * focusProgress.value;
+    const scale = pressScale.value * (0.98 + focusProgress.value * 0.02);
     const opacity = 0.72 + focusProgress.value * 0.28;
 
     return {
-      transform: [{ scale }, { translateY }],
+      transform: [{ scale }],
       opacity,
     };
   });
@@ -89,14 +113,14 @@ function FloatingTabItem({
       onPressOut={() => {
         pressScale.value = withSpring(1, ITEM_SPRING_CONFIG);
       }}
-      className="min-h-12.5 flex-1 items-center justify-center rounded-[22px] px-1 py-2"
+      className="min-h-12 flex-1 items-center justify-center rounded-full px-1 py-1.5"
     >
       <Animated.View style={animatedContentStyle} className="items-center justify-center gap-1">
         {icon}
         <Text
           numberOfLines={1}
           className={`text-[10px] leading-3 ${
-            isFocused ? "font-bold text-accent" : "font-medium text-muted"
+            isFocused ? `font-bold ${activeLabelClassName}` : "font-medium text-muted"
           }`}
         >
           {label}
@@ -109,12 +133,20 @@ function FloatingTabItem({
 interface FloatingCtaButtonProps {
   accessibilityLabel: string;
   iconColor: string;
+  sizeClassName?: string;
+  iconSize?: number;
+  containerClassName?: string;
+  elevated?: boolean;
   onPress: () => void;
 }
 
 function FloatingCtaButton({
   accessibilityLabel,
   iconColor,
+  sizeClassName = "h-11.5 w-11.5",
+  iconSize = 24,
+  containerClassName = "",
+  elevated = false,
   onPress,
 }: FloatingCtaButtonProps) {
   const [isPressed, setIsPressed] = useState(false);
@@ -131,18 +163,57 @@ function FloatingCtaButton({
   }));
 
   return (
-    <Animated.View style={animatedStyle} className="mx-1.5">
+    <Animated.View style={animatedStyle} className={containerClassName}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel}
         onPress={onPress}
         onPressIn={() => setIsPressed(true)}
         onPressOut={() => setIsPressed(false)}
-        className="h-11.5 w-11.5 items-center justify-center rounded-full bg-accent"
+        style={elevated ? FLOATING_SHADOW_STYLE : undefined}
+        className={`${sizeClassName} items-center justify-center rounded-full bg-accent`}
       >
-        <ArthanaIcon name="add" size={24} color={iconColor} />
+        <ArthanaIcon name="add" size={iconSize} color={iconColor} />
       </Pressable>
     </Animated.View>
+  );
+}
+
+interface VariantPreviewSwitcherProps {
+  selectedVariant: TabBarDesignVariant;
+  onSelectVariant: (variant: TabBarDesignVariant) => void;
+}
+
+function VariantPreviewSwitcher({
+  selectedVariant,
+  onSelectVariant,
+}: VariantPreviewSwitcherProps) {
+  return (
+    <View
+      style={FLOATING_SHADOW_STYLE}
+      className="mb-2 flex-row items-center self-center rounded-full border border-border bg-surface/95 p-1"
+    >
+      {VARIANT_PREVIEW_OPTIONS.map((option) => {
+        const isSelected = selectedVariant === option.id;
+        return (
+          <Pressable
+            key={option.id}
+            accessibilityRole="button"
+            accessibilityState={{ selected: isSelected }}
+            onPress={() => onSelectVariant(option.id)}
+            className={`rounded-full px-3 py-1 ${isSelected ? "bg-foreground" : ""}`}
+          >
+            <Text
+              className={`text-[11px] font-semibold ${
+                isSelected ? "text-background" : "text-muted"
+              }`}
+            >
+              {option.label}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
   );
 }
 
@@ -153,6 +224,8 @@ export function FloatingTabBar({
   navigateToTab,
   insets,
   onPressAddTransaction,
+  variant = "split",
+  showVariantPreview = false,
 }: FloatingTabBarProps) {
   const router = useRouter();
   const { t } = useTranslation();
@@ -161,12 +234,20 @@ export function FloatingTabBar({
     "accent-foreground",
     "muted",
   ]);
-  const [tabLayouts, setTabLayouts] = useState<Record<number, TabLayoutRect>>({});
-  const hasInitializedPill = useRef(false);
+
+  const [previewVariantOverride, setPreviewVariantOverride] =
+    useState<TabBarDesignVariant | null>(null);
+  const activeVariant = showVariantPreview ? (previewVariantOverride ?? variant) : variant;
+
+  const [tabLayoutsByVariant, setTabLayoutsByVariant] = useState<
+    Partial<Record<TabBarDesignVariant, Record<number, TabLayoutRect>>>
+  >({});
+  const initializedVariantRef = useRef<TabBarDesignVariant | null>(null);
   const indicatorX = useSharedValue(0);
   const indicatorWidth = useSharedValue(0);
 
-  const bottomPadding = Math.max(insets.bottom, 14);
+  const bottomPadding = Math.max(insets.bottom, activeVariant === "docked" ? 10 : 14);
+  const tabLayouts = tabLayoutsByVariant[activeVariant] ?? {};
   const activeLayout = tabLayouts[state.index];
   const splitIndex = Math.ceil(state.routes.length / 2);
 
@@ -175,8 +256,8 @@ export function FloatingTabBar({
       return;
     }
 
-    if (!hasInitializedPill.current) {
-      hasInitializedPill.current = true;
+    if (initializedVariantRef.current !== activeVariant) {
+      initializedVariantRef.current = activeVariant;
       indicatorX.value = activeLayout.x;
       indicatorWidth.value = activeLayout.width;
       return;
@@ -184,24 +265,35 @@ export function FloatingTabBar({
 
     indicatorX.value = withSpring(activeLayout.x, PILL_SPRING_CONFIG);
     indicatorWidth.value = withSpring(activeLayout.width, PILL_SPRING_CONFIG);
-  }, [activeLayout, indicatorWidth, indicatorX]);
+  }, [activeLayout, activeVariant, indicatorWidth, indicatorX]);
 
   const indicatorStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: indicatorX.value }],
     width: indicatorWidth.value,
   }));
 
-  const handleTabLayout = (index: number, event: LayoutChangeEvent) => {
+  const handleTabLayout = (
+    targetVariant: TabBarDesignVariant,
+    index: number,
+    event: LayoutChangeEvent,
+  ) => {
     const { x, width } = event.nativeEvent.layout;
     if (width <= 0) {
       return;
     }
-    setTabLayouts((prev) => {
-      const existing = prev[index];
+    setTabLayoutsByVariant((prev) => {
+      const variantLayouts = prev[targetVariant] ?? {};
+      const existing = variantLayouts[index];
       if (existing && existing.x === x && existing.width === width) {
         return prev;
       }
-      return { ...prev, [index]: { x, width } };
+      return {
+        ...prev,
+        [targetVariant]: {
+          ...variantLayouts,
+          [index]: { x, width },
+        },
+      };
     });
   };
 
@@ -212,6 +304,10 @@ export function FloatingTabBar({
     }
     router.push("/(tabs)/transactions");
   };
+
+  const activeIconColor = activeVariant === "docked" ? accentColor : accentForeground;
+  const activeLabelClassName =
+    activeVariant === "docked" ? "text-accent" : "text-accent-foreground";
 
   const renderTab = (route: (typeof state.routes)[number], index: number) => {
     const { options } = descriptors[route.key];
@@ -243,24 +339,129 @@ export function FloatingTabBar({
       });
     };
 
-    const iconColor = isFocused ? accentColor : mutedColor;
+    const iconColor = isFocused ? activeIconColor : mutedColor;
 
     return (
       <FloatingTabItem
         key={route.key}
         label={label}
         isFocused={isFocused}
+        activeLabelClassName={activeLabelClassName}
         accessibilityLabel={options.tabBarAccessibilityLabel}
         testID={options.tabBarButtonTestID}
         onPress={handlePress}
         onLongPress={handleLongPress}
-        onLayout={(event) => handleTabLayout(index, event)}
+        onLayout={(event) => handleTabLayout(activeVariant, index, event)}
         icon={options.tabBarIcon?.({
           focused: isFocused,
           color: iconColor,
           size: 20,
         })}
       />
+    );
+  };
+
+  const renderTabsBar = () => {
+    if (activeVariant === "split") {
+      return (
+        <View
+          key="split"
+          className="mx-auto w-full max-w-md flex-row items-center gap-2.5 px-4"
+        >
+          <View
+            style={FLOATING_SHADOW_STYLE}
+            className="flex-1 rounded-full border border-border bg-surface p-1.5"
+          >
+            <View className="relative w-full flex-row items-center">
+              {activeLayout ? (
+                <Animated.View
+                  pointerEvents="none"
+                  style={indicatorStyle}
+                  className="absolute bottom-0 left-0 top-0 rounded-full bg-accent"
+                />
+              ) : null}
+
+              {state.routes.map((route, idx) => renderTab(route, idx))}
+            </View>
+          </View>
+
+          <FloatingCtaButton
+            accessibilityLabel={t("dashboard.actions.add_transaction_a11y")}
+            iconColor={accentForeground}
+            sizeClassName="h-15 w-15"
+            iconSize={26}
+            elevated
+            onPress={handleCtaPress}
+          />
+        </View>
+      );
+    }
+
+    if (activeVariant === "docked") {
+      return (
+        <View
+          key="docked"
+          style={{ paddingBottom: bottomPadding }}
+          className="w-full border-t border-border bg-surface pt-1.5"
+        >
+          <View className="relative mx-auto w-full max-w-md flex-row items-center px-2">
+            {activeLayout ? (
+              <Animated.View
+                pointerEvents="none"
+                style={indicatorStyle}
+                className="absolute left-0 -top-1.5 items-center"
+              >
+                <View className="h-[3px] w-7 rounded-b-full bg-accent" />
+              </Animated.View>
+            ) : null}
+
+            {state.routes.slice(0, splitIndex).map((route, idx) => renderTab(route, idx))}
+
+            <FloatingCtaButton
+              accessibilityLabel={t("dashboard.actions.add_transaction_a11y")}
+              iconColor={accentForeground}
+              containerClassName="mx-2"
+              onPress={handleCtaPress}
+            />
+
+            {state.routes
+              .slice(splitIndex)
+              .map((route, idx) => renderTab(route, splitIndex + idx))}
+          </View>
+        </View>
+      );
+    }
+
+    return (
+      <View key="monochrome" className="w-full px-4">
+        <View
+          style={FLOATING_SHADOW_STYLE}
+          className="mx-auto w-full max-w-md rounded-[28px] border border-border bg-surface p-1.5"
+        >
+          <View className="relative w-full flex-row items-center">
+            {activeLayout ? (
+              <Animated.View
+                pointerEvents="none"
+                style={indicatorStyle}
+                className="absolute bottom-0 left-0 top-0 rounded-[22px] bg-accent"
+              />
+            ) : null}
+
+            {state.routes.slice(0, splitIndex).map((route, idx) => renderTab(route, idx))}
+
+            <FloatingCtaButton
+              accessibilityLabel={t("dashboard.actions.add_transaction_a11y")}
+              iconColor={accentForeground}
+              containerClassName="mx-1.5"
+              onPress={handleCtaPress}
+            />
+
+            {state.routes
+              .slice(splitIndex)
+              .map((route, idx) => renderTab(route, splitIndex + idx))}
+          </View>
+        </View>
+      </View>
     );
   };
 
@@ -272,45 +473,17 @@ export function FloatingTabBar({
         left: 0,
         right: 0,
         bottom: 0,
-        paddingBottom: bottomPadding,
+        paddingBottom: activeVariant === "docked" ? 0 : bottomPadding,
       }}
-      className="px-4"
     >
-      <View
-        style={
-          Platform.OS === "android"
-            ? { elevation: 12 }
-            : {
-                shadowColor: "#000000",
-                shadowOffset: { width: 0, height: 8 },
-                shadowOpacity: 0.14,
-                shadowRadius: 18,
-              }
-        }
-        className="mx-auto w-full max-w-md rounded-[28px] border border-border bg-surface p-1.5"
-      >
-        <View className="relative w-full flex-row items-center">
-          {activeLayout ? (
-            <Animated.View
-              pointerEvents="none"
-              style={indicatorStyle}
-              className="absolute bottom-0 left-0 top-0 rounded-[22px] bg-accent-soft"
-            />
-          ) : null}
+      {showVariantPreview ? (
+        <VariantPreviewSwitcher
+          selectedVariant={activeVariant}
+          onSelectVariant={setPreviewVariantOverride}
+        />
+      ) : null}
 
-          {state.routes.slice(0, splitIndex).map((route, idx) => renderTab(route, idx))}
-
-          <FloatingCtaButton
-            accessibilityLabel={t("dashboard.actions.add_transaction_a11y")}
-            iconColor={accentForeground}
-            onPress={handleCtaPress}
-          />
-
-          {state.routes
-            .slice(splitIndex)
-            .map((route, idx) => renderTab(route, splitIndex + idx))}
-        </View>
-      </View>
+      {renderTabsBar()}
     </View>
   );
 }
