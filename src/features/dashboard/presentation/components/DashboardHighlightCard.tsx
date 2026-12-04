@@ -79,7 +79,7 @@ export function DashboardHighlightCard({ budget, onPress }: DashboardHighlightCa
               />
             </View>
 
-            <View className="h-[1px] w-full bg-border/60" />
+            <View className="h-px w-full bg-border/60" />
 
             <View className="flex-row items-center justify-between gap-3">
               <View className="flex-1 flex-row items-center gap-1.5">

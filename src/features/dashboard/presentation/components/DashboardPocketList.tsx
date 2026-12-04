@@ -5,10 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Card } from "heroui-native/card";
 import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
-import {
-  formatRupiahDisplay,
-  type DashboardActivePocket,
-} from "../../domain/dashboardConfig";
+import { formatRupiahDisplay, type DashboardActivePocket } from "../../domain/dashboardConfig";
 
 export interface DashboardPocketListProps {
   pockets: readonly DashboardActivePocket[];
@@ -22,7 +19,7 @@ export function DashboardPocketList({
   onPressPocket,
 }: DashboardPocketListProps) {
   const { t } = useTranslation();
-  const [accentColor, foregroundColor] = useThemeColor(["accent", "foreground"]);
+  const [foregroundColor] = useThemeColor(["foreground"]);
   const currencyPrefix = t("dashboard.currency_prefix");
 
   return (
@@ -65,15 +62,9 @@ export function DashboardPocketList({
                   className="flex-row items-center gap-3.5 px-4 py-4 active:bg-default/40"
                 >
                   <View
-                    className={`h-11 w-11 items-center justify-center rounded-2xl ${
-                      pocket.isHighlighted ? "bg-accent-soft" : "bg-default/70"
-                    }`}
+                    className={`h-11 w-11 items-center justify-center rounded-2xl ${"bg-default/70"}`}
                   >
-                    <Ionicons
-                      name={pocket.iconName}
-                      size={20}
-                      color={pocket.isHighlighted ? accentColor : foregroundColor}
-                    />
+                    <Ionicons name={pocket.iconName} size={20} color={foregroundColor} />
                   </View>
 
                   <View className="flex-1 gap-2">
@@ -100,14 +91,12 @@ export function DashboardPocketList({
                         />
                       </View>
 
-                      <Text className="text-[12px] font-medium text-muted">
-                        {metaText}
-                      </Text>
+                      <Text className="text-[12px] font-medium text-muted">{metaText}</Text>
                     </View>
                   </View>
                 </Pressable>
 
-                {!isLast ? <View className="mx-4 h-[1px] bg-border/50" /> : null}
+                {!isLast ? <View className="mx-4 h-px bg-border/50" /> : null}
               </React.Fragment>
             );
           })}
