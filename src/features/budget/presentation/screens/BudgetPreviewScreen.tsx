@@ -212,26 +212,28 @@ export function BudgetPreviewScreen() {
           alignOnTablet="center"
           contentClassName="md:max-w-260 md:justify-end"
         >
-          <ArthanaButton
-            variant="secondary"
-            size="md"
-            className="w-auto px-5"
-            accessibilityLabel={t("budget.preview.cta_edit_a11y")}
-            onPress={handleBack}
-          >
-            {t("budget.preview.cta_edit")}
-          </ArthanaButton>
+          <View className="flex-1 md:flex-none md:w-56">
+            <ArthanaButton
+              variant="secondary"
+              size="md"
+              accessibilityLabel={t("budget.preview.cta_edit_a11y")}
+              onPress={handleBack}
+            >
+              {t("budget.preview.cta_edit")}
+            </ArthanaButton>
+          </View>
 
-          <ArthanaButton
-            variant="primary"
-            size="md"
-            className="flex-1 md:flex-none md:w-64"
-            isDisabled={!isAllocationValid}
-            accessibilityLabel={t("budget.preview.cta_apply_a11y")}
-            onPress={handleApplyBudget}
-          >
-            {t("budget.preview.cta_apply")}
-          </ArthanaButton>
+          <View className="flex-1 md:flex-none md:w-56">
+            <ArthanaButton
+              variant="primary"
+              size="md"
+              isDisabled={!isAllocationValid}
+              accessibilityLabel={t("budget.preview.cta_apply_a11y")}
+              onPress={handleApplyBudget}
+            >
+              {t("budget.preview.cta_apply")}
+            </ArthanaButton>
+          </View>
         </FooterWrapper>
       }
     >
