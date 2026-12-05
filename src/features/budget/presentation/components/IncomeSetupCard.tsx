@@ -23,11 +23,7 @@ export interface IncomeSetupCardProps {
   personaNote: string;
 }
 
-export function IncomeSetupCard({
-  amount,
-  onAmountChange,
-  personaNote,
-}: IncomeSetupCardProps) {
+export function IncomeSetupCard({ amount, onAmountChange, personaNote }: IncomeSetupCardProps) {
   const { t } = useTranslation();
   const formattedValue = formatRupiahInput(amount);
 

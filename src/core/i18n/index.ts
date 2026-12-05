@@ -5,20 +5,20 @@ import id from "./locales/id.json";
 import en from "./locales/en.json";
 
 const resources = {
-    id: { translation: id },
-    en: { translation: en },
+  id: { translation: id },
+  en: { translation: en },
 };
 
 const deviceLanguage = getLocales()[0]?.languageCode ?? "id";
 const initialLanguage = deviceLanguage in resources ? deviceLanguage : "id";
 
 i18nextUse(initReactI18next).init({
-    resources,
-    lng: initialLanguage,
-    fallbackLng: "id",
-    interpolation: {
-        escapeValue: false,
-    },
+  resources,
+  lng: initialLanguage,
+  fallbackLng: "id",
+  interpolation: {
+    escapeValue: false,
+  },
 });
 
 export default i18n;

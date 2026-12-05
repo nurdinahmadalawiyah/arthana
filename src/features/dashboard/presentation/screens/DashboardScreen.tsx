@@ -10,10 +10,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FLOATING_TAB_BAR_OFFSET } from "@/shared/components/layout";
-import {
-  MOCK_DASHBOARD_SUMMARY,
-  type DashboardActivePocket,
-} from "../../domain/dashboardConfig";
+import { MOCK_DASHBOARD_SUMMARY, type DashboardActivePocket } from "../../domain/dashboardConfig";
 import { DashboardCategoryList } from "../components/DashboardCategoryList";
 import { DashboardGoldVaultCard } from "../components/DashboardGoldVaultCard";
 import { DashboardHeroHeader } from "../components/DashboardHeroHeader";
@@ -76,10 +73,7 @@ export function DashboardScreen() {
     <View className="flex-1 bg-background">
       <Animated.View
         pointerEvents={isStickyVisible ? "auto" : "none"}
-        style={[
-          stickyHeaderStyle,
-          { paddingTop: insets.top + 10 },
-        ]}
+        style={[stickyHeaderStyle, { paddingTop: insets.top + 10 }]}
         className="absolute left-0 right-0 top-0 z-20 rounded-b-3xl bg-accent px-5 pb-3.5 shadow-md md:px-8"
       >
         <View className="mx-auto w-full max-w-2xl md:max-w-5xl">

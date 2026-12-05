@@ -37,9 +37,7 @@ export function HeroSplitLayout({
   if (!isTablet && mobileIllustration) {
     return (
       <View className="flex-1 justify-between pb-4 pt-3">
-        <View>
-          {showLogo && <ArthanaLogo className="mb-0 text-[28px] leading-9" />}
-        </View>
+        <View>{showLogo && <ArthanaLogo className="mb-0 text-[28px] leading-9" />}</View>
 
         <View className="items-center justify-center">{mobileIllustration}</View>
 
@@ -74,9 +72,7 @@ export function HeroSplitLayout({
               <ArthanaHeadline>{headline}</ArthanaHeadline>
               <ArthanaSubtitle>{subtitle}</ArthanaSubtitle>
               {extraContent}
-              {tabletActions && (
-                <View className="mt-8 w-full max-w-95 gap-3">{tabletActions}</View>
-              )}
+              {tabletActions && <View className="mt-8 w-full max-w-95 gap-3">{tabletActions}</View>}
             </View>
           </View>
         </View>

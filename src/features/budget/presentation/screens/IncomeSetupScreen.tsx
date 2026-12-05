@@ -2,16 +2,11 @@ import React, { useState } from "react";
 import { Text, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-import {
-  resolveBudgetingPersonaId,
-} from "@/features/quiz/domain/quizRevealConfig";
+import { resolveBudgetingPersonaId } from "@/features/quiz/domain/quizRevealConfig";
 import { AppBarWrapper, BodyWrapper, FooterWrapper } from "@/shared/components/layout";
 import { ArthanaButton, ArthanaCatMascot } from "@/shared/components/ui";
 import { useResponsive } from "@/shared/hooks/useResponsive";
-import {
-  DEFAULT_INCOME_AMOUNT,
-  getIncomePersonaNoteKey,
-} from "../../domain/incomeSetupConfig";
+import { DEFAULT_INCOME_AMOUNT, getIncomePersonaNoteKey } from "../../domain/incomeSetupConfig";
 import { IncomeSetupCard } from "../components/IncomeSetupCard";
 
 export function IncomeSetupScreen() {
@@ -102,9 +97,7 @@ export function IncomeSetupScreen() {
             <Text className="mb-1.5 text-[26px] font-extrabold leading-8 tracking-tight text-foreground">
               {t("budget.income.title")}
             </Text>
-            <Text className="text-[14px] leading-5 text-muted">
-              {t("budget.income.subtitle")}
-            </Text>
+            <Text className="text-[14px] leading-5 text-muted">{t("budget.income.subtitle")}</Text>
           </View>
 
           <IncomeSetupCard

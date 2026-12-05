@@ -31,11 +31,7 @@ export function ArthanaIconBox({
   ]);
 
   const iconColor =
-    tone === "accent"
-      ? accentColor
-      : tone === "warning"
-        ? warningColor
-        : foregroundColor;
+    tone === "accent" ? accentColor : tone === "warning" ? warningColor : foregroundColor;
 
   return (
     <View

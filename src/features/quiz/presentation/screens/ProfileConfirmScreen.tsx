@@ -4,10 +4,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { AppBarWrapper, BodyWrapper, FooterWrapper } from "@/shared/components/layout";
 import { ArthanaButton } from "@/shared/components/ui";
-import {
-  PERSONA_CONFIRM_ITEMS,
-  resolveBudgetingPersonaId,
-} from "../../domain/quizRevealConfig";
+import { PERSONA_CONFIRM_ITEMS, resolveBudgetingPersonaId } from "../../domain/quizRevealConfig";
 import {
   QuizProfileConfirmCard,
   type ProfileConfirmItem,

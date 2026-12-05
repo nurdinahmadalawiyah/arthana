@@ -38,9 +38,7 @@ export function FooterWrapper({
       style={[{ paddingBottom: Math.max(insets.bottom, 16) }, style]}
       {...rest}
     >
-      <View className={`w-full gap-3 pb-3 ${directionClass} ${tabletWidthClass}`}>
-        {children}
-      </View>
+      <View className={`w-full gap-3 pb-3 ${directionClass} ${tabletWidthClass}`}>{children}</View>
     </View>
   );
 }

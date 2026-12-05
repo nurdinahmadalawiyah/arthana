@@ -7,7 +7,7 @@ export function ArthanaLogo({ className = "", ...props }: TextProps) {
     <Text
       className={twMerge(
         "mb-6 text-[34px] font-extrabold leading-10 tracking-tight text-foreground md:text-[38px]",
-        className,
+        className
       )}
       {...props}
     >
@@ -22,7 +22,7 @@ export function ArthanaHeadline({ className = "", children, ...props }: TextProp
     <Text
       className={twMerge(
         "mb-5 text-[42px] font-extrabold leading-12 tracking-tight text-foreground md:text-[48px] md:leading-13.5",
-        className,
+        className
       )}
       {...props}
     >
@@ -36,7 +36,7 @@ export function ArthanaSubtitle({ className = "", children, ...props }: TextProp
     <Text
       className={twMerge(
         "pr-2 text-[16px] font-normal leading-6 text-muted md:text-[18px] md:leading-7",
-        className,
+        className
       )}
       {...props}
     >

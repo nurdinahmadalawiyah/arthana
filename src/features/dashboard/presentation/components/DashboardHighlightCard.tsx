@@ -5,10 +5,7 @@ import { Card } from "heroui-native/card";
 import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
 import { ArthanaIcon } from "@/shared/components/icons";
-import {
-  formatRupiahDisplay,
-  type DashboardHighlightBudget,
-} from "../../domain/dashboardConfig";
+import { formatRupiahDisplay, type DashboardHighlightBudget } from "../../domain/dashboardConfig";
 import { CircularProgressRing } from "./CircularProgressRing";
 
 export interface DashboardHighlightCardProps {

@@ -5,15 +5,8 @@ import { Card } from "heroui-native/card";
 import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
 import { formatRupiahDisplay } from "@/core/utils/currency";
-import {
-  ArthanaGroupedCard,
-  ArthanaIcon,
-  ArthanaIconBox,
-} from "@/shared/components/ui";
-import {
-  groupTransactionsByDate,
-  type TransactionListItem,
-} from "../../domain/transactionConfig";
+import { ArthanaGroupedCard, ArthanaIcon, ArthanaIconBox } from "@/shared/components/ui";
+import { groupTransactionsByDate, type TransactionListItem } from "../../domain/transactionConfig";
 
 export interface TransactionHistoryListProps {
   transactions: readonly TransactionListItem[];
@@ -30,10 +23,7 @@ export function TransactionHistoryList({
   const warningColor = useThemeColor("warning");
   const currencyPrefix = t("transactions.currency_prefix");
 
-  const dateGroups = useMemo(
-    () => groupTransactionsByDate(transactions),
-    [transactions]
-  );
+  const dateGroups = useMemo(() => groupTransactionsByDate(transactions), [transactions]);
 
   if (transactions.length === 0) {
     return (
@@ -41,10 +31,7 @@ export function TransactionHistoryList({
         entering={FadeInDown.duration(300).delay(100)}
         className={className ?? "mx-auto mt-4 w-full max-w-2xl px-5"}
       >
-        <Card
-          variant="default"
-          className="w-full rounded-3xl border border-border bg-surface p-6"
-        >
+        <Card variant="default" className="w-full rounded-3xl border border-border bg-surface p-6">
           <Card.Body className="items-center gap-2 p-0">
             <ArthanaIconBox name="transactionsOutline" size={22} className="mb-1 h-12 w-12" />
             <Text className="text-[16px] font-bold text-foreground">
@@ -83,17 +70,11 @@ export function TransactionHistoryList({
                     <ArthanaIconBox name={item.iconName} tone="neutral" />
 
                     <View className="flex-1 gap-1">
-                      <Text
-                        numberOfLines={1}
-                        className="text-[15px] font-semibold text-foreground"
-                      >
+                      <Text numberOfLines={1} className="text-[15px] font-semibold text-foreground">
                         {item.title}
                       </Text>
 
-                      <Text
-                        numberOfLines={1}
-                        className="text-[12px] font-medium text-muted"
-                      >
+                      <Text numberOfLines={1} className="text-[12px] font-medium text-muted">
                         {item.pocketLabel} · {item.timeLabel}
                       </Text>
                     </View>
@@ -110,10 +91,7 @@ export function TransactionHistoryList({
                       </Text>
 
                       {item.isImpulsive && (
-                        <View
-                          accessible
-                          accessibilityLabel={t("transactions.badges.impulsive")}
-                        >
+                        <View accessible accessibilityLabel={t("transactions.badges.impulsive")}>
                           <ArthanaIcon name="alertCircle" size={15} color={warningColor} />
                         </View>
                       )}

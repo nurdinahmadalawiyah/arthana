@@ -31,7 +31,14 @@ export function QuizPersonaBadge({ personaId, size = 156 }: QuizPersonaBadgeProp
     >
       <Svg width={size} height={size} viewBox="0 0 160 160" fill="none">
         <Defs>
-          <LinearGradient id={`badge-bg-${personaId}`} x1="80" y1="12" x2="80" y2="148" gradientUnits="userSpaceOnUse">
+          <LinearGradient
+            id={`badge-bg-${personaId}`}
+            x1="80"
+            y1="12"
+            x2="80"
+            y2="148"
+            gradientUnits="userSpaceOnUse"
+          >
             <Stop offset="0%" stopColor={palette.primary} stopOpacity="0.2" />
             <Stop offset="100%" stopColor={palette.primary} stopOpacity="0.04" />
           </LinearGradient>
@@ -70,8 +77,18 @@ export function QuizPersonaBadge({ personaId, size = 156 }: QuizPersonaBadgeProp
             <Polygon points="80,50 86,57 80,64 74,57" fill="#FFFFFF" />
             <Line x1={48} y1={59} x2={48} y2={74} stroke={palette.secondary} strokeWidth={2} />
             <Line x1={112} y1={59} x2={112} y2={74} stroke={palette.secondary} strokeWidth={2} />
-            <Path d="M36 74 Q48 82 60 74" stroke={palette.secondary} strokeWidth={2.5} strokeLinecap="round" />
-            <Path d="M100 74 Q112 82 124 74" stroke={palette.secondary} strokeWidth={2.5} strokeLinecap="round" />
+            <Path
+              d="M36 74 Q48 82 60 74"
+              stroke={palette.secondary}
+              strokeWidth={2.5}
+              strokeLinecap="round"
+            />
+            <Path
+              d="M100 74 Q112 82 124 74"
+              stroke={palette.secondary}
+              strokeWidth={2.5}
+              strokeLinecap="round"
+            />
           </G>
         )}
 
@@ -179,12 +196,43 @@ export function QuizPersonaBadge({ personaId, size = 156 }: QuizPersonaBadgeProp
             {/* Bullseye target + arrow */}
             <Circle cx={80} cy={80} r={34} stroke={palette.ringStroke} strokeWidth={2} />
             <Circle cx={80} cy={80} r={24} stroke={palette.primary} strokeWidth={2.5} />
-            <Circle cx={80} cy={80} r={14} fill={palette.softFill} stroke={palette.secondary} strokeWidth={2.5} />
+            <Circle
+              cx={80}
+              cy={80}
+              r={14}
+              fill={palette.softFill}
+              stroke={palette.secondary}
+              strokeWidth={2.5}
+            />
             <Circle cx={80} cy={80} r={5} fill="#FFFFFF" />
-            <Line x1={122} y1={38} x2={85} y2={75} stroke="#FFFFFF" strokeWidth={3} strokeLinecap="round" />
+            <Line
+              x1={122}
+              y1={38}
+              x2={85}
+              y2={75}
+              stroke="#FFFFFF"
+              strokeWidth={3}
+              strokeLinecap="round"
+            />
             <Polygon points="81,79 94,75 85,66" fill="#FFFFFF" />
-            <Line x1={117} y1={43} x2={126} y2={46} stroke={palette.secondary} strokeWidth={2} strokeLinecap="round" />
-            <Line x1={117} y1={43} x2={114} y2={34} stroke={palette.secondary} strokeWidth={2} strokeLinecap="round" />
+            <Line
+              x1={117}
+              y1={43}
+              x2={126}
+              y2={46}
+              stroke={palette.secondary}
+              strokeWidth={2}
+              strokeLinecap="round"
+            />
+            <Line
+              x1={117}
+              y1={43}
+              x2={114}
+              y2={34}
+              stroke={palette.secondary}
+              strokeWidth={2}
+              strokeLinecap="round"
+            />
           </G>
         )}
 

@@ -31,8 +31,13 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const isTablet = width >= 768;
-  const [accentColor, accentForeground, foregroundColor, warningColor, mutedColor] =
-    useThemeColor(["accent", "accent-foreground", "foreground", "warning", "muted"]);
+  const [accentColor, accentForeground, foregroundColor, warningColor, mutedColor] = useThemeColor([
+    "accent",
+    "accent-foreground",
+    "foreground",
+    "warning",
+    "muted",
+  ]);
 
   const category = getCategoryDetailById(categoryId);
   const [allocatedAmount, setAllocatedAmount] = useState(category.allocatedAmount);
@@ -130,7 +135,6 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
           </View>
         </Card.Body>
       </Card>
-
     </View>
   );
 
@@ -207,7 +211,7 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
         segments: acc.segments,
       };
     },
-    { cumulativePercent: 0, segments: [] },
+    { cumulativePercent: 0, segments: [] }
   );
 
   const donutChartSection = (
@@ -215,10 +219,7 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
       {!isTablet ? (
         <ArthanaSectionHeader title={t("dashboard.category_detail.pocket_proportion")} />
       ) : null}
-      <Card
-        variant="default"
-        className="w-full rounded-3xl border border-border bg-surface p-5"
-      >
+      <Card variant="default" className="w-full rounded-3xl border border-border bg-surface p-5">
         <Card.Body className="items-center gap-5">
           <View className="items-center justify-center">
             <Svg width={donutSize} height={donutSize}>
@@ -256,10 +257,7 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
             {donutSegments.map((seg) => (
               <View key={seg.id} className="flex-row items-center justify-between gap-2">
                 <View className="flex-row items-center gap-2">
-                  <View
-                    style={{ backgroundColor: seg.color }}
-                    className="h-3 w-3 rounded-full"
-                  />
+                  <View style={{ backgroundColor: seg.color }} className="h-3 w-3 rounded-full" />
                   <Text className="text-[13px] font-semibold text-foreground">{seg.name}</Text>
                 </View>
                 <Text
@@ -283,97 +281,97 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
         noPadding
         header={<AppBarWrapper title={t(category.titleKey)} className="px-5 md:px-8" />}
       >
-      {isTablet ? (
-        <View
-          style={{ paddingBottom: Math.max(insets.bottom, 24) }}
-          className="mx-auto w-full max-w-5xl flex-row items-start gap-6 px-8 pt-4"
-        >
-          <View className="w-[48%] gap-5">
-            {summarySection}
-            {subPocketsSection}
-          </View>
+        {isTablet ? (
+          <View
+            style={{ paddingBottom: Math.max(insets.bottom, 24) }}
+            className="mx-auto w-full max-w-5xl flex-row items-start gap-6 px-8 pt-4"
+          >
+            <View className="w-[48%] gap-5">
+              {summarySection}
+              {subPocketsSection}
+            </View>
 
-          <View className="flex-1 gap-5">
-            {donutChartSection}
-            <View className="items-center pt-2">
-              <ArthanaCatMascot
-                size={180}
-                pose={category.impulsiveCount > 0 ? "thinking" : "coin"}
-              />
+            <View className="flex-1 gap-5">
+              {donutChartSection}
+              <View className="items-center pt-2">
+                <ArthanaCatMascot
+                  size={180}
+                  pose={category.impulsiveCount > 0 ? "thinking" : "coin"}
+                />
+              </View>
             </View>
           </View>
-        </View>
-      ) : (
-        <View
-          style={{ paddingBottom: Math.max(insets.bottom, 96) }}
-          className="mx-auto w-full max-w-2xl gap-5 px-5 pt-3"
+        ) : (
+          <View
+            style={{ paddingBottom: Math.max(insets.bottom, 96) }}
+            className="mx-auto w-full max-w-2xl gap-5 px-5 pt-3"
+          >
+            {summarySection}
+            {subPocketsSection}
+            {donutChartSection}
+          </View>
+        )}
+
+        <ArthanaBottomSheet
+          isOpen={isAllPocketsOpen}
+          onOpenChange={setIsAllPocketsOpen}
+          title={t("dashboard.category_detail.all_pockets_title")}
         >
-          {summarySection}
-          {subPocketsSection}
-          {donutChartSection}
-        </View>
-      )}
+          <ArthanaGroupedCard>
+            {category.subPockets.map((sub, index) => {
+              const isLast = index === category.subPockets.length - 1;
+              const iconName = sub.id.startsWith("cash")
+                ? "wallet"
+                : sub.id.startsWith("ewallet")
+                  ? "bolt"
+                  : "shield";
 
-      <ArthanaBottomSheet
-        isOpen={isAllPocketsOpen}
-        onOpenChange={setIsAllPocketsOpen}
-        title={t("dashboard.category_detail.all_pockets_title")}
-      >
-        <ArthanaGroupedCard>
-          {category.subPockets.map((sub, index) => {
-            const isLast = index === category.subPockets.length - 1;
-            const iconName = sub.id.startsWith("cash")
-              ? "wallet"
-              : sub.id.startsWith("ewallet")
-                ? "bolt"
-                : "shield";
+              return (
+                <React.Fragment key={sub.id}>
+                  <ArthanaGroupedCard.Row>
+                    <ArthanaIconBox name={iconName} tone="neutral" />
+                    <View className="flex-1 flex-row items-center justify-between gap-2">
+                      <Text className="text-[15px] font-semibold text-foreground">{sub.name}</Text>
+                      <Text
+                        style={{ fontVariant: ["tabular-nums"] }}
+                        className="text-[15px] font-bold text-foreground"
+                      >
+                        {formatRupiahDisplay(sub.spent, "Rp")}
+                      </Text>
+                    </View>
+                  </ArthanaGroupedCard.Row>
+                  {!isLast ? <ArthanaGroupedCard.Divider /> : null}
+                </React.Fragment>
+              );
+            })}
+          </ArthanaGroupedCard>
+        </ArthanaBottomSheet>
 
-            return (
-              <React.Fragment key={sub.id}>
-                <ArthanaGroupedCard.Row>
-                  <ArthanaIconBox name={iconName} tone="neutral" />
-                  <View className="flex-1 flex-row items-center justify-between gap-2">
-                    <Text className="text-[15px] font-semibold text-foreground">{sub.name}</Text>
-                    <Text
-                      style={{ fontVariant: ["tabular-nums"] }}
-                      className="text-[15px] font-bold text-foreground"
-                    >
-                      {formatRupiahDisplay(sub.spent, "Rp")}
-                    </Text>
-                  </View>
-                </ArthanaGroupedCard.Row>
-                {!isLast ? <ArthanaGroupedCard.Divider /> : null}
-              </React.Fragment>
-            );
-          })}
-        </ArthanaGroupedCard>
-      </ArthanaBottomSheet>
-
-      <ArthanaBottomSheet
-        isOpen={isEditAllocationOpen}
-        onOpenChange={setIsEditAllocationOpen}
-        title={t("dashboard.category_detail.edit_allocation_title")}
-        description={t("dashboard.category_detail.edit_allocation_desc")}
-      >
-        <View className="gap-2.5">
-          {ALLOCATION_PRESETS.map((preset) => {
-            const isSelected = allocatedAmount === preset;
-            return (
-              <ArthanaButton
-                key={preset}
-                variant={isSelected ? "primary" : "secondary"}
-                size="md"
-                onPress={() => {
-                  setAllocatedAmount(preset);
-                  setIsEditAllocationOpen(false);
-                }}
-              >
-                {formatRupiahDisplay(preset, "Rp")}
-              </ArthanaButton>
-            );
-          })}
-        </View>
-      </ArthanaBottomSheet>
+        <ArthanaBottomSheet
+          isOpen={isEditAllocationOpen}
+          onOpenChange={setIsEditAllocationOpen}
+          title={t("dashboard.category_detail.edit_allocation_title")}
+          description={t("dashboard.category_detail.edit_allocation_desc")}
+        >
+          <View className="gap-2.5">
+            {ALLOCATION_PRESETS.map((preset) => {
+              const isSelected = allocatedAmount === preset;
+              return (
+                <ArthanaButton
+                  key={preset}
+                  variant={isSelected ? "primary" : "secondary"}
+                  size="md"
+                  onPress={() => {
+                    setAllocatedAmount(preset);
+                    setIsEditAllocationOpen(false);
+                  }}
+                >
+                  {formatRupiahDisplay(preset, "Rp")}
+                </ArthanaButton>
+              );
+            })}
+          </View>
+        </ArthanaBottomSheet>
       </BodyWrapper>
 
       <View

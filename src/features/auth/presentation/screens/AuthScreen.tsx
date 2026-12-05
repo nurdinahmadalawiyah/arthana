@@ -4,7 +4,11 @@ import {
   FooterWrapper,
   HeroSplitLayout,
 } from "@/shared/components/layout";
-import { ArthanaButton, ArthanaInlineActionText, ArthanaSocialButton } from "@/shared/components/ui";
+import {
+  ArthanaButton,
+  ArthanaInlineActionText,
+  ArthanaSocialButton,
+} from "@/shared/components/ui";
 import { useResponsive } from "@/shared/hooks/useResponsive";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";

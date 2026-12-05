@@ -90,10 +90,7 @@ export function TransactionScreen() {
               style={{ paddingBottom: Math.max(insets.bottom, 14) + FLOATING_TAB_BAR_OFFSET }}
               className="items-center"
             >
-              <ArthanaCatMascot
-                size={260}
-                pose={impulsiveCount > 0 ? "thinking" : "coin"}
-              />
+              <ArthanaCatMascot size={260} pose={impulsiveCount > 0 ? "thinking" : "coin"} />
             </View>
           </View>
 
@@ -150,10 +147,7 @@ export function TransactionScreen() {
       />
 
       <View className="bg-background py-1">
-        <TransactionFilterBar
-          selectedFilter={selectedFilter}
-          onSelectFilter={setSelectedFilter}
-        />
+        <TransactionFilterBar selectedFilter={selectedFilter} onSelectFilter={setSelectedFilter} />
       </View>
 
       <TransactionHistoryList

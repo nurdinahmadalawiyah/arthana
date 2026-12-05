@@ -2,11 +2,7 @@ import React, { useMemo, useState } from "react";
 import { View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { applyPersonaAccentTheme } from "@/core/theme/personaTheme";
-import {
-  ArthanaBottomSheet,
-  ArthanaButton,
-  HAS_NATIVE_BOTTOM_SHEET,
-} from "@/shared/components/ui";
+import { ArthanaBottomSheet, ArthanaButton, HAS_NATIVE_BOTTOM_SHEET } from "@/shared/components/ui";
 import { useResponsive } from "@/shared/hooks/useResponsive";
 import type { BudgetingPersonaId } from "../../domain/quizConfig";
 import { BUDGETING_METHOD_ORDER } from "../../domain/quizRevealConfig";

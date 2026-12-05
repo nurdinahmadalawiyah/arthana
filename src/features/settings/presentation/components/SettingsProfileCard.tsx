@@ -27,16 +27,11 @@ export function SettingsProfileCard({
     <Surface className="rounded-3xl border border-border bg-surface p-4">
       <View className="flex-row items-center gap-3.5">
         <View className="h-14 w-14 items-center justify-center rounded-full border border-accent/30 bg-accent-soft">
-          <Text className="text-[20px] font-extrabold text-accent">
-            {userInitial}
-          </Text>
+          <Text className="text-[20px] font-extrabold text-accent">{userInitial}</Text>
         </View>
 
         <View className="flex-1 gap-0.5">
-          <Text
-            numberOfLines={1}
-            className="text-[17px] font-bold text-foreground"
-          >
+          <Text numberOfLines={1} className="text-[17px] font-bold text-foreground">
             {userName}
           </Text>
           <Text numberOfLines={1} className="text-[12px] text-muted">
@@ -50,10 +45,7 @@ export function SettingsProfileCard({
       <View className="flex-row items-center justify-between gap-2">
         <View className="flex-1 flex-row items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1.5 self-start">
           <ArthanaIcon name="badge" size={14} color={accentColor} />
-          <Text
-            numberOfLines={1}
-            className="text-[12px] font-semibold text-accent"
-          >
+          <Text numberOfLines={1} className="text-[12px] font-semibold text-accent">
             {personaBadgeLabel}
           </Text>
         </View>
@@ -64,9 +56,7 @@ export function SettingsProfileCard({
           hitSlop={8}
           className="flex-row items-center gap-1 py-1 active:opacity-75"
         >
-          <Text className="text-[12px] font-semibold text-foreground">
-            {editActionLabel}
-          </Text>
+          <Text className="text-[12px] font-semibold text-foreground">{editActionLabel}</Text>
           <ArthanaIcon name="chevronRight" size={14} color={accentColor} />
         </Pressable>
       </View>

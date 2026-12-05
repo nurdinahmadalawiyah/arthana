@@ -185,10 +185,7 @@ interface VariantPreviewSwitcherProps {
   onSelectVariant: (variant: TabBarDesignVariant) => void;
 }
 
-function VariantPreviewSwitcher({
-  selectedVariant,
-  onSelectVariant,
-}: VariantPreviewSwitcherProps) {
+function VariantPreviewSwitcher({ selectedVariant, onSelectVariant }: VariantPreviewSwitcherProps) {
   return (
     <View
       style={FLOATING_SHADOW_STYLE}
@@ -237,8 +234,9 @@ export function FloatingTabBar({
     "muted",
   ]);
 
-  const [previewVariantOverride, setPreviewVariantOverride] =
-    useState<TabBarDesignVariant | null>(null);
+  const [previewVariantOverride, setPreviewVariantOverride] = useState<TabBarDesignVariant | null>(
+    null
+  );
   const activeVariant = showVariantPreview ? (previewVariantOverride ?? variant) : variant;
 
   const [tabLayoutsByVariant, setTabLayoutsByVariant] = useState<
@@ -277,7 +275,7 @@ export function FloatingTabBar({
   const handleTabLayout = (
     targetVariant: TabBarDesignVariant,
     index: number,
-    event: LayoutChangeEvent,
+    event: LayoutChangeEvent
   ) => {
     const { x, width } = event.nativeEvent.layout;
     if (width <= 0) {
@@ -366,10 +364,7 @@ export function FloatingTabBar({
   const renderTabsBar = () => {
     if (activeVariant === "split") {
       return (
-        <View
-          key="split"
-          className="mx-auto w-full max-w-md flex-row items-center gap-2.5 px-4"
-        >
+        <View key="split" className="mx-auto w-full max-w-md flex-row items-center gap-2.5 px-4">
           <View
             style={FLOATING_SHADOW_STYLE}
             className="flex-1 rounded-full border border-border bg-surface p-1.5"
@@ -426,9 +421,7 @@ export function FloatingTabBar({
               onPress={handleCtaPress}
             />
 
-            {state.routes
-              .slice(splitIndex)
-              .map((route, idx) => renderTab(route, splitIndex + idx))}
+            {state.routes.slice(splitIndex).map((route, idx) => renderTab(route, splitIndex + idx))}
           </View>
         </View>
       );
@@ -458,9 +451,7 @@ export function FloatingTabBar({
               onPress={handleCtaPress}
             />
 
-            {state.routes
-              .slice(splitIndex)
-              .map((route, idx) => renderTab(route, splitIndex + idx))}
+            {state.routes.slice(splitIndex).map((route, idx) => renderTab(route, splitIndex + idx))}
           </View>
         </View>
       </View>

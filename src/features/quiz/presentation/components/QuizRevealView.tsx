@@ -82,9 +82,7 @@ export function QuizRevealView({
         <Text className="text-center text-[26px] font-extrabold leading-8 tracking-tight text-foreground">
           {personaName}
         </Text>
-        <Text className="max-w-80 text-center text-[14px] leading-5.5 text-muted">
-          {subtitle}
-        </Text>
+        <Text className="max-w-80 text-center text-[14px] leading-5.5 text-muted">{subtitle}</Text>
       </Animated.View>
 
       <Animated.View entering={FadeInDown.duration(340).delay(240)} className="w-full">

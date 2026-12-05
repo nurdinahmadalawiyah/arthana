@@ -10,11 +10,7 @@ export function ArthanaLinkButton({
   ...props
 }: ArthanaLinkButtonProps) {
   return (
-    <LinkButton
-      size={size}
-      className={`px-1 ${className}`}
-      {...props}
-    >
+    <LinkButton size={size} className={`px-1 ${className}`} {...props}>
       {typeof children === "string" ? (
         <LinkButton.Label className="font-semibold text-accent">{children}</LinkButton.Label>
       ) : (

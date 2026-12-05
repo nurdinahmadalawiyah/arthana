@@ -11,11 +11,7 @@ export interface DashboardInsightCardProps {
   className?: string;
 }
 
-export function DashboardInsightCard({
-  title,
-  message,
-  className,
-}: DashboardInsightCardProps) {
+export function DashboardInsightCard({ title, message, className }: DashboardInsightCardProps) {
   const accentColor = useThemeColor("accent");
 
   return (

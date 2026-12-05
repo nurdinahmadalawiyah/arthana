@@ -248,9 +248,7 @@ function TabletSideSheet({
         handleUserDismiss();
       }}
     >
-      <GestureHandlerRootView
-        style={{ flex: 1, flexDirection: "row", justifyContent: "flex-end" }}
-      >
+      <GestureHandlerRootView style={{ flex: 1, flexDirection: "row", justifyContent: "flex-end" }}>
         <Animated.View
           style={[backdropStyle, { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }]}
           className="bg-black/55"
@@ -398,9 +396,7 @@ function FallbackArthanaBottomSheet({
         .onUpdate((event) => {
           const clampedY = Math.max(0, event.translationY);
           translateY.set(clampedY);
-          backdropOpacity.set(
-            interpolate(clampedY, [0, windowHeight * 0.45], [1, 0], "clamp")
-          );
+          backdropOpacity.set(interpolate(clampedY, [0, windowHeight * 0.45], [1, 0], "clamp"));
         })
         .onEnd((event) => {
           const currentY = translateY.get();

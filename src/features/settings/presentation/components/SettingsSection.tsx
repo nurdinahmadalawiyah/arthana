@@ -65,9 +65,7 @@ export function SettingsRow({
     >
       <View
         className={`h-9 w-9 items-center justify-center rounded-full border ${
-          isDanger
-            ? "border-danger/25 bg-danger/10"
-            : "border-border bg-background"
+          isDanger ? "border-danger/25 bg-danger/10" : "border-border bg-background"
         }`}
       >
         <ArthanaIcon name={icon} size={18} color={iconColor} />
@@ -75,9 +73,7 @@ export function SettingsRow({
 
       <View className="flex-1 gap-0.5">
         <Text
-          className={`text-[15px] font-semibold ${
-            isDanger ? "text-danger" : "text-foreground"
-          }`}
+          className={`text-[15px] font-semibold ${isDanger ? "text-danger" : "text-foreground"}`}
         >
           {title}
         </Text>
@@ -88,9 +84,7 @@ export function SettingsRow({
         )}
       </View>
 
-      {valueText && (
-        <Text className="text-[13px] font-medium text-muted">{valueText}</Text>
-      )}
+      {valueText && <Text className="text-[13px] font-medium text-muted">{valueText}</Text>}
 
       {isSwitchRow && (
         <Switch
@@ -112,7 +106,7 @@ export function SettingsRow({
 
   return (
     <Pressable
-      onPress={onPress} 
+      onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? title}
       className="active:bg-background/50"

@@ -3,11 +3,7 @@ import { Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { useTranslation } from "react-i18next";
 import { formatRupiahDisplay } from "@/core/utils/currency";
-import {
-  ArthanaGroupedCard,
-  ArthanaIconBox,
-  ArthanaSectionHeader,
-} from "@/shared/components/ui";
+import { ArthanaGroupedCard, ArthanaIconBox, ArthanaSectionHeader } from "@/shared/components/ui";
 import type { DashboardActivePocket } from "../../domain/dashboardConfig";
 
 export interface DashboardPocketListProps {
@@ -52,10 +48,7 @@ export function DashboardPocketList({
           return (
             <React.Fragment key={pocket.id}>
               <ArthanaGroupedCard.Row onPress={() => onPressPocket?.(pocket)}>
-                <ArthanaIconBox
-                  name={pocket.iconName}
-                  tone={"neutral"}
-                />
+                <ArthanaIconBox name={pocket.iconName} tone={"neutral"} />
 
                 <View className="flex-1 gap-2">
                   <View className="flex-row items-center justify-between gap-2">
@@ -81,9 +74,7 @@ export function DashboardPocketList({
                       />
                     </View>
 
-                    <Text className="text-[12px] font-medium text-muted">
-                      {metaText}
-                    </Text>
+                    <Text className="text-[12px] font-medium text-muted">{metaText}</Text>
                   </View>
                 </View>
               </ArthanaGroupedCard.Row>

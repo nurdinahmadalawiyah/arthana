@@ -147,14 +147,8 @@ export function ArthanaCatMascot({ size = 220, pose = "coin" }: ArthanaCatMascot
 
           {/* Pale-orange cap patches on forehead/temples with white center blaze */}
           <G clipPath="url(#catHeadClip)">
-            <Path
-              d="M56 50 H108 C108 72 95 90 62 96 Z"
-              fill="#F4A261"
-            />
-            <Path
-              d="M176 50 H124 C124 72 137 90 170 96 Z"
-              fill="#F4A261"
-            />
+            <Path d="M56 50 H108 C108 72 95 90 62 96 Z" fill="#F4A261" />
+            <Path d="M176 50 H124 C124 72 137 90 170 96 Z" fill="#F4A261" />
             {/* Subtle pale-orange tabby stripes inside the cap */}
             <Rect
               x={84}
@@ -203,10 +197,30 @@ export function ArthanaCatMascot({ size = 220, pose = "coin" }: ArthanaCatMascot
             </G>
           ) : (
             <G>
-              <Circle cx={isThinking ? 96.5 : 94} cy={isThinking ? 94.5 : 97} r={7.5} fill="#1E2028" />
-              <Circle cx={isThinking ? 94 : 91.5} cy={isThinking ? 92 : 94.5} r={2.5} fill="#FFFFFF" />
-              <Circle cx={isThinking ? 140.5 : 138} cy={isThinking ? 94.5 : 97} r={7.5} fill="#1E2028" />
-              <Circle cx={isThinking ? 138 : 135.5} cy={isThinking ? 92 : 94.5} r={2.5} fill="#FFFFFF" />
+              <Circle
+                cx={isThinking ? 96.5 : 94}
+                cy={isThinking ? 94.5 : 97}
+                r={7.5}
+                fill="#1E2028"
+              />
+              <Circle
+                cx={isThinking ? 94 : 91.5}
+                cy={isThinking ? 92 : 94.5}
+                r={2.5}
+                fill="#FFFFFF"
+              />
+              <Circle
+                cx={isThinking ? 140.5 : 138}
+                cy={isThinking ? 94.5 : 97}
+                r={7.5}
+                fill="#1E2028"
+              />
+              <Circle
+                cx={isThinking ? 138 : 135.5}
+                cy={isThinking ? 92 : 94.5}
+                r={2.5}
+                fill="#FFFFFF"
+              />
             </G>
           )}
 
@@ -287,10 +301,42 @@ export function ArthanaCatMascot({ size = 220, pose = "coin" }: ArthanaCatMascot
           )}
 
           {/* Whiskers */}
-          <Line x1={52} y1={102} x2={70} y2={105} stroke="#9C8F84" strokeWidth={2} strokeLinecap="round" />
-          <Line x1={50} y1={111} x2={69} y2={111} stroke="#9C8F84" strokeWidth={2} strokeLinecap="round" />
-          <Line x1={162} y1={105} x2={180} y2={102} stroke="#9C8F84" strokeWidth={2} strokeLinecap="round" />
-          <Line x1={163} y1={111} x2={182} y2={111} stroke="#9C8F84" strokeWidth={2} strokeLinecap="round" />
+          <Line
+            x1={52}
+            y1={102}
+            x2={70}
+            y2={105}
+            stroke="#9C8F84"
+            strokeWidth={2}
+            strokeLinecap="round"
+          />
+          <Line
+            x1={50}
+            y1={111}
+            x2={69}
+            y2={111}
+            stroke="#9C8F84"
+            strokeWidth={2}
+            strokeLinecap="round"
+          />
+          <Line
+            x1={162}
+            y1={105}
+            x2={180}
+            y2={102}
+            stroke="#9C8F84"
+            strokeWidth={2}
+            strokeLinecap="round"
+          />
+          <Line
+            x1={163}
+            y1={111}
+            x2={182}
+            y2={111}
+            stroke="#9C8F84"
+            strokeWidth={2}
+            strokeLinecap="round"
+          />
 
           {/* Arthana accent scarf */}
           <Path
@@ -303,8 +349,24 @@ export function ArthanaCatMascot({ size = 220, pose = "coin" }: ArthanaCatMascot
           <Circle cx={116} cy={154} r={7} fill={warningColor} stroke="#FFFFFF" strokeWidth={1.8} />
 
           {/* Bottom white paws */}
-          <Ellipse cx={92} cy={205} rx={15} ry={9} fill="#FFFDF9" stroke="#E5DDD3" strokeWidth={1.5} />
-          <Ellipse cx={140} cy={205} rx={15} ry={9} fill="#FFFDF9" stroke="#E5DDD3" strokeWidth={1.5} />
+          <Ellipse
+            cx={92}
+            cy={205}
+            rx={15}
+            ry={9}
+            fill="#FFFDF9"
+            stroke="#E5DDD3"
+            strokeWidth={1.5}
+          />
+          <Ellipse
+            cx={140}
+            cy={205}
+            rx={15}
+            ry={9}
+            fill="#FFFDF9"
+            stroke="#E5DDD3"
+            strokeWidth={1.5}
+          />
 
           {/* POSE 1: COIN */}
           {isCoin && (
@@ -336,9 +398,33 @@ export function ArthanaCatMascot({ size = 220, pose = "coin" }: ArthanaCatMascot
                 fill="none"
               />
 
-              <Rect x={24} y={66} width={36} height={32} rx={10} fill="#23262F" fillOpacity="0.92" />
-              <Rect x={32} y={84} width={4.5} height={8} rx={2} fill={accentColor} fillOpacity="0.55" />
-              <Rect x={39.5} y={79} width={4.5} height={13} rx={2} fill={accentColor} fillOpacity="0.8" />
+              <Rect
+                x={24}
+                y={66}
+                width={36}
+                height={32}
+                rx={10}
+                fill="#23262F"
+                fillOpacity="0.92"
+              />
+              <Rect
+                x={32}
+                y={84}
+                width={4.5}
+                height={8}
+                rx={2}
+                fill={accentColor}
+                fillOpacity="0.55"
+              />
+              <Rect
+                x={39.5}
+                y={79}
+                width={4.5}
+                height={13}
+                rx={2}
+                fill={accentColor}
+                fillOpacity="0.8"
+              />
               <Rect x={47} y={73} width={4.5} height={19} rx={2} fill={accentColor} />
 
               <Path

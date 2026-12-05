@@ -29,10 +29,7 @@ export interface AutoBudgetBucketCardProps {
   onAmountChange?: (amount: number) => void;
 }
 
-const TONE_CLASSES: Record<
-  ConfirmItemTone,
-  { dot: string; bar: string; text: string }
-> = {
+const TONE_CLASSES: Record<ConfirmItemTone, { dot: string; bar: string; text: string }> = {
   accent: { dot: "bg-accent", bar: "bg-accent", text: "text-accent" },
   neutral: { dot: "bg-foreground/75", bar: "bg-foreground/75", text: "text-foreground" },
   warning: { dot: "bg-warning", bar: "bg-warning", text: "text-warning" },
@@ -53,10 +50,7 @@ export function AutoBudgetBucketCard({
   const formattedAmount = formatRupiahInput(item.amount);
 
   return (
-    <Animated.View
-      entering={FadeInDown.duration(280).delay(80 + index * 70)}
-      className="w-full"
-    >
+    <Animated.View entering={FadeInDown.duration(280).delay(80 + index * 70)} className="w-full">
       <Card
         variant="default"
         className={`w-full rounded-2xl border bg-surface p-4 md:p-5 ${

@@ -2,7 +2,7 @@ import "@/core/i18n";
 import { useEffect } from "react";
 import { Stack } from "expo-router";
 import { HeroUINativeProvider } from "heroui-native";
-import { Uniwind } from 'uniwind';
+import { Uniwind } from "uniwind";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 import "../global.css";
@@ -10,7 +10,7 @@ import { getDatabase } from "@/core/storage/database";
 
 export default function RootLayout() {
   useEffect(() => {
-    Uniwind.setTheme('dark');
+    Uniwind.setTheme("dark");
     getDatabase();
   }, []);
 

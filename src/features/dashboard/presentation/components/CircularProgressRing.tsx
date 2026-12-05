@@ -57,9 +57,7 @@ export function CircularProgressRing({
         />
       </Svg>
       <View className="absolute inset-0 items-center justify-center">
-        <Text className="text-[14px] font-extrabold text-foreground">
-          {Math.round(clamped)}%
-        </Text>
+        <Text className="text-[14px] font-extrabold text-foreground">{Math.round(clamped)}%</Text>
       </View>
     </View>
   );

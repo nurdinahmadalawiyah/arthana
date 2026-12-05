@@ -48,9 +48,7 @@ export function ArthanaInlineActionText({
         <View className="flex-row flex-wrap items-center justify-center">
           {actionList.map((item, index) => (
             <React.Fragment key={item.label}>
-              {index > 0 && (
-                <Text className="text-[13px] text-muted">{separatorText}</Text>
-              )}
+              {index > 0 && <Text className="text-[13px] text-muted">{separatorText}</Text>}
               <ArthanaLinkButton
                 size="sm"
                 className="h-auto px-0.5 py-0"

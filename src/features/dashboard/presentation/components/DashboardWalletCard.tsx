@@ -37,9 +37,7 @@ export function DashboardWalletCard({
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerClassName={
-          className ? "flex-row gap-2.5" : "flex-row gap-2.5 px-5"
-        }
+        contentContainerClassName={className ? "flex-row gap-2.5" : "flex-row gap-2.5 px-5"}
       >
         {wallets.map((wallet) => (
           <View

@@ -1,84 +1,84 @@
 # 🪙 Arthana — Smart Budget & Gold Planner
 
-> *"Budgeting Sesuai Persona Kamu — Kenali Gaya Cuanmu, Rancang Masa Depanmu."*
+> _"Budgeting Sesuai Persona Kamu — Kenali Gaya Cuanmu, Rancang Masa Depanmu."_
 
-**Arthana** (*Artha* + *Persona*) adalah aplikasi *financial planner* mobile-first (iOS & Android) yang dirancang khusus untuk Gen Z dan Milenial muda. Arthana menggabungkan psikologi keuangan melalui **Budgeting Method Recommendation Engine**, pencatatan *cashflow* yang *frictionless*, serta fitur lokalisasi unik berupa pelacak investasi emas (**Arthana Vault**) dengan pendekatan komunikasi Gen Z yang kasual, *relatable*, dan jauh dari kesan kaku (*no spreadsheet vibes*).
+**Arthana** (_Artha_ + _Persona_) adalah aplikasi _financial planner_ mobile-first (iOS & Android) yang dirancang khusus untuk Gen Z dan Milenial muda. Arthana menggabungkan psikologi keuangan melalui **Budgeting Method Recommendation Engine**, pencatatan _cashflow_ yang _frictionless_, serta fitur lokalisasi unik berupa pelacak investasi emas (**Arthana Vault**) dengan pendekatan komunikasi Gen Z yang kasual, _relatable_, dan jauh dari kesan kaku (_no spreadsheet vibes_).
 
 ## ✨ Fitur Utama
 
-### 1. 🧠 Budgeting Method Recommendation Engine (*Arthana Quiz*)
+### 1. 🧠 Budgeting Method Recommendation Engine (_Arthana Quiz_)
 
-Kuis interaktif saat *onboarding* untuk menganalisis gaya *spending*, tingkat impulsivitas, tujuan finansial pengguna guna merekomendasikan metode *budgeting* paling tepat lengkap dengan **Financial Profile Badge**:
+Kuis interaktif saat _onboarding_ untuk menganalisis gaya _spending_, tingkat impulsivitas, tujuan finansial pengguna guna merekomendasikan metode _budgeting_ paling tepat lengkap dengan **Financial Profile Badge**:
 
-* **Okane Kakeibo** — *The Zen Accountant*
+- **Okane Kakeibo** — _The Zen Accountant_
 
-* **50/30/20 Rule** — *The Balanced Harmonist*
+- **50/30/20 Rule** — _The Balanced Harmonist_
 
-* **Zero-Based Budgeting** — *The Money Architect*
+- **Zero-Based Budgeting** — _The Money Architect_
 
-* **Sinking Fund Strategy** — *The Goal Crusher*
+- **Sinking Fund Strategy** — _The Goal Crusher_
 
-* **FIRE Mode (Advanced)** — *The Freedom Fighter*
+- **FIRE Mode (Advanced)** — _The Freedom Fighter_
 
-### 2. ⚡ Auto-Budget Setup (*Smart Templates*)
+### 2. ⚡ Auto-Budget Setup (_Smart Templates_)
 
-Menghilangkan *"blank state hell"*. Begitu kuis selesai, sistem secara otomatis membuatkan kategori dan proporsi limit pengeluaran berdasarkan metode terpilih dan pemasukan bulanan pengguna.
+Menghilangkan _"blank state hell"_. Begitu kuis selesai, sistem secara otomatis membuatkan kategori dan proporsi limit pengeluaran berdasarkan metode terpilih dan pemasukan bulanan pengguna.
 
 ### 3. 💸 Core Cashflow Tracker & Impulse Detector
 
-* Pencatatan pemasukan & pengeluaran super cepat menggunakan *Modal Bottom Sheets*.
+- Pencatatan pemasukan & pengeluaran super cepat menggunakan _Modal Bottom Sheets_.
 
-* Dashboard visual untuk memantau sisa limit harian, mingguan, dan bulanan.
+- Dashboard visual untuk memantau sisa limit harian, mingguan, dan bulanan.
 
-* **Toggle "Pengeluaran Impulsif"**: Menandai transaksi impulsif untuk bahan evaluasi perilaku finansial.
+- **Toggle "Pengeluaran Impulsif"**: Menandai transaksi impulsif untuk bahan evaluasi perilaku finansial.
 
 ### 4. 🎯 Goals & Sinking Funds
 
-Pelacakan tabungan berbasis tujuan spesifik (Dana Darurat, Liburan, Nikah, dll.) lengkap dengan *progress tracker* visual dan perhitungan kontribusi rutin otomatis.
+Pelacakan tabungan berbasis tujuan spesifik (Dana Darurat, Liburan, Nikah, dll.) lengkap dengan _progress tracker_ visual dan perhitungan kontribusi rutin otomatis.
 
-### 5. 🧈 Gold Tracker (*Arthana Vault*)
+### 5. 🧈 Gold Tracker (_Arthana Vault_)
 
 Fitur lokalisasi unik untuk mencatat kepemilikan aset emas fisik maupun digital (Antam, UBS, Perhiasan):
 
-* Kalkulasi otomatis total gram, *average cost*, dan estimasi nilai portofolio terkini.
+- Kalkulasi otomatis total gram, _average cost_, dan estimasi nilai portofolio terkini.
 
-* **Gold Goals Integration**: Menghubungkan target gram emas dengan tujuan spesifik (misal: *Target 20g untuk Nikah, sisa 13g*).
+- **Gold Goals Integration**: Menghubungkan target gram emas dengan tujuan spesifik (misal: _Target 20g untuk Nikah, sisa 13g_).
 
-* Grafik tren harga emas harian & notifikasi *alert*.
+- Grafik tren harga emas harian & notifikasi _alert_.
 
-### 6. 💬 Weekly Financial Insight (*Arthana Pulse*)
+### 6. 💬 Weekly Financial Insight (_Arthana Pulse_)
 
-Ringkasan evaluasi mingguan dengan *copywriting* bergaya Gen Z yang santai dan tidak menghakimi (contoh: *"Bestie... jajan kamu minggu ini udah kayak cicilan motor 😭"*).
+Ringkasan evaluasi mingguan dengan _copywriting_ bergaya Gen Z yang santai dan tidak menghakimi (contoh: _"Bestie... jajan kamu minggu ini udah kayak cicilan motor 😭"_).
 
 ## 🛠️ Tech Stack
 
-* **Framework & Navigation:** React Native with [Expo](https://expo.dev/) & [Expo Router](https://docs.expo.dev/router/introduction/)
+- **Framework & Navigation:** React Native with [Expo](https://expo.dev/) & [Expo Router](https://docs.expo.dev/router/introduction/)
 
-* **Language:** TypeScript (Strict Mode)
+- **Language:** TypeScript (Strict Mode)
 
-* **UI Component Library:** [HeroUI Native](https://heroui.com/docs/native)
+- **UI Component Library:** [HeroUI Native](https://heroui.com/docs/native)
 
-* **Styling:** Tailwind CSS via [Uniwind](https://docs.uniwind.dev/) (Dark Mode First)
+- **Styling:** Tailwind CSS via [Uniwind](https://docs.uniwind.dev/) (Dark Mode First)
 
-* **State Management & DI:** [Zustand](https://zustand-demo.pmnd.rs/)
+- **State Management & DI:** [Zustand](https://zustand-demo.pmnd.rs/)
 
-* **Local Database:** [Expo SQLite](https://docs.expo.dev/versions/latest/sdk/sqlite/) (`expo-sqlite`)
+- **Local Database:** [Expo SQLite](https://docs.expo.dev/versions/latest/sdk/sqlite/) (`expo-sqlite`)
 
-* **Secure Local Storage:** [Expo SecureStore](https://docs.expo.dev/versions/latest/sdk/securestore/) (`expo-secure-store`)
+- **Secure Local Storage:** [Expo SecureStore](https://docs.expo.dev/versions/latest/sdk/securestore/) (`expo-secure-store`)
 
-* **Networking:** [Axios](https://axios-http.com/)
+- **Networking:** [Axios](https://axios-http.com/)
 
-* **Image Loading:** [Expo Image](https://docs.expo.dev/versions/latest/sdk/image/) (`expo-image`)
+- **Image Loading:** [Expo Image](https://docs.expo.dev/versions/latest/sdk/image/) (`expo-image`)
 
-* **Logging:** [react-native-logs](https://github.com/onubo/react-native-logs)
+- **Logging:** [react-native-logs](https://github.com/onubo/react-native-logs)
 
-* **Overlays & Gestures:** `react-native-screens`, `@lodev09/react-native-true-sheet`, `react-native-gesture-handler`, `react-native-reanimated`
+- **Overlays & Gestures:** `react-native-screens`, `@lodev09/react-native-true-sheet`, `react-native-gesture-handler`, `react-native-reanimated`
 
-* **Architecture:** Clean Architecture (3 Layers: Domain, Data, Presentation)
+- **Architecture:** Clean Architecture (3 Layers: Domain, Data, Presentation)
 
 ## 🏗️ Arsitektur Proyek (Clean Architecture)
 
-Proyek ini menerapkan pemisahan tanggung jawab (*Separation of Concerns*) menggunakan **Clean Architecture 3 Layer** agar kode mudah diuji, skalabel, dan terbebas dari ketergantungan framework pada logika bisnis inti.
+Proyek ini menerapkan pemisahan tanggung jawab (_Separation of Concerns_) menggunakan **Clean Architecture 3 Layer** agar kode mudah diuji, skalabel, dan terbebas dari ketergantungan framework pada logika bisnis inti.
 
 ```
 arthana/
@@ -147,21 +147,21 @@ arthana/
 └── tsconfig.json                       # Konfigurasi Path Aliases (@core, @shared, @features)
 ```
 
-### Aturan Ketergantungan (*Dependency Rule*)
+### Aturan Ketergantungan (_Dependency Rule_)
 
 1. **`domain`** tidak boleh mengimpor apa pun dari `data`, `presentation`, `react-native`, atau `heroui-native`.
 
-2. **`data`** hanya bergantung pada `domain` untuk mengimplementasikan kontrak *repository* menggunakan `expo-sqlite`, `expo-secure-store`, dan `axios`.
+2. **`data`** hanya bergantung pada `domain` untuk mengimplementasikan kontrak _repository_ menggunakan `expo-sqlite`, `expo-secure-store`, dan `axios`.
 
-3. **`presentation`** berinteraksi dengan `domain` melalui *Use Cases* yang di-inject menggunakan **Zustand**.
+3. **`presentation`** berinteraksi dengan `domain` melalui _Use Cases_ yang di-inject menggunakan **Zustand**.
 
 ## 🚀 Cara Menjalankan Proyek
 
 ### Prasyarat
 
-* Node.js (v18 atau lebih baru)
+- Node.js (v18 atau lebih baru)
 
-* Aplikasi **Expo Go** di perangkat iOS/Android atau Android Studio / Xcode Simulator
+- Aplikasi **Expo Go** di perangkat iOS/Android atau Android Studio / Xcode Simulator
 
 ### Langkah Instalasi
 
@@ -178,7 +178,7 @@ arthana/
    npm install
    ```
 
-   *(Jika menginstal pustaka inti secara terpisah, gunakan perintah berikut)*:
+   _(Jika menginstal pustaka inti secara terpisah, gunakan perintah berikut)_:
 
    ```bash
    npx expo install expo-sqlite expo-secure-store expo-image react-native-screens @lodev09/react-native-true-sheet
@@ -193,19 +193,19 @@ arthana/
 
 4. **Buka aplikasi**
 
-   * Scan QR code yang muncul di terminal menggunakan aplikasi **Expo Go** (Android/iOS).
+   - Scan QR code yang muncul di terminal menggunakan aplikasi **Expo Go** (Android/iOS).
 
-   * Atau tekan `a` untuk membuka di Android Emulator / `i` untuk iOS Simulator.
+   - Atau tekan `a` untuk membuka di Android Emulator / `i` untuk iOS Simulator.
 
 > **Catatan:** HeroUI Native difokuskan untuk platform mobile (**iOS & Android**) dan tidak direkomendasikan dijalankan pada target Expo Web.
 
 ## 🗺️ Roadmap (V2)
 
-* [ ] Integrasi baca mutasi rekening otomatis (Open Banking API)
+- [ ] Integrasi baca mutasi rekening otomatis (Open Banking API)
 
-* [ ] Sistem *gamification* lanjutan (*points & rewards* saat berhasil menahan pengeluaran impulsif)
+- [ ] Sistem _gamification_ lanjutan (_points & rewards_ saat berhasil menahan pengeluaran impulsif)
 
-* [ ] Ekspor laporan keuangan bulanan ke PDF/CSV
+- [ ] Ekspor laporan keuangan bulanan ke PDF/CSV
 
 ## 🚀 CI/CD & Rilis (EAS Workflows)
 

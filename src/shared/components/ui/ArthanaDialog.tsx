@@ -52,12 +52,7 @@ export function ArthanaDialog({
     ((cancelLabel || confirmLabel) && (
       <View className="flex-row gap-3">
         {cancelLabel && (
-          <ArthanaButton
-            variant="secondary"
-            size="md"
-            className="flex-1"
-            onPress={handleCancel}
-          >
+          <ArthanaButton variant="secondary" size="md" className="flex-1" onPress={handleCancel}>
             {cancelLabel}
           </ArthanaButton>
         )}
@@ -97,9 +92,7 @@ export function ArthanaDialog({
             <Text className="text-[20px] font-extrabold leading-7 tracking-tight text-foreground">
               {title}
             </Text>
-            {description && (
-              <Text className="text-[14px] leading-5 text-muted">{description}</Text>
-            )}
+            {description && <Text className="text-[14px] leading-5 text-muted">{description}</Text>}
           </View>
 
           {children}

@@ -2,10 +2,7 @@ import React from "react";
 import { ScrollView } from "react-native";
 import { useTranslation } from "react-i18next";
 import { ArthanaChip } from "@/shared/components/ui";
-import {
-  TRANSACTION_FILTERS,
-  type TransactionFilterType,
-} from "../../domain/transactionConfig";
+import { TRANSACTION_FILTERS, type TransactionFilterType } from "../../domain/transactionConfig";
 
 export interface TransactionFilterBarProps {
   selectedFilter: TransactionFilterType;

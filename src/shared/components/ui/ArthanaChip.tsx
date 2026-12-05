@@ -14,13 +14,7 @@ export function ArthanaChip({
   ...props
 }: ArthanaChipProps) {
   return (
-    <Chip
-      variant={variant}
-      color={color}
-      size={size}
-      className={className}
-      {...props}
-    >
+    <Chip variant={variant} color={color} size={size} className={className} {...props}>
       {typeof children === "string" ? (
         <Chip.Label className="font-semibold">{children}</Chip.Label>
       ) : (

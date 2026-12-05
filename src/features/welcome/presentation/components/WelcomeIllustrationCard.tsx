@@ -46,10 +46,7 @@ export function WelcomeIllustrationCard({
     return (
       <View className="relative items-center justify-center py-2">
         {/* Soft accent halo behind floating mascot */}
-        <View
-          pointerEvents="none"
-          className="absolute h-48 w-48 rounded-full bg-accent-soft"
-        />
+        <View pointerEvents="none" className="absolute h-48 w-48 rounded-full bg-accent-soft" />
 
         <View className="items-center gap-2">
           <Surface className="flex-row items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-2 shadow-sm">

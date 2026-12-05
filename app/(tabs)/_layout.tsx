@@ -19,11 +19,7 @@ export default function TabsLayout(): JSX.Element {
         options={{
           title: t("dashboard.tabs.dashboard"),
           tabBarIcon: ({ color, focused }) => (
-            <ArthanaIcon
-              name={focused ? "home" : "homeOutline"}
-              size={21}
-              color={color}
-            />
+            <ArthanaIcon name={focused ? "home" : "homeOutline"} size={21} color={color} />
           ),
         }}
       />
@@ -45,11 +41,7 @@ export default function TabsLayout(): JSX.Element {
         options={{
           title: t("dashboard.tabs.goals"),
           tabBarIcon: ({ color, focused }) => (
-            <ArthanaIcon
-              name={focused ? "goals" : "goalsOutline"}
-              size={21}
-              color={color}
-            />
+            <ArthanaIcon name={focused ? "goals" : "goalsOutline"} size={21} color={color} />
           ),
         }}
       />
@@ -58,11 +50,7 @@ export default function TabsLayout(): JSX.Element {
         options={{
           title: t("dashboard.tabs.gold_vault"),
           tabBarIcon: ({ color, focused }) => (
-            <ArthanaIcon
-              name={focused ? "gold" : "goldOutline"}
-              size={21}
-              color={color}
-            />
+            <ArthanaIcon name={focused ? "gold" : "goldOutline"} size={21} color={color} />
           ),
         }}
       />

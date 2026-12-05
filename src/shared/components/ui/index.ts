@@ -5,22 +5,22 @@ export {
   type ArthanaGroupedCardProps,
   type ArthanaGroupedRowProps,
 } from "./ArthanaGroupedCard";
-export {
-  ArthanaIcon,
-  type ArthanaIconName,
-  type ArthanaIconProps,
-} from "../icons/ArthanaIcon";
+export { ArthanaIcon, type ArthanaIconName, type ArthanaIconProps } from "../icons/ArthanaIcon";
 export {
   ArthanaIconBox,
   type ArthanaIconBoxProps,
   type ArthanaIconBoxTone,
 } from "./ArthanaIconBox";
+export { ArthanaSectionHeader, type ArthanaSectionHeaderProps } from "./ArthanaSectionHeader";
 export {
-  ArthanaSectionHeader,
-  type ArthanaSectionHeaderProps,
-} from "./ArthanaSectionHeader";
-export { ArthanaSocialButton, type ArthanaSocialButtonProps, type SocialProvider } from "./ArthanaSocialButton";
-export { ArthanaInlineActionText, type ArthanaInlineActionTextProps } from "./ArthanaInlineActionText";
+  ArthanaSocialButton,
+  type ArthanaSocialButtonProps,
+  type SocialProvider,
+} from "./ArthanaSocialButton";
+export {
+  ArthanaInlineActionText,
+  type ArthanaInlineActionTextProps,
+} from "./ArthanaInlineActionText";
 export { ArthanaLinkButton, LinkButton, type ArthanaLinkButtonProps } from "./ArthanaLinkButton";
 export { ArthanaHeadline, ArthanaLogo, ArthanaSubtitle } from "./ArthanaTypography";
 export { ArthanaProgressBar, type ArthanaProgressBarProps } from "./ArthanaProgressBar";

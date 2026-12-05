@@ -281,7 +281,9 @@ export function SettingsScreen() {
                 },
               },
             } as unknown as FloatingTabBarProps["descriptors"],
-            emitter: { emit: () => ({ defaultPrevented: false }) } as unknown as FloatingTabBarProps["emitter"],
+            emitter: {
+              emit: () => ({ defaultPrevented: false }),
+            } as unknown as FloatingTabBarProps["emitter"],
             navigateToTab: () => {},
             insets: { top: 0, right: 0, bottom: 0, left: 0 },
             variant: draftVariant as TabBarDesignVariant,

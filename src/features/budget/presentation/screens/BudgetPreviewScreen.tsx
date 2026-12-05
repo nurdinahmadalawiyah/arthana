@@ -78,9 +78,7 @@ export function BudgetPreviewScreen() {
       const amount = isEditable
         ? customAmounts[index]
         : calculateBucketAmount(incomeAmount, template.percent);
-      const percent = isEditable
-        ? calculateBucketPercent(amount, incomeAmount)
-        : template.percent;
+      const percent = isEditable ? calculateBucketPercent(amount, incomeAmount) : template.percent;
 
       return {
         id: template.key,

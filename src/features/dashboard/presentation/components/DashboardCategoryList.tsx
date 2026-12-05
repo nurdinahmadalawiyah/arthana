@@ -3,11 +3,7 @@ import { Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { useTranslation } from "react-i18next";
 import { formatRupiahDisplay } from "@/core/utils/currency";
-import {
-  ArthanaGroupedCard,
-  ArthanaIconBox,
-  ArthanaSectionHeader,
-} from "@/shared/components/ui";
+import { ArthanaGroupedCard, ArthanaIconBox, ArthanaSectionHeader } from "@/shared/components/ui";
 import type { DashboardActivePocket } from "../../domain/dashboardConfig";
 
 export interface DashboardCategoryListProps {

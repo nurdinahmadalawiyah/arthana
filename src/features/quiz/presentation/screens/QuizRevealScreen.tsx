@@ -1,17 +1,11 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-import {
-  applyPersonaAccentTheme,
-  resetDefaultAccentTheme,
-} from "@/core/theme/personaTheme";
+import { applyPersonaAccentTheme, resetDefaultAccentTheme } from "@/core/theme/personaTheme";
 import { BodyWrapper, FooterWrapper } from "@/shared/components/layout";
 import { ArthanaButton } from "@/shared/components/ui";
 import type { BudgetingPersonaId } from "../../domain/quizConfig";
-import {
-  PERSONA_REVEAL_CONFIG,
-  resolveBudgetingPersonaId,
-} from "../../domain/quizRevealConfig";
+import { PERSONA_REVEAL_CONFIG, resolveBudgetingPersonaId } from "../../domain/quizRevealConfig";
 import { QuizMethodPickerSheet } from "../components/QuizMethodPickerSheet";
 import { QuizRevealView } from "../components/QuizRevealView";
 import type { QuizRevealMetricItem } from "../components/QuizRevealMetricCards";
