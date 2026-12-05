@@ -1,9 +1,9 @@
 import React from "react";
-import { Text, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
+import { useThemeColor } from "heroui-native/hooks";
 import { formatRupiahDisplay } from "@/core/utils/currency";
-import { ArthanaGroupedCard, ArthanaIconBox } from "@/shared/components/ui";
-import type { ArthanaIconName } from "@/shared/components/icons";
+import { ArthanaIcon, type ArthanaIconName } from "@/shared/components/icons";
 
 export interface DashboardWalletItem {
   id: string;
@@ -27,36 +27,40 @@ export function DashboardWalletCard({
   wallets = DEFAULT_WALLETS,
   className,
 }: DashboardWalletCardProps) {
+  const accentColor = useThemeColor("accent");
+
   return (
     <Animated.View
       entering={FadeInDown.duration(300).delay(160)}
-      className={className ?? "mx-auto mt-4 w-full max-w-2xl px-5"}
+      className={className ?? "mx-auto mt-4 w-full max-w-2xl"}
     >
-      <ArthanaGroupedCard>
-        {wallets.map((wallet, index) => {
-          const isLast = index === wallets.length - 1;
-
-          return (
-            <React.Fragment key={wallet.id}>
-              <ArthanaGroupedCard.Row>
-                <ArthanaIconBox name={wallet.iconName} tone="neutral" />
-                <View className="flex-1 flex-row items-center justify-between gap-2">
-                  <Text className="text-[15px] font-semibold text-foreground">
-                    {wallet.label}
-                  </Text>
-                  <Text
-                    style={{ fontVariant: ["tabular-nums"] }}
-                    className="text-[15px] font-bold text-foreground"
-                  >
-                    {formatRupiahDisplay(wallet.balance, "Rp")}
-                  </Text>
-                </View>
-              </ArthanaGroupedCard.Row>
-              {!isLast ? <ArthanaGroupedCard.Divider /> : null}
-            </React.Fragment>
-          );
-        })}
-      </ArthanaGroupedCard>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerClassName={
+          className ? "flex-row gap-2.5" : "flex-row gap-2.5 px-5"
+        }
+      >
+        {wallets.map((wallet) => (
+          <View
+            key={wallet.id}
+            className="flex-row items-center gap-2.5 rounded-full border border-border/70 bg-surface-secondary/70 px-3.5 py-2"
+          >
+            <View className="h-7 w-7 items-center justify-center rounded-full bg-accent-soft">
+              <ArthanaIcon name={wallet.iconName} size={14} color={accentColor} />
+            </View>
+            <View>
+              <Text className="text-[11px] font-medium text-muted">{wallet.label}</Text>
+              <Text
+                style={{ fontVariant: ["tabular-nums"] }}
+                className="text-[13px] font-bold text-foreground"
+              >
+                {formatRupiahDisplay(wallet.balance, "Rp")}
+              </Text>
+            </View>
+          </View>
+        ))}
+      </ScrollView>
     </Animated.View>
   );
 }

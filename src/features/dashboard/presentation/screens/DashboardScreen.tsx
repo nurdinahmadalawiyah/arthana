@@ -70,6 +70,8 @@ export function DashboardScreen() {
                 className="w-full"
               />
 
+              <DashboardWalletCard className="w-full" />
+
               <DashboardGoldVaultCard
                 grams={1.45}
                 estimatedValue={1850000}
@@ -77,8 +79,6 @@ export function DashboardScreen() {
                 onPress={() => router.push("/(tabs)/gold-vault")}
                 className="w-full"
               />
-
-              <DashboardWalletCard className="w-full" />
             </View>
 
             <View className="flex-[1.2] gap-4">
@@ -104,6 +104,8 @@ export function DashboardScreen() {
               onPress={handleOpenTransactions}
             />
 
+            <DashboardWalletCard />
+
             <DashboardCategoryList
               categories={summary.activePockets}
               onPressSeeAll={handleOpenGoals}
@@ -116,8 +118,6 @@ export function DashboardScreen() {
               targetGrams={2}
               onPress={() => router.push("/(tabs)/gold-vault")}
             />
-
-            <DashboardWalletCard />
 
             <DashboardInsightCard
               title="Guardrail Artha"
