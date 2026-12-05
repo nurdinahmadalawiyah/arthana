@@ -562,6 +562,23 @@
       "days_short": "Sisa {{count}} hr",
       "gold_grams_progress": "2,5 / 10 gr"
     },
+    "category_detail": {
+      "remaining_budget": "Sisa Budget Kategori",
+      "spent_label": "Terpakai {{amount}}",
+      "of_total": "{{percent}}% dari {{total}}",
+      "daily_average": "Rata-rata / hari",
+      "impulsive_tx": "Transaksi Impulsif",
+      "impulsive_count": "{{count}}x bulan ini",
+      "impulsive_safe": "Aman (0x)",
+      "pockets_title": "Kantong Kategori",
+      "all_pockets_title": "Semua Kantong Kategori",
+      "pocket_proportion": "Proporsi Kantong",
+      "total_spent": "Total Terpakai",
+      "edit_allocation_title": "Ubah Alokasi Budget",
+      "edit_allocation_desc": "Pilih target alokasi bulanan untuk kategori ini.",
+      "edit_allocation_a11y": "Ubah Alokasi",
+      "add_tx_a11y": "Catat Transaksi"
+    },
     "pockets": {
       "sources": {
         "bri": "Bank BRI",

@@ -38,7 +38,7 @@ export function AppBarWrapper({
 
   return (
     <View
-      className={`min-h-14 w-full flex-row items-center justify-between pt-2 ${className}`}
+      className={`mx-auto min-h-14 w-full max-w-5xl flex-row items-center justify-between px-5 pt-2 md:px-8 ${className}`}
       {...rest}
     >
       {children ? (

@@ -1,0 +1,394 @@
+import React, { useState } from "react";
+import { Pressable, Text, View, useWindowDimensions } from "react-native";
+import { useRouter } from "expo-router";
+import { Card } from "heroui-native/card";
+import { useThemeColor } from "heroui-native/hooks";
+import { useTranslation } from "react-i18next";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import Svg, { Circle, G } from "react-native-svg";
+import { formatRupiahDisplay } from "@/core/utils/currency";
+import { ArthanaIcon } from "@/shared/components/icons";
+import { AppBarWrapper, BodyWrapper } from "@/shared/components/layout";
+import {
+  ArthanaBottomSheet,
+  ArthanaButton,
+  ArthanaCatMascot,
+  ArthanaGroupedCard,
+  ArthanaIconBox,
+  ArthanaSectionHeader,
+} from "@/shared/components/ui";
+import { getCategoryDetailById } from "../../domain/categoryDetailConfig";
+
+export interface CategoryDetailScreenProps {
+  categoryId?: string;
+}
+
+const ALLOCATION_PRESETS = [2_000_000, 3_000_000, 4_000_000, 5_000_000];
+
+export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) {
+  const router = useRouter();
+  const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const isTablet = width >= 768;
+  const [accentColor, accentForeground, foregroundColor, warningColor, mutedColor] =
+    useThemeColor(["accent", "accent-foreground", "foreground", "warning", "muted"]);
+
+  const category = getCategoryDetailById(categoryId);
+  const [allocatedAmount, setAllocatedAmount] = useState(category.allocatedAmount);
+  const [isEditAllocationOpen, setIsEditAllocationOpen] = useState(false);
+  const [isAllPocketsOpen, setIsAllPocketsOpen] = useState(false);
+
+  const remainingAmount = Math.max(0, allocatedAmount - category.spentAmount);
+  const progressPercent = Math.min(
+    100,
+    Math.round((category.spentAmount / Math.max(1, allocatedAmount)) * 100)
+  );
+  const totalPocketSpent = Math.max(
+    1,
+    category.subPockets.reduce((sum, item) => sum + item.spent, 0)
+  );
+  const pocketColors = [accentColor, "#38BDF8", warningColor, "#A78BFA", mutedColor];
+
+  const summarySection = (
+    <View className="gap-4">
+      <Card
+        variant="default"
+        className="w-full rounded-3xl border border-border bg-surface p-4 md:p-5"
+      >
+        <Card.Body className="gap-4">
+          <View className="flex-row items-center justify-between gap-3">
+            <View className="flex-1 gap-1">
+              <Text className="text-[12px] font-medium text-muted">
+                {t("dashboard.category_detail.remaining_budget")}
+              </Text>
+              <Text
+                style={{ fontVariant: ["tabular-nums"] }}
+                className="text-[26px] font-extrabold tracking-tight text-foreground"
+              >
+                {formatRupiahDisplay(remainingAmount, "Rp")}
+              </Text>
+            </View>
+            <View className="h-11 w-11 items-center justify-center rounded-2xl bg-accent-soft">
+              <ArthanaIcon name={category.iconName} size={22} color={accentColor} />
+            </View>
+          </View>
+
+          <View className="gap-1.5">
+            <View className="h-2 w-full overflow-hidden rounded-full bg-default">
+              <View
+                style={{ width: `${progressPercent}%` }}
+                className="h-full rounded-full bg-accent"
+              />
+            </View>
+            <View className="flex-row items-center justify-between">
+              <Text className="text-[12px] text-muted">
+                {t("dashboard.category_detail.spent_label", {
+                  amount: formatRupiahDisplay(category.spentAmount, "Rp"),
+                })}
+              </Text>
+              <Text className="text-[12px] font-semibold text-foreground">
+                {t("dashboard.category_detail.of_total", {
+                  percent: progressPercent,
+                  total: formatRupiahDisplay(allocatedAmount, "Rp"),
+                })}
+              </Text>
+            </View>
+          </View>
+
+          <View className="h-px w-full bg-border/60" />
+
+          <View className="flex-row items-center justify-between gap-3">
+            <View className="flex-1 gap-0.5">
+              <Text className="text-[11px] font-medium text-muted">
+                {t("dashboard.category_detail.daily_average")}
+              </Text>
+              <Text
+                style={{ fontVariant: ["tabular-nums"] }}
+                className="text-[14px] font-bold text-foreground"
+              >
+                {formatRupiahDisplay(category.dailyAverage, "Rp")}
+              </Text>
+            </View>
+            <View className="h-7 w-px bg-border/60" />
+            <View className="flex-1 gap-0.5 pl-2">
+              <Text className="text-[11px] font-medium text-muted">
+                {t("dashboard.category_detail.impulsive_tx")}
+              </Text>
+              <Text
+                className={`text-[14px] font-bold ${
+                  category.impulsiveCount > 0 ? "text-warning" : "text-accent"
+                }`}
+              >
+                {category.impulsiveCount > 0
+                  ? t("dashboard.category_detail.impulsive_count", {
+                      count: category.impulsiveCount,
+                    })
+                  : t("dashboard.category_detail.impulsive_safe")}
+              </Text>
+            </View>
+          </View>
+        </Card.Body>
+      </Card>
+
+    </View>
+  );
+
+  const visiblePockets = category.subPockets.slice(0, 5);
+
+  const subPocketsSection = (
+    <View className="gap-3">
+      <ArthanaSectionHeader
+        title={t("dashboard.category_detail.pockets_title")}
+        actionLabel={t("dashboard.active_pockets.see_all")}
+        onPressAction={() => setIsAllPocketsOpen(true)}
+      />
+      <ArthanaGroupedCard>
+        {visiblePockets.map((sub, index) => {
+          const isLast = index === visiblePockets.length - 1;
+          const iconName = sub.id.startsWith("cash")
+            ? "wallet"
+            : sub.id.startsWith("ewallet")
+              ? "bolt"
+              : "shield";
+
+          return (
+            <React.Fragment key={sub.id}>
+              <ArthanaGroupedCard.Row>
+                <ArthanaIconBox name={iconName} tone="neutral" />
+                <View className="flex-1 flex-row items-center justify-between gap-2">
+                  <Text className="text-[15px] font-semibold text-foreground">{sub.name}</Text>
+                  <Text
+                    style={{ fontVariant: ["tabular-nums"] }}
+                    className="text-[15px] font-bold text-foreground"
+                  >
+                    {formatRupiahDisplay(sub.spent, "Rp")}
+                  </Text>
+                </View>
+              </ArthanaGroupedCard.Row>
+              {!isLast ? <ArthanaGroupedCard.Divider /> : null}
+            </React.Fragment>
+          );
+        })}
+      </ArthanaGroupedCard>
+    </View>
+  );
+
+  const donutSize = 156;
+  const donutStroke = 22;
+  const donutRadius = (donutSize - donutStroke) / 2;
+  const donutCircumference = 2 * Math.PI * donutRadius;
+
+  let cumulativePercent = 0;
+  const donutSegments = category.subPockets.map((sub, index) => {
+    const ratio = sub.spent / totalPocketSpent;
+    const percent = Math.round(ratio * 100);
+    const strokeDasharray = `${ratio * donutCircumference} ${donutCircumference}`;
+    const rotation = cumulativePercent * 360 - 90;
+    cumulativePercent += ratio;
+
+    return {
+      ...sub,
+      percent,
+      color: pocketColors[index % pocketColors.length],
+      strokeDasharray,
+      rotation,
+    };
+  });
+
+  const donutChartSection = (
+    <View className="gap-3">
+      {!isTablet ? (
+        <ArthanaSectionHeader title={t("dashboard.category_detail.pocket_proportion")} />
+      ) : null}
+      <Card
+        variant="default"
+        className="w-full rounded-3xl border border-border bg-surface p-5"
+      >
+        <Card.Body className="items-center gap-5">
+          <View className="items-center justify-center">
+            <Svg width={donutSize} height={donutSize}>
+              <G>
+                {donutSegments.map((seg) => (
+                  <Circle
+                    key={seg.id}
+                    cx={donutSize / 2}
+                    cy={donutSize / 2}
+                    r={donutRadius}
+                    stroke={seg.color}
+                    strokeWidth={donutStroke}
+                    strokeDasharray={seg.strokeDasharray}
+                    fill="transparent"
+                    rotation={seg.rotation}
+                    origin={`${donutSize / 2}, ${donutSize / 2}`}
+                  />
+                ))}
+              </G>
+            </Svg>
+            <View className="absolute items-center">
+              <Text className="text-[11px] font-medium text-muted">
+                {t("dashboard.category_detail.total_spent")}
+              </Text>
+              <Text
+                style={{ fontVariant: ["tabular-nums"] }}
+                className="text-[14px] font-extrabold text-foreground"
+              >
+                {formatRupiahDisplay(category.spentAmount, "Rp")}
+              </Text>
+            </View>
+          </View>
+
+          <View className="w-full gap-2.5">
+            {donutSegments.map((seg) => (
+              <View key={seg.id} className="flex-row items-center justify-between gap-2">
+                <View className="flex-row items-center gap-2">
+                  <View
+                    style={{ backgroundColor: seg.color }}
+                    className="h-3 w-3 rounded-full"
+                  />
+                  <Text className="text-[13px] font-semibold text-foreground">{seg.name}</Text>
+                </View>
+                <Text
+                  style={{ fontVariant: ["tabular-nums"] }}
+                  className="text-[13px] font-bold text-muted"
+                >
+                  {seg.percent}%
+                </Text>
+              </View>
+            ))}
+          </View>
+        </Card.Body>
+      </Card>
+    </View>
+  );
+
+  return (
+    <View className="flex-1">
+      <BodyWrapper
+        scrollable
+        noPadding
+        header={<AppBarWrapper title={t(category.titleKey)} />}
+      >
+      {isTablet ? (
+        <View
+          style={{ paddingBottom: Math.max(insets.bottom, 24) }}
+          className="mx-auto w-full max-w-5xl flex-row items-start gap-6 px-8 pt-4"
+        >
+          <View className="w-[48%] gap-5">
+            {summarySection}
+            {subPocketsSection}
+          </View>
+
+          <View className="flex-1 gap-5">
+            {donutChartSection}
+            <View className="items-center pt-2">
+              <ArthanaCatMascot
+                size={180}
+                pose={category.impulsiveCount > 0 ? "thinking" : "coin"}
+              />
+            </View>
+          </View>
+        </View>
+      ) : (
+        <View
+          style={{ paddingBottom: Math.max(insets.bottom, 96) }}
+          className="mx-auto w-full max-w-2xl gap-5 px-5 pt-3"
+        >
+          {summarySection}
+          {subPocketsSection}
+          {donutChartSection}
+        </View>
+      )}
+
+      <ArthanaBottomSheet
+        isOpen={isAllPocketsOpen}
+        onOpenChange={setIsAllPocketsOpen}
+        title={t("dashboard.category_detail.all_pockets_title")}
+      >
+        <ArthanaGroupedCard>
+          {category.subPockets.map((sub, index) => {
+            const isLast = index === category.subPockets.length - 1;
+            const iconName = sub.id.startsWith("cash")
+              ? "wallet"
+              : sub.id.startsWith("ewallet")
+                ? "bolt"
+                : "shield";
+
+            return (
+              <React.Fragment key={sub.id}>
+                <ArthanaGroupedCard.Row>
+                  <ArthanaIconBox name={iconName} tone="neutral" />
+                  <View className="flex-1 flex-row items-center justify-between gap-2">
+                    <Text className="text-[15px] font-semibold text-foreground">{sub.name}</Text>
+                    <Text
+                      style={{ fontVariant: ["tabular-nums"] }}
+                      className="text-[15px] font-bold text-foreground"
+                    >
+                      {formatRupiahDisplay(sub.spent, "Rp")}
+                    </Text>
+                  </View>
+                </ArthanaGroupedCard.Row>
+                {!isLast ? <ArthanaGroupedCard.Divider /> : null}
+              </React.Fragment>
+            );
+          })}
+        </ArthanaGroupedCard>
+      </ArthanaBottomSheet>
+
+      <ArthanaBottomSheet
+        isOpen={isEditAllocationOpen}
+        onOpenChange={setIsEditAllocationOpen}
+        title={t("dashboard.category_detail.edit_allocation_title")}
+        description={t("dashboard.category_detail.edit_allocation_desc")}
+      >
+        <View className="gap-2.5">
+          {ALLOCATION_PRESETS.map((preset) => {
+            const isSelected = allocatedAmount === preset;
+            return (
+              <ArthanaButton
+                key={preset}
+                variant={isSelected ? "primary" : "secondary"}
+                size="md"
+                onPress={() => {
+                  setAllocatedAmount(preset);
+                  setIsEditAllocationOpen(false);
+                }}
+              >
+                {formatRupiahDisplay(preset, "Rp")}
+              </ArthanaButton>
+            );
+          })}
+        </View>
+      </ArthanaBottomSheet>
+      </BodyWrapper>
+
+      <View
+        pointerEvents="box-none"
+        style={{
+          position: "absolute",
+          right: isTablet ? 32 : 20,
+          bottom: Math.max(insets.bottom, 20),
+        }}
+        className="flex-row items-center gap-3"
+      >
+        <Pressable
+          onPress={() => setIsEditAllocationOpen(true)}
+          accessibilityRole="button"
+          accessibilityLabel="Ubah Alokasi"
+          className="h-12 w-12 items-center justify-center rounded-full border border-border bg-surface shadow-md active:opacity-85"
+        >
+          <ArthanaIcon name="sliders" size={20} color={foregroundColor} />
+        </Pressable>
+
+        <Pressable
+          onPress={() => router.push("/(tabs)/transactions")}
+          accessibilityRole="button"
+          accessibilityLabel="Catat Transaksi"
+          className="h-14 w-14 items-center justify-center rounded-full bg-accent shadow-lg active:opacity-90"
+        >
+          <ArthanaIcon name="add" size={26} color={accentForeground} />
+        </Pressable>
+      </View>
+    </View>
+  );
+}

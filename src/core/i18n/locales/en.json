@@ -562,6 +562,23 @@
       "days_short": "{{count}}d left",
       "gold_grams_progress": "2.5 / 10 gr"
     },
+    "category_detail": {
+      "remaining_budget": "Remaining Category Budget",
+      "spent_label": "Spent {{amount}}",
+      "of_total": "{{percent}}% of {{total}}",
+      "daily_average": "Daily average",
+      "impulsive_tx": "Impulsive Transactions",
+      "impulsive_count": "{{count}}x this month",
+      "impulsive_safe": "Safe (0x)",
+      "pockets_title": "Category Pockets",
+      "all_pockets_title": "All Category Pockets",
+      "pocket_proportion": "Pocket Proportion",
+      "total_spent": "Total Spent",
+      "edit_allocation_title": "Edit Budget Allocation",
+      "edit_allocation_desc": "Choose a monthly allocation target for this category.",
+      "edit_allocation_a11y": "Edit Allocation",
+      "add_tx_a11y": "Record Transaction"
+    },
     "pockets": {
       "sources": {
         "bri": "Bank BRI",

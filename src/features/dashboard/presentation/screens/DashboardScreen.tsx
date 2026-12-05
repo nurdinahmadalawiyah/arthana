@@ -35,11 +35,7 @@ export function DashboardScreen() {
   };
 
   const handlePressPocket = (pocket: DashboardActivePocket) => {
-    if (pocket.id === "gold-goal") {
-      router.push("/(tabs)/gold-vault");
-      return;
-    }
-    router.push("/(tabs)/goals");
+    router.push({ pathname: "/category/[id]", params: { id: pocket.id } });
   };
 
   return (
