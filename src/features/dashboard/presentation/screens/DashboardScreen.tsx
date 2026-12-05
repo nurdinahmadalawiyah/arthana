@@ -7,11 +7,11 @@ import {
   MOCK_DASHBOARD_SUMMARY,
   type DashboardActivePocket,
 } from "../../domain/dashboardConfig";
+import { DashboardCategoryList } from "../components/DashboardCategoryList";
 import { DashboardGoldVaultCard } from "../components/DashboardGoldVaultCard";
 import { DashboardHeroHeader } from "../components/DashboardHeroHeader";
 import { DashboardHighlightCard } from "../components/DashboardHighlightCard";
 import { DashboardInsightCard } from "../components/DashboardInsightCard";
-import { DashboardPocketList } from "../components/DashboardPocketList";
 import { DashboardWalletCard } from "../components/DashboardWalletCard";
 
 export function DashboardScreen() {
@@ -82,10 +82,10 @@ export function DashboardScreen() {
             </View>
 
             <View className="flex-[1.2] gap-4">
-              <DashboardPocketList
-                pockets={summary.activePockets}
+              <DashboardCategoryList
+                categories={summary.activePockets}
                 onPressSeeAll={handleOpenGoals}
-                onPressPocket={handlePressPocket}
+                onPressCategory={handlePressPocket}
                 showSectionHeader={false}
                 className="w-full gap-3"
               />
@@ -104,10 +104,10 @@ export function DashboardScreen() {
               onPress={handleOpenTransactions}
             />
 
-            <DashboardPocketList
-              pockets={summary.activePockets}
+            <DashboardCategoryList
+              categories={summary.activePockets}
               onPressSeeAll={handleOpenGoals}
-              onPressPocket={handlePressPocket}
+              onPressCategory={handlePressPocket}
             />
 
             <DashboardGoldVaultCard
