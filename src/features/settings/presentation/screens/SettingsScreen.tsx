@@ -5,6 +5,9 @@ import { Uniwind, useUniwind } from "uniwind";
 import { AppBarWrapper, BodyWrapper, type TabBarDesignVariant } from "@/shared/components/layout";
 import { useTabBarVariant } from "@/shared/components/layout/tabBarVariantStore";
 import { secureStorage } from "@/core/storage/secureStorage";
+import { applyPersonaAccentTheme } from "@/core/theme/personaTheme";
+import type { BudgetingPersonaId } from "@/features/quiz/domain/quizConfig";
+import { QuizMethodPickerSheet } from "@/features/quiz/presentation/components/QuizMethodPickerSheet";
 import { SettingsContainer } from "../components/SettingsContainer";
 import { SettingsProfileCard } from "../components/SettingsProfileCard";
 import { SettingsRow, SettingsSection } from "../components/SettingsSection";
@@ -15,6 +18,8 @@ export function SettingsScreen() {
   const { theme } = useUniwind();
 
   const [impulseAlertEnabled, setImpulseAlertEnabled] = useState(true);
+  const [selectedPersonaId, setSelectedPersonaId] = useState<BudgetingPersonaId>("rule_50_30_20");
+  const [isMethodPickerOpen, setIsMethodPickerOpen] = useState(false);
   const { variant: tabBarVariant, setVariant: setTabBarVariant } = useTabBarVariant();
 
   const TAB_BAR_VARIANTS: readonly TabBarDesignVariant[] = ["split", "monochrome", "docked"];
@@ -63,9 +68,9 @@ export function SettingsScreen() {
           userName="Bestie Arthana"
           userInitial="B"
           accountSubtitle={t("settings.profile.guest_label")}
-          personaBadgeLabel={t("quiz.reveal.personas.rule_50_30_20.name")}
+          personaBadgeLabel={t(`quiz.reveal.personas.${selectedPersonaId}.name`)}
           editActionLabel={t("settings.profile.edit_method")}
-          onPressEditMethod={() => router.push("/quiz-intro")}
+          onPressEditMethod={() => setIsMethodPickerOpen(true)}
         />
 
         <SettingsSection title={t("settings.sections.finance")}>
@@ -154,6 +159,18 @@ export function SettingsScreen() {
           />
         </SettingsSection>
       </SettingsContainer>
+
+      <QuizMethodPickerSheet
+        isOpen={isMethodPickerOpen}
+        onOpenChange={setIsMethodPickerOpen}
+        selectedPersonaId={selectedPersonaId}
+        recommendedPersonaId="rule_50_30_20"
+        onApply={(nextPersonaId) => {
+          setSelectedPersonaId(nextPersonaId);
+          applyPersonaAccentTheme(nextPersonaId);
+        }}
+        onRetakeQuiz={() => router.push("/quiz-intro")}
+      />
     </BodyWrapper>
   );
 }

@@ -1,9 +1,9 @@
 import React from "react";
 import { Pressable, Text, View } from "react-native";
-import { Surface } from "heroui-native/surface";
 import { Switch } from "heroui-native/switch";
 import { useThemeColor } from "heroui-native/hooks";
 import { ArthanaIcon, type ArthanaIconName } from "@/shared/components/icons";
+import { ArthanaGroupedCard } from "@/shared/components/ui";
 
 export interface SettingsSectionProps {
   title: string;
@@ -16,9 +16,7 @@ export function SettingsSection({ title, children }: SettingsSectionProps) {
       <Text className="px-1 text-[12px] font-bold uppercase tracking-wider text-muted">
         {title}
       </Text>
-      <Surface className="overflow-hidden rounded-3xl border border-border bg-surface">
-        {children}
-      </Surface>
+      <ArthanaGroupedCard>{children}</ArthanaGroupedCard>
     </View>
   );
 }
