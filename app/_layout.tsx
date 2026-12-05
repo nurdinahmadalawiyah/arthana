@@ -7,7 +7,6 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 import "../global.css";
 import { getDatabase } from "@/core/storage/database";
-import { DevThemeToggleButton } from "@/shared/components/ui/DevThemeToggleButton";
 
 export default function RootLayout() {
   useEffect(() => {
@@ -28,7 +27,6 @@ export default function RootLayout() {
             }}
           />
         </Stack>
-        <DevThemeToggleButton />
       </HeroUINativeProvider>
     </GestureHandlerRootView>
   );
