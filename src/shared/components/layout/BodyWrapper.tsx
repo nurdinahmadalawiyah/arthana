@@ -14,6 +14,7 @@ export interface BodyWrapperProps extends ViewProps {
   withScrollShadow?: boolean;
   noPadding?: boolean;
   contentClassName?: string;
+  stickyHeaderIndices?: number[];
 }
 
 export function BodyWrapper({
@@ -25,6 +26,7 @@ export function BodyWrapper({
   noPadding = false,
   className = "",
   contentClassName = "",
+  stickyHeaderIndices,
   style,
   ...rest
 }: BodyWrapperProps) {
@@ -38,6 +40,7 @@ export function BodyWrapper({
       contentContainerClassName={`flex-grow pb-4 ${horizontalPadding} ${contentClassName}`}
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
+      stickyHeaderIndices={stickyHeaderIndices}
     >
       {children}
     </ScrollView>

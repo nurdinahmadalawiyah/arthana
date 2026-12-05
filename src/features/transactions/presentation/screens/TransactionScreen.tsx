@@ -58,15 +58,31 @@ export function TransactionScreen() {
   };
 
   return (
-    <BodyWrapper scrollable noPadding>
+    <BodyWrapper
+      scrollable
+      noPadding
+      stickyHeaderIndices={[1]}
+      header={
+        <TransactionHeaderSummary
+          totalIncome={totalIncome}
+          totalExpense={totalExpense}
+          impulsiveCount={impulsiveCount}
+          onPressAdd={handleOpenAddSheet}
+          showSummaryCard={false}
+        />
+      }
+    >
       <TransactionHeaderSummary
         totalIncome={totalIncome}
         totalExpense={totalExpense}
         impulsiveCount={impulsiveCount}
         onPressAdd={handleOpenAddSheet}
+        showTitle={false}
       />
 
-      <TransactionFilterBar selectedFilter={selectedFilter} onSelectFilter={setSelectedFilter} />
+      <View className="bg-background py-1">
+        <TransactionFilterBar selectedFilter={selectedFilter} onSelectFilter={setSelectedFilter} />
+      </View>
 
       <TransactionHistoryList
         transactions={filteredTransactions}

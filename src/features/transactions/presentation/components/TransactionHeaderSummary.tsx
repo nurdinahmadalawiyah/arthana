@@ -11,6 +11,8 @@ export interface TransactionHeaderSummaryProps {
   totalExpense: number;
   impulsiveCount: number;
   onPressAdd: () => void;
+  showTitle?: boolean;
+  showSummaryCard?: boolean;
 }
 
 export function TransactionHeaderSummary({
@@ -18,6 +20,8 @@ export function TransactionHeaderSummary({
   totalExpense,
   impulsiveCount,
   onPressAdd,
+  showTitle = true,
+  showSummaryCard = true,
 }: TransactionHeaderSummaryProps) {
   const { t } = useTranslation();
   const [accentColor, warningColor] = useThemeColor(["accent", "warning"]);
@@ -26,20 +30,25 @@ export function TransactionHeaderSummary({
   return (
     <Animated.View
       entering={FadeInDown.duration(280)}
-      className="mx-auto w-full max-w-2xl gap-4 px-5 pt-3"
+      className={`mx-auto w-full max-w-2xl gap-4 px-5 ${showTitle ? "pt-3" : "pt-2"} ${
+        showSummaryCard ? "" : "pb-3"
+      }`}
     >
-      <View className="flex-row items-center justify-between gap-3">
-        <View className="flex-1">
-          <Text className="text-[26px] font-extrabold tracking-tight text-foreground">
-            {t("transactions.title")}
-          </Text>
-          <Text className="mt-0.5 text-[13px] text-muted">
-            {t("transactions.subtitle")}
-          </Text>
+      {showTitle ? (
+        <View className="flex-row items-center justify-between gap-3">
+          <View className="flex-1">
+            <Text className="text-[26px] font-extrabold tracking-tight text-foreground">
+              {t("transactions.title")}
+            </Text>
+            <Text className="mt-0.5 text-[13px] text-muted">
+              {t("transactions.subtitle")}
+            </Text>
+          </View>
         </View>
-      </View>
+      ) : null}
 
-      <Card
+      {showSummaryCard ? (
+        <Card
         variant="default"
         className="w-full overflow-hidden rounded-3xl border border-border bg-surface p-0"
       >
@@ -86,7 +95,8 @@ export function TransactionHeaderSummary({
             </View>
           )}
         </Card.Body>
-      </Card>
+        </Card>
+      ) : null}
     </Animated.View>
   );
 }
