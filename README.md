@@ -207,6 +207,32 @@ arthana/
 
 * [ ] Ekspor laporan keuangan bulanan ke PDF/CSV
 
+## 🚀 CI/CD & Rilis (EAS Workflows)
+
+Proyek ini menggunakan **EAS Workflows** (`.eas/workflows/`) untuk otomatisasi pengecekan kode, OTA update, serta build & submit produksi:
+
+- **OTA Update (`check-and-ota.yml`)**: Otomatis berjalan saat `push` ke branch `main`. Menjalankan `npx tsc --noEmit`, `npm run lint`, dan `npm run format:check`, lalu mengirim OTA update ke branch `production`.
+- **Production Build & Submit (`release-build.yml`)**: Otomatis berjalan saat `push` tag `v*` (contoh: `v1.0.0`). Menjalankan build Android & iOS (`profile: production`) dengan `autoIncrement` build number dari EAS, lalu submit ke Play Store & App Store.
+
+### Cara Test & Rilis
+
+1. **Pengecekan lokal sebelum push:**
+   ```bash
+   npx tsc --noEmit
+   npm run lint
+   npm run format:check
+   ```
+2. **Test OTA Update:**
+   ```bash
+   git push origin main
+   ```
+3. **Test Production Build & Submit:**
+   ```bash
+   git tag v1.0.0
+   git push origin v1.0.0
+   ```
+   Pantau progres workflow melalui **Expo Dashboard → Project → Workflows**.
+
 ## 🔒 Lisensi
 
 **Proprietary & Confidential — All Rights Reserved.**  

@@ -9,9 +9,11 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
+      "bundleIdentifier": "com.nurdinahmad.arthana",
       "infoPlist": {}
     },
     "android": {
+      "package": "com.nurdinahmad.arthana",
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#ffffff"
@@ -49,6 +51,12 @@
         "projectId": "5aad45a9-134d-4d92-9a0f-16d60e02421f"
       }
     },
-    "owner": "nurdinahmad"
+    "owner": "nurdinahmad",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/5aad45a9-134d-4d92-9a0f-16d60e02421f"
+    }
   }
 }
