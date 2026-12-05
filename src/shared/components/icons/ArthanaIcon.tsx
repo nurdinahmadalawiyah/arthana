@@ -24,10 +24,16 @@ export const ARTHANA_ICON_MAP = {
   remove: "remove",
   close: "close",
   back: "arrow-back",
+  chevronRight: "chevron-forward",
   bell: "notifications-outline",
   settings: "settings-outline",
   sun: "sunny-outline",
   moon: "moon-outline",
+  globe: "globe-outline",
+  refresh: "refresh-outline",
+  sliders: "options-outline",
+  documentText: "document-text-outline",
+  logOut: "log-out-outline",
 
   // Status & Feedback
   checkCircle: "checkmark-circle",

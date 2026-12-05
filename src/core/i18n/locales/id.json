@@ -613,5 +613,37 @@
       "title": "Belum ada transaksi",
       "subtitle": "Catat pemasukan atau pengeluaran pertamamu biar cashflow tetap terkontrol."
     }
+  },
+  "settings": {
+    "title": "Pengaturan",
+    "back_a11y": "Kembali ke beranda",
+    "profile": {
+      "guest_label": "Akun Tamu · Data tersimpan lokal",
+      "edit_method": "Ubah metode"
+    },
+    "sections": {
+      "finance": "Budget & Keuangan",
+      "preferences": "Preferensi Aplikasi",
+      "about": "Tentang & Keamanan",
+      "account": "Akun"
+    },
+    "items": {
+      "monthly_budget": "Pemasukan & Limit Budget",
+      "monthly_budget_desc": "Atur ulang gaji bulanan dan pembagian pos",
+      "retake_quiz": "Ulangi Arthana Quiz",
+      "retake_quiz_desc": "Cari ulang metode budgeting yang paling pas",
+      "language": "Bahasa Aplikasi",
+      "language_id": "Indonesia",
+      "language_en": "English",
+      "dark_mode": "Mode Gelap",
+      "dark_mode_desc": "Tampilan nyaman untuk mata di malam hari",
+      "impulse_reminder": "Pengingat Jajan Impulsif",
+      "impulse_reminder_desc": "Notifikasi saat pengeluaran mulai mendekati limit",
+      "privacy_policy": "Kebijakan Privasi",
+      "terms_service": "Syarat Layanan",
+      "app_version": "Versi Aplikasi",
+      "logout": "Keluar / Reset Data",
+      "logout_a11y": "Keluar dari akun atau reset data lokal"
+    }
   }
 }

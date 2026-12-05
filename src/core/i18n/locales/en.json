@@ -613,5 +613,37 @@
       "title": "No transactions yet",
       "subtitle": "Log your first income or expense to keep your cashflow in check."
     }
+  },
+  "settings": {
+    "title": "Settings",
+    "back_a11y": "Back to home",
+    "profile": {
+      "guest_label": "Guest Account · Stored locally",
+      "edit_method": "Change method"
+    },
+    "sections": {
+      "finance": "Budget & Finance",
+      "preferences": "App Preferences",
+      "about": "About & Security",
+      "account": "Account"
+    },
+    "items": {
+      "monthly_budget": "Income & Budget Limits",
+      "monthly_budget_desc": "Adjust monthly take-home pay and bucket splits",
+      "retake_quiz": "Retake Arthana Quiz",
+      "retake_quiz_desc": "Re-evaluate the budgeting method that fits you",
+      "language": "App Language",
+      "language_id": "Indonesia",
+      "language_en": "English",
+      "dark_mode": "Dark Mode",
+      "dark_mode_desc": "Easy on the eyes in low-light environments",
+      "impulse_reminder": "Impulse Spending Alerts",
+      "impulse_reminder_desc": "Get notified when spending approaches your limit",
+      "privacy_policy": "Privacy Policy",
+      "terms_service": "Terms of Service",
+      "app_version": "App Version",
+      "logout": "Sign Out / Reset Data",
+      "logout_a11y": "Sign out or reset local data"
+    }
   }
 }

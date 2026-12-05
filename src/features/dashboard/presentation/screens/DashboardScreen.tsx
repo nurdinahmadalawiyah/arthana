@@ -25,6 +25,10 @@ export function DashboardScreen() {
     router.push("/(tabs)/goals");
   };
 
+  const handleOpenSettings = () => {
+    router.push("/settings");
+  };
+
   const handlePressPocket = (pocket: DashboardActivePocket) => {
     if (pocket.id === "gold-goal") {
       router.push("/(tabs)/gold-vault");
@@ -49,6 +53,7 @@ export function DashboardScreen() {
           personaBadgeKey={summary.personaBadgeKey}
           monthlyRemainingBudget={summary.monthlyRemainingBudget}
           monthlySpentAmount={summary.monthlySpentAmount}
+          onPressSettings={handleOpenSettings}
         />
 
         <DashboardHighlightCard
