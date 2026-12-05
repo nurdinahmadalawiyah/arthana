@@ -9,6 +9,7 @@ import { applyPersonaAccentTheme } from "@/core/theme/personaTheme";
 import type { BudgetingPersonaId } from "@/features/quiz/domain/quizConfig";
 import { QuizMethodPickerSheet } from "@/features/quiz/presentation/components/QuizMethodPickerSheet";
 import { SettingsContainer } from "../components/SettingsContainer";
+import { SettingsOptionPickerSheet } from "../components/SettingsOptionPickerSheet";
 import { SettingsProfileCard } from "../components/SettingsProfileCard";
 import { SettingsRow, SettingsSection } from "../components/SettingsSection";
 
@@ -20,29 +21,28 @@ export function SettingsScreen() {
   const [impulseAlertEnabled, setImpulseAlertEnabled] = useState(true);
   const [selectedPersonaId, setSelectedPersonaId] = useState<BudgetingPersonaId>("rule_50_30_20");
   const [isMethodPickerOpen, setIsMethodPickerOpen] = useState(false);
+  const [isLanguageSheetOpen, setIsLanguageSheetOpen] = useState(false);
+  const [initialLang, setInitialLang] = useState<"id" | "en">("id");
+  const [isNavBarSheetOpen, setIsNavBarSheetOpen] = useState(false);
   const { variant: tabBarVariant, setVariant: setTabBarVariant } = useTabBarVariant();
 
-  const TAB_BAR_VARIANTS: readonly TabBarDesignVariant[] = ["split", "monochrome", "docked"];
   const TAB_BAR_VARIANT_LABELS: Record<TabBarDesignVariant, string> = {
     split: "Split",
     monochrome: "Monochrome",
     docked: "Docked",
   };
 
-  const handleCycleTabBarVariant = async () => {
-    const currentIndex = TAB_BAR_VARIANTS.indexOf(tabBarVariant);
-    const nextVariant = TAB_BAR_VARIANTS[(currentIndex + 1) % TAB_BAR_VARIANTS.length];
-    await setTabBarVariant(nextVariant);
+  const handleSelectLanguage = async (nextLang: string) => {
+    await i18n.changeLanguage(nextLang);
+    await secureStorage.setItem("app_language", nextLang);
+  };
+
+  const handleSelectTabBarVariant = async (nextVariant: string) => {
+    await setTabBarVariant(nextVariant as TabBarDesignVariant);
   };
 
   const isDarkMode = theme === "dark";
   const currentLang = i18n.language?.startsWith("en") ? "en" : "id";
-
-  const handleToggleLanguage = async () => {
-    const nextLang = currentLang === "id" ? "en" : "id";
-    await i18n.changeLanguage(nextLang);
-    await secureStorage.setItem("app_language", nextLang);
-  };
 
   const handleToggleTheme = (enabled: boolean) => {
     Uniwind.setTheme(enabled ? "dark" : "light");
@@ -101,7 +101,10 @@ export function SettingsScreen() {
                 : t("settings.items.language_en")
             }
             showChevron
-            onPress={handleToggleLanguage}
+            onPress={() => {
+              setInitialLang(currentLang);
+              setIsLanguageSheetOpen(true);
+            }}
           />
           <SettingsRow
             icon={isDarkMode ? "moon" : "sun"}
@@ -115,7 +118,7 @@ export function SettingsScreen() {
             title="Nav Bar Style"
             valueText={TAB_BAR_VARIANT_LABELS[tabBarVariant]}
             showChevron
-            onPress={handleCycleTabBarVariant}
+            onPress={() => setIsNavBarSheetOpen(true)}
           />
           <SettingsRow
             icon="bell"
@@ -170,6 +173,49 @@ export function SettingsScreen() {
           applyPersonaAccentTheme(nextPersonaId);
         }}
         onRetakeQuiz={() => router.push("/quiz-intro")}
+      />
+
+      <SettingsOptionPickerSheet
+        isOpen={isLanguageSheetOpen}
+        onOpenChange={setIsLanguageSheetOpen}
+        title={t("settings.items.language")}
+        options={[
+          { id: "id", title: t("settings.items.language_id"), description: "Indonesia" },
+          { id: "en", title: t("settings.items.language_en"), description: "English" },
+        ]}
+        selectedValue={currentLang}
+        onPreviewChange={(nextLang) => {
+          void i18n.changeLanguage(nextLang);
+        }}
+        onDismiss={() => {
+          void i18n.changeLanguage(initialLang);
+        }}
+        onSelect={handleSelectLanguage}
+      />
+
+      <SettingsOptionPickerSheet
+        isOpen={isNavBarSheetOpen}
+        onOpenChange={setIsNavBarSheetOpen}
+        title="Nav Bar Style"
+        options={[
+          {
+            id: "split",
+            title: "Split",
+            description: "Floating pill tab bar with separate + button",
+          },
+          {
+            id: "monochrome",
+            title: "Monochrome",
+            description: "Single floating bar with centered + button",
+          },
+          {
+            id: "docked",
+            title: "Docked",
+            description: "Full-width bottom bar with centered + button",
+          },
+        ]}
+        selectedValue={tabBarVariant}
+        onSelect={handleSelectTabBarVariant}
       />
     </BodyWrapper>
   );
