@@ -14,12 +14,16 @@ export interface DashboardPocketListProps {
   pockets: readonly DashboardActivePocket[];
   onPressSeeAll?: () => void;
   onPressPocket?: (pocket: DashboardActivePocket) => void;
+  className?: string;
+  showSectionHeader?: boolean;
 }
 
 export function DashboardPocketList({
   pockets,
   onPressSeeAll,
   onPressPocket,
+  className,
+  showSectionHeader = true,
 }: DashboardPocketListProps) {
   const { t } = useTranslation();
   const currencyPrefix = t("dashboard.currency_prefix");
@@ -27,13 +31,15 @@ export function DashboardPocketList({
   return (
     <Animated.View
       entering={FadeInDown.duration(300).delay(140)}
-      className="mx-auto mt-5 w-full max-w-2xl gap-3 px-5"
+      className={className ?? "mx-auto mt-5 w-full max-w-2xl gap-3 px-5"}
     >
-      <ArthanaSectionHeader
-        title={t("dashboard.active_pockets.title")}
-        actionLabel={t("dashboard.active_pockets.see_all")}
-        onPressAction={onPressSeeAll}
-      />
+      {showSectionHeader ? (
+        <ArthanaSectionHeader
+          title={t("dashboard.active_pockets.title")}
+          actionLabel={t("dashboard.active_pockets.see_all")}
+          onPressAction={onPressSeeAll}
+        />
+      ) : null}
 
       <ArthanaGroupedCard>
         {pockets.map((pocket, index) => {

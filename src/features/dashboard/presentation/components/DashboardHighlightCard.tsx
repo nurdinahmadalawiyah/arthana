@@ -14,9 +14,14 @@ import { CircularProgressRing } from "./CircularProgressRing";
 export interface DashboardHighlightCardProps {
   budget: DashboardHighlightBudget;
   onPress?: () => void;
+  className?: string;
 }
 
-export function DashboardHighlightCard({ budget, onPress }: DashboardHighlightCardProps) {
+export function DashboardHighlightCard({
+  budget,
+  onPress,
+  className,
+}: DashboardHighlightCardProps) {
   const { t } = useTranslation();
   const [accentColor, warningColor] = useThemeColor(["accent", "warning"]);
   const currencyPrefix = t("dashboard.currency_prefix");
@@ -24,7 +29,7 @@ export function DashboardHighlightCard({ budget, onPress }: DashboardHighlightCa
   return (
     <Animated.View
       entering={FadeInDown.duration(300).delay(60)}
-      className="mx-auto -mt-14 w-full max-w-2xl px-5"
+      className={className ?? "mx-auto -mt-14 w-full max-w-2xl px-5"}
     >
       <Pressable onPress={onPress} className="active:opacity-95">
         <Card

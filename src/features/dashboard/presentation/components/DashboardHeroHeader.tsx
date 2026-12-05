@@ -35,9 +35,9 @@ export function DashboardHeroHeader({
   return (
     <View
       style={{ paddingTop: insets.top + 14 }}
-      className="w-full rounded-b-[28px] bg-accent px-5 pb-20"
+      className="w-full rounded-b-[28px] bg-accent px-5 pb-20 md:px-8 md:pb-24"
     >
-      <View className="mx-auto w-full max-w-2xl gap-5">
+      <View className="mx-auto w-full max-w-2xl gap-5 md:max-w-5xl">
         <View className="flex-row items-center justify-between gap-3">
           <Pressable
             onPress={onPressProfileBadge}
@@ -88,7 +88,7 @@ export function DashboardHeroHeader({
           </Pressable>
         </View>
 
-        <View className="gap-2">
+        <View className="gap-2 md:flex-row md:items-end md:justify-between md:gap-4">
           <View className="gap-1">
             <Text className="text-[13px] font-medium text-accent-foreground/80">
               {t("dashboard.total_balance_label")}
@@ -97,13 +97,13 @@ export function DashboardHeroHeader({
               numberOfLines={1}
               adjustsFontSizeToFit
               style={{ fontVariant: ["tabular-nums"] }}
-              className="text-[32px] font-extrabold tracking-tight text-accent-foreground"
+              className="text-[32px] font-extrabold tracking-tight text-accent-foreground md:text-[36px]"
             >
               {formatRupiahDisplay(monthlyRemainingBudget, currencyPrefix)}
             </Text>
           </View>
 
-          <View className="flex-row items-center gap-1.5 self-start rounded-full border border-accent-foreground/15 bg-accent-foreground/15 px-3 py-1">
+          <View className="flex-row items-center gap-1.5 self-start rounded-full border border-accent-foreground/15 bg-accent-foreground/15 px-3 py-1 md:self-auto md:px-3.5 md:py-1.5">
             <ArthanaIcon name="transactionsOutline" size={13} color={accentForeground} />
             <Text className="text-[12px] font-medium text-accent-foreground/85">
               {t("dashboard.monthly_spent_label")}
