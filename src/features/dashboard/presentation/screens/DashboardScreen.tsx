@@ -1,6 +1,13 @@
-import React from "react";
-import { ScrollView, View, useWindowDimensions } from "react-native";
+import React, { useState } from "react";
+import { View, useWindowDimensions } from "react-native";
 import { useRouter } from "expo-router";
+import Animated, {
+  runOnJS,
+  useAnimatedScrollHandler,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FLOATING_TAB_BAR_OFFSET } from "@/shared/components/layout";
 import {
@@ -12,6 +19,7 @@ import { DashboardGoldVaultCard } from "../components/DashboardGoldVaultCard";
 import { DashboardHeroHeader } from "../components/DashboardHeroHeader";
 import { DashboardHighlightCard } from "../components/DashboardHighlightCard";
 import { DashboardInsightCard } from "../components/DashboardInsightCard";
+import { DashboardTopBar } from "../components/DashboardTopBar";
 import { DashboardWalletCard } from "../components/DashboardWalletCard";
 
 export function DashboardScreen() {
@@ -21,6 +29,32 @@ export function DashboardScreen() {
   const isTablet = width >= 768;
 
   const summary = MOCK_DASHBOARD_SUMMARY;
+  const [isStickyVisible, setIsStickyVisible] = useState(false);
+  const scrollY = useSharedValue(0);
+  const heroHeight = useSharedValue(220);
+
+  const scrollHandler = useAnimatedScrollHandler({
+    onScroll: (event) => {
+      scrollY.value = event.contentOffset.y;
+      const threshold = Math.max(heroHeight.value - insets.top - 24, 120);
+      const shouldShow = event.contentOffset.y > threshold;
+      runOnJS(setIsStickyVisible)(shouldShow);
+    },
+  });
+
+  const stickyHeaderStyle = useAnimatedStyle(() => {
+    const threshold = Math.max(heroHeight.value - insets.top - 24, 120);
+    const visible = scrollY.value > threshold;
+
+    return {
+      transform: [
+        {
+          translateY: withTiming(visible ? 0 : -120, { duration: 220 }),
+        },
+      ],
+      opacity: withTiming(visible ? 1 : 0, { duration: 180 }),
+    };
+  });
 
   const handleOpenTransactions = () => {
     router.push("/(tabs)/transactions");
@@ -40,7 +74,27 @@ export function DashboardScreen() {
 
   return (
     <View className="flex-1 bg-background">
-      <ScrollView
+      <Animated.View
+        pointerEvents={isStickyVisible ? "auto" : "none"}
+        style={[
+          stickyHeaderStyle,
+          { paddingTop: insets.top + 10 },
+        ]}
+        className="absolute left-0 right-0 top-0 z-20 rounded-b-3xl bg-accent px-5 pb-3.5 shadow-md md:px-8"
+      >
+        <View className="mx-auto w-full max-w-2xl md:max-w-5xl">
+          <DashboardTopBar
+            userName={summary.userName}
+            userInitial={summary.userInitial}
+            personaBadgeKey={summary.personaBadgeKey}
+            onPressSettings={handleOpenSettings}
+          />
+        </View>
+      </Animated.View>
+
+      <Animated.ScrollView
+        onScroll={scrollHandler}
+        scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
         contentInsetAdjustmentBehavior="never"
         contentContainerStyle={{
@@ -48,14 +102,22 @@ export function DashboardScreen() {
         }}
         className="flex-1"
       >
-        <DashboardHeroHeader
-          userName={summary.userName}
-          userInitial={summary.userInitial}
-          personaBadgeKey={summary.personaBadgeKey}
-          monthlyRemainingBudget={summary.monthlyRemainingBudget}
-          monthlySpentAmount={summary.monthlySpentAmount}
-          onPressSettings={handleOpenSettings}
-        />
+        <View pointerEvents="none" className="absolute -top-96 left-0 right-0 h-96 bg-accent" />
+
+        <View
+          onLayout={(event) => {
+            heroHeight.value = event.nativeEvent.layout.height;
+          }}
+        >
+          <DashboardHeroHeader
+            userName={summary.userName}
+            userInitial={summary.userInitial}
+            personaBadgeKey={summary.personaBadgeKey}
+            monthlyRemainingBudget={summary.monthlyRemainingBudget}
+            monthlySpentAmount={summary.monthlySpentAmount}
+            onPressSettings={handleOpenSettings}
+          />
+        </View>
 
         {isTablet ? (
           <View className="mx-auto -mt-16 w-full max-w-5xl flex-row items-start gap-6 px-8">
@@ -121,7 +183,7 @@ export function DashboardScreen() {
             />
           </>
         )}
-      </ScrollView>
+      </Animated.ScrollView>
     </View>
   );
 }
