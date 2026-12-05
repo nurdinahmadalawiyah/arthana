@@ -1,8 +1,16 @@
 import React, { useState } from "react";
+import { View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Uniwind, useUniwind } from "uniwind";
-import { AppBarWrapper, BodyWrapper, type TabBarDesignVariant } from "@/shared/components/layout";
+import { ArthanaIcon } from "@/shared/components/icons";
+import {
+  AppBarWrapper,
+  BodyWrapper,
+  FloatingTabBar,
+  type FloatingTabBarProps,
+  type TabBarDesignVariant,
+} from "@/shared/components/layout";
 import { useTabBarVariant } from "@/shared/components/layout/tabBarVariantStore";
 import { secureStorage } from "@/core/storage/secureStorage";
 import { applyPersonaAccentTheme } from "@/core/theme/personaTheme";
@@ -216,6 +224,76 @@ export function SettingsScreen() {
         ]}
         selectedValue={tabBarVariant}
         onSelect={handleSelectTabBarVariant}
+        renderPreview={(draftVariant) => {
+          const previewProps: FloatingTabBarProps = {
+            state: {
+              index: 0,
+              routeNames: ["dashboard", "transactions", "goals", "gold-vault"],
+              routes: [
+                { key: "dashboard", name: "dashboard" },
+                { key: "transactions", name: "transactions" },
+                { key: "goals", name: "goals" },
+                { key: "gold-vault", name: "gold-vault" },
+              ],
+              stale: false,
+              type: "tab",
+              history: [],
+            } as unknown as FloatingTabBarProps["state"],
+            descriptors: {
+              dashboard: {
+                options: {
+                  title: t("dashboard.tabs.dashboard"),
+                  tabBarIcon: ({ color, focused }: { color: string; focused: boolean }) => (
+                    <ArthanaIcon name={focused ? "home" : "homeOutline"} size={20} color={color} />
+                  ),
+                },
+              },
+              transactions: {
+                options: {
+                  title: t("dashboard.tabs.transactions"),
+                  tabBarIcon: ({ color, focused }: { color: string; focused: boolean }) => (
+                    <ArthanaIcon
+                      name={focused ? "transactions" : "transactionsOutline"}
+                      size={20}
+                      color={color}
+                    />
+                  ),
+                },
+              },
+              goals: {
+                options: {
+                  title: t("dashboard.tabs.goals"),
+                  tabBarIcon: ({ color, focused }: { color: string; focused: boolean }) => (
+                    <ArthanaIcon
+                      name={focused ? "goals" : "goalsOutline"}
+                      size={20}
+                      color={color}
+                    />
+                  ),
+                },
+              },
+              "gold-vault": {
+                options: {
+                  title: t("dashboard.tabs.gold_vault"),
+                  tabBarIcon: ({ color, focused }: { color: string; focused: boolean }) => (
+                    <ArthanaIcon name={focused ? "gold" : "goldOutline"} size={20} color={color} />
+                  ),
+                },
+              },
+            } as unknown as FloatingTabBarProps["descriptors"],
+            emitter: { emit: () => ({ defaultPrevented: false }) } as unknown as FloatingTabBarProps["emitter"],
+            navigateToTab: () => {},
+            insets: { top: 0, right: 0, bottom: 0, left: 0 },
+            variant: draftVariant as TabBarDesignVariant,
+            inline: true,
+          };
+
+          return (
+            <View className="mb-3 overflow-hidden rounded-2xl border border-border bg-background py-3">
+              <FloatingTabBar {...previewProps} />
+            </View>
+          );
+        }}
       />
     </BodyWrapper>
   );

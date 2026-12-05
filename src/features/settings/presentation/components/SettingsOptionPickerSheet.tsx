@@ -16,6 +16,7 @@ export interface SettingsOptionPickerSheetProps {
   onSelect: (value: string) => void;
   onPreviewChange?: (value: string) => void;
   onDismiss?: () => void;
+  renderPreview?: (draftValue: string) => React.ReactNode;
   confirmLabel?: string;
 }
 
@@ -29,6 +30,7 @@ export function SettingsOptionPickerSheet({
   onSelect,
   onPreviewChange,
   onDismiss,
+  renderPreview,
   confirmLabel,
 }: SettingsOptionPickerSheetProps) {
   const { i18n } = useTranslation();
@@ -60,6 +62,8 @@ export function SettingsOptionPickerSheet({
         </ArthanaButton>
       }
     >
+      {renderPreview ? renderPreview(draftValue) : null}
+
       <QuizOptionList
         options={[...options]}
         selectedValue={draftValue}

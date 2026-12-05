@@ -18,6 +18,7 @@ export type FloatingTabBarProps = Parameters<TabBarRenderFn>[0] & {
   onPressAddTransaction?: () => void;
   variant?: TabBarDesignVariant;
   showVariantPreview?: boolean;
+  inline?: boolean;
 };
 
 export const FLOATING_TAB_BAR_OFFSET = 96;
@@ -226,6 +227,7 @@ export function FloatingTabBar({
   onPressAddTransaction,
   variant = "split",
   showVariantPreview = false,
+  inline = false,
 }: FloatingTabBarProps) {
   const router = useRouter();
   const { t } = useTranslation();
@@ -467,14 +469,18 @@ export function FloatingTabBar({
 
   return (
     <View
-      pointerEvents="box-none"
-      style={{
-        position: "absolute",
-        left: 0,
-        right: 0,
-        bottom: 0,
-        paddingBottom: activeVariant === "docked" ? 0 : bottomPadding,
-      }}
+      pointerEvents={inline ? "none" : "box-none"}
+      style={
+        inline
+          ? undefined
+          : {
+              position: "absolute",
+              left: 0,
+              right: 0,
+              bottom: 0,
+              paddingBottom: activeVariant === "docked" ? 0 : bottomPadding,
+            }
+      }
     >
       {showVariantPreview ? (
         <VariantPreviewSwitcher
