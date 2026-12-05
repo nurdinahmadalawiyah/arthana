@@ -2,7 +2,8 @@ import React, { useState } from "react";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Uniwind, useUniwind } from "uniwind";
-import { AppBarWrapper, BodyWrapper } from "@/shared/components/layout";
+import { AppBarWrapper, BodyWrapper, type TabBarDesignVariant } from "@/shared/components/layout";
+import { useTabBarVariant } from "@/shared/components/layout/tabBarVariantStore";
 import { secureStorage } from "@/core/storage/secureStorage";
 import { SettingsContainer } from "../components/SettingsContainer";
 import { SettingsProfileCard } from "../components/SettingsProfileCard";
@@ -14,6 +15,20 @@ export function SettingsScreen() {
   const { theme } = useUniwind();
 
   const [impulseAlertEnabled, setImpulseAlertEnabled] = useState(true);
+  const { variant: tabBarVariant, setVariant: setTabBarVariant } = useTabBarVariant();
+
+  const TAB_BAR_VARIANTS: readonly TabBarDesignVariant[] = ["split", "monochrome", "docked"];
+  const TAB_BAR_VARIANT_LABELS: Record<TabBarDesignVariant, string> = {
+    split: "Split",
+    monochrome: "Monochrome",
+    docked: "Docked",
+  };
+
+  const handleCycleTabBarVariant = async () => {
+    const currentIndex = TAB_BAR_VARIANTS.indexOf(tabBarVariant);
+    const nextVariant = TAB_BAR_VARIANTS[(currentIndex + 1) % TAB_BAR_VARIANTS.length];
+    await setTabBarVariant(nextVariant);
+  };
 
   const isDarkMode = theme === "dark";
   const currentLang = i18n.language?.startsWith("en") ? "en" : "id";
@@ -89,6 +104,13 @@ export function SettingsScreen() {
             subtitle={t("settings.items.dark_mode_desc")}
             switchValue={isDarkMode}
             onSwitchChange={handleToggleTheme}
+          />
+          <SettingsRow
+            icon="sliders"
+            title="Nav Bar Style"
+            valueText={TAB_BAR_VARIANT_LABELS[tabBarVariant]}
+            showChevron
+            onPress={handleCycleTabBarVariant}
           />
           <SettingsRow
             icon="bell"

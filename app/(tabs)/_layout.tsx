@@ -3,14 +3,16 @@ import type { JSX } from "react";
 import { useTranslation } from "react-i18next";
 import { ArthanaIcon } from "@/shared/components/icons";
 import { FloatingTabBar } from "@/shared/components/layout";
+import { useTabBarVariant } from "@/shared/components/layout/tabBarVariantStore";
 
 export default function TabsLayout(): JSX.Element {
   const { t } = useTranslation();
+  const { variant } = useTabBarVariant();
 
   return (
     <Tabs
       screenOptions={{ headerShown: false }}
-      tabBar={(props) => <FloatingTabBar {...props} />}
+      tabBar={(props) => <FloatingTabBar {...props} variant={variant} />}
     >
       <Tabs.Screen
         name="dashboard"
