@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { ScrollView, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BodyWrapper, FLOATING_TAB_BAR_OFFSET } from "@/shared/components/layout";
+import { ArthanaCatMascot } from "@/shared/components/ui";
 import { TransactionHeaderSummary } from "../components/TransactionHeaderSummary";
 import {
   MOCK_TRANSACTIONS,
@@ -75,7 +76,7 @@ export function TransactionScreen() {
         }
       >
         <View className="mx-auto w-full max-w-5xl flex-1 flex-row items-stretch gap-6 px-8 pt-2">
-          <View className="w-[38%]">
+          <View className="w-[38%] justify-between gap-4">
             <TransactionHeaderSummary
               totalIncome={totalIncome}
               totalExpense={totalExpense}
@@ -84,6 +85,16 @@ export function TransactionScreen() {
               showTitle={false}
               className="w-full gap-4"
             />
+
+            <View
+              style={{ paddingBottom: Math.max(insets.bottom, 14) + FLOATING_TAB_BAR_OFFSET }}
+              className="items-center"
+            >
+              <ArthanaCatMascot
+                size={260}
+                pose={impulsiveCount > 0 ? "thinking" : "coin"}
+              />
+            </View>
           </View>
 
           <View className="flex-1">
