@@ -267,7 +267,7 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
       <BodyWrapper
         scrollable
         noPadding
-        header={<AppBarWrapper title={t(category.titleKey)} />}
+        header={<AppBarWrapper title={t(category.titleKey)} className="px-5 md:px-8" />}
       >
       {isTablet ? (
         <View
