@@ -411,7 +411,7 @@ export function FloatingTabBar({
                 style={indicatorStyle}
                 className="absolute left-0 -top-1.5 items-center"
               >
-                <View className="h-[3px] w-7 rounded-b-full bg-accent" />
+                <View className="h-0.75 w-7 rounded-b-full bg-accent" />
               </Animated.View>
             ) : null}
 
