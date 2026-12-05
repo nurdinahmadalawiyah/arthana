@@ -7,9 +7,12 @@ import {
   MOCK_DASHBOARD_SUMMARY,
   type DashboardActivePocket,
 } from "../../domain/dashboardConfig";
+import { DashboardGoldVaultCard } from "../components/DashboardGoldVaultCard";
 import { DashboardHeroHeader } from "../components/DashboardHeroHeader";
 import { DashboardHighlightCard } from "../components/DashboardHighlightCard";
+import { DashboardInsightCard } from "../components/DashboardInsightCard";
 import { DashboardPocketList } from "../components/DashboardPocketList";
+import { DashboardWalletCard } from "../components/DashboardWalletCard";
 
 export function DashboardScreen() {
   const router = useRouter();
@@ -60,19 +63,39 @@ export function DashboardScreen() {
 
         {isTablet ? (
           <View className="mx-auto -mt-16 w-full max-w-5xl flex-row items-start gap-6 px-8">
-            <DashboardHighlightCard
-              budget={summary.highlightBudget}
-              onPress={handleOpenTransactions}
-              className="flex-1"
-            />
+            <View className="flex-1 gap-4">
+              <DashboardHighlightCard
+                budget={summary.highlightBudget}
+                onPress={handleOpenTransactions}
+                className="w-full"
+              />
 
-            <DashboardPocketList
-              pockets={summary.activePockets}
-              onPressSeeAll={handleOpenGoals}
-              onPressPocket={handlePressPocket}
-              showSectionHeader={false}
-              className="flex-[1.2] gap-3"
-            />
+              <DashboardGoldVaultCard
+                grams={1.45}
+                estimatedValue={1850000}
+                targetGrams={2}
+                onPress={() => router.push("/(tabs)/gold-vault")}
+                className="w-full"
+              />
+
+              <DashboardWalletCard className="w-full" />
+            </View>
+
+            <View className="flex-[1.2] gap-4">
+              <DashboardPocketList
+                pockets={summary.activePockets}
+                onPressSeeAll={handleOpenGoals}
+                onPressPocket={handlePressPocket}
+                showSectionHeader={false}
+                className="w-full gap-3"
+              />
+
+              <DashboardInsightCard
+                title="Guardrail Artha"
+                message="Pengeluaran impulsif minggu ini masih terkendali. Pertahankan ritme belanja kamu!"
+                className="w-full"
+              />
+            </View>
           </View>
         ) : (
           <>
@@ -85,6 +108,20 @@ export function DashboardScreen() {
               pockets={summary.activePockets}
               onPressSeeAll={handleOpenGoals}
               onPressPocket={handlePressPocket}
+            />
+
+            <DashboardGoldVaultCard
+              grams={1.45}
+              estimatedValue={1850000}
+              targetGrams={2}
+              onPress={() => router.push("/(tabs)/gold-vault")}
+            />
+
+            <DashboardWalletCard />
+
+            <DashboardInsightCard
+              title="Guardrail Artha"
+              message="Pengeluaran impulsif minggu ini masih terkendali. Pertahankan ritme belanja kamu!"
             />
           </>
         )}
