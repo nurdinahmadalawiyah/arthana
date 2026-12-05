@@ -10,11 +10,15 @@ import {
 export interface TransactionFilterBarProps {
   selectedFilter: TransactionFilterType;
   onSelectFilter: (filter: TransactionFilterType) => void;
+  className?: string;
+  contentContainerClassName?: string;
 }
 
 export function TransactionFilterBar({
   selectedFilter,
   onSelectFilter,
+  className,
+  contentContainerClassName,
 }: TransactionFilterBarProps) {
   const { t } = useTranslation();
 
@@ -22,8 +26,8 @@ export function TransactionFilterBar({
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
-      className="mx-auto w-full max-w-2xl grow-0"
-      contentContainerClassName="items-center gap-2 px-5 pt-4"
+      className={className ?? "mx-auto w-full max-w-2xl grow-0"}
+      contentContainerClassName={contentContainerClassName ?? "items-center gap-2 px-5 pt-4"}
     >
       {TRANSACTION_FILTERS.map((filter) => {
         const isActive = selectedFilter === filter;

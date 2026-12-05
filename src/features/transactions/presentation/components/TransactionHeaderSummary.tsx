@@ -1,4 +1,4 @@
-import { Text, View } from "react-native";
+import { Text, View, useWindowDimensions } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { Card } from "heroui-native/card";
 import { useThemeColor } from "heroui-native/hooks";
@@ -13,6 +13,7 @@ export interface TransactionHeaderSummaryProps {
   onPressAdd: () => void;
   showTitle?: boolean;
   showSummaryCard?: boolean;
+  className?: string;
 }
 
 export function TransactionHeaderSummary({
@@ -22,17 +23,23 @@ export function TransactionHeaderSummary({
   onPressAdd,
   showTitle = true,
   showSummaryCard = true,
+  className,
 }: TransactionHeaderSummaryProps) {
   const { t } = useTranslation();
+  const { width } = useWindowDimensions();
+  const isTablet = width >= 768;
   const [accentColor, warningColor] = useThemeColor(["accent", "warning"]);
   const currencyPrefix = t("transactions.currency_prefix");
 
   return (
     <Animated.View
       entering={FadeInDown.duration(280)}
-      className={`mx-auto w-full max-w-2xl gap-4 px-5 ${showTitle ? "pt-3" : "pt-2"} ${
-        showSummaryCard ? "" : "pb-3"
-      }`}
+      className={
+        className ??
+        `mx-auto w-full max-w-2xl gap-4 px-5 md:max-w-5xl md:px-8 ${
+          showTitle ? "pt-3" : "pt-2"
+        } ${showSummaryCard ? "" : "pb-3"}`
+      }
     >
       {showTitle ? (
         <View className="flex-row items-center justify-between gap-3">
@@ -53,8 +60,14 @@ export function TransactionHeaderSummary({
         className="w-full overflow-hidden rounded-3xl border border-border bg-surface p-0"
       >
         <Card.Body className="gap-3 p-4">
-          <View className="flex-row items-center justify-between gap-3">
-            <View className="flex-1 gap-1">
+          <View
+            className={
+              isTablet
+                ? "flex-col items-stretch gap-3"
+                : "flex-row items-center justify-between gap-3"
+            }
+          >
+            <View className={isTablet ? "w-full gap-1" : "flex-1 gap-1"}>
               <View className="flex-row items-center gap-1.5">
                 <ArthanaIcon name="incomeArrow" size={15} color={accentColor} />
                 <Text className="text-[12px] font-medium text-muted">
@@ -63,14 +76,14 @@ export function TransactionHeaderSummary({
               </View>
               <Text
                 style={{ fontVariant: ["tabular-nums"] }}
-                className="text-[16px] font-bold text-accent"
+                className="text-[16px] font-bold text-accent md:text-[18px]"
               >
                 +{formatRupiahDisplay(totalIncome, currencyPrefix)}
               </Text>
             </View>
-            <View className="h-9 w-px bg-border/60" />
+            <View className={isTablet ? "h-px w-full bg-border/60" : "h-9 w-px bg-border/60"} />
 
-            <View className="flex-1 gap-1 pl-2">
+            <View className={isTablet ? "w-full gap-1" : "flex-1 gap-1 pl-2"}>
               <View className="flex-row items-center gap-1.5">
                 <ArthanaIcon name="expenseArrow" size={15} color={warningColor} />
                 <Text className="text-[12px] font-medium text-muted">
@@ -79,7 +92,7 @@ export function TransactionHeaderSummary({
               </View>
               <Text
                 style={{ fontVariant: ["tabular-nums"] }}
-                className="text-[16px] font-bold text-foreground"
+                className="text-[16px] font-bold text-foreground md:text-[18px]"
               >
                 -{formatRupiahDisplay(totalExpense, currencyPrefix)}
               </Text>

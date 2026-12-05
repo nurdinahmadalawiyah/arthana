@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { View } from "react-native";
+import { ScrollView, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BodyWrapper, FLOATING_TAB_BAR_OFFSET } from "@/shared/components/layout";
 import { TransactionHeaderSummary } from "../components/TransactionHeaderSummary";
@@ -13,6 +13,8 @@ import { TransactionHistoryList } from "../components/TransactionHistoryList";
 
 export function TransactionScreen() {
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const isTablet = width >= 768;
   const [selectedFilter, setSelectedFilter] = useState<TransactionFilterType>("all");
 
   const { totalIncome, totalExpense, impulsiveCount } = useMemo(() => {
@@ -57,6 +59,62 @@ export function TransactionScreen() {
     // TODO: Buka detail / edit transaksi
   };
 
+  if (isTablet) {
+    return (
+      <BodyWrapper
+        scrollable={false}
+        noPadding
+        header={
+          <TransactionHeaderSummary
+            totalIncome={totalIncome}
+            totalExpense={totalExpense}
+            impulsiveCount={impulsiveCount}
+            onPressAdd={handleOpenAddSheet}
+            showSummaryCard={false}
+          />
+        }
+      >
+        <View className="mx-auto w-full max-w-5xl flex-1 flex-row items-stretch gap-6 px-8 pt-2">
+          <View className="w-[38%]">
+            <TransactionHeaderSummary
+              totalIncome={totalIncome}
+              totalExpense={totalExpense}
+              impulsiveCount={impulsiveCount}
+              onPressAdd={handleOpenAddSheet}
+              showTitle={false}
+              className="w-full gap-4"
+            />
+          </View>
+
+          <View className="flex-1">
+            <View className="bg-background pb-1">
+              <TransactionFilterBar
+                selectedFilter={selectedFilter}
+                onSelectFilter={setSelectedFilter}
+                className="w-full grow-0"
+                contentContainerClassName="items-center gap-2 pb-1"
+              />
+            </View>
+
+            <ScrollView
+              className="flex-1"
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={{
+                paddingBottom: Math.max(insets.bottom, 14) + FLOATING_TAB_BAR_OFFSET,
+              }}
+            >
+              <TransactionHistoryList
+                transactions={filteredTransactions}
+                onPressTransaction={handleSelectTransaction}
+                className="mt-3 w-full gap-4"
+              />
+            </ScrollView>
+          </View>
+        </View>
+      </BodyWrapper>
+    );
+  }
+
   return (
     <BodyWrapper
       scrollable
@@ -81,7 +139,10 @@ export function TransactionScreen() {
       />
 
       <View className="bg-background py-1">
-        <TransactionFilterBar selectedFilter={selectedFilter} onSelectFilter={setSelectedFilter} />
+        <TransactionFilterBar
+          selectedFilter={selectedFilter}
+          onSelectFilter={setSelectedFilter}
+        />
       </View>
 
       <TransactionHistoryList

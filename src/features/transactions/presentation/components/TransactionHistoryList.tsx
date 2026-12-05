@@ -18,11 +18,13 @@ import {
 export interface TransactionHistoryListProps {
   transactions: readonly TransactionListItem[];
   onPressTransaction?: (transaction: TransactionListItem) => void;
+  className?: string;
 }
 
 export function TransactionHistoryList({
   transactions,
   onPressTransaction,
+  className,
 }: TransactionHistoryListProps) {
   const { t } = useTranslation();
   const warningColor = useThemeColor("warning");
@@ -37,7 +39,7 @@ export function TransactionHistoryList({
     return (
       <Animated.View
         entering={FadeInDown.duration(300).delay(100)}
-        className="mx-auto mt-4 w-full max-w-2xl px-5"
+        className={className ?? "mx-auto mt-4 w-full max-w-2xl px-5"}
       >
         <Card
           variant="default"
@@ -58,7 +60,7 @@ export function TransactionHistoryList({
   }
 
   return (
-    <View className="mx-auto mt-4 w-full max-w-2xl gap-4 px-5">
+    <View className={className ?? "mx-auto mt-4 w-full max-w-2xl gap-4 px-5"}>
       {dateGroups.map((group, groupIndex) => (
         <Animated.View
           key={group.dateGroupLabel}
