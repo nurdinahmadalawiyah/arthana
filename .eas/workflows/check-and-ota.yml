@@ -19,10 +19,20 @@ jobs:
       - name: Prettier Check
         run: npm run format:check
 
-  publish_ota:
-    name: Publish OTA Update
+  publish_ota_android:
+    name: Publish OTA Update (Android)
     needs: [lint_and_typecheck]
     type: update
     params:
       branch: production
+      platform: android
+      message: "Auto OTA update from main"
+
+  publish_ota_ios:
+    name: Publish OTA Update (iOS)
+    needs: [lint_and_typecheck]
+    type: update
+    params:
+      branch: production
+      platform: ios
       message: "Auto OTA update from main"
