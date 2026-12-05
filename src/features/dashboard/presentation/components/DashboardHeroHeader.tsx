@@ -14,6 +14,7 @@ export interface DashboardHeroHeaderProps {
   monthlySpentAmount: number;
   onPressProfileBadge?: () => void;
   onPressNotifications?: () => void;
+  onPressSettings?: () => void;
 }
 
 export function DashboardHeroHeader({
@@ -24,6 +25,7 @@ export function DashboardHeroHeader({
   monthlySpentAmount,
   onPressProfileBadge,
   onPressNotifications,
+  onPressSettings,
 }: DashboardHeroHeaderProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -44,9 +46,7 @@ export function DashboardHeroHeader({
             className="flex-1 flex-row items-center gap-3 active:opacity-80"
           >
             <View className="h-10 w-10 items-center justify-center rounded-full border border-accent-foreground/20 bg-accent-foreground/15">
-              <Text className="text-[15px] font-bold text-accent-foreground">
-                {userInitial}
-              </Text>
+              <Text className="text-[15px] font-bold text-accent-foreground">{userInitial}</Text>
             </View>
             <View className="flex-1 gap-0.5">
               <View className="flex-row items-center gap-1.5">
@@ -76,6 +76,15 @@ export function DashboardHeroHeader({
             className="h-10 w-10 items-center justify-center rounded-full border border-accent-foreground/20 bg-accent-foreground/15 active:opacity-75"
           >
             <ArthanaIcon name="bell" size={20} color={accentForeground} />
+          </Pressable>
+
+          <Pressable
+            onPress={onPressSettings}
+            accessibilityRole="button"
+            accessibilityLabel={t("dashboard.actions.settings_a11y")}
+            className="h-10 w-10 items-center justify-center rounded-full border border-accent-foreground/20 bg-accent-foreground/15 active:opacity-75"
+          >
+            <ArthanaIcon name="settings" size={20} color={accentForeground} />
           </Pressable>
         </View>
 

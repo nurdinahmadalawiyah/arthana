@@ -536,6 +536,7 @@
     "currency_prefix": "Rp",
     "actions": {
       "notifications_a11y": "Buka notifikasi",
+      "settings_a11y": "Buka pengaturan",
       "profile_badge_a11y": "Lihat profil finansial dan insight",
       "add_money_a11y": "Catat pemasukan baru",
       "record_expense_a11y": "Catat pengeluaran cepat",

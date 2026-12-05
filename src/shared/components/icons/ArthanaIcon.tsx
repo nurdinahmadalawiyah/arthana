@@ -25,6 +25,7 @@ export const ARTHANA_ICON_MAP = {
   close: "close",
   back: "arrow-back",
   bell: "notifications-outline",
+  settings: "settings-outline",
   sun: "sunny-outline",
   moon: "moon-outline",
 
