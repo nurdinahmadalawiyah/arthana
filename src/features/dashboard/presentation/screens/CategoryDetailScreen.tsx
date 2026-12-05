@@ -179,22 +179,36 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
   const donutRadius = (donutSize - donutStroke) / 2;
   const donutCircumference = 2 * Math.PI * donutRadius;
 
-  let cumulativePercent = 0;
-  const donutSegments = category.subPockets.map((sub, index) => {
-    const ratio = sub.spent / totalPocketSpent;
-    const percent = Math.round(ratio * 100);
-    const strokeDasharray = `${ratio * donutCircumference} ${donutCircumference}`;
-    const rotation = cumulativePercent * 360 - 90;
-    cumulativePercent += ratio;
+  const { segments: donutSegments } = category.subPockets.reduce<{
+    cumulativePercent: number;
+    segments: ((typeof category.subPockets)[number] & {
+      percent: number;
+      color: string;
+      strokeDasharray: string;
+      rotation: number;
+    })[];
+  }>(
+    (acc, sub, index) => {
+      const ratio = sub.spent / totalPocketSpent;
+      const percent = Math.round(ratio * 100);
+      const strokeDasharray = `${ratio * donutCircumference} ${donutCircumference}`;
+      const rotation = acc.cumulativePercent * 360 - 90;
 
-    return {
-      ...sub,
-      percent,
-      color: pocketColors[index % pocketColors.length],
-      strokeDasharray,
-      rotation,
-    };
-  });
+      acc.segments.push({
+        ...sub,
+        percent,
+        color: pocketColors[index % pocketColors.length],
+        strokeDasharray,
+        rotation,
+      });
+
+      return {
+        cumulativePercent: acc.cumulativePercent + ratio,
+        segments: acc.segments,
+      };
+    },
+    { cumulativePercent: 0, segments: [] },
+  );
 
   const donutChartSection = (
     <View className="gap-3">
