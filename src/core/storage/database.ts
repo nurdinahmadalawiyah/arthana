@@ -20,6 +20,18 @@ async function initializeDatabase(): Promise<SQLite.SQLiteDatabase> {
 
       CREATE INDEX IF NOT EXISTS category_pockets_category_id
         ON category_pockets (category_id, id);
+
+      CREATE TABLE IF NOT EXISTS pocket_categories (
+        pocket_id INTEGER NOT NULL REFERENCES category_pockets (id) ON DELETE CASCADE,
+        category_id TEXT NOT NULL,
+        PRIMARY KEY (pocket_id, category_id)
+      );
+
+      CREATE INDEX IF NOT EXISTS pocket_categories_category_id
+        ON pocket_categories (category_id, pocket_id);
+
+      INSERT OR IGNORE INTO pocket_categories (pocket_id, category_id)
+        SELECT id, category_id FROM category_pockets;
     `);
 
     const columns = await database.getAllAsync<{ name: string }>(

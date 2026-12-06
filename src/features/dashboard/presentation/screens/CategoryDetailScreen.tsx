@@ -56,14 +56,14 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
   const [savedPockets, setSavedPockets] = useState<CategorySubPocket[]>([]);
   const [hasLoadError, setHasLoadError] = useState(false);
   const [pocketListVersion, setPocketListVersion] = useState(0);
-  const [savedCategory, setSavedCategory] = useState<CategoryDetailData | null>(null);
+  const [savedCategories, setSavedCategories] = useState<CategoryDetailData[]>([]);
 
-  const handlePocketCreated = (targetCategory: CategoryDetailData) => {
-    if (targetCategory.id === category.id) {
-      setSavedCategory(null);
+  const handlePocketCreated = (targetCategories: CategoryDetailData[]) => {
+    if (targetCategories.some(({ id }) => id === category.id)) {
+      setSavedCategories([]);
       setPocketListVersion((version) => version + 1);
     } else {
-      setSavedCategory(targetCategory);
+      setSavedCategories(targetCategories);
     }
   };
 
@@ -196,17 +196,18 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
           {t("dashboard.create_pocket.load_error")}
         </Text>
       )}
-      {savedCategory && (
+      {savedCategories.map((savedCategory) => (
         <ArthanaLinkButton
+          key={savedCategory.id}
           className="self-start"
           onPress={() => {
-            setSavedCategory(null);
+            setSavedCategories([]);
             router.push({ pathname: "/category/[id]", params: { id: savedCategory.id } });
           }}
         >
           {t("dashboard.create_pocket.saved_to", { category: t(savedCategory.titleKey) })}
         </ArthanaLinkButton>
-      )}
+      ))}
       <CategoryPocketList pockets={visiblePockets} />
     </View>
   );
@@ -391,6 +392,7 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
       </BodyWrapper>
 
       <CreatePocketSheet
+        key={category.id}
         category={category}
         isOpen={isCreatePocketOpen}
         onOpenChange={setIsCreatePocketOpen}

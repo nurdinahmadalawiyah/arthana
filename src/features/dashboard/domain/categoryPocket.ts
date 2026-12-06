@@ -25,7 +25,7 @@ export const POCKET_ICONS = [
 export type PocketIcon = (typeof POCKET_ICONS)[number];
 
 export interface NewCategoryPocket {
-  categoryId: string;
+  categoryIds: readonly string[];
   name: string;
   type: PocketType;
   balance: number;

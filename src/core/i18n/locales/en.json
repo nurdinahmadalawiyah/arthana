@@ -458,7 +458,8 @@
         "gift": "Gift",
         "trendingUp": "Growth chart"
       },
-      "category": "Budget category",
+      "category": "Budget categories",
+      "category_placeholder": "Select one or more categories",
       "save": "Save Pocket",
       "saving": "Saving…",
       "saved_to": "Pocket saved. Open {{category}}",

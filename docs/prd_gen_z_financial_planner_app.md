@@ -45,25 +45,27 @@ Aplikasi _financial planner_ mobile-first yang dirancang khusus untuk Gen Z dan 
 - **Requirement:**
   - Sistem men-generate **kategori budget** berdasarkan metode yang terpilih dan mengatur proporsi limit sesuai persentase metode tersebut terhadap _income_ pengguna. Mencegah _blank state_.
   - **Daftar Kategori & Persentase Default per Profil Finansial:**
-    1. **50/30/20 Rule (_The Balanced Harmonist_):** Kantong Kebutuhan (`50%`, _spending_), Kantong Gaya Hidup (`30%`, _spending_), Kantong Nabung & Masa Depan (`20%`, _saving/investing_).
-    2. **Okane Kakeibo (_The Zen Accountant_ — _editable_):** Kantong Needs · Pokok (`50%`, _spending_), Kantong Wants · Keinginan (`25%`, _spending_), Kantong Culture & Tabungan (`25%`, _saving/culture_).
-    3. **Zero-Based Budgeting (_The Money Architect_ — _editable_):** Kantong Tagihan & Kebutuhan (`55%`, _spending_), Kantong Pengeluaran Harian (`25%`, _spending_), Kantong Tabungan & Tujuan (`20%`, _saving/goals_).
-    4. **Sinking Fund Strategy (_The Goal Crusher_ — _editable_):** Kantong Kebutuhan Rutin (`55%`, _spending_), Kantong Target Utama (`30%`, _saving/sinking fund_), Kantong Gaya Hidup (`15%`, _spending_).
-    5. **FIRE Mode (_The Freedom Fighter_):** Kantong Investasi & Kebebasan (`70%`, _investing_), Kantong Kebutuhan Pokok (`20%`, _spending_), Kantong Gaya Hidup (`10%`, _spending_).
-  - **Model Kantong Hybrid (Kategori Budget + Label Sumber Dana):** Setiap **Kantong (_Pocket_)** berbasis **Kategori Budget** di atas agar pembagian persentase profil dan limit harian tetap akurat, serta dilengkapi **label sumber dana opsional** (contoh: `BRI`, `GoPay`, `Cash`, `Bibit`) untuk menandai tempat uang tersebut disimpan.
+    1. **50/30/20 Rule (_The Balanced Harmonist_):** Kebutuhan (`50%`, _spending_), Gaya Hidup (`30%`, _spending_), Nabung & Masa Depan (`20%`, _saving/investing_).
+    2. **Okane Kakeibo (_The Zen Accountant_ — _editable_):** Needs · Pokok (`50%`, _spending_), Wants · Keinginan (`25%`, _spending_), Culture & Tabungan (`25%`, _saving/culture_).
+    3. **Zero-Based Budgeting (_The Money Architect_ — _editable_):** Tagihan & Kebutuhan (`55%`, _spending_), Pengeluaran Harian (`25%`, _spending_), Tabungan & Tujuan (`20%`, _saving/goals_).
+    4. **Sinking Fund Strategy (_The Goal Crusher_ — _editable_):** Kebutuhan Rutin (`55%`, _spending_), Target Utama (`30%`, _saving/sinking fund_), Gaya Hidup (`15%`, _spending_).
+    5. **FIRE Mode (_The Freedom Fighter_):** Investasi & Kebebasan (`70%`, _investing_), Kebutuhan Pokok (`20%`, _spending_), Gaya Hidup (`10%`, _spending_).
+  - **Kategori budget** menentukan tujuan alokasi dan limit. **Kantong (_Pocket_)** menunjukkan tempat uang disimpan, misalnya Cash, GoPay, atau rekening BRI. Satu kantong dapat digunakan untuk beberapa kategori, dan satu kategori dapat digunakan di beberapa kantong.
 
 ### 4.3. Core Budget Tracker
 
 - **Deskripsi:** Fitur _survival_ dasar untuk pencatatan _cashflow_.
 - **Requirement:**
-  - Input pemasukan dan pengeluaran.
+  - Saat mencatat pemasukan, pengguna memilih kantong tujuan. Saat mencatat pengeluaran, pengguna memilih satu kantong sumber dana dan satu kategori budget. Pengeluaran mengurangi saldo kantong dan sisa limit kategori yang dipilih. Contohnya, pembayaran transport dari GoPay mengurangi saldo GoPay dan limit Kebutuhan, sedangkan pembelian kopi dari GoPay mengurangi saldo GoPay dan limit Gaya Hidup.
   - Kategori pengeluaran _customizable_.
   - Dashboard visual untuk ringkasan sisa limit harian/mingguan/bulanan.
   - **Aturan Perhitungan Limit Universal (5 Profil Finansial):**
-    - Limit aman harian dan mingguan harus dihitung **hanya dari sisa kantong pengeluaran (_spending pockets_)** dibagi sisa hari pada siklus bulan berjalan, **tidak termasuk** porsi tabungan, _sinking fund_, atau investasi yang sudah disisihkan (misal: pada _50/30/20_ dihitung dari 50% Needs + 30% Wants; pada _Kakeibo_ dari 50% Needs + 25% Wants; pada _Zero-Based_ dari 55% Tagihan + 25% Harian; pada _Sinking Fund_ dari 55% Rutin + 15% Gaya Hidup; dan pada _FIRE Mode_ hanya dari 20% Pokok + 10% Gaya Hidup agar porsi investasi 70% tetap terkunci).
+    - Limit aman harian menggunakan total **sisa anggaran kategori pengeluaran (_spending_)** dibagi sisa hari pada siklus bulan berjalan. Limit mingguan menggunakan dasar anggaran yang sama. Porsi tabungan, _sinking fund_, dan investasi yang sudah disisihkan dikecualikan. Pada metode _50/30/20_, perhitungan memakai sisa anggaran Kebutuhan dan Gaya Hidup. Pada _Kakeibo_, perhitungan memakai Needs · Pokok dan Wants · Keinginan. Pada _Zero-Based Budgeting_, perhitungan memakai Tagihan & Kebutuhan dan Pengeluaran Harian. Pada _Sinking Fund Strategy_, perhitungan memakai Kebutuhan Rutin dan Gaya Hidup. Pada _FIRE Mode_, perhitungan memakai Kebutuhan Pokok dan Gaya Hidup.
   - **Pengeluaran Impulsif (_Smart Auto-Flag + Manual Override_):**
     - Terdapat _toggle_ "Pengeluaran Impulsif" pada form input transaksi yang bisa dinyalakan/dimatikan secara manual oleh pengguna.
     - **Deteksi Otomatis (_Over-Limit_):** Saat pengguna mencatat pengeluaran dan transaksi tersebut melewati **sisa limit harian** atau **sisa limit kategori terkait** (limit habis/minus), _toggle_ otomatis aktif (_auto-ON_) sebagai pengingat, namun pengguna tetap dapat mematikannya jika transaksi tersebut merupakan kebutuhan mendesak.
+  - **Peringatan Dana Tabungan.** Jika kantong sumber dana memiliki dana yang sudah disisihkan untuk tabungan, tampilkan peringatan sebelum menyimpan pengeluaran yang nominalnya melebihi saldo kantong setelah dikurangi dana tabungan tersebut. Pengguna bisa mengubah transaksi atau tetap menyimpannya.
+    - Misalnya, jika saldo BRI Rp1.000.000 dan Rp400.000 sudah disisihkan untuk tabungan, pengeluaran Rp700.000 dari BRI memicu peringatan karena akan memakai Rp100.000 dari dana tabungan.
 
 ### 4.4. Goals & Sinking Fund Module
 

@@ -35,7 +35,7 @@ interface CreatePocketSheetProps {
   category: CategoryDetailData;
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
-  onCreated: (category: CategoryDetailData) => void;
+  onCreated: (categories: CategoryDetailData[]) => void;
 }
 
 export function CreatePocketSheet({
@@ -57,12 +57,13 @@ export function CreatePocketSheet({
     keypad,
   } = useArthanaAmountKeypad();
   const [iconName, setIconName] = useState<PocketIcon>(POCKET_TYPE_ICONS[defaultType]);
-  const [selectedCategory, setSelectedCategory] = useState(category);
+  const [selectedCategories, setSelectedCategories] = useState([category]);
   const [isCategoryExpanded, setIsCategoryExpanded] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [hasSaveError, setHasSaveError] = useState(false);
   const isSavingRef = useRef(false);
   const scrollableRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const canSave = Boolean(name.trim()) && balance !== null && selectedCategories.length > 0;
 
   const handleOpenChange = (open: boolean) => {
     if (!open) {
@@ -71,7 +72,7 @@ export function CreatePocketSheet({
       setName("");
       setBalance(null);
       setIconName(POCKET_TYPE_ICONS[defaultType]);
-      setSelectedCategory(category);
+      setSelectedCategories([category]);
       setIsCategoryExpanded(false);
       setHasSaveError(false);
     }
@@ -85,7 +86,7 @@ export function CreatePocketSheet({
   };
 
   const handleSave = async () => {
-    if (isSavingRef.current || !name.trim() || balance === null) return;
+    if (isSavingRef.current || !canSave || balance === null) return;
 
     isSavingRef.current = true;
     Keyboard.dismiss();
@@ -93,7 +94,7 @@ export function CreatePocketSheet({
     setHasSaveError(false);
     try {
       await createCategoryPocket({
-        categoryId: selectedCategory.id,
+        categoryIds: selectedCategories.map(({ id }) => id),
         name,
         type,
         balance,
@@ -108,7 +109,7 @@ export function CreatePocketSheet({
       setIsSaving(false);
     }
     handleOpenChange(false);
-    onCreated(selectedCategory);
+    onCreated(selectedCategories);
   };
 
   const title = t("dashboard.create_pocket.title");
@@ -116,7 +117,9 @@ export function CreatePocketSheet({
   const balanceLabel = t("dashboard.create_pocket.balance");
   const currencyPrefix = t("dashboard.currency_prefix");
   const categoryLabel = t("dashboard.create_pocket.category");
-  const selectedCategoryLabel = t(selectedCategory.titleKey);
+  const selectedCategoryLabel = selectedCategories.length
+    ? selectedCategories.map(({ titleKey }) => t(titleKey)).join(", ")
+    : t("dashboard.create_pocket.category_placeholder");
 
   const form = (
     <View
@@ -222,32 +225,36 @@ export function CreatePocketSheet({
             closeBalanceKeypad();
             setIsCategoryExpanded(!isCategoryExpanded);
           }}
-          className="min-h-12 flex-row items-center gap-3 rounded-field bg-default px-3 disabled:opacity-disabled"
+          className="min-h-12 flex-row items-center gap-3 rounded-field bg-default px-3 py-2 disabled:opacity-disabled"
         >
           <Text className="flex-1 text-base text-foreground">{selectedCategoryLabel}</Text>
           <ArthanaIcon name="chevronDown" size={19} color={foregroundColor} />
         </Pressable>
         {isCategoryExpanded && (
           <ArthanaGroupedCard className="bg-surface-secondary">
-            {categories.map((option, index) => (
-              <View key={option.id}>
-                {index > 0 && <ArthanaGroupedCard.Divider />}
-                <ArthanaGroupedCard.Row
-                  accessibilityRole="radio"
-                  accessibilityState={{ checked: selectedCategory.id === option.id }}
-                  disabled={isSaving}
-                  onPress={() => {
-                    setSelectedCategory(option);
-                    setIsCategoryExpanded(false);
-                  }}
-                >
-                  <Text className="flex-1 text-foreground">{t(option.titleKey)}</Text>
-                  {selectedCategory.id === option.id && (
-                    <ArthanaIcon name="checkCircle" size={19} color={accentColor} />
-                  )}
-                </ArthanaGroupedCard.Row>
-              </View>
-            ))}
+            {categories.map((option, index) => {
+              const isSelected = selectedCategories.some(({ id }) => id === option.id);
+              return (
+                <View key={option.id}>
+                  {index > 0 && <ArthanaGroupedCard.Divider />}
+                  <ArthanaGroupedCard.Row
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: isSelected, disabled: isSaving }}
+                    disabled={isSaving}
+                    onPress={() => {
+                      setSelectedCategories((previous) =>
+                        previous.some(({ id }) => id === option.id)
+                          ? previous.filter(({ id }) => id !== option.id)
+                          : [...previous, option]
+                      );
+                    }}
+                  >
+                    <Text className="flex-1 text-foreground">{t(option.titleKey)}</Text>
+                    {isSelected && <ArthanaIcon name="checkCircle" size={19} color={accentColor} />}
+                  </ArthanaGroupedCard.Row>
+                </View>
+              );
+            })}
           </ArthanaGroupedCard>
         )}
       </View>
@@ -274,7 +281,7 @@ export function CreatePocketSheet({
           <ArthanaButton
             variant="primary"
             size="md"
-            isDisabled={isSaving || !name.trim() || balance === null}
+            isDisabled={isSaving || !canSave}
             onPress={handleSave}
           >
             {t(isSaving ? "dashboard.create_pocket.saving" : "dashboard.create_pocket.save")}

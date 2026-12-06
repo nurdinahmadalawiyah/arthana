@@ -459,6 +459,7 @@
         "trendingUp": "Grafik naik"
       },
       "category": "Kategori budget",
+      "category_placeholder": "Pilih satu atau beberapa kategori",
       "save": "Simpan Kantong",
       "saving": "Menyimpan…",
       "saved_to": "Kantong tersimpan. Buka {{category}}",
