@@ -5,6 +5,7 @@ import { useThemeColor } from "heroui-native/hooks";
 import { ArthanaIcon, ArthanaLogo, Button } from "@/shared/components/ui";
 
 export interface AppBarWrapperProps extends ViewProps {
+  fullWidth?: boolean;
   showBackButton?: boolean;
   showLogo?: boolean;
   onBackPress?: () => void;
@@ -15,6 +16,7 @@ export interface AppBarWrapperProps extends ViewProps {
 }
 
 export function AppBarWrapper({
+  fullWidth = false,
   showBackButton = true,
   showLogo = true,
   onBackPress,
@@ -27,6 +29,7 @@ export function AppBarWrapper({
 }: AppBarWrapperProps) {
   const router = useRouter();
   const foregroundColor = useThemeColor("foreground");
+  const widthClassName = fullWidth ? "" : "mx-auto max-w-5xl";
 
   const handleBack = () => {
     if (onBackPress) {
@@ -38,7 +41,7 @@ export function AppBarWrapper({
 
   return (
     <View
-      className={`mx-auto min-h-14 w-full max-w-5xl flex-row items-center justify-between pt-2 ${className}`}
+      className={`min-h-14 w-full flex-row items-center justify-between pt-2 ${widthClassName} ${className}`}
       {...rest}
     >
       {children ? (

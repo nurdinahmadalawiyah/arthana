@@ -80,6 +80,20 @@ export function calculateBucketAmount(income: number, percent: number): number {
   return Math.round((income * percent) / 100);
 }
 
+export function getDefaultBucketAmounts(personaId: BudgetingPersonaId, income: number): number[] {
+  const amounts: number[] = [];
+  let allocated = 0;
+  let cumulativePercent = 0;
+  for (const { percent } of PERSONA_BUDGET_BUCKETS[personaId]) {
+    cumulativePercent += percent;
+    // Rounding each boundary keeps the total exact even for odd rupiah amounts.
+    const boundary = calculateBucketAmount(income, cumulativePercent);
+    amounts.push(boundary - allocated);
+    allocated = boundary;
+  }
+  return amounts;
+}
+
 export function calculateBucketPercent(amount: number, income: number): number {
   if (!Number.isFinite(income) || income <= 0 || amount <= 0) {
     return 0;

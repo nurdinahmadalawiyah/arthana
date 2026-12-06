@@ -7,15 +7,21 @@ import {
   FooterWrapper,
   HeroSplitLayout,
 } from "@/shared/components/layout";
-import { ArthanaButton } from "@/shared/components/ui";
+import { ArthanaButton, ArthanaMascotIllustration } from "@/shared/components/ui";
 import { useResponsive } from "@/shared/hooks/useResponsive";
 import { QuizIntroHighlights, type QuizHighlightItem } from "../components/QuizIntroHighlights";
-import { QuizIntroIllustrationCard } from "../components/QuizIntroIllustrationCard";
 
 export function QuizIntroScreen() {
   const router = useRouter();
   const { t } = useTranslation();
   const { isTablet } = useResponsive();
+  const mascotIllustration = {
+    pose: "pose_03_mikir_dulu",
+    tipIcon: "gold",
+    tips: t("quiz.intro.mascot_tips", { returnObjects: true }) as string[],
+    accessibilityLabel: "Artha thinking cat mascot",
+    compactMobile: true,
+  } as const;
 
   const highlights: QuizHighlightItem[] = useMemo(
     () => [
@@ -59,8 +65,8 @@ export function QuizIntroScreen() {
         fullBleedIllustration
         tabletHeader={<AppBarWrapper backAccessibilityLabel={t("quiz.intro.back_a11y")} />}
         tabletActions={actions}
-        illustration={<QuizIntroIllustrationCard fullBleed={isTablet} />}
-        mobileIllustration={<QuizIntroIllustrationCard frameless />}
+        illustration={<ArthanaMascotIllustration {...mascotIllustration} fullBleed={isTablet} />}
+        mobileIllustration={<ArthanaMascotIllustration {...mascotIllustration} frameless />}
       />
 
       {!isTablet && <FooterWrapper>{actions}</FooterWrapper>}

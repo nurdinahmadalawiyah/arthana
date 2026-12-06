@@ -1,5 +1,6 @@
 export { ArthanaButton, Button, type ArthanaButtonProps } from "./ArthanaButton";
 export { ArthanaChip, Chip, type ArthanaChipProps } from "./ArthanaChip";
+export { ArthanaCurrencyField } from "./ArthanaCurrencyField";
 export {
   ArthanaGroupedCard,
   type ArthanaGroupedCardProps,
@@ -24,6 +25,7 @@ export {
 export { ArthanaLinkButton, LinkButton, type ArthanaLinkButtonProps } from "./ArthanaLinkButton";
 export { ArthanaHeadline, ArthanaLogo, ArthanaSubtitle } from "./ArthanaTypography";
 export { ArthanaProgressBar, type ArthanaProgressBarProps } from "./ArthanaProgressBar";
+export { ArthanaMascotIllustration } from "./ArthanaMascotIllustration";
 export {
   ArthanaBottomSheet,
   BottomSheet,

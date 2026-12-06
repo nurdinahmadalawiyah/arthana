@@ -2,27 +2,34 @@ import React, { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 import { useThemeColor } from "heroui-native/hooks";
-import { ArthanaIcon } from "@/shared/components/icons";
+import { ArthanaIcon, type ArthanaIconName } from "@/shared/components/icons";
 import { Surface } from "heroui-native/surface";
-import { useTranslation } from "react-i18next";
 import Svg, { Circle } from "react-native-svg";
-import { ArthanaCatMascot } from "@/shared/components/ui";
+import { ArthanaCatMascot, type ArthanaCatPose } from "./ArthanaCatMascot";
 
-export interface QuizIntroIllustrationCardProps {
+export interface ArthanaMascotIllustrationProps {
+  pose: ArthanaCatPose;
+  tipIcon: ArthanaIconName;
+  tips: readonly string[];
+  accessibilityLabel: string;
+  compactMobile?: boolean;
   fullBleed?: boolean;
   frameless?: boolean;
 }
 
-export function QuizIntroIllustrationCard({
+export function ArthanaMascotIllustration({
+  pose,
+  tipIcon,
+  tips,
+  accessibilityLabel,
+  compactMobile = false,
   fullBleed = false,
   frameless = false,
-}: QuizIntroIllustrationCardProps) {
-  const { t } = useTranslation();
+}: ArthanaMascotIllustrationProps) {
   const [accentColor, borderColor] = useThemeColor(["accent", "border"]);
   const [tipIndex, setTipIndex] = useState(0);
   const bounceScale = useSharedValue(1);
 
-  const tips = t("quiz.intro.mascot_tips", { returnObjects: true }) as string[];
   const activeTip = Array.isArray(tips) && tips.length > 0 ? tips[tipIndex % tips.length] : "";
 
   const handleMascotPress = () => {
@@ -44,22 +51,28 @@ export function QuizIntroIllustrationCard({
 
   if (frameless) {
     return (
-      <View className="relative items-center justify-center py-1">
-        <View pointerEvents="none" className="absolute h-40 w-40 rounded-full bg-accent-soft" />
+      <View className={`relative items-center justify-center ${compactMobile ? "py-1" : "py-2"}`}>
+        {/* Soft accent halo behind floating mascot */}
+        <View
+          pointerEvents="none"
+          className={`absolute rounded-full bg-accent-soft ${compactMobile ? "h-40 w-40" : "h-48 w-48"}`}
+        />
 
-        <View className="items-center gap-1.5">
-          <Surface className="flex-row items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-1.5 shadow-sm">
-            <ArthanaIcon name="gold" size={13} color={accentColor} />
+        <View className={compactMobile ? "items-center gap-1.5" : "items-center gap-2"}>
+          <Surface
+            className={`flex-row items-center gap-2 rounded-full border border-border bg-surface px-3.5 shadow-sm ${compactMobile ? "py-1.5" : "py-2"}`}
+          >
+            <ArthanaIcon name={tipIcon} size={13} color={accentColor} />
             <Text className="text-[12px] font-semibold text-foreground">{activeTip}</Text>
           </Surface>
 
           <Pressable
             onPress={handleMascotPress}
             accessibilityRole="button"
-            accessibilityLabel="Artha thinking cat mascot"
+            accessibilityLabel={accessibilityLabel}
           >
             <Animated.View style={bounceStyle}>
-              <ArthanaCatMascot personaId="kakeibo" pose="pose_03_mikir_dulu" size={148} />
+              <ArthanaCatMascot personaId="kakeibo" pose={pose} size={compactMobile ? 148 : 188} />
             </Animated.View>
           </Pressable>
         </View>
@@ -106,24 +119,19 @@ export function QuizIntroIllustrationCard({
         />
       )}
 
-      {/* Thinking Cat Mascot Showcase */}
       <View className="items-center gap-4">
         <Surface className="flex-row items-center gap-2 rounded-full border border-border bg-background px-4 py-2.5 shadow-sm">
-          <ArthanaIcon name="gold" size={14} color={accentColor} />
+          <ArthanaIcon name={tipIcon} size={14} color={accentColor} />
           <Text className="text-[13px] font-semibold text-foreground">{activeTip}</Text>
         </Surface>
 
         <Pressable
           onPress={handleMascotPress}
           accessibilityRole="button"
-          accessibilityLabel="Artha thinking cat mascot"
+          accessibilityLabel={accessibilityLabel}
         >
           <Animated.View style={bounceStyle}>
-            <ArthanaCatMascot
-              personaId="kakeibo"
-              pose="pose_03_mikir_dulu"
-              size={fullBleed ? 330 : 220}
-            />
+            <ArthanaCatMascot personaId="kakeibo" pose={pose} size={fullBleed ? 330 : 220} />
           </Animated.View>
         </Pressable>
       </View>

@@ -198,15 +198,14 @@
       "chip": "Your financial profile",
       "cta_secondary": "Choose another",
       "cta_secondary_a11y": "Choose another budgeting method",
-      "cta_primary": "Review profile",
-      "cta_primary_a11y": "Continue to review your financial profile",
+      "cta_primary": "Use this method",
+      "cta_primary_a11y": "Use this method and continue to income setup",
       "method_picker": {
         "title": "Pick a method that fits",
         "subtitle": "Your initial recommendation stays highlighted as the top pick.",
         "recommended_tag": "Recommended",
         "cta_apply": "Use this method",
         "cta_apply_a11y": "Apply the selected budgeting method",
-        "retake_prompt": "Still not sure?",
         "retake_action": "Retake quiz",
         "retake_a11y": "Retake the quiz from the beginning",
         "retake_confirm": {
@@ -330,174 +329,50 @@
           }
         }
       }
-    },
-    "confirm": {
-      "title": "Confirm Profile",
-      "subtitle": "Review the financial profile and budgeting method we recommend for you.",
-      "cta_change": "Change profile",
-      "cta_change_a11y": "Go back to change your financial profile",
-      "cta_continue": "Continue to income",
-      "cta_continue_a11y": "Continue to income setup",
-      "personas": {
-        "rule_50_30_20": {
-          "method_label": "50/30/20 Rule Method",
-          "section_label": "Monthly Allocation Split",
-          "note": "These percentages will be converted into exact amounts on the next step.",
-          "items": {
-            "item1": {
-              "title": "Essential Needs",
-              "value": "50%",
-              "desc": "Rent, daily meals, utilities, & mandatory bills"
-            },
-            "item2": {
-              "title": "Lifestyle & Wants",
-              "value": "30%",
-              "desc": "Hangouts, subscriptions, shopping, & leisure"
-            },
-            "item3": {
-              "title": "Savings & Investing",
-              "value": "20%",
-              "desc": "Emergency fund, mutual funds, & future savings"
-            }
-          }
-        },
-        "kakeibo": {
-          "method_label": "Okane Kakeibo Method",
-          "section_label": "How Okane Kakeibo Works",
-          "note": "Kakeibo relies on mindful logging & monthly reflection rather than fixed percentages.",
-          "items": {
-            "item1": {
-              "title": "Log & set savings aside",
-              "value": "Start of month",
-              "desc": "Calculate available income and lock in your savings goal."
-            },
-            "item2": {
-              "title": "Spend mindfully",
-              "value": "Before buying",
-              "desc": "Assign spending across Needs, Wants, & Culture without rigid ratios."
-            },
-            "item3": {
-              "title": "4-question reflection",
-              "value": "End of month",
-              "desc": "Compare plan vs actuals and refine next month's habits."
-            }
-          }
-        },
-        "zero_based": {
-          "method_label": "Zero Based Budgeting Method",
-          "section_label": "How Zero Based Works",
-          "note": "Every dollar gets a job before the month starts; exact amounts are calculated after you enter income.",
-          "items": {
-            "item1": {
-              "title": "All income",
-              "value": "100%",
-              "desc": "Every dollar of income is assigned before the month begins"
-            },
-            "item2": {
-              "title": "Unassigned remainder",
-              "value": "$0",
-              "desc": "No idle money left without a clear purpose"
-            },
-            "item3": {
-              "title": "Each dollar",
-              "value": "1 job",
-              "desc": "Every budget category has one clear, intentional role"
-            }
-          }
-        },
-        "sinking_fund": {
-          "method_label": "Sinking Fund Method",
-          "section_label": "How Sinking Fund Works",
-          "note": "Targets and monthly contributions are calculated automatically after you enter income.",
-          "items": {
-            "item1": {
-              "title": "Primary goal",
-              "value": "1",
-              "desc": "One main goal funded first every cycle"
-            },
-            "item2": {
-              "title": "Contribution",
-              "value": "Steady",
-              "desc": "Consistent monthly contributions toward your goal"
-            },
-            "item3": {
-              "title": "Milestone",
-              "value": "Next",
-              "desc": "Clear upcoming milestone tracking your progress"
-            }
-          }
-        },
-        "fire_mode": {
-          "method_label": "FIRE Mode Method",
-          "section_label": "Monthly Allocation Split",
-          "note": "These percentages will be converted into exact amounts on the next step.",
-          "items": {
-            "item1": {
-              "title": "Investing",
-              "value": "70%",
-              "desc": "Majority allocated toward long-term compounding investments"
-            },
-            "item2": {
-              "title": "Essential Needs",
-              "value": "20%",
-              "desc": "Core living expenses with an intentional frugal lifestyle"
-            },
-            "item3": {
-              "title": "Lifestyle",
-              "value": "10%",
-              "desc": "Guilt-free lifestyle budget kept lean and controlled"
-            }
-          }
-        }
-      }
     }
   },
   "budget": {
     "income": {
-      "back_a11y": "Go back to profile confirmation",
-      "title": "Monthly Income",
-      "subtitle": "Enter your monthly take-home pay so your starter budget is accurate from day one.",
+      "back_a11y": "Back to quiz results",
+      "title": "How much do you earn each month?",
       "field_label": "Monthly income",
-      "field_placeholder": "0",
+      "field_placeholder": "Enter an amount",
       "currency_prefix": "Rp",
-      "period_suffix": "/ month",
-      "field_helper": "Net salary, freelance, or regular monthly earnings.",
+      "field_helper": "Use your take-home income. If it varies, enter a monthly average.",
       "presets": {
         "4m": "Rp 4M",
         "6m": "Rp 6M",
         "8m": "Rp 8M",
         "12m": "Rp 12M"
       },
-      "tips_title": "Quick tip",
-      "tips_desc": "Use net take-home pay + regular side income; average it out if freelance.",
-      "cta_preview": "Preview budget",
-      "cta_preview_a11y": "Preview your budget breakdown based on this income",
-      "persona_notes": {
-        "rule_50_30_20": "From this amount, your budget is split 50/30/20 in the next step.",
-        "kakeibo": "This sets your starting baseline for Kakeibo logging & monthly savings.",
-        "zero_based": "Every single rupiah from this amount gets assigned down to Rp 0.",
-        "sinking_fund": "We'll use this amount to size your steady monthly goal contributions.",
-        "fire_mode": "From this amount, 70% is routed toward long-term investing."
-      }
+      "cta_preview": "See budget breakdown"
+    },
+    "cash_setup": {
+      "title": "Create a Cash pocket",
+      "name": "Cash",
+      "description": "Cash payments across these three categories.",
+      "balance_label": "Cash balance",
+      "balance_hint": "Enter the cash you have on hand. If you have none, enter 0.",
+      "more_pockets": "Once you're done, you can add more pockets as needed.",
+      "back": "Back to budget breakdown",
+      "create": "Create Cash pocket"
     },
     "preview": {
+      "limits": "Category limits",
       "back_a11y": "Go back to income setup",
-      "eyebrow": "Financial profile · {{persona}}",
-      "title": "Your 3 category limits are ready.",
-      "subtitle": "Tailored to your spending style and goals. Amounts are calculated from your monthly income.",
+      "title": "Budget breakdown",
       "income_label": "Monthly income",
       "currency_prefix": "Rp",
-      "remaining_zero": "Rp 0 left · All categories balanced!",
-      "remaining_positive": "Unassigned: Rp {{amount}}",
-      "remaining_negative": "Over-allocated by: Rp {{amount}}",
-      "reset_split": "Reset default",
+      "remaining_zero": "All income allocated",
+      "remaining_positive": "Rp {{amount}} left to allocate",
+      "remaining_negative": "Over budget by Rp {{amount}}",
+      "reset_split": "Restore original split",
       "decrease_a11y": "Decrease percentage for {{label}}",
       "increase_a11y": "Increase percentage for {{label}}",
       "amount_a11y": "Limit amount for {{label}}",
       "cta_edit": "Edit income",
-      "cta_edit_a11y": "Go back to edit your monthly income",
       "cta_apply": "Apply limits",
-      "cta_apply_a11y": "Apply these category budget limits",
+      "cta_apply_a11y": "Apply limits and continue to Cash pocket setup",
       "buckets": {
         "rule_50_30_20": {
           "bucket1": "Essential Needs",
@@ -536,9 +411,6 @@
       "notifications_a11y": "Open notifications",
       "settings_a11y": "Open settings",
       "profile_badge_a11y": "View financial profile and insights",
-      "add_money_a11y": "Record new income",
-      "record_expense_a11y": "Quick log expense",
-      "add_transaction_cta": "Add",
       "add_transaction_a11y": "Add a new transaction"
     },
     "highlight": {
@@ -549,16 +421,12 @@
       "progress_a11y": "Monthly budget left {{percent}} percent"
     },
     "insight": {
-      "eyebrow": "Weekly Insight",
       "top_category_sample": "Top spend: Coffee & Checkout",
-      "message_sample": "Bestie... impulsive treats hit {{amount}} this week 😭 Let's pace it so month-end stays chill!",
-      "cta": "See details"
+      "message_sample": "Bestie... impulsive treats hit {{amount}} this week 😭 Let's pace it so month-end stays chill!"
     },
     "active_pockets": {
       "title": "Budget categories",
-      "see_all": "See all",
-      "days_short": "{{count}}d left",
-      "gold_grams_progress": "2.5 / 10 gr"
+      "see_all": "See all"
     },
     "category_detail": {
       "remaining_budget": "Remaining Category Budget",
@@ -573,30 +441,14 @@
       "pocket_proportion": "Pocket Proportion",
       "total_spent": "Total Spent",
       "edit_allocation_title": "Edit Budget Allocation",
-      "edit_allocation_desc": "Choose a monthly allocation target for this category.",
-      "edit_allocation_a11y": "Edit Allocation",
-      "add_tx_a11y": "Record Transaction"
+      "edit_allocation_desc": "Choose a monthly allocation target for this category."
     },
     "pockets": {
-      "sources": {
-        "bri": "Bank BRI",
-        "gopay": "GoPay",
-        "bibit": "Bibit"
-      },
       "categories": {
         "needs": "Essential Needs",
         "lifestyle": "Lifestyle & Wants",
         "saving": "Saving & Investing"
       }
-    },
-    "badges": {
-      "auto_save": "Auto-save",
-      "gold_target": "Gold Goal"
-    },
-    "months": {
-      "dec": "DEC",
-      "jan": "JAN",
-      "feb": "FEB"
     },
     "tabs": {
       "dashboard": "Home",

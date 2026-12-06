@@ -22,6 +22,7 @@ export const ARTHANA_ICON_MAP = {
   // Common Actions & UI
   add: "add",
   remove: "remove",
+  edit: "pencil-outline",
   close: "close",
   back: "arrow-back",
   chevronRight: "chevron-forward",

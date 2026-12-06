@@ -6,18 +6,24 @@ import {
 } from "@/shared/components/layout";
 import {
   ArthanaButton,
+  ArthanaMascotIllustration,
   ArthanaInlineActionText,
   ArthanaSocialButton,
 } from "@/shared/components/ui";
 import { useResponsive } from "@/shared/hooks/useResponsive";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { AuthIllustrationCard } from "../components/AuthIllustrationCard";
 
 export function AuthScreen() {
   const router = useRouter();
   const { t } = useTranslation();
   const { isTablet } = useResponsive();
+  const mascotIllustration = {
+    pose: "pose_09_lihat_di_sini",
+    tipIcon: "shield",
+    tips: t("login.mascot_tips", { returnObjects: true }) as string[],
+    accessibilityLabel: "Artha security cat mascot",
+  } as const;
 
   const actions = (
     <>
@@ -59,8 +65,8 @@ export function AuthScreen() {
         fullBleedIllustration
         tabletHeader={<AppBarWrapper backAccessibilityLabel={t("login.back_a11y")} />}
         tabletActions={actions}
-        illustration={<AuthIllustrationCard fullBleed={isTablet} />}
-        mobileIllustration={<AuthIllustrationCard frameless />}
+        illustration={<ArthanaMascotIllustration {...mascotIllustration} fullBleed={isTablet} />}
+        mobileIllustration={<ArthanaMascotIllustration {...mascotIllustration} frameless />}
       />
 
       {!isTablet && <FooterWrapper>{actions}</FooterWrapper>}
