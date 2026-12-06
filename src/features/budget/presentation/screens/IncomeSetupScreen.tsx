@@ -84,8 +84,8 @@ export function IncomeSetupScreen() {
           </View>
         </View>
       ) : (
-        <View className="flex-grow gap-6 pb-4 pt-3">
-          <View className="flex-grow items-center justify-center py-2">
+        <View className="grow gap-6 pb-4 pt-3">
+          <View className="grow items-center justify-center py-2">
             <View pointerEvents="none" className="absolute h-48 w-48 rounded-full bg-accent-soft" />
             <ArthanaCatMascot personaId={personaId} pose="pose_21_uang_masuk" size={188} />
           </View>

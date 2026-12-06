@@ -3,10 +3,18 @@ import { View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { AppBarWrapper, BodyWrapper, FooterWrapper } from "@/shared/components/layout";
-import { ArthanaButton, ArthanaProgressBar } from "@/shared/components/ui";
+import { ArthanaButton, ArthanaProgressBar, type ArthanaCatPose } from "@/shared/components/ui";
 import { QuizOptionList, type QuizOptionItem } from "../components/QuizOptionList";
 import { QuizSplitLayout } from "../components/QuizSplitLayout";
 import { BudgetingPersonaId, QUIZ_QUESTIONS } from "../../domain/quizConfig";
+
+const QUESTION_MASCOT_POSES = {
+  q1: "pose_02_catat_dulu",
+  q2: "pose_22_jeda_dulu",
+  q3: "pose_19_kejar_target",
+  q4: "pose_18_rancang_budget",
+  q5: "pose_03_mikir_dulu",
+} satisfies Record<(typeof QUIZ_QUESTIONS)[number]["key"], ArthanaCatPose>;
 
 export function QuizScreen() {
   const router = useRouter();
@@ -82,6 +90,7 @@ export function QuizScreen() {
       <QuizSplitLayout
         question={t(`quiz.questions.${currentQuestion.key}.question`)}
         subtitle={t(`quiz.questions.${currentQuestion.key}.subtitle`)}
+        mascotPose={QUESTION_MASCOT_POSES[currentQuestion.key]}
       >
         <QuizOptionList
           options={options}
