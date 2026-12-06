@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo } from "react";
+import React, { useCallback } from "react";
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -8,6 +8,7 @@ import Animated, {
 import { scheduleOnRN } from "react-native-worklets";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { applyPersonaAccentTheme } from "@/core/theme/personaTheme";
 import { BodyWrapper } from "@/shared/components/layout";
 import { QuizProfileLoadingView } from "../components/QuizProfileLoadingView";
@@ -18,6 +19,7 @@ import { DEFAULT_REVEAL_PERSONA } from "../../domain/quizRevealConfig";
 export function QuizLoadingScreen() {
   const router = useRouter();
   const { t } = useTranslation();
+  const { bottom } = useSafeAreaInsets();
   const totalSteps = QUIZ_QUESTIONS.length;
   const contentOpacity = useSharedValue(1);
 
@@ -56,31 +58,23 @@ export function QuizLoadingScreen() {
     onComplete: handleFinished,
   });
 
-  const currentStatusText = useMemo(() => {
-    if (progress < 45) return t("quiz.loading.stages.analyzing");
-    if (progress < 85) return t("quiz.loading.stages.matching");
-    return t("quiz.loading.stages.crafting");
-  }, [progress, t]);
-
   const animatedContainerStyle = useAnimatedStyle(() => ({
-    flex: 1,
     opacity: contentOpacity.get(),
   }));
 
   return (
-    <BodyWrapper>
-      <Animated.View style={animatedContainerStyle}>
+    <BodyWrapper scrollable>
+      <Animated.View className="grow" style={[animatedContainerStyle, { paddingBottom: bottom }]}>
         <QuizProfileLoadingView
-          completedBadgeText={t("quiz.loading.completed_badge", {
-            current: totalSteps,
-            total: totalSteps,
-          })}
-          eyebrow={t("quiz.loading.eyebrow")}
+          completedBadgeText={t("quiz.loading.completed_badge", { total: totalSteps })}
           headline={t("quiz.loading.headline")}
           subtitle={t("quiz.loading.subtitle")}
-          statusText={currentStatusText}
+          stages={[
+            t("quiz.loading.stages.analyzing"),
+            t("quiz.loading.stages.matching"),
+            t("quiz.loading.stages.crafting"),
+          ]}
           progress={progress}
-          footerNote={t("quiz.loading.footer_note")}
         />
       </Animated.View>
     </BodyWrapper>
