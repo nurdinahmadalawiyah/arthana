@@ -1,9 +1,14 @@
 import type { ArthanaIconName } from "@/shared/components/icons";
 import type { TransactionListItem } from "@/features/transactions/domain/transactionConfig";
+import type { PocketIcon, PocketType } from "./categoryPocket";
 
 export interface CategorySubPocket {
   id: string;
   name: string;
+  fundingSource?: string | null;
+  type?: PocketType | null;
+  balance?: number | null;
+  iconName?: PocketIcon | null;
   spent: number;
   allocated: number;
 }
@@ -156,7 +161,7 @@ export const CATEGORY_DETAIL_MAP: Record<string, CategoryDetailData> = {
 };
 
 export function getCategoryDetailById(id?: string): CategoryDetailData {
-  if (id && CATEGORY_DETAIL_MAP[id]) {
+  if (id && Object.hasOwn(CATEGORY_DETAIL_MAP, id)) {
     return CATEGORY_DETAIL_MAP[id];
   }
   return CATEGORY_DETAIL_MAP["essential-needs"];

@@ -1,11 +1,12 @@
-import React, { useState } from "react";
-import { Pressable, Text, View, useWindowDimensions } from "react-native";
-import { useRouter } from "expo-router";
+import React, { useEffect, useRef, useState, type ComponentRef } from "react";
+import { Pressable, ScrollView, Text, View, useWindowDimensions } from "react-native";
+import { useIsFocused, useRouter } from "expo-router";
 import { Card } from "heroui-native/card";
 import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle, G } from "react-native-svg";
+import { log } from "@/core/logger/logger";
 import { formatRupiahDisplay } from "@/core/utils/currency";
 import { ArthanaIcon } from "@/shared/components/icons";
 import { AppBarWrapper, BodyWrapper } from "@/shared/components/layout";
@@ -13,11 +14,17 @@ import {
   ArthanaBottomSheet,
   ArthanaButton,
   ArthanaCatMascot,
-  ArthanaGroupedCard,
-  ArthanaIconBox,
+  ArthanaLinkButton,
   ArthanaSectionHeader,
 } from "@/shared/components/ui";
-import { getCategoryDetailById } from "../../domain/categoryDetailConfig";
+import { listCategoryPockets } from "../../data/categoryPocketRepository";
+import {
+  getCategoryDetailById,
+  type CategoryDetailData,
+  type CategorySubPocket,
+} from "../../domain/categoryDetailConfig";
+import { CategoryPocketList } from "../components/CategoryPocketList";
+import { CreatePocketSheet } from "../components/CreatePocketSheet";
 
 export interface CategoryDetailScreenProps {
   categoryId?: string;
@@ -26,6 +33,7 @@ export interface CategoryDetailScreenProps {
 const ALLOCATION_PRESETS = [2_000_000, 3_000_000, 4_000_000, 5_000_000];
 
 export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) {
+  const isFocused = useIsFocused();
   const router = useRouter();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -43,6 +51,41 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
   const [allocatedAmount, setAllocatedAmount] = useState(category.allocatedAmount);
   const [isEditAllocationOpen, setIsEditAllocationOpen] = useState(false);
   const [isAllPocketsOpen, setIsAllPocketsOpen] = useState(false);
+  const allPocketsScrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const [isCreatePocketOpen, setIsCreatePocketOpen] = useState(false);
+  const [savedPockets, setSavedPockets] = useState<CategorySubPocket[]>([]);
+  const [hasLoadError, setHasLoadError] = useState(false);
+  const [pocketListVersion, setPocketListVersion] = useState(0);
+  const [savedCategory, setSavedCategory] = useState<CategoryDetailData | null>(null);
+
+  const handlePocketCreated = (targetCategory: CategoryDetailData) => {
+    if (targetCategory.id === category.id) {
+      setSavedCategory(null);
+      setPocketListVersion((version) => version + 1);
+    } else {
+      setSavedCategory(targetCategory);
+    }
+  };
+
+  useEffect(() => {
+    if (!isFocused) return;
+
+    let active = true;
+    listCategoryPockets(category.id)
+      .then((pockets) => {
+        if (active) {
+          setSavedPockets(pockets);
+          setHasLoadError(false);
+        }
+      })
+      .catch((error) => {
+        log.error("Failed to load category pockets:", error);
+        if (active) setHasLoadError(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [category.id, isFocused, pocketListVersion]);
 
   const remainingAmount = Math.max(0, allocatedAmount - category.spentAmount);
   const progressPercent = Math.min(
@@ -138,7 +181,8 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
     </View>
   );
 
-  const visiblePockets = category.subPockets.slice(0, 5);
+  const allPockets = [...savedPockets, ...category.subPockets];
+  const visiblePockets = allPockets.slice(0, 5);
 
   const subPocketsSection = (
     <View className="gap-3">
@@ -147,34 +191,23 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
         actionLabel={t("dashboard.active_pockets.see_all")}
         onPressAction={() => setIsAllPocketsOpen(true)}
       />
-      <ArthanaGroupedCard>
-        {visiblePockets.map((sub, index) => {
-          const isLast = index === visiblePockets.length - 1;
-          const iconName = sub.id.startsWith("cash")
-            ? "wallet"
-            : sub.id.startsWith("ewallet")
-              ? "bolt"
-              : "shield";
-
-          return (
-            <React.Fragment key={sub.id}>
-              <ArthanaGroupedCard.Row>
-                <ArthanaIconBox name={iconName} tone="neutral" />
-                <View className="flex-1 flex-row items-center justify-between gap-2">
-                  <Text className="text-[15px] font-semibold text-foreground">{sub.name}</Text>
-                  <Text
-                    style={{ fontVariant: ["tabular-nums"] }}
-                    className="text-[15px] font-bold text-foreground"
-                  >
-                    {formatRupiahDisplay(sub.spent, "Rp")}
-                  </Text>
-                </View>
-              </ArthanaGroupedCard.Row>
-              {!isLast ? <ArthanaGroupedCard.Divider /> : null}
-            </React.Fragment>
-          );
-        })}
-      </ArthanaGroupedCard>
+      {hasLoadError && (
+        <Text accessibilityRole="alert" className="text-sm text-danger">
+          {t("dashboard.create_pocket.load_error")}
+        </Text>
+      )}
+      {savedCategory && (
+        <ArthanaLinkButton
+          className="self-start"
+          onPress={() => {
+            setSavedCategory(null);
+            router.push({ pathname: "/category/[id]", params: { id: savedCategory.id } });
+          }}
+        >
+          {t("dashboard.create_pocket.saved_to", { category: t(savedCategory.titleKey) })}
+        </ArthanaLinkButton>
+      )}
+      <CategoryPocketList pockets={visiblePockets} />
     </View>
   );
 
@@ -316,35 +349,15 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
           isOpen={isAllPocketsOpen}
           onOpenChange={setIsAllPocketsOpen}
           title={t("dashboard.category_detail.all_pockets_title")}
+          scrollableRef={allPocketsScrollRef}
         >
-          <ArthanaGroupedCard>
-            {category.subPockets.map((sub, index) => {
-              const isLast = index === category.subPockets.length - 1;
-              const iconName = sub.id.startsWith("cash")
-                ? "wallet"
-                : sub.id.startsWith("ewallet")
-                  ? "bolt"
-                  : "shield";
-
-              return (
-                <React.Fragment key={sub.id}>
-                  <ArthanaGroupedCard.Row>
-                    <ArthanaIconBox name={iconName} tone="neutral" />
-                    <View className="flex-1 flex-row items-center justify-between gap-2">
-                      <Text className="text-[15px] font-semibold text-foreground">{sub.name}</Text>
-                      <Text
-                        style={{ fontVariant: ["tabular-nums"] }}
-                        className="text-[15px] font-bold text-foreground"
-                      >
-                        {formatRupiahDisplay(sub.spent, "Rp")}
-                      </Text>
-                    </View>
-                  </ArthanaGroupedCard.Row>
-                  {!isLast ? <ArthanaGroupedCard.Divider /> : null}
-                </React.Fragment>
-              );
-            })}
-          </ArthanaGroupedCard>
+          {isTablet ? (
+            <CategoryPocketList pockets={allPockets} />
+          ) : (
+            <ScrollView ref={allPocketsScrollRef} nestedScrollEnabled className="shrink">
+              <CategoryPocketList pockets={allPockets} />
+            </ScrollView>
+          )}
         </ArthanaBottomSheet>
 
         <ArthanaBottomSheet
@@ -377,6 +390,13 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
         </ArthanaBottomSheet>
       </BodyWrapper>
 
+      <CreatePocketSheet
+        category={category}
+        isOpen={isCreatePocketOpen}
+        onOpenChange={setIsCreatePocketOpen}
+        onCreated={handlePocketCreated}
+      />
+
       <View
         pointerEvents="box-none"
         style={{
@@ -396,9 +416,9 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
         </Pressable>
 
         <Pressable
-          onPress={() => router.push("/(tabs)/transactions")}
+          onPress={() => setIsCreatePocketOpen(true)}
           accessibilityRole="button"
-          accessibilityLabel="Catat Transaksi"
+          accessibilityLabel={t("dashboard.create_pocket.title")}
           className="h-14 w-14 items-center justify-center rounded-full bg-accent shadow-lg active:opacity-90"
         >
           <ArthanaIcon name="add" size={26} color={accentForeground} />

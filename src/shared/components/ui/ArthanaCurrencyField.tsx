@@ -10,6 +10,7 @@ interface ArthanaCurrencyFieldProps {
   prefix?: string;
   prefixClassName?: string;
   placeholder?: string;
+  variant?: "primary" | "secondary";
   inputClassName?: string;
   suffix?: React.ReactNode;
 }
@@ -21,6 +22,7 @@ export function ArthanaCurrencyField({
   prefix = "Rp",
   prefixClassName = "text-base",
   placeholder = "0",
+  variant,
   inputClassName,
   suffix,
 }: ArthanaCurrencyFieldProps) {
@@ -30,6 +32,7 @@ export function ArthanaCurrencyField({
         <Text className={`font-semibold text-muted ${prefixClassName}`}>{prefix}</Text>
       </InputGroup.Prefix>
       <InputGroup.Input
+        variant={variant}
         value={formatRupiahInput(amount)}
         onChangeText={onAmountChange && ((text) => onAmountChange(parseRupiahInput(text)))}
         readOnly={!onAmountChange}

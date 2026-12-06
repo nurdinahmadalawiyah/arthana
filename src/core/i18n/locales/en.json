@@ -428,6 +428,36 @@
       "title": "Budget categories",
       "see_all": "See all"
     },
+    "create_pocket": {
+      "title": "Create Pocket",
+      "type": "Pocket type",
+      "types": {
+        "cash": "Cash",
+        "bank": "Bank",
+        "ewallet": "E-wallet",
+        "other": "Other"
+      },
+      "name": "Pocket name",
+      "name_placeholder": "Example: Monthly groceries",
+      "balance": "Balance",
+      "icon": "Pocket icon",
+      "icons": {
+        "cash": "Cash",
+        "bank": "Bank building",
+        "wallet": "Wallet",
+        "card": "Card",
+        "shoppingBag": "Shopping bag",
+        "coffee": "Coffee",
+        "gift": "Gift",
+        "trendingUp": "Growth chart"
+      },
+      "category": "Budget category",
+      "save": "Save Pocket",
+      "saving": "Saving…",
+      "saved_to": "Pocket saved. Open {{category}}",
+      "save_error": "Couldn't save the pocket. Try again.",
+      "load_error": "Couldn't load your saved pockets."
+    },
     "category_detail": {
       "remaining_budget": "Remaining Category Budget",
       "spent_label": "Spent {{amount}}",

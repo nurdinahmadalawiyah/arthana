@@ -428,6 +428,36 @@
       "title": "Kategori budget",
       "see_all": "Lihat semua"
     },
+    "create_pocket": {
+      "title": "Buat Kantong",
+      "type": "Tipe kantong",
+      "types": {
+        "cash": "Cash",
+        "bank": "Bank",
+        "ewallet": "E-wallet",
+        "other": "Lainnya"
+      },
+      "name": "Nama kantong",
+      "name_placeholder": "Contoh: Belanja bulanan",
+      "balance": "Saldo",
+      "icon": "Ikon kantong",
+      "icons": {
+        "cash": "Uang tunai",
+        "bank": "Gedung bank",
+        "wallet": "Dompet",
+        "card": "Kartu",
+        "shoppingBag": "Tas belanja",
+        "coffee": "Kopi",
+        "gift": "Hadiah",
+        "trendingUp": "Grafik naik"
+      },
+      "category": "Kategori budget",
+      "save": "Simpan Kantong",
+      "saving": "Menyimpan…",
+      "saved_to": "Kantong tersimpan. Buka {{category}}",
+      "save_error": "Kantong belum bisa disimpan. Coba lagi.",
+      "load_error": "Kantong yang tersimpan belum bisa dimuat."
+    },
     "category_detail": {
       "remaining_budget": "Sisa Budget Kategori",
       "spent_label": "Terpakai {{amount}}",
