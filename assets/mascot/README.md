@@ -4,13 +4,13 @@ Paket ini berisi **24 pose × 5 profil = 120 PNG terpisah**. Setiap PNG memuat s
 
 ## Folder profil
 
-| Folder | Profil finansial | Warna tas dan tali |
-|---|---|---|
-| `50_30_20_biru` | 50/30/20 Rule | Biru |
-| `kakeibo_hijau` | Okane Kakeibo | Hijau |
-| `zero_based_kuning` | Zero-Based Budgeting | Kuning |
-| `sinking_fund_ungu` | Sinking Fund Strategy | Ungu |
-| `fire_merah` | FIRE Mode | Merah |
+| Folder              | Profil finansial      | Warna tas dan tali |
+| ------------------- | --------------------- | ------------------ |
+| `50_30_20_biru`     | 50/30/20 Rule         | Biru               |
+| `kakeibo_hijau`     | Okane Kakeibo         | Hijau              |
+| `zero_based_kuning` | Zero-Based Budgeting  | Kuning             |
+| `sinking_fund_ungu` | Sinking Fund Strategy | Ungu               |
+| `fire_merah`        | FIRE Mode             | Merah              |
 
 Setiap folder memiliki nomor pose **01–24** dengan nama file yang sama. Contoh: `50_30_20_biru/pose_21_uang_masuk.png`. Dengan susunan ini, aplikasi dapat memilih folder berdasarkan profil dan memilih nomor pose berdasarkan aktivitas.
 
@@ -22,32 +22,32 @@ Setiap folder memiliki nomor pose **01–24** dengan nama file yang sama. Contoh
 
 ## Daftar pose
 
-| Nomor | Pose |
-|---|---|
-| 01 | Halo! |
-| 02 | Catat dulu |
-| 03 | Mikir dulu |
-| 04 | Cek budget |
-| 05 | Nabung |
-| 06 | Target tercapai! |
-| 07 | Gold Vault |
-| 08 | Santai |
-| 09 | Lihat di sini |
-| 10 | Beres! |
-| 11 | Tunggu sebentar |
-| 12 | Belum ada data |
-| 13 | Lagi cari |
-| 14 | Ada pengingat |
-| 15 | Coba lagi, yuk |
-| 16 | Kamu bisa! |
-| 17 | Bagi budget |
-| 18 | Rancang budget |
-| 19 | Kejar target |
-| 20 | Siap berangkat |
-| 21 | Uang masuk |
-| 22 | Jeda dulu |
-| 23 | Intip minggu ini |
-| 24 | Pindah kantong |
+| Nomor | Pose             |
+| ----- | ---------------- |
+| 01    | Halo!            |
+| 02    | Catat dulu       |
+| 03    | Mikir dulu       |
+| 04    | Cek budget       |
+| 05    | Nabung           |
+| 06    | Target tercapai! |
+| 07    | Gold Vault       |
+| 08    | Santai           |
+| 09    | Lihat di sini    |
+| 10    | Beres!           |
+| 11    | Tunggu sebentar  |
+| 12    | Belum ada data   |
+| 13    | Lagi cari        |
+| 14    | Ada pengingat    |
+| 15    | Coba lagi, yuk   |
+| 16    | Kamu bisa!       |
+| 17    | Bagi budget      |
+| 18    | Rancang budget   |
+| 19    | Kejar target     |
+| 20    | Siap berangkat   |
+| 21    | Uang masuk       |
+| 22    | Jeda dulu        |
+| 23    | Intip minggu ini |
+| 24    | Pindah kantong   |
 
 ## Empat pose tambahan
 
