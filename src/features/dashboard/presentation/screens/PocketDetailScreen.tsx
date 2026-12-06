@@ -66,6 +66,7 @@ export function PocketDetailScreen({
     <BodyWrapper
       noPadding
       scrollable
+      withScrollShadow
       header={
         <AppBarWrapper
           className="px-5 md:px-8"

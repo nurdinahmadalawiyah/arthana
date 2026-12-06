@@ -319,6 +319,7 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
     <View className="flex-1">
       <BodyWrapper
         scrollable
+        withScrollShadow
         noPadding
         header={<AppBarWrapper title={t(category.titleKey)} className="px-5 md:px-8" />}
       >
