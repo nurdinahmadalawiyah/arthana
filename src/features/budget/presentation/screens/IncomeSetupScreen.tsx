@@ -72,7 +72,7 @@ export function IncomeSetupScreen() {
                 pointerEvents="none"
                 className="absolute h-56 w-56 rounded-full bg-accent-soft"
               />
-              <ArthanaCatMascot pose="coin" size={220} />
+              <ArthanaCatMascot personaId={personaId} pose="pose_21_uang_masuk" size={220} />
             </View>
 
             <Text className="mb-2 text-center text-[32px] font-extrabold leading-9.5 tracking-tight text-foreground">
@@ -85,6 +85,7 @@ export function IncomeSetupScreen() {
 
           <View className="flex-1">
             <IncomeSetupCard
+              personaId={personaId}
               amount={incomeAmount}
               onAmountChange={setIncomeAmount}
               personaNote={t(getIncomePersonaNoteKey(personaId))}
@@ -101,6 +102,7 @@ export function IncomeSetupScreen() {
           </View>
 
           <IncomeSetupCard
+            personaId={personaId}
             amount={incomeAmount}
             onAmountChange={setIncomeAmount}
             personaNote={t(getIncomePersonaNoteKey(personaId))}

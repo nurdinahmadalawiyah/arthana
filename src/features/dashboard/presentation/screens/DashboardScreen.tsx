@@ -1,3 +1,4 @@
+import { usePersonaStore } from "@/features/quiz/presentation/usePersonaStore";
 import React, { useState } from "react";
 import { View, useWindowDimensions } from "react-native";
 import { useRouter } from "expo-router";
@@ -26,6 +27,7 @@ export function DashboardScreen() {
   const isTablet = width >= 768;
 
   const summary = MOCK_DASHBOARD_SUMMARY;
+  const personaId = usePersonaStore((state) => state.personaId);
   const [isStickyVisible, setIsStickyVisible] = useState(false);
   const scrollY = useSharedValue(0);
   const heroHeight = useSharedValue(220);
@@ -80,7 +82,7 @@ export function DashboardScreen() {
           <DashboardTopBar
             userName={summary.userName}
             userInitial={summary.userInitial}
-            personaBadgeKey={summary.personaBadgeKey}
+            personaBadgeKey={`quiz.reveal.personas.${personaId}.name`}
             onPressSettings={handleOpenSettings}
           />
         </View>
@@ -106,7 +108,7 @@ export function DashboardScreen() {
           <DashboardHeroHeader
             userName={summary.userName}
             userInitial={summary.userInitial}
-            personaBadgeKey={summary.personaBadgeKey}
+            personaBadgeKey={`quiz.reveal.personas.${personaId}.name`}
             monthlyRemainingBudget={summary.monthlyRemainingBudget}
             monthlySpentAmount={summary.monthlySpentAmount}
             onPressSettings={handleOpenSettings}

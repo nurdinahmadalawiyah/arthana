@@ -4,6 +4,7 @@ import { Card } from "heroui-native/card";
 import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
 import { formatRupiahDisplay } from "@/core/utils/currency";
+import { ArthanaCatMascot } from "@/shared/components/ui";
 import { ArthanaIcon } from "@/shared/components/icons";
 
 export interface TransactionHeaderSummaryProps {
@@ -49,6 +50,12 @@ export function TransactionHeaderSummary({
             </Text>
             <Text className="mt-0.5 text-[13px] text-muted">{t("transactions.subtitle")}</Text>
           </View>
+          {!isTablet && (
+            <ArthanaCatMascot
+              size={52}
+              pose={impulsiveCount > 0 ? "pose_22_jeda_dulu" : "pose_02_catat_dulu"}
+            />
+          )}
         </View>
       ) : null}
 

@@ -14,7 +14,7 @@ import {
 import { useTabBarVariant } from "@/shared/components/layout/tabBarVariantStore";
 import { secureStorage } from "@/core/storage/secureStorage";
 import { applyPersonaAccentTheme } from "@/core/theme/personaTheme";
-import type { BudgetingPersonaId } from "@/features/quiz/domain/quizConfig";
+import { usePersonaStore } from "@/features/quiz/presentation/usePersonaStore";
 import { QuizMethodPickerSheet } from "@/features/quiz/presentation/components/QuizMethodPickerSheet";
 import { SettingsContainer } from "../components/SettingsContainer";
 import { SettingsOptionPickerSheet } from "../components/SettingsOptionPickerSheet";
@@ -27,7 +27,7 @@ export function SettingsScreen() {
   const { theme } = useUniwind();
 
   const [impulseAlertEnabled, setImpulseAlertEnabled] = useState(true);
-  const [selectedPersonaId, setSelectedPersonaId] = useState<BudgetingPersonaId>("rule_50_30_20");
+  const { personaId: selectedPersonaId, setPersonaId: setSelectedPersonaId } = usePersonaStore();
   const [isMethodPickerOpen, setIsMethodPickerOpen] = useState(false);
   const [isLanguageSheetOpen, setIsLanguageSheetOpen] = useState(false);
   const [initialLang, setInitialLang] = useState<"id" | "en">("id");
@@ -58,6 +58,7 @@ export function SettingsScreen() {
 
   const handleResetSession = async () => {
     await secureStorage.removeItem("has_onboarded");
+    setSelectedPersonaId("rule_50_30_20");
     router.replace("/welcome");
   };
 
@@ -74,7 +75,7 @@ export function SettingsScreen() {
       <SettingsContainer>
         <SettingsProfileCard
           userName="Bestie Arthana"
-          userInitial="B"
+          personaId={selectedPersonaId}
           accountSubtitle={t("settings.profile.guest_label")}
           personaBadgeLabel={t(`quiz.reveal.personas.${selectedPersonaId}.name`)}
           editActionLabel={t("settings.profile.edit_method")}
@@ -87,7 +88,9 @@ export function SettingsScreen() {
             title={t("settings.items.monthly_budget")}
             subtitle={t("settings.items.monthly_budget_desc")}
             showChevron
-            onPress={() => router.push("/budget-preview")}
+            onPress={() =>
+              router.push({ pathname: "/budget-preview", params: { persona: selectedPersonaId } })
+            }
           />
           <SettingsRow
             icon="refresh"

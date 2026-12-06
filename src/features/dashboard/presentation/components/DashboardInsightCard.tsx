@@ -2,8 +2,8 @@ import React from "react";
 import { Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { Card } from "heroui-native/card";
-import { useThemeColor } from "heroui-native/hooks";
-import { ArthanaIcon } from "@/shared/components/icons";
+
+import { ArthanaCatMascot } from "@/shared/components/ui";
 
 export interface DashboardInsightCardProps {
   title: string;
@@ -12,8 +12,6 @@ export interface DashboardInsightCardProps {
 }
 
 export function DashboardInsightCard({ title, message, className }: DashboardInsightCardProps) {
-  const accentColor = useThemeColor("accent");
-
   return (
     <Animated.View
       entering={FadeInDown.duration(300).delay(220)}
@@ -25,7 +23,7 @@ export function DashboardInsightCard({ title, message, className }: DashboardIns
       >
         <Card.Body className="flex-row items-start gap-3">
           <View className="h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-accent-soft">
-            <ArthanaIcon name="shieldOutline" size={18} color={accentColor} />
+            <ArthanaCatMascot pose="pose_23_intip_minggu_ini" size={36} />
           </View>
           <View className="flex-1 gap-1">
             <Text className="text-[14px] font-bold text-foreground">{title}</Text>

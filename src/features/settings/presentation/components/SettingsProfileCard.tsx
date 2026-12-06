@@ -1,3 +1,5 @@
+import { ArthanaCatMascot, profilePose } from "@/shared/components/ui/ArthanaCatMascot";
+import type { BudgetingPersonaId } from "@/features/quiz/domain/quizConfig";
 import React from "react";
 import { Pressable, Text, View } from "react-native";
 import { Surface } from "heroui-native/surface";
@@ -6,7 +8,7 @@ import { ArthanaIcon } from "@/shared/components/icons";
 
 export interface SettingsProfileCardProps {
   userName: string;
-  userInitial: string;
+  personaId: BudgetingPersonaId;
   accountSubtitle: string;
   personaBadgeLabel: string;
   editActionLabel: string;
@@ -15,7 +17,7 @@ export interface SettingsProfileCardProps {
 
 export function SettingsProfileCard({
   userName,
-  userInitial,
+  personaId,
   accountSubtitle,
   personaBadgeLabel,
   editActionLabel,
@@ -27,7 +29,7 @@ export function SettingsProfileCard({
     <Surface className="rounded-3xl border border-border bg-surface p-4">
       <View className="flex-row items-center gap-3.5">
         <View className="h-14 w-14 items-center justify-center rounded-full border border-accent/30 bg-accent-soft">
-          <Text className="text-[20px] font-extrabold text-accent">{userInitial}</Text>
+          <ArthanaCatMascot personaId={personaId} pose={profilePose[personaId]} size={54} />
         </View>
 
         <View className="flex-1 gap-0.5">

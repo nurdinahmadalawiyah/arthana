@@ -59,7 +59,7 @@ export function AuthIllustrationCard({
             accessibilityLabel="Artha security cat mascot"
           >
             <Animated.View style={bounceStyle}>
-              <ArthanaCatMascot pose="shield" size={188} />
+              <ArthanaCatMascot personaId="kakeibo" pose="pose_09_lihat_di_sini" size={188} />
             </Animated.View>
           </Pressable>
         </View>
@@ -119,7 +119,11 @@ export function AuthIllustrationCard({
           accessibilityLabel="Artha security cat mascot"
         >
           <Animated.View style={bounceStyle}>
-            <ArthanaCatMascot pose="shield" size={fullBleed ? 330 : 220} />
+            <ArthanaCatMascot
+              personaId="kakeibo"
+              pose="pose_09_lihat_di_sini"
+              size={fullBleed ? 330 : 220}
+            />
           </Animated.View>
         </Pressable>
       </View>

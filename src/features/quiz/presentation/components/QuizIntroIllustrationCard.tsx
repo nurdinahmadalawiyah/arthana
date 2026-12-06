@@ -59,7 +59,7 @@ export function QuizIntroIllustrationCard({
             accessibilityLabel="Artha thinking cat mascot"
           >
             <Animated.View style={bounceStyle}>
-              <ArthanaCatMascot pose="thinking" size={148} />
+              <ArthanaCatMascot personaId="kakeibo" pose="pose_03_mikir_dulu" size={148} />
             </Animated.View>
           </Pressable>
         </View>
@@ -119,7 +119,11 @@ export function QuizIntroIllustrationCard({
           accessibilityLabel="Artha thinking cat mascot"
         >
           <Animated.View style={bounceStyle}>
-            <ArthanaCatMascot pose="thinking" size={fullBleed ? 330 : 220} />
+            <ArthanaCatMascot
+              personaId="kakeibo"
+              pose="pose_03_mikir_dulu"
+              size={fullBleed ? 330 : 220}
+            />
           </Animated.View>
         </Pressable>
       </View>

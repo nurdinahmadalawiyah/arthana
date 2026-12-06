@@ -31,7 +31,7 @@ export function QuizProfileLoadingView({
   const activeStage = progress < 45 ? 0 : progress < 85 ? 1 : 2;
 
   return (
-    <View className="w-full max-w-[860px] grow self-center pt-2">
+    <View className="w-full max-w-215 grow self-center pt-2">
       <View className="flex-row flex-wrap items-center justify-between gap-x-3 gap-y-2 py-2">
         <ArthanaLogo className="mb-0 text-[22px] leading-7" />
         <View className="flex-row items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1.5">
@@ -44,11 +44,11 @@ export function QuizProfileLoadingView({
         <View className="items-center gap-2.5">
           <Text
             accessibilityRole="header"
-            className="text-center text-[34px] font-extrabold leading-[38px] tracking-tight text-foreground md:text-[44px] md:leading-[48px]"
+            className="text-center text-[34px] font-extrabold leading-9.5 tracking-tight text-foreground md:text-[44px] md:leading-12"
           >
             {headline}
           </Text>
-          <Text className="max-w-[380px] text-center text-sm leading-5 text-muted md:text-base md:leading-6">
+          <Text className="max-w-95 text-center text-sm leading-5 text-muted md:text-base md:leading-6">
             {subtitle}
           </Text>
         </View>
@@ -67,7 +67,7 @@ export function QuizProfileLoadingView({
               aria-hidden
             >
               <View className="absolute h-[79%] w-[79%] rounded-full bg-accent-soft" />
-              <View className="absolute h-[67%] w-[67%] rounded-full border border-accent/15" />
+              <View className="absolute h-[67%] w-[67%] rounded-full border border-accent-soft" />
               <View className="absolute inset-0">
                 <Svg width={orbitSize} height={orbitSize} viewBox="0 0 164 164" fill="none">
                   <Circle
@@ -102,7 +102,11 @@ export function QuizProfileLoadingView({
                   />
                 </Svg>
               </View>
-              <ArthanaCatMascot pose="thinking" size={orbitSize * 0.66} />
+              <ArthanaCatMascot
+                personaId="kakeibo"
+                pose="pose_11_tunggu_sebentar"
+                size={orbitSize * 0.66}
+              />
             </View>
             <Text
               aria-hidden
