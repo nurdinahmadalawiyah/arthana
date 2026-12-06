@@ -206,7 +206,6 @@
         "recommended_tag": "Rekomendasi",
         "cta_apply": "Pakai metode ini",
         "cta_apply_a11y": "Terapkan metode budgeting yang dipilih",
-        "retake_prompt": "Masih belum yakin?",
         "retake_action": "Ulangi quiz",
         "retake_a11y": "Ulangi quiz dari awal",
         "retake_confirm": {
@@ -330,126 +329,6 @@
           }
         }
       }
-    },
-    "confirm": {
-      "title": "Konfirmasi Profil",
-      "subtitle": "Cek kembali profil dan metode budgeting yang kami rekomendasikan.",
-      "cta_change": "Ubah profil",
-      "cta_change_a11y": "Kembali untuk mengubah profil finansial",
-      "cta_continue": "Lanjut isi pemasukan",
-      "cta_continue_a11y": "Lanjut ke pengisian pemasukan",
-      "personas": {
-        "rule_50_30_20": {
-          "method_label": "Metode 50/30/20 Rule",
-          "section_label": "Distribusi Alokasi Bulanan",
-          "note": "Persentase alokasi di atas akan otomatis dikonversikan ke dalam nominal rupiah pada langkah berikutnya.",
-          "items": {
-            "item1": {
-              "title": "Kebutuhan Pokok",
-              "value": "50%",
-              "desc": "Sewa tempat tinggal, makan harian, utilitas, & tagihan wajib"
-            },
-            "item2": {
-              "title": "Gaya Hidup & Hobi",
-              "value": "30%",
-              "desc": "Nongkrong, langganan streaming, belanja, & hiburan santai"
-            },
-            "item3": {
-              "title": "Tabungan & Investasi",
-              "value": "20%",
-              "desc": "Dana darurat 3-6 bulan, reksadana, & tabungan masa depan"
-            }
-          }
-        },
-        "kakeibo": {
-          "method_label": "Metode Okane Kakeibo",
-          "section_label": "Cara Kerja Okane Kakeibo",
-          "note": "Kakeibo memakai catatan & evaluasi tiap akhir bulan, bukan pembagian persen.",
-          "items": {
-            "item1": {
-              "title": "Catat & sisihkan tabungan",
-              "value": "Awal bulan",
-              "desc": "Hitung pemasukan yang tersedia dan tetapkan target tabungan."
-            },
-            "item2": {
-              "title": "Belanja dengan sadar",
-              "value": "Sebelum belanja",
-              "desc": "Alokasikan ke pos Needs, Wants, & Culture tanpa persentase."
-            },
-            "item3": {
-              "title": "Refleksi 4 pertanyaan",
-              "value": "Akhir bulan",
-              "desc": "Bandingkan rencana vs kenyataan, lalu evaluasi bulan depan."
-            }
-          }
-        },
-        "zero_based": {
-          "method_label": "Metode Zero Based Budgeting",
-          "section_label": "Cara Kerja Zero Based Budgeting",
-          "note": "Setiap rupiah punya tugas sebelum bulan dimulai; nominal final dihitung otomatis setelah pemasukan diisi.",
-          "items": {
-            "item1": {
-              "title": "Semua income",
-              "value": "100%",
-              "desc": "Seluruh pemasukan dialokasikan sebelum bulan dimulai"
-            },
-            "item2": {
-              "title": "Sisa tanpa tugas",
-              "value": "Rp 0",
-              "desc": "Tidak ada uang yang menganggur tanpa tugas"
-            },
-            "item3": {
-              "title": "Tiap rupiah",
-              "value": "1 tujuan",
-              "desc": "Setiap pos anggaran punya satu tujuan yang jelas"
-            }
-          }
-        },
-        "sinking_fund": {
-          "method_label": "Metode Sinking Fund",
-          "section_label": "Cara Kerja Sinking Fund",
-          "note": "Target & kontribusi akan dihitung otomatis setelah pemasukan diisi di langkah berikutnya.",
-          "items": {
-            "item1": {
-              "title": "Target utama",
-              "value": "1",
-              "desc": "Satu target utama yang didanai lebih dulu"
-            },
-            "item2": {
-              "title": "Kontribusi",
-              "value": "Rutin",
-              "desc": "Kontribusi rutin tiap bulan menuju target"
-            },
-            "item3": {
-              "title": "Milestone",
-              "value": "Next",
-              "desc": "Milestone berikutnya yang menandai progres"
-            }
-          }
-        },
-        "fire_mode": {
-          "method_label": "Metode FIRE Mode",
-          "section_label": "Distribusi Alokasi Bulanan",
-          "note": "Persentase alokasi di atas akan otomatis dikonversikan ke dalam nominal rupiah pada langkah berikutnya.",
-          "items": {
-            "item1": {
-              "title": "Investasi",
-              "value": "70%",
-              "desc": "Mayoritas dialokasikan untuk investasi jangka panjang"
-            },
-            "item2": {
-              "title": "Kebutuhan",
-              "value": "20%",
-              "desc": "Kebutuhan pokok dengan gaya hidup hemat"
-            },
-            "item3": {
-              "title": "Gaya hidup",
-              "value": "10%",
-              "desc": "Anggaran gaya hidup yang tetap terkendali"
-            }
-          }
-        }
-      }
     }
   },
   "budget": {
@@ -492,7 +371,6 @@
       "increase_a11y": "Tambah persentase {{label}}",
       "amount_a11y": "Limit nominal untuk {{label}}",
       "cta_edit": "Ubah pemasukan",
-      "cta_edit_a11y": "Kembali untuk mengubah pemasukan",
       "cta_apply": "Terapkan limit",
       "cta_apply_a11y": "Terapkan limit dan lanjut membuat kantong Cash",
       "buckets": {
@@ -533,9 +411,6 @@
       "notifications_a11y": "Buka notifikasi",
       "settings_a11y": "Buka pengaturan",
       "profile_badge_a11y": "Lihat profil finansial dan insight",
-      "add_money_a11y": "Catat pemasukan baru",
-      "record_expense_a11y": "Catat pengeluaran cepat",
-      "add_transaction_cta": "Transaksi",
       "add_transaction_a11y": "Tambah transaksi baru"
     },
     "highlight": {
@@ -546,16 +421,12 @@
       "progress_a11y": "Sisa budget {{percent}} persen"
     },
     "insight": {
-      "eyebrow": "Weekly Insight",
       "top_category_sample": "Top jajan: Kopi & Checkout",
-      "message_sample": "Bestie... jajan impulsif minggu ini udah {{amount}} 😭 Pelan-pelan yuk biar akhir bulan tetap aman!",
-      "cta": "Cek detail"
+      "message_sample": "Bestie... jajan impulsif minggu ini udah {{amount}} 😭 Pelan-pelan yuk biar akhir bulan tetap aman!"
     },
     "active_pockets": {
       "title": "Kategori budget",
-      "see_all": "Lihat semua",
-      "days_short": "Sisa {{count}} hr",
-      "gold_grams_progress": "2,5 / 10 gr"
+      "see_all": "Lihat semua"
     },
     "category_detail": {
       "remaining_budget": "Sisa Budget Kategori",
@@ -570,30 +441,14 @@
       "pocket_proportion": "Proporsi Kantong",
       "total_spent": "Total Terpakai",
       "edit_allocation_title": "Ubah Alokasi Budget",
-      "edit_allocation_desc": "Pilih target alokasi bulanan untuk kategori ini.",
-      "edit_allocation_a11y": "Ubah Alokasi",
-      "add_tx_a11y": "Catat Transaksi"
+      "edit_allocation_desc": "Pilih target alokasi bulanan untuk kategori ini."
     },
     "pockets": {
-      "sources": {
-        "bri": "Bank BRI",
-        "gopay": "GoPay",
-        "bibit": "Bibit"
-      },
       "categories": {
         "needs": "Essential Needs",
         "lifestyle": "Lifestyle & Wants",
         "saving": "Saving & Investing"
       }
-    },
-    "badges": {
-      "auto_save": "Auto-nabung",
-      "gold_target": "Gold Goal"
-    },
-    "months": {
-      "dec": "DES",
-      "jan": "JAN",
-      "feb": "FEB"
     },
     "tabs": {
       "dashboard": "Beranda",
