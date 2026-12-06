@@ -1,5 +1,14 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Modal, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
+import {
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  Text,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import { Gesture, GestureDetector, GestureHandlerRootView } from "react-native-gesture-handler";
 import Animated, {
   Easing,
@@ -11,6 +20,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 import { BottomSheet, type BottomSheetRef } from "heroui-native/bottom-sheet";
+import { ScrollShadow } from "heroui-native/scroll-shadow";
 import { ArthanaIcon } from "../icons/ArthanaIcon";
 import { useThemeColor } from "heroui-native/hooks";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -24,6 +34,9 @@ export interface ArthanaBottomSheetProps {
   description?: string;
   children: React.ReactNode;
   footer?: React.ReactNode;
+  /** Adjust the side sheet and fallback bottom sheet for the iOS keyboard. */
+  avoidKeyboard?: boolean;
+  scrollableRef?: React.RefObject<React.ComponentRef<typeof ScrollView> | null>;
   /**
    * Optional overlay rendered inside the sheet's modal tree (e.g. `ArthanaDialog`
    * with `presentation="overlay"`) so it stacks cleanly above the open sheet.
@@ -39,6 +52,9 @@ export interface ArthanaBottomSheetProps {
    * - `"bottom-sheet"`: stays docked at the bottom.
    */
   tabletPresentation?: "side-sheet" | "bottom-sheet";
+  /** Allow horizontal swipe to dismiss the tablet side sheet. */
+  sideSheetSwipeToDismiss?: boolean;
+  withSideSheetScrollShadow?: boolean;
 }
 
 const SHEET_SPRING = {
@@ -67,6 +83,7 @@ function NativeArthanaBottomSheet({
   description,
   children,
   footer,
+  scrollableRef,
   overlay,
   onDismiss,
 }: ArthanaBottomSheetProps) {
@@ -90,36 +107,59 @@ function NativeArthanaBottomSheet({
     onOpenChange(false);
   };
 
+  const header = (title || description) && (
+    <BottomSheet.Header isSticky={!!scrollableRef} className="gap-1">
+      {title && (
+        <BottomSheet.Title className="text-[20px] font-extrabold leading-7 tracking-tight text-foreground md:text-[22px]">
+          {title}
+        </BottomSheet.Title>
+      )}
+      {description && (
+        <BottomSheet.Description className="text-[13px] leading-5 text-muted">
+          {description}
+        </BottomSheet.Description>
+      )}
+    </BottomSheet.Header>
+  );
+  const footerContent = footer && (
+    <BottomSheet.Footer isSticky={!!scrollableRef} className="gap-2 pt-1">
+      {footer}
+    </BottomSheet.Footer>
+  );
+
   return (
     <>
       <BottomSheet
         ref={sheetRef}
         detents={["auto"]}
+        scrollableRef={scrollableRef}
+        style={scrollableRef ? { flexShrink: 1 } : undefined}
+        header={scrollableRef && header ? header : undefined}
+        footer={
+          scrollableRef && footerContent ? (
+            <GestureHandlerRootView style={{ flexGrow: 1 }}>{footerContent}</GestureHandlerRootView>
+          ) : undefined
+        }
         grabber
         dimmed
         cornerRadius={28}
         onDidDismiss={handleDidDismiss}
       >
-        <BottomSheet.Content className="gap-5 px-6 pb-8 pt-3 md:px-8">
-          {(title || description) && (
-            <BottomSheet.Header className="gap-1">
-              {title && (
-                <BottomSheet.Title className="text-[20px] font-extrabold leading-7 tracking-tight text-foreground md:text-[22px]">
-                  {title}
-                </BottomSheet.Title>
-              )}
-              {description && (
-                <BottomSheet.Description className="text-[13px] leading-5 text-muted">
-                  {description}
-                </BottomSheet.Description>
-              )}
-            </BottomSheet.Header>
-          )}
-
-          <BottomSheet.Body>{children}</BottomSheet.Body>
-
-          {footer && <BottomSheet.Footer className="gap-2 pt-1">{footer}</BottomSheet.Footer>}
-        </BottomSheet.Content>
+        {scrollableRef ? (
+          <GestureHandlerRootView
+            role="dialog"
+            accessibilityLabel={title}
+            style={{ flexGrow: 1, flexShrink: 1 }}
+          >
+            <BottomSheet.Body className="shrink px-6 py-3 md:px-8">{children}</BottomSheet.Body>
+          </GestureHandlerRootView>
+        ) : (
+          <BottomSheet.Content className="gap-5 px-6 pb-8 pt-3 md:px-8">
+            {header}
+            <BottomSheet.Body>{children}</BottomSheet.Body>
+            {footerContent}
+          </BottomSheet.Content>
+        )}
       </BottomSheet>
 
       {overlay}
@@ -134,13 +174,17 @@ function TabletSideSheet({
   description,
   children,
   footer,
+  scrollableRef,
+  avoidKeyboard = false,
   overlay,
   onDismiss,
   onBackPress,
+  sideSheetSwipeToDismiss = true,
+  withSideSheetScrollShadow = false,
 }: ArthanaBottomSheetProps) {
   const insets = useSafeAreaInsets();
   const { width: windowWidth } = useWindowDimensions();
-  const foregroundColor = useThemeColor("foreground");
+  const [foregroundColor, overlayColor] = useThemeColor(["foreground", "overlay"]);
 
   const panelWidth = Math.min(460, Math.max(380, Math.round(windowWidth * 0.44)));
 
@@ -205,6 +249,7 @@ function TabletSideSheet({
   const panGesture = useMemo(
     () =>
       Gesture.Pan()
+        .enabled(sideSheetSwipeToDismiss)
         .activeOffsetX(10)
         .onUpdate((event) => {
           const clampedX = Math.max(0, event.translationX);
@@ -220,7 +265,7 @@ function TabletSideSheet({
             backdropOpacity.set(withTiming(1, { duration: 180 }));
           }
         }),
-    [backdropOpacity, handleUserDismiss, panelWidth, translateX]
+    [backdropOpacity, handleUserDismiss, panelWidth, sideSheetSwipeToDismiss, translateX]
   );
 
   const backdropStyle = useAnimatedStyle(() => ({
@@ -235,6 +280,19 @@ function TabletSideSheet({
     return null;
   }
 
+  const scrollView = (
+    <ScrollView
+      ref={scrollableRef}
+      className="flex-1"
+      showsVerticalScrollIndicator={false}
+      bounces={false}
+      keyboardShouldPersistTaps="handled"
+      contentContainerClassName="pb-4"
+    >
+      {children}
+    </ScrollView>
+  );
+
   return (
     <Modal
       visible={mounted}
@@ -248,71 +306,76 @@ function TabletSideSheet({
         handleUserDismiss();
       }}
     >
-      <GestureHandlerRootView style={{ flex: 1, flexDirection: "row", justifyContent: "flex-end" }}>
-        <Animated.View
-          style={[backdropStyle, { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }]}
-          className="bg-black/55"
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <KeyboardAvoidingView
+          style={{ flex: 1, flexDirection: "row", justifyContent: "flex-end" }}
+          behavior="padding"
+          enabled={avoidKeyboard && Platform.OS === "ios"}
         >
-          <Pressable
-            className="flex-1"
-            onPress={handleUserDismiss}
-            accessibilityRole="button"
-            accessibilityLabel="Close side sheet"
-          />
-        </Animated.View>
-
-        <GestureDetector gesture={panGesture}>
           <Animated.View
-            style={[
-              panelStyle,
-              {
-                width: panelWidth,
-                paddingTop: Math.max(insets.top, 24),
-                paddingBottom: Math.max(insets.bottom, 24),
-                paddingRight: Math.max(insets.right, 28),
-                paddingLeft: 28,
-              },
-            ]}
-            className="h-full rounded-l-[28px] bg-overlay"
+            style={[backdropStyle, { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }]}
+            className="bg-black/55"
           >
-            <View className="mb-5 flex-row items-start justify-between gap-4">
-              <View className="flex-1 gap-1">
-                {title && (
-                  <Text className="text-[22px] font-extrabold leading-7 tracking-tight text-foreground">
-                    {title}
-                  </Text>
-                )}
-                {description && (
-                  <Text className="text-[13px] leading-5 text-muted">{description}</Text>
-                )}
+            <Pressable
+              className="flex-1"
+              onPress={handleUserDismiss}
+              accessibilityRole="button"
+              accessibilityLabel="Close side sheet"
+            />
+          </Animated.View>
+
+          <GestureDetector gesture={panGesture}>
+            <Animated.View
+              style={[
+                panelStyle,
+                {
+                  width: panelWidth,
+                  paddingTop: Math.max(insets.top, 24),
+                  paddingBottom: Math.max(insets.bottom, 24),
+                  paddingRight: Math.max(insets.right, 28),
+                  paddingLeft: 28,
+                },
+              ]}
+              className="h-full rounded-l-[28px] bg-overlay"
+            >
+              <View className="mb-5 flex-row items-start justify-between gap-4">
+                <View className="flex-1 gap-1">
+                  {title && (
+                    <Text className="text-[22px] font-extrabold leading-7 tracking-tight text-foreground">
+                      {title}
+                    </Text>
+                  )}
+                  {description && (
+                    <Text className="text-[13px] leading-5 text-muted">{description}</Text>
+                  )}
+                </View>
+
+                <ArthanaButton
+                  isIconOnly
+                  variant="secondary"
+                  size="sm"
+                  className="h-9 w-9 bg-surface-secondary"
+                  accessibilityLabel="Close"
+                  onPress={handleUserDismiss}
+                >
+                  <ArthanaIcon name="close" size={18} color={foregroundColor} />
+                </ArthanaButton>
               </View>
 
-              <ArthanaButton
-                isIconOnly
-                variant="secondary"
-                size="sm"
-                className="h-9 w-9 bg-surface-secondary"
-                accessibilityLabel="Close"
-                onPress={handleUserDismiss}
-              >
-                <ArthanaIcon name="close" size={18} color={foregroundColor} />
-              </ArthanaButton>
-            </View>
+              {withSideSheetScrollShadow ? (
+                <ScrollShadow className="flex-1" color={overlayColor} size={36}>
+                  {scrollView}
+                </ScrollShadow>
+              ) : (
+                scrollView
+              )}
 
-            <ScrollView
-              className="flex-1"
-              showsVerticalScrollIndicator={false}
-              bounces={false}
-              contentContainerClassName="pb-4"
-            >
-              {children}
-            </ScrollView>
+              {footer && <View className="pt-4">{footer}</View>}
+            </Animated.View>
+          </GestureDetector>
 
-            {footer && <View className="pt-4">{footer}</View>}
-          </Animated.View>
-        </GestureDetector>
-
-        {overlay}
+          {overlay}
+        </KeyboardAvoidingView>
       </GestureHandlerRootView>
     </Modal>
   );
@@ -325,6 +388,8 @@ function FallbackArthanaBottomSheet({
   description,
   children,
   footer,
+  scrollableRef,
+  avoidKeyboard = false,
   overlay,
   onDismiss,
   onBackPress,
@@ -422,6 +487,41 @@ function FallbackArthanaBottomSheet({
     return null;
   }
 
+  const grabber = (
+    <View className="-my-2 items-center py-2">
+      <View className="h-1 w-11 rounded-full bg-muted/50" />
+    </View>
+  );
+  const sheet = (
+    <Animated.View
+      style={[sheetStyle, { paddingBottom: Math.max(insets.bottom, 20) }]}
+      className="max-h-full w-full gap-5 rounded-t-[28px] bg-overlay px-6 pt-3 md:max-w-160 md:self-center md:px-8"
+    >
+      <View className="gap-4">
+        {scrollableRef ? (
+          <GestureDetector gesture={panGesture}>{grabber}</GestureDetector>
+        ) : (
+          grabber
+        )}
+
+        {(title || description) && (
+          <View className="gap-1">
+            {title && (
+              <Text className="text-[20px] font-extrabold leading-7 tracking-tight text-foreground md:text-[22px]">
+                {title}
+              </Text>
+            )}
+            {description && <Text className="text-[13px] leading-5 text-muted">{description}</Text>}
+          </View>
+        )}
+      </View>
+
+      {children}
+
+      {footer && <View className="gap-2 pt-1">{footer}</View>}
+    </Animated.View>
+  );
+
   return (
     <Modal
       visible={mounted}
@@ -435,49 +535,31 @@ function FallbackArthanaBottomSheet({
         handleUserDismiss();
       }}
     >
-      <GestureHandlerRootView style={{ flex: 1, justifyContent: "flex-end" }}>
-        <Animated.View
-          style={[backdropStyle, { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }]}
-          className="bg-black/60"
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior="padding"
+        enabled={avoidKeyboard && Platform.OS === "ios"}
+      >
+        <GestureHandlerRootView
+          style={{ flex: 1, justifyContent: "flex-end", paddingTop: insets.top }}
         >
-          <Pressable
-            className="flex-1"
-            onPress={handleUserDismiss}
-            accessibilityRole="button"
-            accessibilityLabel="Close bottom sheet"
-          />
-        </Animated.View>
-
-        <GestureDetector gesture={panGesture}>
           <Animated.View
-            style={[sheetStyle, { paddingBottom: Math.max(insets.bottom, 20) }]}
-            className="w-full gap-5 rounded-t-[28px] bg-overlay px-6 pt-3 md:max-w-160 md:self-center md:px-8"
+            style={[backdropStyle, { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }]}
+            className="bg-black/60"
           >
-            <View className="gap-4">
-              <View className="h-1 w-11 self-center rounded-full bg-muted/50" />
-
-              {(title || description) && (
-                <View className="gap-1">
-                  {title && (
-                    <Text className="text-[20px] font-extrabold leading-7 tracking-tight text-foreground md:text-[22px]">
-                      {title}
-                    </Text>
-                  )}
-                  {description && (
-                    <Text className="text-[13px] leading-5 text-muted">{description}</Text>
-                  )}
-                </View>
-              )}
-            </View>
-
-            {children}
-
-            {footer && <View className="gap-2 pt-1">{footer}</View>}
+            <Pressable
+              className="flex-1"
+              onPress={handleUserDismiss}
+              accessibilityRole="button"
+              accessibilityLabel="Close bottom sheet"
+            />
           </Animated.View>
-        </GestureDetector>
 
-        {overlay}
-      </GestureHandlerRootView>
+          {scrollableRef ? sheet : <GestureDetector gesture={panGesture}>{sheet}</GestureDetector>}
+
+          {overlay}
+        </GestureHandlerRootView>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

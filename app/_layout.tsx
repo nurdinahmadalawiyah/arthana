@@ -11,7 +11,8 @@ import { getDatabase } from "@/core/storage/database";
 export default function RootLayout() {
   useEffect(() => {
     Uniwind.setTheme("dark");
-    getDatabase();
+    // Initialization logs its own errors and is retried when storage is used.
+    void getDatabase().catch(() => undefined);
   }, []);
 
   return (

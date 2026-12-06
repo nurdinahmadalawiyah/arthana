@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import { Text, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
@@ -8,6 +8,7 @@ import { ArthanaCatMascot } from "@/shared/components/ui";
 import { useResponsive } from "@/shared/hooks/useResponsive";
 import { IncomeSetupCard } from "../components/IncomeSetupCard";
 import { BudgetSetupFooter } from "../components/BudgetSetupFooter";
+import { useSetupAmountKeypad } from "../hooks/useSetupAmountKeypad";
 
 export function IncomeSetupScreen() {
   const router = useRouter();
@@ -16,7 +17,8 @@ export function IncomeSetupScreen() {
   const { persona } = useLocalSearchParams<{ persona?: string }>();
 
   const personaId = resolveBudgetingPersonaId(persona);
-  const [incomeAmount, setIncomeAmount] = useState(0);
+  const { amount: incomeAmount, selectAmount, field, keypad } = useSetupAmountKeypad();
+  const canContinue = incomeAmount !== null && incomeAmount > 0;
 
   const handleBack = () => {
     if (router.canGoBack()) {
@@ -30,6 +32,8 @@ export function IncomeSetupScreen() {
   };
 
   const handlePreviewBudget = () => {
+    if (!canContinue) return;
+
     router.push({
       pathname: "/budget-preview",
       params: {
@@ -51,10 +55,11 @@ export function IncomeSetupScreen() {
       }
       footer={
         <BudgetSetupFooter
-          isDisabled={incomeAmount <= 0}
+          isDisabled={!canContinue}
           accessibilityLabel={t("budget.income.cta_preview")}
           onPress={handlePreviewBudget}
           label={t("budget.income.cta_preview")}
+          keypad={keypad}
         />
       }
     >
@@ -75,7 +80,7 @@ export function IncomeSetupScreen() {
           </View>
 
           <View className="flex-1">
-            <IncomeSetupCard amount={incomeAmount} onAmountChange={setIncomeAmount} />
+            <IncomeSetupCard amount={incomeAmount} onSelectPreset={selectAmount} keypad={field} />
           </View>
         </View>
       ) : (
@@ -88,7 +93,7 @@ export function IncomeSetupScreen() {
             <Text className="text-[26px] font-extrabold leading-8 tracking-tight text-foreground">
               {t("budget.income.title")}
             </Text>
-            <IncomeSetupCard amount={incomeAmount} onAmountChange={setIncomeAmount} />
+            <IncomeSetupCard amount={incomeAmount} onSelectPreset={selectAmount} keypad={field} />
           </View>
         </View>
       )}

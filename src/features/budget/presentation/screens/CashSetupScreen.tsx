@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import { Text, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
@@ -21,6 +21,7 @@ import { useResponsive } from "@/shared/hooks/useResponsive";
 import { resolveBudgetingPersonaId } from "@/features/quiz/domain/quizRevealConfig";
 import { PERSONA_BUDGET_BUCKETS } from "../../domain/autoBudgetConfig";
 import { BudgetSetupFooter } from "../components/BudgetSetupFooter";
+import { useSetupAmountKeypad } from "../hooks/useSetupAmountKeypad";
 import { BUDGET_CATEGORY_ICONS } from "../budgetCategoryIcons";
 
 export function CashSetupScreen() {
@@ -30,8 +31,9 @@ export function CashSetupScreen() {
   const accentColor = useThemeColor("accent");
   const { persona } = useLocalSearchParams<{ persona?: string }>();
   const personaId = resolveBudgetingPersonaId(persona);
-  const [cashBalance, setCashBalance] = useState<number | null>(null);
+  const { amount: cashBalance, field, keypad } = useSetupAmountKeypad();
   const balanceLabel = t("budget.cash_setup.balance_label");
+  const currencyPrefix = t("budget.income.currency_prefix");
 
   return (
     <BodyWrapper
@@ -43,6 +45,7 @@ export function CashSetupScreen() {
           isDisabled={cashBalance === null}
           onPress={() => router.dismissTo("/(tabs)/dashboard")}
           label={t("budget.cash_setup.create")}
+          keypad={keypad}
         />
       }
     >
@@ -98,8 +101,8 @@ export function CashSetupScreen() {
                 <Label>{balanceLabel}</Label>
                 <ArthanaCurrencyField
                   amount={cashBalance}
-                  onAmountChange={setCashBalance}
-                  prefix={t("budget.income.currency_prefix")}
+                  keypad={field}
+                  prefix={currencyPrefix}
                   accessibilityLabel={balanceLabel}
                 />
                 <Description>{t("budget.cash_setup.balance_hint")}</Description>

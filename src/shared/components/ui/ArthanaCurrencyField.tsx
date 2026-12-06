@@ -1,7 +1,7 @@
 import React from "react";
-import { Text } from "react-native";
+import { Pressable, Text } from "react-native";
 import { InputGroup } from "heroui-native/input-group";
-import { formatRupiahInput, parseRupiahInput } from "@/core/utils/currency";
+import { formatRupiahDisplay, formatRupiahInput, parseRupiahInput } from "@/core/utils/currency";
 
 interface ArthanaCurrencyFieldProps {
   amount: number | null;
@@ -10,8 +10,10 @@ interface ArthanaCurrencyFieldProps {
   prefix?: string;
   prefixClassName?: string;
   placeholder?: string;
+  variant?: "primary" | "secondary";
   inputClassName?: string;
   suffix?: React.ReactNode;
+  keypad?: { isOpen: boolean; onOpen: () => void; disabled?: boolean };
 }
 
 export function ArthanaCurrencyField({
@@ -21,18 +23,28 @@ export function ArthanaCurrencyField({
   prefix = "Rp",
   prefixClassName = "text-base",
   placeholder = "0",
+  variant,
   inputClassName,
   suffix,
+  keypad,
 }: ArthanaCurrencyFieldProps) {
-  return (
-    <InputGroup>
+  const field = (
+    <InputGroup
+      pointerEvents={keypad ? "none" : undefined}
+      accessibilityElementsHidden={!!keypad}
+      importantForAccessibility={keypad ? "no-hide-descendants" : undefined}
+    >
       <InputGroup.Prefix isDecorative>
         <Text className={`font-semibold text-muted ${prefixClassName}`}>{prefix}</Text>
       </InputGroup.Prefix>
       <InputGroup.Input
+        variant={variant}
         value={formatRupiahInput(amount)}
-        onChangeText={onAmountChange && ((text) => onAmountChange(parseRupiahInput(text)))}
-        readOnly={!onAmountChange}
+        onChangeText={
+          !keypad && onAmountChange ? (text) => onAmountChange(parseRupiahInput(text)) : undefined
+        }
+        readOnly={!!keypad || !onAmountChange}
+        showSoftInputOnFocus={!keypad}
         keyboardType="number-pad"
         returnKeyType="done"
         placeholder={placeholder}
@@ -41,5 +53,22 @@ export function ArthanaCurrencyField({
       />
       {suffix && <InputGroup.Suffix>{suffix}</InputGroup.Suffix>}
     </InputGroup>
+  );
+
+  if (!keypad) return field;
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityValue={
+        amount === null ? undefined : { text: formatRupiahDisplay(amount, prefix) }
+      }
+      accessibilityState={{ expanded: keypad.isOpen, disabled: keypad.disabled }}
+      disabled={keypad.disabled}
+      onPress={keypad.onOpen}
+    >
+      {field}
+    </Pressable>
   );
 }

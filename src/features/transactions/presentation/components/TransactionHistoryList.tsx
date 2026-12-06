@@ -12,12 +12,14 @@ export interface TransactionHistoryListProps {
   transactions: readonly TransactionListItem[];
   onPressTransaction?: (transaction: TransactionListItem) => void;
   className?: string;
+  emptyState?: { title: string; subtitle: string };
 }
 
 export function TransactionHistoryList({
   transactions,
   onPressTransaction,
   className,
+  emptyState,
 }: TransactionHistoryListProps) {
   const { t } = useTranslation();
   const warningColor = useThemeColor("warning");
@@ -35,10 +37,10 @@ export function TransactionHistoryList({
           <Card.Body className="items-center gap-2 p-0">
             <ArthanaIconBox name="transactionsOutline" size={22} className="mb-1 h-12 w-12" />
             <Text className="text-[16px] font-bold text-foreground">
-              {t("transactions.empty.title")}
+              {emptyState?.title ?? t("transactions.empty.title")}
             </Text>
             <Text className="text-center text-[13px] leading-5 text-muted">
-              {t("transactions.empty.subtitle")}
+              {emptyState?.subtitle ?? t("transactions.empty.subtitle")}
             </Text>
           </Card.Body>
         </Card>
@@ -66,7 +68,10 @@ export function TransactionHistoryList({
 
               return (
                 <React.Fragment key={item.id}>
-                  <ArthanaGroupedCard.Row onPress={() => onPressTransaction?.(item)}>
+                  <ArthanaGroupedCard.Row
+                    accessibilityRole={onPressTransaction ? "button" : undefined}
+                    onPress={onPressTransaction && (() => onPressTransaction(item))}
+                  >
                     <ArthanaIconBox name={item.iconName} tone="neutral" />
 
                     <View className="flex-1 gap-1">

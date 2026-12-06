@@ -25,7 +25,10 @@ export const ARTHANA_ICON_MAP = {
   edit: "pencil-outline",
   close: "close",
   back: "arrow-back",
+  backspace: "backspace-outline",
+  trash: "trash-outline",
   chevronRight: "chevron-forward",
+  chevronDown: "chevron-down",
   bell: "notifications-outline",
   settings: "settings-outline",
   sun: "sunny-outline",
@@ -33,6 +36,7 @@ export const ARTHANA_ICON_MAP = {
   globe: "globe-outline",
   refresh: "refresh-outline",
   sliders: "options-outline",
+  grid: "grid-outline",
   documentText: "document-text-outline",
   logOut: "log-out-outline",
 
@@ -54,6 +58,10 @@ export const ARTHANA_ICON_MAP = {
   coffee: "cafe-outline",
   cart: "cart-outline",
   wallet: "wallet-outline",
+  cash: "cash-outline",
+  bank: "business-outline",
+  card: "card-outline",
+  gift: "gift-outline",
   bolt: "flash-outline",
 } as const satisfies Record<string, IoniconName>;
 

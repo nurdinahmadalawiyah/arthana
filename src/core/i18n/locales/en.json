@@ -1,4 +1,11 @@
 {
+  "currency_keypad": {
+    "done": "Done",
+    "backspace": "Delete last digit",
+    "clear": "Clear amount",
+    "double_zero": "Add two zeros",
+    "triple_zero": "Add three zeros"
+  },
   "welcome": {
     "headline": "Start budgeting\nwithout the drama.",
     "subtitle": "A quick quiz that reveals the budgeting method matching your spending style. No spreadsheet vibes.",
@@ -427,6 +434,74 @@
     "active_pockets": {
       "title": "Budget categories",
       "see_all": "See all"
+    },
+    "pocket_list": {
+      "title": "Pockets",
+      "primary": "Primary pocket",
+      "see_all": "See all pockets",
+      "all_title": "All Pockets",
+      "loading": "Loading saved pockets",
+      "retry": "Try again"
+    },
+    "create_pocket": {
+      "title": "Create Pocket",
+      "type": "Pocket type",
+      "types": {
+        "cash": "Cash",
+        "bank": "Bank",
+        "ewallet": "E-wallet",
+        "other": "Other"
+      },
+      "name": "Pocket name",
+      "name_placeholder": "Example: Monthly groceries",
+      "balance": "Balance",
+      "icon": "Pocket icon",
+      "icons": {
+        "cash": "Cash",
+        "bank": "Bank building",
+        "wallet": "Wallet",
+        "card": "Card",
+        "shoppingBag": "Shopping bag",
+        "coffee": "Coffee",
+        "gift": "Gift",
+        "trendingUp": "Growth chart"
+      },
+      "category": "Budget categories",
+      "category_placeholder": "Select one or more categories",
+      "save": "Save Pocket",
+      "saving": "Saving…",
+      "saved_to": "Pocket saved. Open {{category}}",
+      "save_error": "Couldn't save the pocket. Try again.",
+      "load_error": "Couldn't load your saved pockets."
+    },
+    "pocket_detail": {
+      "title": "Pocket Details",
+      "back": "Go back",
+      "balance_unavailable": "Unavailable",
+      "update_balance": "Update Balance",
+      "update_balance_desc": "Enter the current balance of this pocket.",
+      "new_balance": "New balance",
+      "edit": "Edit Pocket",
+      "icon_color": "Icon color",
+      "icon_colors": {
+        "default": "Default",
+        "orange": "Orange",
+        "blue": "Blue",
+        "green": "Green",
+        "purple": "Purple",
+        "red": "Red"
+      },
+      "color_picker": {
+        "custom": "Custom",
+        "hue": "Hue",
+        "hex": "HEX code",
+        "invalid_hex": "Enter 3 or 6 HEX digits, such as #F97316."
+      },
+      "save_changes": "Save Changes",
+      "history": "Transaction History",
+      "filter_empty_title": "No matching transactions",
+      "filter_empty_subtitle": "Choose another filter to see transactions in this pocket.",
+      "not_found": "This pocket couldn't be found."
     },
     "category_detail": {
       "remaining_budget": "Remaining Category Budget",

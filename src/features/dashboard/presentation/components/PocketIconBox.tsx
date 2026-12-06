@@ -1,0 +1,36 @@
+import { useResolveClassNames, useUniwind } from "uniwind";
+import { ArthanaIconBox, type ArthanaIconBoxProps } from "@/shared/components/ui";
+import type { PocketIconColor, PocketIconPreset } from "../../domain/categoryPocket";
+import { getSoftPocketIconBackground, isPocketIconHex } from "../../domain/pocketIconColor";
+
+const POCKET_COLOR_CLASSES: Record<PocketIconPreset, string> = {
+  default: "text-foreground",
+  orange: "bg-orange-500/15 text-orange-700 dark:text-orange-400",
+  blue: "bg-blue-500/15 text-blue-700 dark:text-blue-400",
+  green: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400",
+  purple: "bg-violet-500/15 text-violet-700 dark:text-violet-400",
+  red: "bg-red-500/15 text-red-700 dark:text-red-400",
+};
+
+export function PocketIconBox({
+  color = "default",
+  ...props
+}: Pick<ArthanaIconBoxProps, "name" | "tone" | "size" | "className"> & {
+  color?: PocketIconColor;
+}) {
+  const { theme } = useUniwind();
+  const custom = isPocketIconHex(color);
+  const style = useResolveClassNames(POCKET_COLOR_CLASSES[custom ? "default" : color]);
+  const backgroundColor = custom
+    ? getSoftPocketIconBackground(color, theme === "dark")
+    : color === "default"
+      ? undefined
+      : style.backgroundColor;
+  return (
+    <ArthanaIconBox
+      {...props}
+      iconColor={custom ? color : color === "default" ? undefined : style.color}
+      backgroundColor={backgroundColor}
+    />
+  );
+}

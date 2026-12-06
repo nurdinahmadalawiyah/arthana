@@ -4,5 +4,5 @@ import { CategoryDetailScreen } from "@/features/dashboard/presentation/screens/
 
 export default function CategoryDetailRoute(): JSX.Element {
   const { id } = useLocalSearchParams<{ id?: string }>();
-  return <CategoryDetailScreen categoryId={id} />;
+  return <CategoryDetailScreen key={id} categoryId={id} />;
 }

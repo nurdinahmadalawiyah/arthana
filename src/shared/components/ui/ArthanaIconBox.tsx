@@ -1,6 +1,7 @@
 import React from "react";
-import { View } from "react-native";
+import { View, type ColorValue } from "react-native";
 import { useThemeColor } from "heroui-native/hooks";
+import { twMerge } from "tailwind-merge";
 import { ArthanaIcon, type ArthanaIconName } from "../icons/ArthanaIcon";
 
 export type ArthanaIconBoxTone = "neutral" | "accent" | "warning";
@@ -10,6 +11,8 @@ export interface ArthanaIconBoxProps {
   tone?: ArthanaIconBoxTone;
   size?: number;
   className?: string;
+  iconColor?: ColorValue;
+  backgroundColor?: ColorValue;
 }
 
 const TONE_BG_CLASS: Record<ArthanaIconBoxTone, string> = {
@@ -23,6 +26,8 @@ export function ArthanaIconBox({
   tone = "neutral",
   size = 20,
   className = "",
+  iconColor,
+  backgroundColor,
 }: ArthanaIconBoxProps) {
   const [foregroundColor, accentColor, warningColor] = useThemeColor([
     "foreground",
@@ -30,14 +35,19 @@ export function ArthanaIconBox({
     "warning",
   ]);
 
-  const iconColor =
+  const toneColor =
     tone === "accent" ? accentColor : tone === "warning" ? warningColor : foregroundColor;
 
   return (
     <View
-      className={`h-11 w-11 items-center justify-center rounded-2xl ${TONE_BG_CLASS[tone]} ${className}`}
+      className={twMerge(
+        "h-11 w-11 items-center justify-center rounded-2xl",
+        TONE_BG_CLASS[tone],
+        className
+      )}
+      style={backgroundColor ? { backgroundColor } : undefined}
     >
-      <ArthanaIcon name={name} size={size} color={iconColor} />
+      <ArthanaIcon name={name} size={size} color={iconColor ?? toneColor} />
     </View>
   );
 }

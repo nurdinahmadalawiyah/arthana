@@ -1,4 +1,11 @@
 {
+  "currency_keypad": {
+    "done": "Selesai",
+    "backspace": "Hapus digit terakhir",
+    "clear": "Kosongkan nominal",
+    "double_zero": "Tambah dua nol",
+    "triple_zero": "Tambah tiga nol"
+  },
   "welcome": {
     "headline": "Mulai budgeting\ntanpa drama.",
     "subtitle": "Kuis singkat, langsung keluar metode budgeting yang cocok sama gaya belanja kamu. No spreadsheet vibes.",
@@ -427,6 +434,74 @@
     "active_pockets": {
       "title": "Kategori budget",
       "see_all": "Lihat semua"
+    },
+    "pocket_list": {
+      "title": "Kantong",
+      "primary": "Kantong utama",
+      "see_all": "Lihat semua kantong",
+      "all_title": "Semua Kantong",
+      "loading": "Memuat kantong tersimpan",
+      "retry": "Coba lagi"
+    },
+    "create_pocket": {
+      "title": "Buat Kantong",
+      "type": "Tipe kantong",
+      "types": {
+        "cash": "Cash",
+        "bank": "Bank",
+        "ewallet": "E-wallet",
+        "other": "Lainnya"
+      },
+      "name": "Nama kantong",
+      "name_placeholder": "Contoh: Belanja bulanan",
+      "balance": "Saldo",
+      "icon": "Ikon kantong",
+      "icons": {
+        "cash": "Uang tunai",
+        "bank": "Gedung bank",
+        "wallet": "Dompet",
+        "card": "Kartu",
+        "shoppingBag": "Tas belanja",
+        "coffee": "Kopi",
+        "gift": "Hadiah",
+        "trendingUp": "Grafik naik"
+      },
+      "category": "Kategori budget",
+      "category_placeholder": "Pilih satu atau beberapa kategori",
+      "save": "Simpan Kantong",
+      "saving": "Menyimpan…",
+      "saved_to": "Kantong tersimpan. Buka {{category}}",
+      "save_error": "Kantong belum bisa disimpan. Coba lagi.",
+      "load_error": "Kantong yang tersimpan belum bisa dimuat."
+    },
+    "pocket_detail": {
+      "title": "Detail Kantong",
+      "back": "Kembali",
+      "balance_unavailable": "Belum tersedia",
+      "update_balance": "Ubah Saldo",
+      "update_balance_desc": "Masukkan saldo aktual kantong ini.",
+      "new_balance": "Saldo baru",
+      "edit": "Edit Kantong",
+      "icon_color": "Warna ikon",
+      "icon_colors": {
+        "default": "Bawaan",
+        "orange": "Oranye",
+        "blue": "Biru",
+        "green": "Hijau",
+        "purple": "Ungu",
+        "red": "Merah"
+      },
+      "color_picker": {
+        "custom": "Kustom",
+        "hue": "Spektrum warna",
+        "hex": "Kode HEX",
+        "invalid_hex": "Masukkan 3 atau 6 digit HEX, misalnya #F97316."
+      },
+      "save_changes": "Simpan Perubahan",
+      "history": "Riwayat Transaksi",
+      "filter_empty_title": "Tidak ada transaksi yang cocok",
+      "filter_empty_subtitle": "Pilih filter lain untuk melihat transaksi di kantong ini.",
+      "not_found": "Kantong ini tidak ditemukan."
     },
     "category_detail": {
       "remaining_budget": "Sisa Budget Kategori",
