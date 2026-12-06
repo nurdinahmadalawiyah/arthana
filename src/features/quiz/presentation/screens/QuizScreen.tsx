@@ -58,7 +58,11 @@ export function QuizScreen() {
       withScrollShadow
       header={
         <View className="gap-2">
-          <AppBarWrapper backAccessibilityLabel={t("quiz.back")} onBackPress={handleBack} />
+          <AppBarWrapper
+            fullWidth
+            backAccessibilityLabel={t("quiz.back")}
+            onBackPress={handleBack}
+          />
           <ArthanaProgressBar currentStep={currentStep} totalSteps={totalSteps} />
         </View>
       }
