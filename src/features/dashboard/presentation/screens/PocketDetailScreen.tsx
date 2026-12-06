@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Card } from "heroui-native/card";
 import { useThemeColor } from "heroui-native/hooks";
@@ -15,9 +15,11 @@ import { TransactionHistoryList } from "@/features/transactions/presentation/com
 import { AppBarWrapper, BodyWrapper } from "@/shared/components/layout";
 import {
   ArthanaButton,
+  ArthanaCatMascot,
   ArthanaChip,
   ArthanaIcon,
   ArthanaSectionHeader,
+  Button,
   Chip,
 } from "@/shared/components/ui";
 import { useResponsive } from "@/shared/hooks/useResponsive";
@@ -29,6 +31,7 @@ import { PocketIconBox } from "../components/PocketIconBox";
 import { usePocketPreviewStore } from "../store/pocketPreviewStore";
 
 type PocketActionMode = "balance" | "edit";
+const TRANSACTION_FAB_SIZE = 56;
 
 export function PocketDetailScreen({
   pocketId,
@@ -41,8 +44,13 @@ export function PocketDetailScreen({
   const { t, i18n } = useTranslation();
   const language = i18n.resolvedLanguage ?? "id";
   const insets = useSafeAreaInsets();
+  const fabBottom = Math.max(insets.bottom, 20);
   const { isTablet } = useResponsive();
-  const accentColor = useThemeColor("accent");
+  const [accentColor, accentForeground, secondaryForeground] = useThemeColor([
+    "accent",
+    "accent-foreground",
+    "accent-soft-foreground",
+  ]);
   const [selectedFilter, setSelectedFilter] = useState<TransactionFilterType>("all");
   const [action, setAction] = useState<{ mode: PocketActionMode; isOpen: boolean; key: number }>();
   const preview = usePocketPreviewStore((state) =>
@@ -52,9 +60,10 @@ export function PocketDetailScreen({
   const updatePocket = usePocketPreviewStore((state) => state.updatePocket);
   const data = getPocketDetailMock(pocketId, language, preview, categoryId, edits);
   const pocket = data?.pocket;
-  const amount = pocket?.balance ?? data?.totalSpent;
   const formType = pocket?.type ?? "other";
   const formIcon = pocket?.iconName ?? POCKET_TYPE_ICONS[formType];
+  const updateBalanceLabel = t("dashboard.pocket_detail.update_balance");
+  const editPocketLabel = t("dashboard.pocket_detail.edit");
   const categories = Object.values(CATEGORY_DETAIL_MAP).filter(({ id }) =>
     data?.categoryIds.includes(id)
   );
@@ -62,7 +71,7 @@ export function PocketDetailScreen({
     setAction((current) => ({ mode, isOpen: true, key: (current?.key ?? 0) + 1 }));
   };
 
-  return (
+  const content = (
     <BodyWrapper
       noPadding
       scrollable
@@ -80,7 +89,11 @@ export function PocketDetailScreen({
       }
     >
       <View
-        style={{ paddingBottom: Math.max(insets.bottom, 24) }}
+        style={{
+          paddingBottom: pocket
+            ? fabBottom + TRANSACTION_FAB_SIZE + 16
+            : Math.max(insets.bottom, 24),
+        }}
         className="mx-auto w-full max-w-2xl px-5 pt-3 md:max-w-5xl md:px-8 md:pt-4"
       >
         {data && pocket ? (
@@ -94,19 +107,15 @@ export function PocketDetailScreen({
                   <View className="flex-row items-center justify-between gap-3">
                     <View className="flex-1 gap-1">
                       <Text className="text-[12px] font-medium text-muted">
-                        {t(
-                          data.totalSpent != null && pocket.balance == null
-                            ? "dashboard.category_detail.total_spent"
-                            : "dashboard.create_pocket.balance"
-                        )}
+                        {t("dashboard.create_pocket.balance")}
                       </Text>
                       <Text
                         style={{ fontVariant: ["tabular-nums"] }}
                         className="text-[26px] font-extrabold tracking-tight text-foreground"
                       >
-                        {amount == null
+                        {pocket.balance == null
                           ? t("dashboard.pocket_detail.balance_unavailable")
-                          : formatRupiahDisplay(amount, t("dashboard.currency_prefix"))}
+                          : formatRupiahDisplay(pocket.balance, t("dashboard.currency_prefix"))}
                       </Text>
                     </View>
                     <PocketIconBox
@@ -128,23 +137,27 @@ export function PocketDetailScreen({
                     )
                   )}
                   <View className="w-full flex-row flex-wrap gap-2 py-1">
-                    <View className="min-w-32 flex-1">
+                    <View className="min-w-36 flex-1">
                       <ArthanaButton
                         size="sm"
+                        accessibilityLabel={updateBalanceLabel}
                         hitSlop={{ top: 4, bottom: 4 }}
                         onPress={() => openAction("balance")}
                       >
-                        {t("dashboard.pocket_detail.update_balance")}
+                        <ArthanaIcon name="wallet" size={16} color={accentForeground} />
+                        <Button.Label className="font-semibold">{updateBalanceLabel}</Button.Label>
                       </ArthanaButton>
                     </View>
-                    <View className="min-w-32 flex-1">
+                    <View className="min-w-36 flex-1">
                       <ArthanaButton
                         size="sm"
                         variant="secondary"
+                        accessibilityLabel={editPocketLabel}
                         hitSlop={{ top: 4, bottom: 4 }}
                         onPress={() => openAction("edit")}
                       >
-                        {t("dashboard.pocket_detail.edit")}
+                        <ArthanaIcon name="edit" size={16} color={secondaryForeground} />
+                        <Button.Label className="font-semibold">{editPocketLabel}</Button.Label>
                       </ArthanaButton>
                     </View>
                   </View>
@@ -173,6 +186,11 @@ export function PocketDetailScreen({
                       ))}
                     </Card.Body>
                   </Card>
+                </View>
+              )}
+              {isTablet && (
+                <View className="items-center pt-2">
+                  <ArthanaCatMascot pose="pose_24_pindah_kantong" size={180} />
                 </View>
               )}
             </View>
@@ -240,5 +258,28 @@ export function PocketDetailScreen({
         />
       )}
     </BodyWrapper>
+  );
+
+  return (
+    <View className="flex-1">
+      {content}
+      {pocket && (
+        <Pressable
+          disabled
+          accessibilityRole="button"
+          accessibilityState={{ disabled: true }}
+          accessibilityLabel={t("transactions.add_a11y")}
+          className="absolute items-center justify-center rounded-full bg-accent shadow-lg"
+          style={{
+            right: isTablet ? 32 : 20,
+            bottom: fabBottom,
+            width: TRANSACTION_FAB_SIZE,
+            height: TRANSACTION_FAB_SIZE,
+          }}
+        >
+          <ArthanaIcon name="add" size={26} color={accentForeground} />
+        </Pressable>
+      )}
+    </View>
   );
 }

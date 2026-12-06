@@ -1,64 +1,78 @@
-import React from "react";
-import { ScrollView, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
-import { useThemeColor } from "heroui-native/hooks";
-import { formatRupiahDisplay } from "@/core/utils/currency";
-import { ArthanaIcon, type ArthanaIconName } from "@/shared/components/icons";
+import { useTranslation } from "react-i18next";
+import { ArthanaSectionHeader } from "@/shared/components/ui";
+import type { CategorySubPocket } from "../../domain/categoryDetailConfig";
+import { getPocketIcon } from "../../domain/categoryPocket";
+import { usePocketPreviewStore } from "../store/pocketPreviewStore";
+import { PocketIconBox } from "./PocketIconBox";
 
-export interface DashboardWalletItem {
-  id: string;
-  label: string;
-  iconName: ArthanaIconName;
-  balance: number;
-}
-
-const DEFAULT_WALLETS: readonly DashboardWalletItem[] = [
-  { id: "cash", label: "Cash", iconName: "wallet", balance: 450_000 },
-  { id: "ewallet", label: "E-Wallet", iconName: "bolt", balance: 1_200_000 },
-  { id: "bank", label: "Bank", iconName: "shield", balance: 4_000_000 },
-];
+const POCKET_PREVIEW_SLOTS = 3;
+const POCKET_TILE_WIDTH = "w-20 max-w-[24%]";
 
 export interface DashboardWalletCardProps {
-  wallets?: readonly DashboardWalletItem[];
+  pockets: readonly CategorySubPocket[];
+  onPressPocket: (pocket: CategorySubPocket) => void;
+  onPressSeeAll: () => void;
   className?: string;
 }
 
 export function DashboardWalletCard({
-  wallets = DEFAULT_WALLETS,
+  pockets,
+  onPressPocket,
+  onPressSeeAll,
   className,
 }: DashboardWalletCardProps) {
-  const accentColor = useThemeColor("accent");
+  const { t } = useTranslation();
+  const edits = usePocketPreviewStore((state) => state.edits);
+  const tiles = [
+    ...Array.from({ length: POCKET_PREVIEW_SLOTS }, (_, index) => pockets[index]),
+    "see-all",
+  ] as const;
 
   return (
     <Animated.View
       entering={FadeInDown.duration(300).delay(160)}
-      className={className ?? "mx-auto mt-4 w-full max-w-2xl"}
+      className={className ?? "mx-auto mt-4 w-full max-w-2xl gap-3 px-5"}
     >
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerClassName={className ? "flex-row gap-2.5" : "flex-row gap-2.5 px-5"}
-      >
-        {wallets.map((wallet) => (
-          <View
-            key={wallet.id}
-            className="flex-row items-center gap-2.5 rounded-full border border-border/70 bg-surface-secondary/70 px-3.5 py-2"
-          >
-            <View className="h-7 w-7 items-center justify-center rounded-full bg-accent-soft">
-              <ArthanaIcon name={wallet.iconName} size={14} color={accentColor} />
-            </View>
-            <View>
-              <Text className="text-[11px] font-medium text-muted">{wallet.label}</Text>
+      <ArthanaSectionHeader title={t("dashboard.pocket_list.title")} />
+      <View className="-mb-2 flex-row justify-between">
+        {tiles.map((tile, index) => {
+          if (!tile) return <View key={`empty-${index}`} className={POCKET_TILE_WIDTH} />;
+
+          const isSeeAll = tile === "see-all";
+          const pocketEdits = isSeeAll ? undefined : edits[tile.id];
+          const label = isSeeAll
+            ? t("dashboard.active_pockets.see_all")
+            : (pocketEdits?.name ?? tile.name);
+
+          return (
+            <Pressable
+              key={isSeeAll ? tile : tile.id}
+              accessibilityRole="button"
+              accessibilityLabel={isSeeAll ? t("dashboard.pocket_list.see_all") : label}
+              className={`${POCKET_TILE_WIDTH} items-center gap-1 pb-2 pt-1 active:opacity-75`}
+              onPress={isSeeAll ? onPressSeeAll : () => onPressPocket(tile)}
+            >
+              <PocketIconBox
+                name={
+                  isSeeAll ? "grid" : getPocketIcon(tile.id, pocketEdits?.iconName ?? tile.iconName)
+                }
+                color={isSeeAll ? undefined : (pocketEdits?.iconColor ?? tile.iconColor)}
+                tone={isSeeAll ? "accent" : "neutral"}
+                size={32}
+                className="aspect-square h-auto w-full rounded-3xl"
+              />
               <Text
-                style={{ fontVariant: ["tabular-nums"] }}
-                className="text-[13px] font-bold text-foreground"
+                numberOfLines={2}
+                className="h-8 text-center text-xs font-semibold leading-4 text-foreground"
               >
-                {formatRupiahDisplay(wallet.balance, "Rp")}
+                {label}
               </Text>
-            </View>
-          </View>
-        ))}
-      </ScrollView>
+            </Pressable>
+          );
+        })}
+      </View>
     </Animated.View>
   );
 }

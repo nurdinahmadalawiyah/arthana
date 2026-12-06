@@ -435,6 +435,13 @@
       "title": "Kategori budget",
       "see_all": "Lihat semua"
     },
+    "pocket_list": {
+      "title": "Kantong",
+      "see_all": "Lihat semua kantong",
+      "all_title": "Semua Kantong",
+      "loading": "Memuat kantong tersimpan",
+      "retry": "Coba lagi"
+    },
     "create_pocket": {
       "title": "Buat Kantong",
       "type": "Tipe kantong",

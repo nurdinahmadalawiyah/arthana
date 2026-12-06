@@ -10,6 +10,7 @@ export interface CategorySubPocket {
   balance?: number | null;
   iconName?: PocketIcon | null;
   iconColor?: PocketIconColor;
+  categoryIds?: readonly string[];
   spent: number;
   allocated: number;
 }
@@ -17,7 +18,6 @@ export interface CategorySubPocket {
 export interface PocketDetailData {
   pocket: CategorySubPocket;
   categoryIds: readonly string[];
-  totalSpent?: number;
   transactions: readonly TransactionListItem[];
 }
 
@@ -181,19 +181,60 @@ export function getCategoryDetailById(id?: string): CategoryDetailData {
   return CATEGORY_DETAIL_MAP["essential-needs"];
 }
 
+const DEMO_POCKET_BALANCES: Readonly<Record<string, number | undefined>> = {
+  "bank-bri": 1_800_000,
+  "bank-bca": 1_450_000,
+  "ewallet-gopay": 500_000,
+  "ewallet-ovo": 300_000,
+  "ewallet-shopee": 400_000,
+  cash: 450_000,
+};
+
+const DEMO_STANDALONE_POCKETS: readonly CategorySubPocket[] = [
+  {
+    id: "bank-seabank",
+    name: "SeaBank",
+    type: "bank",
+    iconName: "bank",
+    iconColor: "orange",
+    balance: 750_000,
+    spent: 250_000,
+    allocated: 0,
+  },
+];
+
 export function getDemoPocketSummary(id: string): Omit<PocketDetailData, "transactions"> | null {
   const memberships = Object.values(CATEGORY_DETAIL_MAP).flatMap((category) => {
     const pocket = category.subPockets.find((item) => item.id === id);
     return pocket ? [{ categoryId: category.id, pocket }] : [];
   });
   const match = memberships[0];
-  if (!match) return null;
+  if (!match) {
+    const pocket = DEMO_STANDALONE_POCKETS.find((item) => item.id === id);
+    return pocket ? { pocket, categoryIds: [] } : null;
+  }
 
   const { pocket } = match;
   const type = pocket.id === "cash" ? "cash" : pocket.id.startsWith("bank-") ? "bank" : "ewallet";
   return {
-    pocket: { ...pocket, type },
+    pocket: {
+      ...pocket,
+      type,
+      balance: DEMO_POCKET_BALANCES[id] ?? pocket.balance,
+      spent: memberships.reduce((total, { pocket }) => total + pocket.spent, 0),
+    },
     categoryIds: memberships.map(({ categoryId }) => categoryId),
-    totalSpent: memberships.reduce((total, { pocket }) => total + pocket.spent, 0),
   };
+}
+
+export function listDemoPockets(): CategorySubPocket[] {
+  const ids = new Set(
+    Object.values(CATEGORY_DETAIL_MAP).flatMap(({ subPockets }) => subPockets.map(({ id }) => id))
+  );
+
+  const assignedPockets = Array.from(ids).flatMap((id) => {
+    const summary = getDemoPocketSummary(id);
+    return summary ? [{ ...summary.pocket, categoryIds: summary.categoryIds }] : [];
+  });
+  return [...assignedPockets, ...DEMO_STANDALONE_POCKETS];
 }

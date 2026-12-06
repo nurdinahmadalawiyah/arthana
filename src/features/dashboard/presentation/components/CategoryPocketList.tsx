@@ -12,9 +12,11 @@ import { PocketIconBox } from "./PocketIconBox";
 export function CategoryPocketList({
   pockets,
   onPressPocket,
+  showBalanceOnly = false,
 }: {
   pockets: readonly CategorySubPocket[];
   onPressPocket: (pocket: CategorySubPocket) => void;
+  showBalanceOnly?: boolean;
 }) {
   const { t } = useTranslation();
   const mutedColor = useThemeColor("muted");
@@ -25,11 +27,13 @@ export function CategoryPocketList({
     <ArthanaGroupedCard>
       {pockets.map((pocket, index) => {
         const pocketEdits = edits[pocket.id];
-        const meta = pocket.type
-          ? t(`dashboard.create_pocket.types.${pocket.type}`)
-          : pocket.fundingSource;
-        const isBalance = pocket.balance != null;
-        const amount = formatRupiahDisplay(pocket.balance ?? pocket.spent, currencyPrefix);
+        const type = pocketEdits?.type ?? pocket.type;
+        const meta = type ? t(`dashboard.create_pocket.types.${type}`) : pocket.fundingSource;
+        const balance = pocketEdits?.balance ?? pocket.balance;
+        const amount =
+          showBalanceOnly && balance == null
+            ? t("dashboard.pocket_detail.balance_unavailable")
+            : formatRupiahDisplay(balance ?? pocket.spent, currencyPrefix);
 
         return (
           <Fragment key={pocket.id}>
@@ -41,22 +45,17 @@ export function CategoryPocketList({
               />
               <View className="flex-1 flex-row items-center justify-between gap-2">
                 <View className="flex-1 gap-0.5">
-                  <Text className="text-[15px] font-semibold text-foreground">{pocket.name}</Text>
+                  <Text className="text-[15px] font-semibold text-foreground">
+                    {pocketEdits?.name ?? pocket.name}
+                  </Text>
                   {meta && <Text className="text-sm text-muted">{meta}</Text>}
                 </View>
-                <View className="items-end">
-                  {isBalance && (
-                    <Text className="text-xs text-muted">
-                      {t("dashboard.create_pocket.balance")}
-                    </Text>
-                  )}
-                  <Text
-                    style={{ fontVariant: ["tabular-nums"] }}
-                    className="text-[15px] font-bold text-foreground"
-                  >
-                    {amount}
-                  </Text>
-                </View>
+                <Text
+                  style={{ fontVariant: ["tabular-nums"] }}
+                  className="text-right text-[15px] font-bold text-foreground"
+                >
+                  {amount}
+                </Text>
               </View>
               <ArthanaIcon name="chevronRight" size={16} color={mutedColor} />
             </ArthanaGroupedCard.Row>

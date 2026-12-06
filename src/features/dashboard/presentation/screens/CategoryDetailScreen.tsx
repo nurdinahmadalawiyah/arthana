@@ -25,7 +25,7 @@ import {
 } from "../../domain/categoryDetailConfig";
 import { CategoryPocketList } from "../components/CategoryPocketList";
 import { CreatePocketSheet } from "../components/CreatePocketSheet";
-import { usePocketPreviewStore } from "../store/pocketPreviewStore";
+import { useOpenPocketDetail } from "../hooks/useOpenPocketDetail";
 
 export interface CategoryDetailScreenProps {
   categoryId?: string;
@@ -36,6 +36,7 @@ const ALLOCATION_PRESETS = [2_000_000, 3_000_000, 4_000_000, 5_000_000];
 export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) {
   const isFocused = useIsFocused();
   const router = useRouter();
+  const openPocketDetail = useOpenPocketDetail();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
@@ -61,8 +62,7 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
 
   const handlePressPocket = (pocket: CategorySubPocket) => {
     setIsAllPocketsOpen(false);
-    if (pocket.id.startsWith("custom-")) usePocketPreviewStore.getState().showPocket(pocket);
-    router.push({ pathname: "/pocket/[id]", params: { id: pocket.id, categoryId: category.id } });
+    openPocketDetail(pocket, category.id);
   };
 
   const handlePocketCreated = (targetCategories: CategoryDetailData[]) => {

@@ -15,7 +15,9 @@ const POCKET_COLOR_CLASSES: Record<PocketIconPreset, string> = {
 export function PocketIconBox({
   color = "default",
   ...props
-}: Pick<ArthanaIconBoxProps, "name" | "tone" | "size"> & { color?: PocketIconColor }) {
+}: Pick<ArthanaIconBoxProps, "name" | "tone" | "size" | "className"> & {
+  color?: PocketIconColor;
+}) {
   const { theme } = useUniwind();
   const custom = isPocketIconHex(color);
   const style = useResolveClassNames(POCKET_COLOR_CLASSES[custom ? "default" : color]);

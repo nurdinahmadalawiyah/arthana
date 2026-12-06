@@ -36,6 +36,7 @@ export const ARTHANA_ICON_MAP = {
   globe: "globe-outline",
   refresh: "refresh-outline",
   sliders: "options-outline",
+  grid: "grid-outline",
   documentText: "document-text-outline",
   logOut: "log-out-outline",
 

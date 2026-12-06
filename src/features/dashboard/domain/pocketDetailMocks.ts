@@ -19,6 +19,7 @@ type SampleTransaction = readonly [
 const SAMPLE_TRANSACTIONS: readonly SampleTransaction[] = [
   ["cash", "Jajan Dadakan", "expense", 27_000, "2026-12-06T16:00:00Z", "coffee", true],
   ["custom", "Beli Aksesori", "expense", 49_000, "2026-12-06T15:40:00Z", "shoppingBag", true],
+  ["bank-seabank", "Promo Belanja", "expense", 50_000, "2026-12-06T15:00:00Z", "shoppingBag", true],
   [
     "ewallet-gopay",
     "Kopi Susu & Croissant",
@@ -35,6 +36,7 @@ const SAMPLE_TRANSACTIONS: readonly SampleTransaction[] = [
   ["ewallet-gopay", "Top Up GoPay", "income", 200_000, "2026-12-06T08:45:00Z", "wallet"],
   ["bank-bca", "Beli Baju Diskon", "expense", 125_000, "2026-12-05T17:20:00Z", "shoppingBag", true],
   ["bank-bca", "Belanja Kebutuhan Rumah", "expense", 180_000, "2026-12-05T15:35:00Z", "cart"],
+  ["bank-seabank", "Belanja Bulanan", "expense", 200_000, "2026-12-05T14:30:00Z", "cart"],
   ["ewallet-shopee", "Belanja Sabun", "expense", 48_000, "2026-12-05T12:40:00Z", "cart"],
   ["custom", "Pemasukan", "income", 150_000, "2026-12-05T09:30:00Z", "wallet"],
   ["ewallet-gopay", "Bayar Parkir", "expense", 5_000, "2026-12-05T09:15:00Z", "card"],
@@ -44,6 +46,7 @@ const SAMPLE_TRANSACTIONS: readonly SampleTransaction[] = [
   ["ewallet-ovo", "Top Up OVO", "income", 100_000, "2026-12-03T13:00:00Z", "wallet"],
   ["bank-bri", "Beli Earphone", "expense", 149_000, "2026-12-02T19:25:00Z", "shoppingBag", true],
   ["bank-bri", "Gaji Bulanan", "income", 8_500_000, "2026-12-01T09:00:00Z", "wallet"],
+  ["bank-seabank", "Transfer Masuk", "income", 1_000_000, "2026-12-01T08:00:00Z", "wallet"],
   [
     "ewallet-shopee",
     "Checkout Flash Sale 12.12",
@@ -66,7 +69,7 @@ export function getPocketDetailMock(
   if (!pocketId) return null;
 
   const summary = preview
-    ? { pocket: preview, categoryIds: categoryId ? [categoryId] : [] }
+    ? { pocket: preview, categoryIds: preview.categoryIds ?? (categoryId ? [categoryId] : []) }
     : getDemoPocketSummary(pocketId);
   if (!summary) return null;
 

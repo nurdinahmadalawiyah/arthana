@@ -19,6 +19,8 @@ import { DashboardHighlightCard } from "../components/DashboardHighlightCard";
 import { DashboardInsightCard } from "../components/DashboardInsightCard";
 import { DashboardTopBar } from "../components/DashboardTopBar";
 import { DashboardWalletCard } from "../components/DashboardWalletCard";
+import { useAllPockets } from "../hooks/useAllPockets";
+import { useOpenPocketDetail } from "../hooks/useOpenPocketDetail";
 
 export function DashboardScreen() {
   const router = useRouter();
@@ -27,6 +29,8 @@ export function DashboardScreen() {
   const isTablet = width >= 768;
 
   const summary = MOCK_DASHBOARD_SUMMARY;
+  const { pockets } = useAllPockets();
+  const openPocketDetail = useOpenPocketDetail();
   const personaId = usePersonaStore((state) => state.personaId);
   const [isStickyVisible, setIsStickyVisible] = useState(false);
   const scrollY = useSharedValue(0);
@@ -59,17 +63,14 @@ export function DashboardScreen() {
     router.push("/(tabs)/transactions");
   };
 
-  const handleOpenGoals = () => {
-    router.push("/(tabs)/goals");
-  };
-
   const handleOpenSettings = () => {
     router.push("/settings");
   };
 
-  const handlePressPocket = (pocket: DashboardActivePocket) => {
-    router.push({ pathname: "/category/[id]", params: { id: pocket.id } });
+  const handlePressCategory = (category: DashboardActivePocket) => {
+    router.push({ pathname: "/category/[id]", params: { id: category.id } });
   };
+  const handleOpenAllPockets = () => router.push("/pockets");
 
   return (
     <View className="flex-1 bg-background">
@@ -124,7 +125,12 @@ export function DashboardScreen() {
                 className="w-full"
               />
 
-              <DashboardWalletCard className="w-full" />
+              <DashboardWalletCard
+                className="w-full gap-3"
+                pockets={pockets}
+                onPressPocket={openPocketDetail}
+                onPressSeeAll={handleOpenAllPockets}
+              />
 
               <DashboardGoldVaultCard
                 grams={1.45}
@@ -138,10 +144,9 @@ export function DashboardScreen() {
             <View className="flex-[1.2] gap-4">
               <DashboardCategoryList
                 categories={summary.activePockets}
-                onPressSeeAll={handleOpenGoals}
-                onPressCategory={handlePressPocket}
-                showSectionHeader={false}
+                onPressCategory={handlePressCategory}
                 className="w-full gap-3"
+                showSectionHeader={false}
               />
 
               <DashboardInsightCard
@@ -158,12 +163,15 @@ export function DashboardScreen() {
               onPress={handleOpenTransactions}
             />
 
-            <DashboardWalletCard />
+            <DashboardWalletCard
+              pockets={pockets}
+              onPressPocket={openPocketDetail}
+              onPressSeeAll={handleOpenAllPockets}
+            />
 
             <DashboardCategoryList
               categories={summary.activePockets}
-              onPressSeeAll={handleOpenGoals}
-              onPressCategory={handlePressPocket}
+              onPressCategory={handlePressCategory}
             />
 
             <DashboardGoldVaultCard

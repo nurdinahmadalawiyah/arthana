@@ -435,6 +435,13 @@
       "title": "Budget categories",
       "see_all": "See all"
     },
+    "pocket_list": {
+      "title": "Pockets",
+      "see_all": "See all pockets",
+      "all_title": "All Pockets",
+      "loading": "Loading saved pockets",
+      "retry": "Try again"
+    },
     "create_pocket": {
       "title": "Create Pocket",
       "type": "Pocket type",

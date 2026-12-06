@@ -1,6 +1,7 @@
 import React from "react";
 import { View, type ColorValue } from "react-native";
 import { useThemeColor } from "heroui-native/hooks";
+import { twMerge } from "tailwind-merge";
 import { ArthanaIcon, type ArthanaIconName } from "../icons/ArthanaIcon";
 
 export type ArthanaIconBoxTone = "neutral" | "accent" | "warning";
@@ -39,7 +40,11 @@ export function ArthanaIconBox({
 
   return (
     <View
-      className={`h-11 w-11 items-center justify-center rounded-2xl ${TONE_BG_CLASS[tone]} ${className}`}
+      className={twMerge(
+        "h-11 w-11 items-center justify-center rounded-2xl",
+        TONE_BG_CLASS[tone],
+        className
+      )}
       style={backgroundColor ? { backgroundColor } : undefined}
     >
       <ArthanaIcon name={name} size={size} color={iconColor ?? toneColor} />
