@@ -185,16 +185,14 @@
       }
     },
     "loading": {
-      "completed_badge": "{{current}}/{{total}} completed",
-      "eyebrow": "READING YOUR MONEY PATTERNS",
+      "completed_badge": "{{total}} questions answered",
       "headline": "Crafting your\nfinancial profile",
-      "subtitle": "Hang tight. We're matching your answers with the badge that fits you best.",
+      "subtitle": "Your budgeting method and profile badge are almost ready.",
       "stages": {
-        "analyzing": "Analyzing your answers...",
-        "matching": "Matching your spending style & goals...",
-        "crafting": "Preparing your badge & budget template..."
-      },
-      "footer_note": "Your financial profile & badge will appear shortly."
+        "analyzing": "Reviewing quiz answers",
+        "matching": "Matching a budgeting method",
+        "crafting": "Preparing your badge"
+      }
     },
     "reveal": {
       "chip": "Your financial profile",

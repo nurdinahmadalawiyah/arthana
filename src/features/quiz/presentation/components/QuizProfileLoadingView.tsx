@@ -1,74 +1,159 @@
 import React from "react";
 import { Text, View } from "react-native";
-import { ArthanaLogo } from "@/shared/components/ui";
+import { useThemeColor } from "heroui-native/hooks";
+import Svg, { Circle } from "react-native-svg";
+import { ArthanaIcon, type ArthanaIconName } from "@/shared/components/icons";
+import { ArthanaCatMascot, ArthanaLogo } from "@/shared/components/ui";
+import { useResponsive } from "@/shared/hooks/useResponsive";
 
-export interface QuizProfileLoadingViewProps {
+const STAGE_ICONS = ["documentText", "pieChart", "badge"] as const satisfies ArthanaIconName[];
+const RING_RADIUS = 71;
+const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
+
+interface QuizProfileLoadingViewProps {
   completedBadgeText: string;
-  eyebrow: string;
   headline: string;
   subtitle: string;
-  statusText: string;
+  stages: readonly [string, string, string];
   progress: number;
-  footerNote: string;
 }
 
 export function QuizProfileLoadingView({
   completedBadgeText,
-  eyebrow,
   headline,
   subtitle,
-  statusText,
+  stages,
   progress,
-  footerNote,
 }: QuizProfileLoadingViewProps) {
-  const clampedProgress = Math.min(Math.max(progress, 0), 100);
+  const { isTablet } = useResponsive();
+  const [accentColor, mutedColor] = useThemeColor(["accent", "muted"]);
+  const orbitSize = isTablet ? 208 : 164;
+  const activeStage = progress < 45 ? 0 : progress < 85 ? 1 : 2;
 
   return (
-    <View className="flex-1 justify-between pb-10 pt-2">
-      <View className="flex-row items-center justify-between py-2">
-        <ArthanaLogo
-          style={{ marginBottom: 0, lineHeight: 30, includeFontPadding: false }}
-          className="text-[20px] md:text-[22px]"
-        />
-        <Text
-          style={{ lineHeight: 30, includeFontPadding: false }}
-          className="text-[13px] font-medium text-muted md:text-[14px]"
-        >
-          {completedBadgeText}
-        </Text>
-      </View>
-
-      <View className="w-full self-center md:max-w-135 md:items-center">
-        <Text className="mb-3 text-[12px] font-bold tracking-widest text-accent md:text-center">
-          {eyebrow}
-        </Text>
-
-        <Text className="mb-4 text-[34px] font-extrabold leading-10 tracking-tight text-foreground md:text-center md:text-[42px] md:leading-12">
-          {headline}
-        </Text>
-
-        <Text className="mb-14 text-[15px] leading-6 text-muted md:mb-12 md:text-center md:text-[16px]">
-          {subtitle}
-        </Text>
-
-        <View className="w-full md:max-w-115">
-          <View className="mb-2.5 flex-row items-center justify-between">
-            <Text className="text-[14px] font-semibold text-foreground">{statusText}</Text>
-            <Text className="text-[14px] font-bold text-accent">{clampedProgress}%</Text>
-          </View>
-
-          <View className="h-2 w-full overflow-hidden rounded-full bg-surface">
-            <View
-              className="h-full rounded-full bg-accent"
-              style={{ width: `${clampedProgress}%` }}
-            />
-          </View>
-
-          <Text className="mt-4 text-[13px] text-muted md:text-center">{footerNote}</Text>
+    <View className="w-full max-w-[860px] grow self-center pt-2">
+      <View className="flex-row flex-wrap items-center justify-between gap-x-3 gap-y-2 py-2">
+        <ArthanaLogo className="mb-0 text-[22px] leading-7" />
+        <View className="flex-row items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1.5">
+          <ArthanaIcon name="checkCircle" size={14} color={accentColor} />
+          <Text className="text-xs font-semibold text-accent">{completedBadgeText}</Text>
         </View>
       </View>
 
-      <View className="h-6" />
+      <View className="grow justify-center gap-6 py-7 md:gap-8">
+        <View className="items-center gap-2.5">
+          <Text
+            accessibilityRole="header"
+            className="text-center text-[34px] font-extrabold leading-[38px] tracking-tight text-foreground md:text-[44px] md:leading-[48px]"
+          >
+            {headline}
+          </Text>
+          <Text className="max-w-[380px] text-center text-sm leading-5 text-muted md:text-base md:leading-6">
+            {subtitle}
+          </Text>
+        </View>
+
+        <View className="gap-4 md:flex-row md:items-center md:gap-6">
+          <View
+            accessible
+            accessibilityRole="progressbar"
+            accessibilityLabel={stages[activeStage]}
+            accessibilityValue={{ min: 0, max: 100, now: progress }}
+            className="items-center overflow-hidden rounded-[28px] border border-border bg-surface py-4 md:flex-1 md:py-5"
+          >
+            <View
+              className="items-center justify-center"
+              style={{ width: orbitSize, height: orbitSize }}
+              aria-hidden
+            >
+              <View className="absolute h-[79%] w-[79%] rounded-full bg-accent-soft" />
+              <View className="absolute h-[67%] w-[67%] rounded-full border border-accent/15" />
+              <View className="absolute inset-0">
+                <Svg width={orbitSize} height={orbitSize} viewBox="0 0 164 164" fill="none">
+                  <Circle
+                    cx={82}
+                    cy={82}
+                    r={80}
+                    stroke={accentColor}
+                    strokeOpacity={0.22}
+                    strokeDasharray="1 5"
+                    strokeLinecap="round"
+                  />
+                  <Circle
+                    cx={82}
+                    cy={82}
+                    r={RING_RADIUS}
+                    stroke={accentColor}
+                    strokeOpacity={0.18}
+                    strokeWidth={3}
+                  />
+                  <Circle
+                    cx={82}
+                    cy={82}
+                    r={RING_RADIUS}
+                    stroke={accentColor}
+                    strokeWidth={3}
+                    strokeLinecap="round"
+                    strokeDasharray={RING_LENGTH}
+                    strokeDashoffset={RING_LENGTH * (1 - progress / 100)}
+                    strokeOpacity={progress > 0 ? 1 : 0}
+                    rotation={-90}
+                    origin="82, 82"
+                  />
+                </Svg>
+              </View>
+              <ArthanaCatMascot pose="thinking" size={orbitSize * 0.66} />
+            </View>
+            <Text
+              aria-hidden
+              className="mt-2 text-[27px] font-extrabold leading-8 text-accent"
+              style={{ fontVariant: ["tabular-nums"] }}
+            >
+              {progress}%
+            </Text>
+          </View>
+
+          <View className="gap-2 md:flex-1">
+            {stages.map((label, index) => {
+              const isActive = index === activeStage;
+              const isDone = index < activeStage || progress === 100;
+
+              return (
+                <View
+                  key={index}
+                  className={`min-h-12 flex-row items-center gap-3 rounded-2xl border px-3 py-2 ${
+                    isActive ? "border-accent/30 bg-accent-soft" : "border-transparent"
+                  }`}
+                >
+                  <View
+                    aria-hidden
+                    className={`h-8 w-8 items-center justify-center rounded-full ${
+                      isActive || isDone ? "bg-accent/12" : "bg-surface"
+                    }`}
+                  >
+                    <ArthanaIcon
+                      name={isDone ? "checkCircle" : STAGE_ICONS[index]}
+                      size={16}
+                      color={isActive || isDone ? accentColor : mutedColor}
+                    />
+                  </View>
+                  <Text
+                    accessibilityLiveRegion={isActive ? "polite" : "none"}
+                    className={`flex-1 text-sm leading-5 ${
+                      isActive ? "font-semibold text-foreground" : "font-medium text-muted"
+                    }`}
+                  >
+                    {label}
+                  </Text>
+                  {isActive && !isDone && (
+                    <View aria-hidden className="h-1.5 w-1.5 rounded-full bg-accent" />
+                  )}
+                </View>
+              );
+            })}
+          </View>
+        </View>
+      </View>
     </View>
   );
 }
