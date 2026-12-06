@@ -437,6 +437,7 @@
     },
     "pocket_list": {
       "title": "Kantong",
+      "primary": "Kantong utama",
       "see_all": "Lihat semua kantong",
       "all_title": "Semua Kantong",
       "loading": "Memuat kantong tersimpan",

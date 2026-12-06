@@ -437,6 +437,7 @@
     },
     "pocket_list": {
       "title": "Pockets",
+      "primary": "Primary pocket",
       "see_all": "See all pockets",
       "all_title": "All Pockets",
       "loading": "Loading saved pockets",
