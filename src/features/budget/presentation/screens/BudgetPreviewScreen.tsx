@@ -1,17 +1,26 @@
-import React, { useState } from "react";
-import { Text, View } from "react-native";
-import { useLocalSearchParams, useRouter } from "expo-router";
 import { useThemeColor } from "heroui-native/hooks";
-import { Surface } from "heroui-native/surface";
+import { InputGroup } from "heroui-native/input-group";
+import { Label } from "heroui-native/label";
+import { TextField } from "heroui-native/text-field";
+import React, { useState } from "react";
+import { Pressable, Text, View } from "react-native";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { resolveBudgetingPersonaId } from "@/features/quiz/domain/quizRevealConfig";
 import { AppBarWrapper, BodyWrapper, FooterWrapper } from "@/shared/components/layout";
-import { ArthanaButton, ArthanaIcon } from "@/shared/components/ui";
+import {
+  ArthanaButton,
+  ArthanaCatMascot,
+  ArthanaGroupedCard,
+  ArthanaIcon,
+  ArthanaSectionHeader,
+} from "@/shared/components/ui";
 import { useResponsive } from "@/shared/hooks/useResponsive";
 import {
   BUCKET_STEP_PERCENT,
   calculateBucketAmount,
   calculateBucketPercent,
+  getDefaultBucketAmounts,
   isBudgetEditablePersona,
   PERSONA_BUDGET_BUCKETS,
   resolveIncomeAmountParam,
@@ -25,6 +34,7 @@ import {
 export function BudgetPreviewScreen() {
   const router = useRouter();
   const { t } = useTranslation();
+  const foregroundColor = useThemeColor("foreground");
   const { isTablet } = useResponsive();
   const { persona, income } = useLocalSearchParams<{
     persona?: string;
@@ -34,14 +44,10 @@ export function BudgetPreviewScreen() {
   const personaId = resolveBudgetingPersonaId(persona);
   const incomeAmount = resolveIncomeAmountParam(income, DEFAULT_INCOME_AMOUNT);
   const formattedIncome = formatRupiahInput(incomeAmount);
-  const personaName = t(`quiz.reveal.personas.${personaId}.name`);
+  const methodName = t(`quiz.reveal.method_picker.methods.${personaId}.title`);
   const currencyPrefix = t("budget.preview.currency_prefix");
   const isEditable = isBudgetEditablePersona(personaId);
-  const [accentColor, dangerColor] = useThemeColor(["accent", "danger"]);
-
-  const defaultAmounts = PERSONA_BUDGET_BUCKETS[personaId].map((b) =>
-    calculateBucketAmount(incomeAmount, b.percent)
-  );
+  const defaultAmounts = getDefaultBucketAmounts(personaId, incomeAmount);
   const [customAmounts, setCustomAmounts] = useState<number[]>(defaultAmounts);
   const [prevKey, setPrevKey] = useState(`${personaId}:${incomeAmount}`);
 
@@ -75,9 +81,7 @@ export function BudgetPreviewScreen() {
 
   const buckets: AutoBudgetBucketItem[] = PERSONA_BUDGET_BUCKETS[personaId].map(
     (template, index) => {
-      const amount = isEditable
-        ? customAmounts[index]
-        : calculateBucketAmount(incomeAmount, template.percent);
+      const amount = customAmounts[index];
       const percent = isEditable ? calculateBucketPercent(amount, incomeAmount) : template.percent;
 
       return {
@@ -85,8 +89,6 @@ export function BudgetPreviewScreen() {
         label: t(`budget.preview.buckets.${personaId}.${template.key}`),
         percent,
         amount,
-        tone: template.tone,
-        isPrimaryHighlight: template.isPrimaryHighlight,
       };
     }
   );
@@ -103,7 +105,6 @@ export function BudgetPreviewScreen() {
   };
 
   const handleApplyBudget = () => {
-    // TODO: Simpan kantong budget ke SQLite/store lalu masuk ke Dashboard
     router.replace("/(tabs)/dashboard");
   };
 
@@ -119,78 +120,73 @@ export function BudgetPreviewScreen() {
           });
 
   const summaryHeader = (
-    <View className="w-full">
-      <Text className="mb-2 text-[12px] font-bold uppercase tracking-widest text-accent">
-        {t("budget.preview.eyebrow", { persona: personaName })}
-      </Text>
-
-      <Text className="mb-2 text-[28px] font-extrabold leading-9 tracking-tight text-foreground md:text-[34px] md:leading-10">
+    <View className="gap-2 md:items-center">
+      <Text className="text-[26px] font-bold tracking-tight text-foreground md:text-center md:text-[32px]">
         {t("budget.preview.title")}
       </Text>
-
-      <Text className="mb-5 text-[14px] leading-5 text-muted md:mb-6 md:text-[15px] md:leading-5.5">
-        {t("budget.preview.subtitle")}
-      </Text>
-
-      <Surface
-        variant="default"
-        className="flex-row items-center justify-between rounded-2xl border border-border bg-surface px-4 py-3.5"
-      >
-        <Text className="text-[13px] font-medium text-muted">
-          {t("budget.preview.income_label")}
-        </Text>
-        <Text className="text-[16px] font-extrabold tracking-tight text-foreground">
-          {currencyPrefix} {formattedIncome}
-        </Text>
-      </Surface>
-
-      {isEditable && (
-        <View className="mt-3 flex-row items-center justify-between gap-2 px-1">
-          <View className="flex-1 flex-row items-center gap-1.5">
-            <ArthanaIcon
-              name={isAllocationValid ? "checkCircle" : "alertCircle"}
-              size={15}
-              color={isAllocationValid ? accentColor : dangerColor}
-            />
-            <Text
-              numberOfLines={1}
-              className={`flex-1 text-[12px] font-semibold leading-4 ${
-                isAllocationValid ? "text-accent" : "text-danger"
-              }`}
+      <Text className="text-base text-muted md:text-center">{methodName}</Text>
+      <TextField className="mt-4 w-full gap-2 md:max-w-80">
+        <Label>{t("budget.preview.income_label")}</Label>
+        <InputGroup>
+          <InputGroup.Prefix isDecorative>
+            <Text className="text-sm font-semibold text-muted">{currencyPrefix}</Text>
+          </InputGroup.Prefix>
+          <InputGroup.Input
+            value={formattedIncome}
+            readOnly
+            accessibilityLabel={t("budget.preview.income_label")}
+            className="text-lg font-bold text-foreground"
+          />
+          <InputGroup.Suffix>
+            <Pressable
+              accessibilityRole="button"
+              className="h-11 w-11 items-center justify-center active:opacity-60"
+              accessibilityLabel={t("budget.preview.cta_edit")}
+              onPress={handleBack}
             >
-              {remainingLabel}
-            </Text>
-          </View>
-
-          {isModified && (
-            <ArthanaButton
-              variant="ghost"
-              size="sm"
-              className="h-7 min-h-0 w-auto shrink-0 px-2 py-0"
-              onPress={() => setCustomAmounts(defaultAmounts)}
-            >
-              {t("budget.preview.reset_split")}
-            </ArthanaButton>
-          )}
-        </View>
-      )}
+              <ArthanaIcon name="edit" size={18} color={foregroundColor} />
+            </Pressable>
+          </InputGroup.Suffix>
+        </InputGroup>
+      </TextField>
     </View>
   );
 
   const bucketList = (
-    <View className="w-full gap-3">
-      {buckets.map((bucket, index) => (
-        <AutoBudgetBucketCard
-          key={bucket.id}
-          item={bucket}
-          currencyPrefix={currencyPrefix}
-          index={index}
-          editable={isEditable}
-          onDecrement={() => handleAdjustPercent(index, -BUCKET_STEP_PERCENT)}
-          onIncrement={() => handleAdjustPercent(index, BUCKET_STEP_PERCENT)}
-          onAmountChange={(nextAmount) => handleAmountChange(index, nextAmount)}
-        />
-      ))}
+    <View className="gap-3">
+      <ArthanaSectionHeader title={t("budget.preview.limits")} />
+      <ArthanaGroupedCard>
+        {buckets.map((bucket, index) => (
+          <React.Fragment key={bucket.id}>
+            {index > 0 && <ArthanaGroupedCard.Divider />}
+            <AutoBudgetBucketCard
+              item={bucket}
+              currencyPrefix={currencyPrefix}
+              editable={isEditable}
+              onDecrement={() => handleAdjustPercent(index, -BUCKET_STEP_PERCENT)}
+              onIncrement={() => handleAdjustPercent(index, BUCKET_STEP_PERCENT)}
+              onAmountChange={(nextAmount) => handleAmountChange(index, nextAmount)}
+            />
+          </React.Fragment>
+        ))}
+        {isEditable && isModified && (
+          <View className="flex-row flex-wrap items-center justify-between gap-2 px-4 pb-4">
+            <Text
+              accessibilityLiveRegion="polite"
+              className={isAllocationValid ? "text-sm text-muted" : "text-sm text-danger"}
+            >
+              {remainingLabel}
+            </Text>
+            <ArthanaButton
+              variant="ghost"
+              size="sm"
+              onPress={() => setCustomAmounts(defaultAmounts)}
+            >
+              {t("budget.preview.reset_split")}
+            </ArthanaButton>
+          </View>
+        )}
+      </ArthanaGroupedCard>
     </View>
   );
 
@@ -205,39 +201,32 @@ export function BudgetPreviewScreen() {
         />
       }
       footer={
-        <FooterWrapper
-          direction="row"
-          alignOnTablet="center"
-          contentClassName="md:max-w-260 md:justify-end"
-        >
-          <View className="flex-1 md:flex-none md:w-56">
-            <ArthanaButton
-              variant="secondary"
-              size="md"
-              accessibilityLabel={t("budget.preview.cta_edit_a11y")}
-              onPress={handleBack}
-            >
-              {t("budget.preview.cta_edit")}
-            </ArthanaButton>
-          </View>
-
-          <View className="flex-1 md:flex-none md:w-56">
-            <ArthanaButton
-              variant="primary"
-              size="md"
-              isDisabled={!isAllocationValid}
-              accessibilityLabel={t("budget.preview.cta_apply_a11y")}
-              onPress={handleApplyBudget}
-            >
-              {t("budget.preview.cta_apply")}
-            </ArthanaButton>
-          </View>
+        <FooterWrapper alignOnTablet="center" contentClassName="md:max-w-260 md:items-end">
+          <ArthanaButton
+            variant="primary"
+            size="md"
+            className="md:w-80"
+            isDisabled={!isAllocationValid}
+            accessibilityLabel={t("budget.preview.cta_apply_a11y")}
+            onPress={handleApplyBudget}
+          >
+            {t("budget.preview.cta_apply")}
+          </ArthanaButton>
         </FooterWrapper>
       }
     >
       {isTablet ? (
         <View className="w-full max-w-260 flex-1 flex-row items-center justify-between gap-14 self-center py-6">
-          <View className="w-[42%]">{summaryHeader}</View>
+          <View className="w-[42%] gap-6">
+            <View className="relative items-center justify-center">
+              <View
+                pointerEvents="none"
+                className="absolute h-48 w-48 rounded-full bg-accent-soft"
+              />
+              <ArthanaCatMascot personaId={personaId} pose="pose_17_bagi_budget" size={188} />
+            </View>
+            {summaryHeader}
+          </View>
           <View className="flex-1">{bucketList}</View>
         </View>
       ) : (
