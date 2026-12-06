@@ -2,6 +2,7 @@ import { usePersonaStore } from "@/features/quiz/presentation/usePersonaStore";
 import React, { useState } from "react";
 import { View, useWindowDimensions } from "react-native";
 import { useRouter } from "expo-router";
+import { ScrollShadow } from "heroui-native/scroll-shadow";
 import Animated, {
   runOnJS,
   useAnimatedScrollHandler,
@@ -25,6 +26,7 @@ import { useOpenPocketDetail } from "../hooks/useOpenPocketDetail";
 export function DashboardScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const bottomContentInset = Math.max(insets.bottom, 14) + FLOATING_TAB_BAR_OFFSET;
   const { width } = useWindowDimensions();
   const isTablet = width >= 768;
 
@@ -89,47 +91,90 @@ export function DashboardScreen() {
         </View>
       </Animated.View>
 
-      <Animated.ScrollView
-        onScroll={scrollHandler}
-        scrollEventThrottle={16}
-        showsVerticalScrollIndicator={false}
-        contentInsetAdjustmentBehavior="never"
-        contentContainerStyle={{
-          paddingBottom: Math.max(insets.bottom, 14) + FLOATING_TAB_BAR_OFFSET,
-        }}
-        className="flex-1"
-      >
-        <View pointerEvents="none" className="absolute -top-96 left-0 right-0 h-96 bg-accent" />
-
-        <View
-          onLayout={(event) => {
-            heroHeight.value = event.nativeEvent.layout.height;
+      <ScrollShadow className="flex-1" size={bottomContentInset} visibility="bottom">
+        <Animated.ScrollView
+          onScroll={scrollHandler}
+          scrollEventThrottle={16}
+          showsVerticalScrollIndicator={false}
+          contentInsetAdjustmentBehavior="never"
+          contentContainerStyle={{
+            paddingBottom: bottomContentInset,
           }}
+          className="flex-1"
         >
-          <DashboardHeroHeader
-            userName={summary.userName}
-            userInitial={summary.userInitial}
-            personaBadgeKey={`quiz.reveal.personas.${personaId}.name`}
-            monthlyRemainingBudget={summary.monthlyRemainingBudget}
-            monthlySpentAmount={summary.monthlySpentAmount}
-            onPressSettings={handleOpenSettings}
-          />
-        </View>
+          <View pointerEvents="none" className="absolute -top-96 left-0 right-0 h-96 bg-accent" />
 
-        {isTablet ? (
-          <View className="mx-auto -mt-16 w-full max-w-5xl flex-row items-start gap-6 px-8">
-            <View className="flex-1 gap-4">
+          <View
+            onLayout={(event) => {
+              heroHeight.value = event.nativeEvent.layout.height;
+            }}
+          >
+            <DashboardHeroHeader
+              userName={summary.userName}
+              userInitial={summary.userInitial}
+              personaBadgeKey={`quiz.reveal.personas.${personaId}.name`}
+              monthlyRemainingBudget={summary.monthlyRemainingBudget}
+              monthlySpentAmount={summary.monthlySpentAmount}
+              onPressSettings={handleOpenSettings}
+            />
+          </View>
+
+          {isTablet ? (
+            <View className="mx-auto -mt-16 w-full max-w-5xl flex-row items-start gap-6 px-8">
+              <View className="flex-1 gap-4">
+                <DashboardHighlightCard
+                  budget={summary.highlightBudget}
+                  onPress={handleOpenTransactions}
+                  className="w-full"
+                />
+
+                <DashboardWalletCard
+                  className="w-full gap-3"
+                  pockets={pockets}
+                  onPressPocket={openPocketDetail}
+                  onPressSeeAll={handleOpenAllPockets}
+                />
+
+                <DashboardGoldVaultCard
+                  grams={1.45}
+                  estimatedValue={1850000}
+                  targetGrams={2}
+                  onPress={() => router.push("/(tabs)/gold-vault")}
+                  className="w-full"
+                />
+              </View>
+
+              <View className="flex-[1.2] gap-4">
+                <DashboardCategoryList
+                  categories={summary.activePockets}
+                  onPressCategory={handlePressCategory}
+                  className="w-full gap-3"
+                  showSectionHeader={false}
+                />
+
+                <DashboardInsightCard
+                  title="Guardrail Artha"
+                  message="Pengeluaran impulsif minggu ini masih terkendali. Pertahankan ritme belanja kamu!"
+                  className="w-full"
+                />
+              </View>
+            </View>
+          ) : (
+            <>
               <DashboardHighlightCard
                 budget={summary.highlightBudget}
                 onPress={handleOpenTransactions}
-                className="w-full"
               />
 
               <DashboardWalletCard
-                className="w-full gap-3"
                 pockets={pockets}
                 onPressPocket={openPocketDetail}
                 onPressSeeAll={handleOpenAllPockets}
+              />
+
+              <DashboardCategoryList
+                categories={summary.activePockets}
+                onPressCategory={handlePressCategory}
               />
 
               <DashboardGoldVaultCard
@@ -137,57 +182,16 @@ export function DashboardScreen() {
                 estimatedValue={1850000}
                 targetGrams={2}
                 onPress={() => router.push("/(tabs)/gold-vault")}
-                className="w-full"
-              />
-            </View>
-
-            <View className="flex-[1.2] gap-4">
-              <DashboardCategoryList
-                categories={summary.activePockets}
-                onPressCategory={handlePressCategory}
-                className="w-full gap-3"
-                showSectionHeader={false}
               />
 
               <DashboardInsightCard
                 title="Guardrail Artha"
                 message="Pengeluaran impulsif minggu ini masih terkendali. Pertahankan ritme belanja kamu!"
-                className="w-full"
               />
-            </View>
-          </View>
-        ) : (
-          <>
-            <DashboardHighlightCard
-              budget={summary.highlightBudget}
-              onPress={handleOpenTransactions}
-            />
-
-            <DashboardWalletCard
-              pockets={pockets}
-              onPressPocket={openPocketDetail}
-              onPressSeeAll={handleOpenAllPockets}
-            />
-
-            <DashboardCategoryList
-              categories={summary.activePockets}
-              onPressCategory={handlePressCategory}
-            />
-
-            <DashboardGoldVaultCard
-              grams={1.45}
-              estimatedValue={1850000}
-              targetGrams={2}
-              onPress={() => router.push("/(tabs)/gold-vault")}
-            />
-
-            <DashboardInsightCard
-              title="Guardrail Artha"
-              message="Pengeluaran impulsif minggu ini masih terkendali. Pertahankan ritme belanja kamu!"
-            />
-          </>
-        )}
-      </Animated.ScrollView>
+            </>
+          )}
+        </Animated.ScrollView>
+      </ScrollShadow>
     </View>
   );
 }
