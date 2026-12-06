@@ -1,6 +1,7 @@
 export { ArthanaButton, Button, type ArthanaButtonProps } from "./ArthanaButton";
 export { ArthanaChip, Chip, type ArthanaChipProps } from "./ArthanaChip";
 export { ArthanaCurrencyField } from "./ArthanaCurrencyField";
+export { ArthanaCurrencyKeypad } from "./ArthanaCurrencyKeypad";
 export {
   ArthanaGroupedCard,
   type ArthanaGroupedCardProps,

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { type ComponentProps } from "react";
 import { View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { Card } from "heroui-native/card";
@@ -10,11 +10,12 @@ import { INCOME_PRESETS } from "../../domain/incomeSetupConfig";
 import { ArthanaCurrencyField } from "@/shared/components/ui";
 
 export interface IncomeSetupCardProps {
-  amount: number;
-  onAmountChange: (amount: number) => void;
+  amount: number | null;
+  onSelectPreset: (amount: number) => void;
+  keypad: NonNullable<ComponentProps<typeof ArthanaCurrencyField>["keypad"]>;
 }
 
-export function IncomeSetupCard({ amount, onAmountChange }: IncomeSetupCardProps) {
+export function IncomeSetupCard({ amount, onSelectPreset, keypad }: IncomeSetupCardProps) {
   const { t } = useTranslation();
   return (
     <Animated.View entering={FadeInDown.duration(300).delay(80)} className="w-full">
@@ -25,8 +26,8 @@ export function IncomeSetupCard({ amount, onAmountChange }: IncomeSetupCardProps
         <Card.Body className="gap-4">
           <TextField className="gap-2">
             <ArthanaCurrencyField
-              amount={amount || null}
-              onAmountChange={(value) => onAmountChange(value ?? 0)}
+              amount={amount}
+              keypad={keypad}
               prefix={t("budget.income.currency_prefix")}
               placeholder={t("budget.income.field_placeholder")}
               inputClassName="text-[18px] font-extrabold tracking-tight text-foreground"
@@ -50,7 +51,7 @@ export function IncomeSetupCard({ amount, onAmountChange }: IncomeSetupCardProps
                   color={isSelected ? "accent" : "default"}
                   accessibilityRole="button"
                   accessibilityState={{ selected: isSelected }}
-                  onPress={() => onAmountChange(preset.amount)}
+                  onPress={() => onSelectPreset(preset.amount)}
                   className="rounded-full px-3.5"
                 >
                   <Chip.Label className="text-[13px] font-semibold">

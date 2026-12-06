@@ -15,6 +15,8 @@ export async function listCategoryPockets(categoryId: string): Promise<CategoryS
 }
 
 export async function createCategoryPocket(pocket: NewCategoryPocket): Promise<void> {
+  if (pocket.balance < 0) throw new RangeError("Pocket balance must be non-negative.");
+
   const database = await getDatabase();
   await database.runAsync(
     `INSERT INTO category_pockets (category_id, name, pocket_type, balance, icon_name)

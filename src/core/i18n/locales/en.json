@@ -1,4 +1,11 @@
 {
+  "currency_keypad": {
+    "done": "Done",
+    "backspace": "Delete last digit",
+    "clear": "Clear amount",
+    "double_zero": "Add two zeros",
+    "triple_zero": "Add three zeros"
+  },
   "welcome": {
     "headline": "Start budgeting\nwithout the drama.",
     "subtitle": "A quick quiz that reveals the budgeting method matching your spending style. No spreadsheet vibes.",

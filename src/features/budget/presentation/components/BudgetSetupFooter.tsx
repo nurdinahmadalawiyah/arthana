@@ -1,12 +1,13 @@
-import React from "react";
+import React, { type ComponentProps } from "react";
 import { FooterWrapper } from "@/shared/components/layout";
-import { ArthanaButton } from "@/shared/components/ui";
+import { ArthanaButton, ArthanaCurrencyKeypad } from "@/shared/components/ui";
 
 interface BudgetSetupFooterProps {
   label: string;
   onPress: () => void;
   isDisabled: boolean;
   accessibilityLabel?: string;
+  keypad?: ComponentProps<typeof ArthanaCurrencyKeypad>;
 }
 
 export function BudgetSetupFooter({
@@ -14,19 +15,24 @@ export function BudgetSetupFooter({
   onPress,
   isDisabled,
   accessibilityLabel,
+  keypad,
 }: BudgetSetupFooterProps) {
   return (
     <FooterWrapper alignOnTablet="center" contentClassName="md:max-w-260 md:items-end">
-      <ArthanaButton
-        variant="primary"
-        size="md"
-        className="md:w-80"
-        isDisabled={isDisabled}
-        accessibilityLabel={accessibilityLabel}
-        onPress={onPress}
-      >
-        {label}
-      </ArthanaButton>
+      {keypad ? (
+        <ArthanaCurrencyKeypad {...keypad} />
+      ) : (
+        <ArthanaButton
+          variant="primary"
+          size="md"
+          className="md:w-80"
+          isDisabled={isDisabled}
+          accessibilityLabel={accessibilityLabel}
+          onPress={onPress}
+        >
+          {label}
+        </ArthanaButton>
+      )}
     </FooterWrapper>
   );
 }

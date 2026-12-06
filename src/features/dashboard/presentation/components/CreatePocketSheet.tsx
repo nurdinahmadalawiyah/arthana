@@ -6,6 +6,7 @@ import { Label } from "heroui-native/label";
 import { TextField } from "heroui-native/text-field";
 import { useTranslation } from "react-i18next";
 import { log } from "@/core/logger/logger";
+import { useArthanaAmountKeypad } from "@/shared/hooks/useArthanaAmountKeypad";
 import { useResponsive } from "@/shared/hooks/useResponsive";
 import { ArthanaIcon } from "@/shared/components/icons";
 import {
@@ -13,6 +14,7 @@ import {
   ArthanaButton,
   ArthanaChip,
   ArthanaCurrencyField,
+  ArthanaCurrencyKeypad,
   ArthanaGroupedCard,
   Chip,
 } from "@/shared/components/ui";
@@ -47,7 +49,13 @@ export function CreatePocketSheet({
   const [accentColor, foregroundColor] = useThemeColor(["accent", "foreground"]);
   const [type, setType] = useState<PocketType>(defaultType);
   const [name, setName] = useState("");
-  const [balance, setBalance] = useState<number | null>(null);
+  const {
+    amount: balance,
+    close: closeBalanceKeypad,
+    selectAmount: setBalance,
+    field: balanceField,
+    keypad,
+  } = useArthanaAmountKeypad();
   const [iconName, setIconName] = useState<PocketIcon>(POCKET_TYPE_ICONS[defaultType]);
   const [selectedCategory, setSelectedCategory] = useState(category);
   const [isCategoryExpanded, setIsCategoryExpanded] = useState(false);
@@ -71,6 +79,7 @@ export function CreatePocketSheet({
   };
 
   const handleSelectType = (value: PocketType) => {
+    closeBalanceKeypad();
     if (iconName === POCKET_TYPE_ICONS[type]) setIconName(POCKET_TYPE_ICONS[value]);
     setType(value);
   };
@@ -105,6 +114,7 @@ export function CreatePocketSheet({
   const title = t("dashboard.create_pocket.title");
   const nameLabel = t("dashboard.create_pocket.name");
   const balanceLabel = t("dashboard.create_pocket.balance");
+  const currencyPrefix = t("dashboard.currency_prefix");
   const categoryLabel = t("dashboard.create_pocket.category");
   const selectedCategoryLabel = t(selectedCategory.titleKey);
 
@@ -144,6 +154,7 @@ export function CreatePocketSheet({
           placeholder={t("dashboard.create_pocket.name_placeholder")}
           value={name}
           onChangeText={setName}
+          onFocus={closeBalanceKeypad}
           maxLength={60}
           autoCapitalize="sentences"
         />
@@ -153,9 +164,17 @@ export function CreatePocketSheet({
         <ArthanaCurrencyField
           variant="secondary"
           amount={balance}
-          onAmountChange={setBalance}
           accessibilityLabel={balanceLabel}
-          prefix={t("dashboard.currency_prefix")}
+          prefix={currencyPrefix}
+          keypad={{
+            ...balanceField,
+            disabled: isSaving,
+            onOpen: () => {
+              Keyboard.dismiss();
+              setIsCategoryExpanded(false);
+              balanceField.onOpen();
+            },
+          }}
           inputClassName="text-[18px] font-extrabold tracking-tight text-foreground"
         />
       </TextField>
@@ -172,7 +191,10 @@ export function CreatePocketSheet({
                 accessibilityState={{ checked: isSelected, disabled: isSaving }}
                 accessibilityLabel={t(`dashboard.create_pocket.icons.${icon}`)}
                 disabled={isSaving}
-                onPress={() => setIconName(icon)}
+                onPress={() => {
+                  setIconName(icon);
+                  closeBalanceKeypad();
+                }}
                 className={`h-11 w-11 items-center justify-center rounded-2xl border ${
                   isSelected ? "border-accent bg-accent-soft" : "border-border bg-default"
                 }`}
@@ -197,6 +219,7 @@ export function CreatePocketSheet({
           disabled={isSaving}
           onPress={() => {
             Keyboard.dismiss();
+            closeBalanceKeypad();
             setIsCategoryExpanded(!isCategoryExpanded);
           }}
           className="min-h-12 flex-row items-center gap-3 rounded-field bg-default px-3 disabled:opacity-disabled"
@@ -245,14 +268,18 @@ export function CreatePocketSheet({
       avoidKeyboard
       scrollableRef={scrollableRef}
       footer={
-        <ArthanaButton
-          variant="primary"
-          size="md"
-          isDisabled={isSaving || !name.trim() || balance === null}
-          onPress={handleSave}
-        >
-          {t(isSaving ? "dashboard.create_pocket.saving" : "dashboard.create_pocket.save")}
-        </ArthanaButton>
+        keypad ? (
+          <ArthanaCurrencyKeypad {...keypad} />
+        ) : (
+          <ArthanaButton
+            variant="primary"
+            size="md"
+            isDisabled={isSaving || !name.trim() || balance === null}
+            onPress={handleSave}
+          >
+            {t(isSaving ? "dashboard.create_pocket.saving" : "dashboard.create_pocket.save")}
+          </ArthanaButton>
+        )
       }
     >
       {isTablet ? (

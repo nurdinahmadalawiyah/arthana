@@ -1,4 +1,11 @@
 {
+  "currency_keypad": {
+    "done": "Selesai",
+    "backspace": "Hapus digit terakhir",
+    "clear": "Kosongkan nominal",
+    "double_zero": "Tambah dua nol",
+    "triple_zero": "Tambah tiga nol"
+  },
   "welcome": {
     "headline": "Mulai budgeting\ntanpa drama.",
     "subtitle": "Kuis singkat, langsung keluar metode budgeting yang cocok sama gaya belanja kamu. No spreadsheet vibes.",
