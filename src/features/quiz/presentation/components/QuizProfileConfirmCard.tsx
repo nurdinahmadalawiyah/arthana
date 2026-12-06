@@ -120,7 +120,11 @@ export function QuizProfileConfirmCard({
       <Separator className="my-3.5 md:my-5" />
 
       <View className="flex-row items-center gap-3 rounded-2xl border border-border/60 bg-background/60 px-3 py-2.5 md:px-3.5 md:py-3">
-        <ArthanaCatMascot pose="celebrating" size={isTablet ? 44 : 38} />
+        <ArthanaCatMascot
+          personaId={personaId}
+          pose="pose_06_target_tercapai"
+          size={isTablet ? 44 : 38}
+        />
         <Text numberOfLines={2} className="flex-1 text-[12px] leading-4.5 text-muted">
           {note}
         </Text>

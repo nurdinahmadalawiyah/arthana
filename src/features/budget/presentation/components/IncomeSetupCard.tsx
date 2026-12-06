@@ -1,3 +1,4 @@
+import type { BudgetingPersonaId } from "@/features/quiz/domain/quizConfig";
 import React from "react";
 import { Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
@@ -21,9 +22,15 @@ export interface IncomeSetupCardProps {
   amount: number;
   onAmountChange: (amount: number) => void;
   personaNote: string;
+  personaId: BudgetingPersonaId;
 }
 
-export function IncomeSetupCard({ amount, onAmountChange, personaNote }: IncomeSetupCardProps) {
+export function IncomeSetupCard({
+  amount,
+  onAmountChange,
+  personaNote,
+  personaId,
+}: IncomeSetupCardProps) {
   const { t } = useTranslation();
   const formattedValue = formatRupiahInput(amount);
 
@@ -110,7 +117,7 @@ export function IncomeSetupCard({ amount, onAmountChange, personaNote }: IncomeS
               </Text>
             </View>
 
-            <ArthanaCatMascot pose="coin" size={44} />
+            <ArthanaCatMascot personaId={personaId} pose="pose_21_uang_masuk" size={44} />
           </Surface>
 
           <Separator className="my-1" />

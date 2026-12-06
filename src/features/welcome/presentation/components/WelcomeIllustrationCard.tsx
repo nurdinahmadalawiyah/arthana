@@ -60,7 +60,7 @@ export function WelcomeIllustrationCard({
             accessibilityLabel="Artha finance cat mascot"
           >
             <Animated.View style={bounceStyle}>
-              <ArthanaCatMascot pose="coin" size={188} />
+              <ArthanaCatMascot personaId="kakeibo" pose="pose_01_halo" size={188} />
             </Animated.View>
           </Pressable>
         </View>
@@ -120,7 +120,11 @@ export function WelcomeIllustrationCard({
           accessibilityLabel="Artha finance cat mascot"
         >
           <Animated.View style={bounceStyle}>
-            <ArthanaCatMascot pose="coin" size={fullBleed ? 330 : 220} />
+            <ArthanaCatMascot
+              personaId="kakeibo"
+              pose="pose_01_halo"
+              size={fullBleed ? 330 : 220}
+            />
           </Animated.View>
         </Pressable>
       </View>

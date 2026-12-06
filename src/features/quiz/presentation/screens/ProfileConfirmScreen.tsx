@@ -1,3 +1,4 @@
+import { usePersonaStore } from "@/features/quiz/presentation/usePersonaStore";
 import React, { useMemo } from "react";
 import { Text, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -43,6 +44,7 @@ export function ProfileConfirmScreen() {
   };
 
   const handleContinue = () => {
+    usePersonaStore.getState().setPersonaId(personaId);
     router.push({
       pathname: "/income-setup",
       params: { persona: personaId },

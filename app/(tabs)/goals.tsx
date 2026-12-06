@@ -1,6 +1,16 @@
 import type { JSX } from "react";
-import { View } from "react-native";
+import { useTranslation } from "react-i18next";
+import { ArthanaCatMascot } from "@/shared/components/ui";
+import { Text, View } from "react-native";
 
 export default function GoalsTab(): JSX.Element {
-  return <View className="flex-1 bg-background" />;
+  const { t } = useTranslation();
+  return (
+    <View className="flex-1 items-center justify-center bg-background">
+      <ArthanaCatMascot pose="pose_19_kejar_target" size={160} />
+      <Text accessibilityRole="header" className="text-xl font-bold text-foreground">
+        {t("dashboard.tabs.goals")}
+      </Text>
+    </View>
+  );
 }

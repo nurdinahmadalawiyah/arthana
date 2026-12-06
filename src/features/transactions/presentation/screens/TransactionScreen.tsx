@@ -90,7 +90,10 @@ export function TransactionScreen() {
               style={{ paddingBottom: Math.max(insets.bottom, 14) + FLOATING_TAB_BAR_OFFSET }}
               className="items-center"
             >
-              <ArthanaCatMascot size={260} pose={impulsiveCount > 0 ? "thinking" : "coin"} />
+              <ArthanaCatMascot
+                size={260}
+                pose={impulsiveCount > 0 ? "pose_22_jeda_dulu" : "pose_02_catat_dulu"}
+              />
             </View>
           </View>
 

@@ -296,7 +296,7 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
               <View className="items-center pt-2">
                 <ArthanaCatMascot
                   size={180}
-                  pose={category.impulsiveCount > 0 ? "thinking" : "coin"}
+                  pose={category.impulsiveCount > 0 ? "pose_04_cek_budget" : "pose_02_catat_dulu"}
                 />
               </View>
             </View>
@@ -354,6 +354,9 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
           description={t("dashboard.category_detail.edit_allocation_desc")}
         >
           <View className="gap-2.5">
+            <View className="items-center">
+              <ArthanaCatMascot pose="pose_24_pindah_kantong" size={72} />
+            </View>
             {ALLOCATION_PRESETS.map((preset) => {
               const isSelected = allocatedAmount === preset;
               return (

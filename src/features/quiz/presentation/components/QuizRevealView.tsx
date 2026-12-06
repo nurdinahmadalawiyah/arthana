@@ -4,7 +4,7 @@ import Animated, { FadeIn, FadeInDown, ZoomIn } from "react-native-reanimated";
 import { Chip } from "heroui-native/chip";
 import { useResponsive } from "@/shared/hooks/useResponsive";
 import type { BudgetingPersonaId } from "../../domain/quizConfig";
-import { QuizPersonaBadge } from "./QuizPersonaBadge";
+import { ArthanaCatMascot, profilePose } from "@/shared/components/ui/ArthanaCatMascot";
 import { QuizRevealMetricCards, type QuizRevealMetricItem } from "./QuizRevealMetricCards";
 
 export interface QuizRevealViewProps {
@@ -45,7 +45,7 @@ export function QuizRevealView({
           entering={ZoomIn.duration(360).delay(100)}
           className="items-center justify-center"
         >
-          <QuizPersonaBadge personaId={personaId} size={260} />
+          <ArthanaCatMascot pose={profilePose[personaId]} personaId={personaId} size={260} />
         </Animated.View>
 
         <View className="max-w-145 flex-1 items-start">
@@ -72,7 +72,7 @@ export function QuizRevealView({
       {chipElement}
 
       <Animated.View entering={ZoomIn.duration(360).delay(100)}>
-        <QuizPersonaBadge personaId={personaId} size={156} />
+        <ArthanaCatMascot pose={profilePose[personaId]} personaId={personaId} size={156} />
       </Animated.View>
 
       <Animated.View
