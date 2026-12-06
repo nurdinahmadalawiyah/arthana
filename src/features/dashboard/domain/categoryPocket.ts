@@ -24,6 +24,18 @@ export const POCKET_ICONS = [
 
 export type PocketIcon = (typeof POCKET_ICONS)[number];
 
+export const POCKET_ICON_COLORS = ["default", "orange", "blue", "green", "purple", "red"] as const;
+
+export type PocketIconPreset = (typeof POCKET_ICON_COLORS)[number];
+export type PocketIconHex = `#${string}`;
+export type PocketIconColor = PocketIconPreset | PocketIconHex;
+
+export function getPocketIcon(id: string, iconName?: PocketIcon | null): ArthanaIconName {
+  if (iconName) return iconName;
+  if (id.startsWith("cash") || id.startsWith("custom-")) return "wallet";
+  return id.startsWith("ewallet") ? "bolt" : "shield";
+}
+
 export interface NewCategoryPocket {
   categoryIds: readonly string[];
   name: string;

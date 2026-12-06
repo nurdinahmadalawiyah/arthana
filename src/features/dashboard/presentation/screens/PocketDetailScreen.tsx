@@ -1,0 +1,243 @@
+import { useState } from "react";
+import { Text, View } from "react-native";
+import { useRouter } from "expo-router";
+import { Card } from "heroui-native/card";
+import { useThemeColor } from "heroui-native/hooks";
+import { useTranslation } from "react-i18next";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { formatRupiahDisplay } from "@/core/utils/currency";
+import {
+  filterTransactions,
+  type TransactionFilterType,
+} from "@/features/transactions/domain/transactionConfig";
+import { TransactionFilterBar } from "@/features/transactions/presentation/components/TransactionFilterBar";
+import { TransactionHistoryList } from "@/features/transactions/presentation/components/TransactionHistoryList";
+import { AppBarWrapper, BodyWrapper } from "@/shared/components/layout";
+import {
+  ArthanaButton,
+  ArthanaChip,
+  ArthanaIcon,
+  ArthanaSectionHeader,
+  Chip,
+} from "@/shared/components/ui";
+import { useResponsive } from "@/shared/hooks/useResponsive";
+import { CATEGORY_DETAIL_MAP } from "../../domain/categoryDetailConfig";
+import { getPocketIcon, POCKET_TYPE_ICONS } from "../../domain/categoryPocket";
+import { getPocketDetailMock } from "../../domain/pocketDetailMocks";
+import { PocketFormSheet } from "../components/PocketFormSheet";
+import { PocketIconBox } from "../components/PocketIconBox";
+import { usePocketPreviewStore } from "../store/pocketPreviewStore";
+
+type PocketActionMode = "balance" | "edit";
+
+export function PocketDetailScreen({
+  pocketId,
+  categoryId,
+}: {
+  pocketId?: string;
+  categoryId?: string;
+}) {
+  const router = useRouter();
+  const { t, i18n } = useTranslation();
+  const language = i18n.resolvedLanguage ?? "id";
+  const insets = useSafeAreaInsets();
+  const { isTablet } = useResponsive();
+  const accentColor = useThemeColor("accent");
+  const [selectedFilter, setSelectedFilter] = useState<TransactionFilterType>("all");
+  const [action, setAction] = useState<{ mode: PocketActionMode; isOpen: boolean; key: number }>();
+  const preview = usePocketPreviewStore((state) =>
+    pocketId?.startsWith("custom-") ? state.pockets[pocketId] : undefined
+  );
+  const edits = usePocketPreviewStore((state) => (pocketId ? state.edits[pocketId] : undefined));
+  const updatePocket = usePocketPreviewStore((state) => state.updatePocket);
+  const data = getPocketDetailMock(pocketId, language, preview, categoryId, edits);
+  const pocket = data?.pocket;
+  const amount = pocket?.balance ?? data?.totalSpent;
+  const formType = pocket?.type ?? "other";
+  const formIcon = pocket?.iconName ?? POCKET_TYPE_ICONS[formType];
+  const categories = Object.values(CATEGORY_DETAIL_MAP).filter(({ id }) =>
+    data?.categoryIds.includes(id)
+  );
+  const openAction = (mode: PocketActionMode) => {
+    setAction((current) => ({ mode, isOpen: true, key: (current?.key ?? 0) + 1 }));
+  };
+
+  return (
+    <BodyWrapper
+      noPadding
+      scrollable
+      header={
+        <AppBarWrapper
+          className="px-5 md:px-8"
+          title={pocket?.name ?? t("dashboard.pocket_detail.title")}
+          backAccessibilityLabel={t("dashboard.pocket_detail.back")}
+          onBackPress={() => {
+            if (router.canGoBack()) router.back();
+            else router.replace("/(tabs)/dashboard");
+          }}
+        />
+      }
+    >
+      <View
+        style={{ paddingBottom: Math.max(insets.bottom, 24) }}
+        className="mx-auto w-full max-w-2xl px-5 pt-3 md:max-w-5xl md:px-8 md:pt-4"
+      >
+        {data && pocket ? (
+          <View className={isTablet ? "flex-row items-start gap-6" : "gap-5"}>
+            <View className={isTablet ? "w-[48%] gap-5" : "gap-5"}>
+              <Card
+                variant="default"
+                className="w-full rounded-3xl border border-border bg-surface p-4 md:p-5"
+              >
+                <Card.Body className="gap-3">
+                  <View className="flex-row items-center justify-between gap-3">
+                    <View className="flex-1 gap-1">
+                      <Text className="text-[12px] font-medium text-muted">
+                        {t(
+                          data.totalSpent != null && pocket.balance == null
+                            ? "dashboard.category_detail.total_spent"
+                            : "dashboard.create_pocket.balance"
+                        )}
+                      </Text>
+                      <Text
+                        style={{ fontVariant: ["tabular-nums"] }}
+                        className="text-[26px] font-extrabold tracking-tight text-foreground"
+                      >
+                        {amount == null
+                          ? t("dashboard.pocket_detail.balance_unavailable")
+                          : formatRupiahDisplay(amount, t("dashboard.currency_prefix"))}
+                      </Text>
+                    </View>
+                    <PocketIconBox
+                      name={getPocketIcon(pocket.id, pocket.iconName)}
+                      color={pocket.iconColor}
+                      size={22}
+                      tone="accent"
+                    />
+                  </View>
+                  {pocket.type ? (
+                    <ArthanaChip className="self-start" size="sm">
+                      {t(`dashboard.create_pocket.types.${pocket.type}`)}
+                    </ArthanaChip>
+                  ) : (
+                    pocket.fundingSource && (
+                      <Text className="text-[13px] font-medium text-muted">
+                        {pocket.fundingSource}
+                      </Text>
+                    )
+                  )}
+                  <View className="w-full flex-row flex-wrap gap-2 py-1">
+                    <View className="min-w-32 flex-1">
+                      <ArthanaButton
+                        size="sm"
+                        hitSlop={{ top: 4, bottom: 4 }}
+                        onPress={() => openAction("balance")}
+                      >
+                        {t("dashboard.pocket_detail.update_balance")}
+                      </ArthanaButton>
+                    </View>
+                    <View className="min-w-32 flex-1">
+                      <ArthanaButton
+                        size="sm"
+                        variant="secondary"
+                        hitSlop={{ top: 4, bottom: 4 }}
+                        onPress={() => openAction("edit")}
+                      >
+                        {t("dashboard.pocket_detail.edit")}
+                      </ArthanaButton>
+                    </View>
+                  </View>
+                </Card.Body>
+              </Card>
+
+              {categories.length > 0 && (
+                <View className="gap-3">
+                  <ArthanaSectionHeader title={t("dashboard.create_pocket.category")} />
+                  <Card
+                    variant="default"
+                    className="w-full rounded-3xl border border-border bg-surface p-4"
+                  >
+                    <Card.Body className="flex-row flex-wrap gap-2">
+                      {categories.map((category) => (
+                        <ArthanaChip
+                          key={category.id}
+                          variant="soft"
+                          className="max-w-full gap-1.5"
+                        >
+                          <ArthanaIcon name={category.iconName} size={15} color={accentColor} />
+                          <Chip.Label className="shrink font-medium">
+                            {t(category.titleKey)}
+                          </Chip.Label>
+                        </ArthanaChip>
+                      ))}
+                    </Card.Body>
+                  </Card>
+                </View>
+              )}
+            </View>
+
+            <View className={isTablet ? "flex-1 gap-3" : "gap-3"}>
+              {!isTablet && <ArthanaSectionHeader title={t("dashboard.pocket_detail.history")} />}
+              <TransactionFilterBar
+                selectedFilter={selectedFilter}
+                onSelectFilter={setSelectedFilter}
+                className="w-full grow-0"
+                contentContainerClassName="items-center gap-2"
+              />
+              <TransactionHistoryList
+                transactions={filterTransactions(data.transactions, selectedFilter)}
+                className="w-full gap-4"
+                emptyState={
+                  selectedFilter === "all"
+                    ? undefined
+                    : {
+                        title: t("dashboard.pocket_detail.filter_empty_title"),
+                        subtitle: t("dashboard.pocket_detail.filter_empty_subtitle"),
+                      }
+                }
+              />
+            </View>
+          </View>
+        ) : (
+          <Card variant="default" className="rounded-3xl border border-border bg-surface p-6">
+            <Card.Body className="items-center gap-3">
+              <Text className="text-center text-[14px] font-medium text-muted">
+                {t("dashboard.pocket_detail.not_found")}
+              </Text>
+            </Card.Body>
+          </Card>
+        )}
+      </View>
+      {data && pocket && action && (
+        <PocketFormSheet
+          key={action.key}
+          mode={action.mode}
+          initialValues={{
+            categoryIds: data.categoryIds,
+            name: pocket.name,
+            type: formType,
+            balance: pocket.balance ?? null,
+            iconName: formIcon,
+            iconColor: pocket.iconColor,
+          }}
+          isOpen={action.isOpen}
+          onOpenChange={(isOpen) =>
+            setAction((current) => (current?.key === action.key ? { ...current, isOpen } : current))
+          }
+          onSave={({ balance, type, iconName, ...values }) => {
+            updatePocket(
+              pocket.id,
+              action.mode === "balance"
+                ? { balance }
+                : {
+                    ...values,
+                    type: type === formType ? pocket.type : type,
+                    iconName: iconName === formIcon ? pocket.iconName : iconName,
+                  }
+            );
+          }}
+        />
+      )}
+    </BodyWrapper>
+  );
+}

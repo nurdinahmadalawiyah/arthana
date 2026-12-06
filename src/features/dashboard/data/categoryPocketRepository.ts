@@ -16,13 +16,14 @@ export async function listCategoryPockets(categoryId: string): Promise<CategoryS
   );
 }
 
-export async function createCategoryPocket(pocket: NewCategoryPocket): Promise<void> {
+export async function createCategoryPocket(pocket: NewCategoryPocket): Promise<string> {
   if (pocket.balance < 0) throw new RangeError("Pocket balance must be non-negative.");
   const categoryIds = [...new Set(pocket.categoryIds)];
   const [legacyCategoryId] = categoryIds;
   if (!legacyCategoryId) throw new Error("A pocket requires at least one category.");
 
   const database = await getDatabase();
+  let pocketId: number | undefined;
   await database.withExclusiveTransactionAsync(async (transaction) => {
     const { lastInsertRowId } = await transaction.runAsync(
       `INSERT INTO category_pockets (category_id, name, pocket_type, balance, icon_name)
@@ -40,5 +41,9 @@ export async function createCategoryPocket(pocket: NewCategoryPocket): Promise<v
         categoryId
       );
     }
+    pocketId = lastInsertRowId;
   });
+
+  if (pocketId === undefined) throw new Error("The created pocket ID is unavailable.");
+  return `custom-${pocketId}`;
 }

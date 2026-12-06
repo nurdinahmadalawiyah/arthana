@@ -25,6 +25,7 @@ import {
 } from "../../domain/categoryDetailConfig";
 import { CategoryPocketList } from "../components/CategoryPocketList";
 import { CreatePocketSheet } from "../components/CreatePocketSheet";
+import { usePocketPreviewStore } from "../store/pocketPreviewStore";
 
 export interface CategoryDetailScreenProps {
   categoryId?: string;
@@ -57,6 +58,12 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
   const [hasLoadError, setHasLoadError] = useState(false);
   const [pocketListVersion, setPocketListVersion] = useState(0);
   const [savedCategories, setSavedCategories] = useState<CategoryDetailData[]>([]);
+
+  const handlePressPocket = (pocket: CategorySubPocket) => {
+    setIsAllPocketsOpen(false);
+    if (pocket.id.startsWith("custom-")) usePocketPreviewStore.getState().showPocket(pocket);
+    router.push({ pathname: "/pocket/[id]", params: { id: pocket.id, categoryId: category.id } });
+  };
 
   const handlePocketCreated = (targetCategories: CategoryDetailData[]) => {
     if (targetCategories.some(({ id }) => id === category.id)) {
@@ -208,7 +215,7 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
           {t("dashboard.create_pocket.saved_to", { category: t(savedCategory.titleKey) })}
         </ArthanaLinkButton>
       ))}
-      <CategoryPocketList pockets={visiblePockets} />
+      <CategoryPocketList pockets={visiblePockets} onPressPocket={handlePressPocket} />
     </View>
   );
 
@@ -353,10 +360,10 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
           scrollableRef={allPocketsScrollRef}
         >
           {isTablet ? (
-            <CategoryPocketList pockets={allPockets} />
+            <CategoryPocketList pockets={allPockets} onPressPocket={handlePressPocket} />
           ) : (
             <ScrollView ref={allPocketsScrollRef} nestedScrollEnabled className="shrink">
-              <CategoryPocketList pockets={allPockets} />
+              <CategoryPocketList pockets={allPockets} onPressPocket={handlePressPocket} />
             </ScrollView>
           )}
         </ArthanaBottomSheet>

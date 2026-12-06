@@ -20,6 +20,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 import { BottomSheet, type BottomSheetRef } from "heroui-native/bottom-sheet";
+import { ScrollShadow } from "heroui-native/scroll-shadow";
 import { ArthanaIcon } from "../icons/ArthanaIcon";
 import { useThemeColor } from "heroui-native/hooks";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -51,6 +52,9 @@ export interface ArthanaBottomSheetProps {
    * - `"bottom-sheet"`: stays docked at the bottom.
    */
   tabletPresentation?: "side-sheet" | "bottom-sheet";
+  /** Allow horizontal swipe to dismiss the tablet side sheet. */
+  sideSheetSwipeToDismiss?: boolean;
+  withSideSheetScrollShadow?: boolean;
 }
 
 const SHEET_SPRING = {
@@ -175,10 +179,12 @@ function TabletSideSheet({
   overlay,
   onDismiss,
   onBackPress,
+  sideSheetSwipeToDismiss = true,
+  withSideSheetScrollShadow = false,
 }: ArthanaBottomSheetProps) {
   const insets = useSafeAreaInsets();
   const { width: windowWidth } = useWindowDimensions();
-  const foregroundColor = useThemeColor("foreground");
+  const [foregroundColor, overlayColor] = useThemeColor(["foreground", "overlay"]);
 
   const panelWidth = Math.min(460, Math.max(380, Math.round(windowWidth * 0.44)));
 
@@ -243,6 +249,7 @@ function TabletSideSheet({
   const panGesture = useMemo(
     () =>
       Gesture.Pan()
+        .enabled(sideSheetSwipeToDismiss)
         .activeOffsetX(10)
         .onUpdate((event) => {
           const clampedX = Math.max(0, event.translationX);
@@ -258,7 +265,7 @@ function TabletSideSheet({
             backdropOpacity.set(withTiming(1, { duration: 180 }));
           }
         }),
-    [backdropOpacity, handleUserDismiss, panelWidth, translateX]
+    [backdropOpacity, handleUserDismiss, panelWidth, sideSheetSwipeToDismiss, translateX]
   );
 
   const backdropStyle = useAnimatedStyle(() => ({
@@ -272,6 +279,19 @@ function TabletSideSheet({
   if (!mounted) {
     return null;
   }
+
+  const scrollView = (
+    <ScrollView
+      ref={scrollableRef}
+      className="flex-1"
+      showsVerticalScrollIndicator={false}
+      bounces={false}
+      keyboardShouldPersistTaps="handled"
+      contentContainerClassName="pb-4"
+    >
+      {children}
+    </ScrollView>
+  );
 
   return (
     <Modal
@@ -342,16 +362,13 @@ function TabletSideSheet({
                 </ArthanaButton>
               </View>
 
-              <ScrollView
-                ref={scrollableRef}
-                className="flex-1"
-                showsVerticalScrollIndicator={false}
-                bounces={false}
-                keyboardShouldPersistTaps="handled"
-                contentContainerClassName="pb-4"
-              >
-                {children}
-              </ScrollView>
+              {withSideSheetScrollShadow ? (
+                <ScrollShadow className="flex-1" color={overlayColor} size={36}>
+                  {scrollView}
+                </ScrollShadow>
+              ) : (
+                scrollView
+              )}
 
               {footer && <View className="pt-4">{footer}</View>}
             </Animated.View>

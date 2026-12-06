@@ -1,6 +1,6 @@
 import type { ArthanaIconName } from "@/shared/components/icons";
 import type { TransactionListItem } from "@/features/transactions/domain/transactionConfig";
-import type { PocketIcon, PocketType } from "./categoryPocket";
+import type { PocketIcon, PocketIconColor, PocketType } from "./categoryPocket";
 
 export interface CategorySubPocket {
   id: string;
@@ -9,9 +9,23 @@ export interface CategorySubPocket {
   type?: PocketType | null;
   balance?: number | null;
   iconName?: PocketIcon | null;
+  iconColor?: PocketIconColor;
   spent: number;
   allocated: number;
 }
+
+export interface PocketDetailData {
+  pocket: CategorySubPocket;
+  categoryIds: readonly string[];
+  totalSpent?: number;
+  transactions: readonly TransactionListItem[];
+}
+
+export type PocketDetailEdits = Partial<
+  Pick<CategorySubPocket, "name" | "type" | "iconName" | "iconColor" | "balance"> & {
+    categoryIds: readonly string[];
+  }
+>;
 
 export interface CategoryWeeklyBar {
   label: string;
@@ -165,4 +179,21 @@ export function getCategoryDetailById(id?: string): CategoryDetailData {
     return CATEGORY_DETAIL_MAP[id];
   }
   return CATEGORY_DETAIL_MAP["essential-needs"];
+}
+
+export function getDemoPocketSummary(id: string): Omit<PocketDetailData, "transactions"> | null {
+  const memberships = Object.values(CATEGORY_DETAIL_MAP).flatMap((category) => {
+    const pocket = category.subPockets.find((item) => item.id === id);
+    return pocket ? [{ categoryId: category.id, pocket }] : [];
+  });
+  const match = memberships[0];
+  if (!match) return null;
+
+  const { pocket } = match;
+  const type = pocket.id === "cash" ? "cash" : pocket.id.startsWith("bank-") ? "bank" : "ewallet";
+  return {
+    pocket: { ...pocket, type },
+    categoryIds: memberships.map(({ categoryId }) => categoryId),
+    totalSpent: memberships.reduce((total, { pocket }) => total + pocket.spent, 0),
+  };
 }

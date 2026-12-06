@@ -5,6 +5,7 @@ import { BodyWrapper, FLOATING_TAB_BAR_OFFSET } from "@/shared/components/layout
 import { ArthanaCatMascot } from "@/shared/components/ui";
 import { TransactionHeaderSummary } from "../components/TransactionHeaderSummary";
 import {
+  filterTransactions,
   MOCK_TRANSACTIONS,
   TransactionFilterType,
   TransactionListItem,
@@ -39,18 +40,10 @@ export function TransactionScreen() {
     };
   }, []);
 
-  const filteredTransactions = useMemo(() => {
-    switch (selectedFilter) {
-      case "income":
-        return MOCK_TRANSACTIONS.filter((tx) => tx.type === "income");
-      case "expense":
-        return MOCK_TRANSACTIONS.filter((tx) => tx.type === "expense");
-      case "impulsive":
-        return MOCK_TRANSACTIONS.filter((tx) => tx.isImpulsive);
-      default:
-        return MOCK_TRANSACTIONS;
-    }
-  }, [selectedFilter]);
+  const filteredTransactions = useMemo(
+    () => filterTransactions(MOCK_TRANSACTIONS, selectedFilter),
+    [selectedFilter]
+  );
 
   const handleOpenAddSheet = () => {
     // TODO: Buka AddTransactionSheet (@lodev09/react-native-true-sheet)

@@ -1,9 +1,9 @@
 import { useCallback, useState } from "react";
 import { applyRupiahKey, type RupiahKey } from "@/core/utils/currency";
 
-export function useArthanaAmountKeypad() {
+export function useArthanaAmountKeypad(initialAmount: number | null = null) {
   const [session, setSession] = useState<{ amount: number | null; isOpen: boolean }>({
-    amount: null,
+    amount: initialAmount,
     isOpen: false,
   });
 

@@ -85,6 +85,15 @@ export const MOCK_TRANSACTIONS: readonly TransactionListItem[] = [
   },
 ];
 
+export function filterTransactions(
+  transactions: readonly TransactionListItem[],
+  filter: TransactionFilterType
+): readonly TransactionListItem[] {
+  if (filter === "all") return transactions;
+  if (filter === "impulsive") return transactions.filter(({ isImpulsive }) => isImpulsive);
+  return transactions.filter(({ type }) => type === filter);
+}
+
 export function groupTransactionsByDate(
   transactions: readonly TransactionListItem[]
 ): TransactionDateGroup[] {
