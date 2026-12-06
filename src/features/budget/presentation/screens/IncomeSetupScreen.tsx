@@ -3,10 +3,11 @@ import { Text, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { resolveBudgetingPersonaId } from "@/features/quiz/domain/quizRevealConfig";
-import { AppBarWrapper, BodyWrapper, FooterWrapper } from "@/shared/components/layout";
-import { ArthanaButton, ArthanaCatMascot } from "@/shared/components/ui";
+import { AppBarWrapper, BodyWrapper } from "@/shared/components/layout";
+import { ArthanaCatMascot } from "@/shared/components/ui";
 import { useResponsive } from "@/shared/hooks/useResponsive";
 import { IncomeSetupCard } from "../components/IncomeSetupCard";
+import { BudgetSetupFooter } from "../components/BudgetSetupFooter";
 
 export function IncomeSetupScreen() {
   const router = useRouter();
@@ -49,18 +50,12 @@ export function IncomeSetupScreen() {
         />
       }
       footer={
-        <FooterWrapper alignOnTablet="center" contentClassName="md:max-w-260 md:items-end">
-          <ArthanaButton
-            variant="primary"
-            size="md"
-            className="md:w-80"
-            isDisabled={incomeAmount <= 0}
-            accessibilityLabel={t("budget.income.cta_preview")}
-            onPress={handlePreviewBudget}
-          >
-            {t("budget.income.cta_preview")}
-          </ArthanaButton>
-        </FooterWrapper>
+        <BudgetSetupFooter
+          isDisabled={incomeAmount <= 0}
+          accessibilityLabel={t("budget.income.cta_preview")}
+          onPress={handlePreviewBudget}
+          label={t("budget.income.cta_preview")}
+        />
       }
     >
       {isTablet ? (

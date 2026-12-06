@@ -1,14 +1,23 @@
 import { BodyWrapper, FooterWrapper, HeroSplitLayout } from "@/shared/components/layout";
-import { ArthanaButton, ArthanaInlineActionText } from "@/shared/components/ui";
+import {
+  ArthanaButton,
+  ArthanaMascotIllustration,
+  ArthanaInlineActionText,
+} from "@/shared/components/ui";
 import { useResponsive } from "@/shared/hooks/useResponsive";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { WelcomeIllustrationCard } from "../components/WelcomeIllustrationCard";
 
 export function WelcomeScreen() {
   const router = useRouter();
   const { t } = useTranslation();
   const { isTablet } = useResponsive();
+  const mascotIllustration = {
+    pose: "pose_01_halo",
+    tipIcon: "chat",
+    tips: t("welcome.mascot_tips", { returnObjects: true }) as string[],
+    accessibilityLabel: "Artha finance cat mascot",
+  } as const;
 
   const actions = (
     <>
@@ -36,8 +45,8 @@ export function WelcomeScreen() {
         subtitle={t("welcome.subtitle")}
         fullBleedIllustration
         tabletActions={actions}
-        illustration={<WelcomeIllustrationCard fullBleed={isTablet} />}
-        mobileIllustration={<WelcomeIllustrationCard frameless />}
+        illustration={<ArthanaMascotIllustration {...mascotIllustration} fullBleed={isTablet} />}
+        mobileIllustration={<ArthanaMascotIllustration {...mascotIllustration} frameless />}
       />
 
       {!isTablet && <FooterWrapper>{actions}</FooterWrapper>}

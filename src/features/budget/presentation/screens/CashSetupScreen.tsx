@@ -4,14 +4,13 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { useThemeColor } from "heroui-native/hooks";
 import { Description } from "heroui-native/description";
-import { InputGroup } from "heroui-native/input-group";
 import { Label } from "heroui-native/label";
 import { TextField } from "heroui-native/text-field";
-import { AppBarWrapper, BodyWrapper, FooterWrapper } from "@/shared/components/layout";
+import { AppBarWrapper, BodyWrapper } from "@/shared/components/layout";
 import {
-  ArthanaButton,
   ArthanaCatMascot,
   ArthanaChip,
+  ArthanaCurrencyField,
   ArthanaGroupedCard,
   ArthanaHeadline,
   ArthanaIcon,
@@ -23,7 +22,7 @@ import { useResponsive } from "@/shared/hooks/useResponsive";
 import type { BudgetingPersonaId } from "@/features/quiz/domain/quizConfig";
 import { resolveBudgetingPersonaId } from "@/features/quiz/domain/quizRevealConfig";
 import { PERSONA_BUDGET_BUCKETS } from "../../domain/autoBudgetConfig";
-import { formatRupiahInput, parseCurrencyDigits } from "../../domain/incomeSetupConfig";
+import { BudgetSetupFooter } from "../components/BudgetSetupFooter";
 
 const CATEGORY_ICONS = {
   rule_50_30_20: ["homeOutline", "shoppingBag", "trendingUp"],
@@ -45,7 +44,6 @@ export function CashSetupScreen() {
   const personaId = resolveBudgetingPersonaId(persona);
   const [cashBalance, setCashBalance] = useState<number | null>(null);
   const balanceLabel = t("budget.cash_setup.balance_label");
-  const formattedCashBalance = cashBalance === null ? "" : formatRupiahInput(cashBalance) || "0";
 
   return (
     <BodyWrapper
@@ -53,17 +51,11 @@ export function CashSetupScreen() {
       withScrollShadow
       header={<AppBarWrapper backAccessibilityLabel={t("budget.cash_setup.back")} />}
       footer={
-        <FooterWrapper alignOnTablet="center" contentClassName="md:max-w-260 md:items-end">
-          <ArthanaButton
-            variant="primary"
-            size="md"
-            className="md:w-80"
-            isDisabled={cashBalance === null}
-            onPress={() => router.dismissTo("/(tabs)/dashboard")}
-          >
-            {t("budget.cash_setup.create")}
-          </ArthanaButton>
-        </FooterWrapper>
+        <BudgetSetupFooter
+          isDisabled={cashBalance === null}
+          onPress={() => router.dismissTo("/(tabs)/dashboard")}
+          label={t("budget.cash_setup.create")}
+        />
       }
     >
       <View className="mx-auto w-full max-w-260 grow gap-5 pb-4 pt-3 md:flex-row md:items-center md:gap-14 md:py-6">
@@ -116,23 +108,12 @@ export function CashSetupScreen() {
               </View>
               <TextField className="mt-4 gap-2 border-t border-border pt-4">
                 <Label>{balanceLabel}</Label>
-                <InputGroup>
-                  <InputGroup.Prefix isDecorative>
-                    <Text className="text-base font-semibold text-muted">
-                      {t("budget.income.currency_prefix")}
-                    </Text>
-                  </InputGroup.Prefix>
-                  <InputGroup.Input
-                    accessibilityLabel={balanceLabel}
-                    keyboardType="number-pad"
-                    returnKeyType="done"
-                    placeholder="0"
-                    value={formattedCashBalance}
-                    onChangeText={(text) =>
-                      setCashBalance(/\d/.test(text) ? parseCurrencyDigits(text) : null)
-                    }
-                  />
-                </InputGroup>
+                <ArthanaCurrencyField
+                  amount={cashBalance}
+                  onAmountChange={setCashBalance}
+                  prefix={t("budget.income.currency_prefix")}
+                  accessibilityLabel={balanceLabel}
+                />
                 <Description>{t("budget.cash_setup.balance_hint")}</Description>
               </TextField>
             </View>

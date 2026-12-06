@@ -1,5 +1,4 @@
 import { useThemeColor } from "heroui-native/hooks";
-import { InputGroup } from "heroui-native/input-group";
 import { Label } from "heroui-native/label";
 import { TextField } from "heroui-native/text-field";
 import React, { useState } from "react";
@@ -7,10 +6,11 @@ import { Pressable, Text, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { resolveBudgetingPersonaId } from "@/features/quiz/domain/quizRevealConfig";
-import { AppBarWrapper, BodyWrapper, FooterWrapper } from "@/shared/components/layout";
+import { AppBarWrapper, BodyWrapper } from "@/shared/components/layout";
 import {
   ArthanaButton,
   ArthanaCatMascot,
+  ArthanaCurrencyField,
   ArthanaGroupedCard,
   ArthanaIcon,
   ArthanaSectionHeader,
@@ -25,11 +25,13 @@ import {
   PERSONA_BUDGET_BUCKETS,
   resolveIncomeAmountParam,
 } from "../../domain/autoBudgetConfig";
-import { DEFAULT_INCOME_AMOUNT, formatRupiahInput } from "../../domain/incomeSetupConfig";
+import { DEFAULT_INCOME_AMOUNT } from "../../domain/incomeSetupConfig";
+import { formatRupiahInput } from "@/core/utils/currency";
 import {
   AutoBudgetBucketCard,
   type AutoBudgetBucketItem,
 } from "../components/AutoBudgetBucketCard";
+import { BudgetSetupFooter } from "../components/BudgetSetupFooter";
 
 export function BudgetPreviewScreen() {
   const router = useRouter();
@@ -43,7 +45,6 @@ export function BudgetPreviewScreen() {
 
   const personaId = resolveBudgetingPersonaId(persona);
   const incomeAmount = resolveIncomeAmountParam(income, DEFAULT_INCOME_AMOUNT);
-  const formattedIncome = formatRupiahInput(incomeAmount);
   const methodName = t(`quiz.reveal.method_picker.methods.${personaId}.title`);
   const currencyPrefix = t("budget.preview.currency_prefix");
   const isEditable = isBudgetEditablePersona(personaId);
@@ -127,17 +128,13 @@ export function BudgetPreviewScreen() {
       <Text className="text-base text-muted md:text-center">{methodName}</Text>
       <TextField className="mt-4 w-full gap-2 md:max-w-80">
         <Label>{t("budget.preview.income_label")}</Label>
-        <InputGroup>
-          <InputGroup.Prefix isDecorative>
-            <Text className="text-sm font-semibold text-muted">{currencyPrefix}</Text>
-          </InputGroup.Prefix>
-          <InputGroup.Input
-            value={formattedIncome}
-            readOnly
-            accessibilityLabel={t("budget.preview.income_label")}
-            className="text-lg font-bold text-foreground"
-          />
-          <InputGroup.Suffix>
+        <ArthanaCurrencyField
+          amount={incomeAmount}
+          prefix={currencyPrefix}
+          prefixClassName="text-sm"
+          inputClassName="text-lg font-bold text-foreground"
+          accessibilityLabel={t("budget.preview.income_label")}
+          suffix={
             <Pressable
               accessibilityRole="button"
               className="h-11 w-11 items-center justify-center active:opacity-60"
@@ -146,8 +143,8 @@ export function BudgetPreviewScreen() {
             >
               <ArthanaIcon name="edit" size={18} color={foregroundColor} />
             </Pressable>
-          </InputGroup.Suffix>
-        </InputGroup>
+          }
+        />
       </TextField>
     </View>
   );
@@ -201,18 +198,12 @@ export function BudgetPreviewScreen() {
         />
       }
       footer={
-        <FooterWrapper alignOnTablet="center" contentClassName="md:max-w-260 md:items-end">
-          <ArthanaButton
-            variant="primary"
-            size="md"
-            className="md:w-80"
-            isDisabled={!isAllocationValid}
-            accessibilityLabel={t("budget.preview.cta_apply_a11y")}
-            onPress={handleApplyBudget}
-          >
-            {t("budget.preview.cta_apply")}
-          </ArthanaButton>
-        </FooterWrapper>
+        <BudgetSetupFooter
+          isDisabled={!isAllocationValid}
+          accessibilityLabel={t("budget.preview.cta_apply_a11y")}
+          onPress={handleApplyBudget}
+          label={t("budget.preview.cta_apply")}
+        />
       }
     >
       {isTablet ? (

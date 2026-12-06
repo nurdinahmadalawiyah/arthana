@@ -1,17 +1,13 @@
 import React from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { Card } from "heroui-native/card";
 import { Chip } from "heroui-native/chip";
 import { Description } from "heroui-native/description";
-import { InputGroup } from "heroui-native/input-group";
 import { TextField } from "heroui-native/text-field";
 import { useTranslation } from "react-i18next";
-import {
-  formatRupiahInput,
-  INCOME_PRESETS,
-  parseCurrencyDigits,
-} from "../../domain/incomeSetupConfig";
+import { INCOME_PRESETS } from "../../domain/incomeSetupConfig";
+import { ArthanaCurrencyField } from "@/shared/components/ui";
 
 export interface IncomeSetupCardProps {
   amount: number;
@@ -20,12 +16,6 @@ export interface IncomeSetupCardProps {
 
 export function IncomeSetupCard({ amount, onAmountChange }: IncomeSetupCardProps) {
   const { t } = useTranslation();
-  const formattedValue = formatRupiahInput(amount);
-
-  const handleChangeText = (text: string) => {
-    onAmountChange(parseCurrencyDigits(text));
-  };
-
   return (
     <Animated.View entering={FadeInDown.duration(300).delay(80)} className="w-full">
       <Card
@@ -34,23 +24,14 @@ export function IncomeSetupCard({ amount, onAmountChange }: IncomeSetupCardProps
       >
         <Card.Body className="gap-4">
           <TextField className="gap-2">
-            <InputGroup>
-              <InputGroup.Prefix isDecorative>
-                <Text className="text-[16px] font-semibold text-muted">
-                  {t("budget.income.currency_prefix")}
-                </Text>
-              </InputGroup.Prefix>
-
-              <InputGroup.Input
-                value={formattedValue}
-                onChangeText={handleChangeText}
-                placeholder={t("budget.income.field_placeholder")}
-                keyboardType="number-pad"
-                returnKeyType="done"
-                className="text-[18px] font-extrabold tracking-tight text-foreground"
-                accessibilityLabel={t("budget.income.field_label")}
-              />
-            </InputGroup>
+            <ArthanaCurrencyField
+              amount={amount || null}
+              onAmountChange={(value) => onAmountChange(value ?? 0)}
+              prefix={t("budget.income.currency_prefix")}
+              placeholder={t("budget.income.field_placeholder")}
+              inputClassName="text-[18px] font-extrabold tracking-tight text-foreground"
+              accessibilityLabel={t("budget.income.field_label")}
+            />
 
             <Description className="text-[12px] leading-4.5 text-muted">
               {t("budget.income.field_helper")}

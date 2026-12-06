@@ -12,20 +12,3 @@ export const INCOME_PRESETS: readonly IncomePresetOption[] = [
 ];
 
 export const DEFAULT_INCOME_AMOUNT = 8_000_000;
-
-export function formatRupiahInput(amount: number): string {
-  if (!Number.isFinite(amount) || amount <= 0) {
-    return "";
-  }
-  return Math.floor(amount)
-    .toString()
-    .replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-}
-
-export function parseCurrencyDigits(raw: string): number {
-  const digits = raw.replace(/\D/g, "").slice(0, 12);
-  if (!digits) {
-    return 0;
-  }
-  return Number.parseInt(digits, 10);
-}
