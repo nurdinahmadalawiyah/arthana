@@ -454,31 +454,19 @@
   },
   "budget": {
     "income": {
-      "back_a11y": "Go back to profile confirmation",
-      "title": "Monthly Income",
-      "subtitle": "Enter your monthly take-home pay so your starter budget is accurate from day one.",
+      "back_a11y": "Back to quiz results",
+      "title": "How much do you earn each month?",
       "field_label": "Monthly income",
-      "field_placeholder": "0",
+      "field_placeholder": "Enter an amount",
       "currency_prefix": "Rp",
-      "period_suffix": "/ month",
-      "field_helper": "Net salary, freelance, or regular monthly earnings.",
+      "field_helper": "Use your take-home income. If it varies, enter a monthly average.",
       "presets": {
         "4m": "Rp 4M",
         "6m": "Rp 6M",
         "8m": "Rp 8M",
         "12m": "Rp 12M"
       },
-      "tips_title": "Quick tip",
-      "tips_desc": "Use net take-home pay + regular side income; average it out if freelance.",
-      "cta_preview": "Preview budget",
-      "cta_preview_a11y": "Preview your budget breakdown based on this income",
-      "persona_notes": {
-        "rule_50_30_20": "From this amount, your budget is split 50/30/20 in the next step.",
-        "kakeibo": "This sets your starting baseline for Kakeibo logging & monthly savings.",
-        "zero_based": "Every single rupiah from this amount gets assigned down to Rp 0.",
-        "sinking_fund": "We'll use this amount to size your steady monthly goal contributions.",
-        "fire_mode": "From this amount, 70% is routed toward long-term investing."
-      }
+      "cta_preview": "See budget breakdown"
     },
     "preview": {
       "back_a11y": "Go back to income setup",

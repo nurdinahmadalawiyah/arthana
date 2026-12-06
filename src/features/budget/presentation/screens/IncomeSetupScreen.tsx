@@ -6,7 +6,6 @@ import { resolveBudgetingPersonaId } from "@/features/quiz/domain/quizRevealConf
 import { AppBarWrapper, BodyWrapper, FooterWrapper } from "@/shared/components/layout";
 import { ArthanaButton, ArthanaCatMascot } from "@/shared/components/ui";
 import { useResponsive } from "@/shared/hooks/useResponsive";
-import { DEFAULT_INCOME_AMOUNT, getIncomePersonaNoteKey } from "../../domain/incomeSetupConfig";
 import { IncomeSetupCard } from "../components/IncomeSetupCard";
 
 export function IncomeSetupScreen() {
@@ -16,7 +15,7 @@ export function IncomeSetupScreen() {
   const { persona } = useLocalSearchParams<{ persona?: string }>();
 
   const personaId = resolveBudgetingPersonaId(persona);
-  const [incomeAmount, setIncomeAmount] = useState<number>(DEFAULT_INCOME_AMOUNT);
+  const [incomeAmount, setIncomeAmount] = useState(0);
 
   const handleBack = () => {
     if (router.canGoBack()) {
@@ -56,7 +55,7 @@ export function IncomeSetupScreen() {
             size="md"
             className="md:w-80"
             isDisabled={incomeAmount <= 0}
-            accessibilityLabel={t("budget.income.cta_preview_a11y")}
+            accessibilityLabel={t("budget.income.cta_preview")}
             onPress={handlePreviewBudget}
           >
             {t("budget.income.cta_preview")}
@@ -78,35 +77,24 @@ export function IncomeSetupScreen() {
             <Text className="mb-2 text-center text-[32px] font-extrabold leading-9.5 tracking-tight text-foreground">
               {t("budget.income.title")}
             </Text>
-            <Text className="max-w-84 text-center text-[15px] leading-5.5 text-muted">
-              {t("budget.income.subtitle")}
-            </Text>
           </View>
 
           <View className="flex-1">
-            <IncomeSetupCard
-              personaId={personaId}
-              amount={incomeAmount}
-              onAmountChange={setIncomeAmount}
-              personaNote={t(getIncomePersonaNoteKey(personaId))}
-            />
+            <IncomeSetupCard amount={incomeAmount} onAmountChange={setIncomeAmount} />
           </View>
         </View>
       ) : (
-        <View className="flex-1 justify-start py-2">
-          <View className="mb-4 w-full">
-            <Text className="mb-1.5 text-[26px] font-extrabold leading-8 tracking-tight text-foreground">
+        <View className="flex-grow gap-6 pb-4 pt-3">
+          <View className="flex-grow items-center justify-center py-2">
+            <View pointerEvents="none" className="absolute h-48 w-48 rounded-full bg-accent-soft" />
+            <ArthanaCatMascot personaId={personaId} pose="pose_21_uang_masuk" size={188} />
+          </View>
+          <View className="gap-4">
+            <Text className="text-[26px] font-extrabold leading-8 tracking-tight text-foreground">
               {t("budget.income.title")}
             </Text>
-            <Text className="text-[14px] leading-5 text-muted">{t("budget.income.subtitle")}</Text>
+            <IncomeSetupCard amount={incomeAmount} onAmountChange={setIncomeAmount} />
           </View>
-
-          <IncomeSetupCard
-            personaId={personaId}
-            amount={incomeAmount}
-            onAmountChange={setIncomeAmount}
-            personaNote={t(getIncomePersonaNoteKey(personaId))}
-          />
         </View>
       )}
     </BodyWrapper>

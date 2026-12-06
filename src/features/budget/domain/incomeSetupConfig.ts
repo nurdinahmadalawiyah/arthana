@@ -1,5 +1,3 @@
-import type { BudgetingPersonaId } from "@/features/quiz/domain/quizConfig";
-
 export interface IncomePresetOption {
   id: string;
   amount: number;
@@ -30,8 +28,4 @@ export function parseCurrencyDigits(raw: string): number {
     return 0;
   }
   return Number.parseInt(digits, 10);
-}
-
-export function getIncomePersonaNoteKey(personaId: BudgetingPersonaId): string {
-  return `budget.income.persona_notes.${personaId}`;
 }
