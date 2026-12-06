@@ -468,6 +468,16 @@
       },
       "cta_preview": "See budget breakdown"
     },
+    "cash_setup": {
+      "title": "Create a Cash pocket",
+      "name": "Cash",
+      "description": "Cash payments across these three categories.",
+      "balance_label": "Cash balance",
+      "balance_hint": "Enter the cash you have on hand. If you have none, enter 0.",
+      "more_pockets": "Once you're done, you can add more pockets as needed.",
+      "back": "Back to budget breakdown",
+      "create": "Create Cash pocket"
+    },
     "preview": {
       "limits": "Category limits",
       "back_a11y": "Go back to income setup",
@@ -484,7 +494,7 @@
       "cta_edit": "Edit income",
       "cta_edit_a11y": "Go back to edit your monthly income",
       "cta_apply": "Apply limits",
-      "cta_apply_a11y": "Apply limits and open the dashboard",
+      "cta_apply_a11y": "Apply limits and continue to Cash pocket setup",
       "buckets": {
         "rule_50_30_20": {
           "bucket1": "Essential Needs",

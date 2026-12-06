@@ -105,7 +105,7 @@ export function BudgetPreviewScreen() {
   };
 
   const handleApplyBudget = () => {
-    router.replace("/(tabs)/dashboard");
+    router.push({ pathname: "/cash-setup", params: { persona: personaId } });
   };
 
   const remainingLabel =
