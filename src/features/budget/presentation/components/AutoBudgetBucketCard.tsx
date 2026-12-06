@@ -2,12 +2,18 @@ import React from "react";
 import { Text, View } from "react-native";
 import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
-import { ArthanaButton, ArthanaCurrencyField, ArthanaIcon } from "@/shared/components/ui";
+import {
+  ArthanaButton,
+  ArthanaCurrencyField,
+  ArthanaIcon,
+  type ArthanaIconName,
+} from "@/shared/components/ui";
 import { formatRupiahInput } from "@/core/utils/currency";
 
 export interface AutoBudgetBucketItem {
   id: string;
   label: string;
+  icon: ArthanaIconName;
   percent: number;
   amount: number;
 }
@@ -30,13 +36,14 @@ export function AutoBudgetBucketCard({
   onAmountChange,
 }: AutoBudgetBucketCardProps) {
   const { t } = useTranslation();
-  const foregroundColor = useThemeColor("foreground");
+  const [foregroundColor, accentColor] = useThemeColor(["foreground", "accent"]);
   const formattedAmount = formatRupiahInput(item.amount);
 
   return (
     <View className="gap-2 px-4 py-4">
       <View className="flex-row items-center justify-between gap-3">
         <View className="flex-1 flex-row items-center gap-2.5">
+          <ArthanaIcon name={item.icon} size={17} color={accentColor} />
           <Text className="flex-1 text-[15px] font-bold leading-5 text-foreground">
             {item.label}
           </Text>

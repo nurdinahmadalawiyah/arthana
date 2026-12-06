@@ -14,6 +14,7 @@ import {
   ArthanaGroupedCard,
   ArthanaIcon,
   ArthanaSectionHeader,
+  Button,
 } from "@/shared/components/ui";
 import { useResponsive } from "@/shared/hooks/useResponsive";
 import {
@@ -32,6 +33,7 @@ import {
   type AutoBudgetBucketItem,
 } from "../components/AutoBudgetBucketCard";
 import { BudgetSetupFooter } from "../components/BudgetSetupFooter";
+import { BUDGET_CATEGORY_ICONS } from "../budgetCategoryIcons";
 
 export function BudgetPreviewScreen() {
   const router = useRouter();
@@ -88,6 +90,7 @@ export function BudgetPreviewScreen() {
       return {
         id: template.key,
         label: t(`budget.preview.buckets.${personaId}.${template.key}`),
+        icon: BUDGET_CATEGORY_ICONS[personaId][template.key],
         percent,
         amount,
       };
@@ -175,11 +178,16 @@ export function BudgetPreviewScreen() {
               {remainingLabel}
             </Text>
             <ArthanaButton
-              variant="ghost"
+              variant="tertiary"
               size="sm"
+              className="w-auto max-w-full"
+              accessibilityLabel={t("budget.preview.reset_split")}
               onPress={() => setCustomAmounts(defaultAmounts)}
             >
-              {t("budget.preview.reset_split")}
+              <ArthanaIcon name="refresh" size={15} color={foregroundColor} />
+              <Button.Label className="font-semibold">
+                {t("budget.preview.reset_split")}
+              </Button.Label>
             </ArthanaButton>
           </View>
         )}

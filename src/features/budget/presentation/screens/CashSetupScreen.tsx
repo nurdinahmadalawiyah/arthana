@@ -16,24 +16,12 @@ import {
   ArthanaIcon,
   ArthanaIconBox,
   Chip,
-  type ArthanaIconName,
 } from "@/shared/components/ui";
 import { useResponsive } from "@/shared/hooks/useResponsive";
-import type { BudgetingPersonaId } from "@/features/quiz/domain/quizConfig";
 import { resolveBudgetingPersonaId } from "@/features/quiz/domain/quizRevealConfig";
 import { PERSONA_BUDGET_BUCKETS } from "../../domain/autoBudgetConfig";
 import { BudgetSetupFooter } from "../components/BudgetSetupFooter";
-
-const CATEGORY_ICONS = {
-  rule_50_30_20: ["homeOutline", "shoppingBag", "trendingUp"],
-  kakeibo: ["homeOutline", "shoppingBag", "goldOutline"],
-  zero_based: ["transactionsOutline", "cart", "goalsOutline"],
-  sinking_fund: ["homeOutline", "goalsOutline", "shoppingBag"],
-  fire_mode: ["trendingUp", "homeOutline", "shoppingBag"],
-} satisfies Record<
-  BudgetingPersonaId,
-  readonly [ArthanaIconName, ArthanaIconName, ArthanaIconName]
->;
+import { BUDGET_CATEGORY_ICONS } from "../budgetCategoryIcons";
 
 export function CashSetupScreen() {
   const router = useRouter();
@@ -93,10 +81,10 @@ export function CashSetupScreen() {
                 </View>
               </View>
               <View className="mt-2 flex-row flex-wrap gap-2">
-                {PERSONA_BUDGET_BUCKETS[personaId].map(({ key }, index) => (
+                {PERSONA_BUDGET_BUCKETS[personaId].map(({ key }) => (
                   <ArthanaChip key={key} variant="soft" size="md" className="max-w-full gap-1.5">
                     <ArthanaIcon
-                      name={CATEGORY_ICONS[personaId][index]}
+                      name={BUDGET_CATEGORY_ICONS[personaId][key]}
                       size={15}
                       color={accentColor}
                     />
