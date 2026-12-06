@@ -66,7 +66,7 @@ export function CashSetupScreen() {
         </FooterWrapper>
       }
     >
-      <View className="mx-auto w-full max-w-260 flex-grow gap-5 pb-4 pt-3 md:flex-row md:items-center md:gap-14 md:py-6">
+      <View className="mx-auto w-full max-w-260 grow gap-5 pb-4 pt-3 md:flex-row md:items-center md:gap-14 md:py-6">
         <View className="gap-4 md:w-[40%] md:items-center md:gap-6">
           <View className="relative items-center justify-center py-2">
             <View
