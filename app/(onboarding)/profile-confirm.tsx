@@ -1,5 +1,6 @@
-import { ProfileConfirmScreen } from "@/features/quiz/presentation/screens/ProfileConfirmScreen";
+import { Redirect, useLocalSearchParams } from "expo-router";
 
 export default function ProfileConfirmRoute() {
-  return <ProfileConfirmScreen />;
+  const { persona } = useLocalSearchParams<{ persona?: string }>();
+  return <Redirect href={{ pathname: "/reveal", params: persona ? { persona } : {} }} />;
 }

@@ -23,7 +23,7 @@ export function IncomeSetupScreen() {
       router.back();
     } else {
       router.replace({
-        pathname: "/profile-confirm",
+        pathname: "/reveal",
         params: { persona: personaId },
       });
     }

@@ -7,6 +7,7 @@ import { ArthanaButton } from "@/shared/components/ui";
 import type { BudgetingPersonaId } from "../../domain/quizConfig";
 import { PERSONA_REVEAL_CONFIG, resolveBudgetingPersonaId } from "../../domain/quizRevealConfig";
 import { QuizMethodPickerSheet } from "../components/QuizMethodPickerSheet";
+import { usePersonaStore } from "../usePersonaStore";
 import { QuizRevealView } from "../components/QuizRevealView";
 import type { QuizRevealMetricItem } from "../components/QuizRevealMetricCards";
 
@@ -45,8 +46,9 @@ export function QuizRevealScreen() {
   };
 
   const handleContinueBudgetSetup = () => {
+    usePersonaStore.getState().setPersonaId(selectedPersonaId);
     router.push({
-      pathname: "/profile-confirm",
+      pathname: "/income-setup",
       params: { persona: selectedPersonaId },
     });
   };

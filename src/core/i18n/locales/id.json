@@ -198,8 +198,8 @@
       "chip": "Profil finansialmu",
       "cta_secondary": "Pilih metode lain",
       "cta_secondary_a11y": "Pilih metode budgeting lain",
-      "cta_primary": "Lanjut konfirmasi",
-      "cta_primary_a11y": "Lanjut ke konfirmasi profil finansial",
+      "cta_primary": "Pakai metode ini",
+      "cta_primary_a11y": "Pakai metode ini dan lanjut ke pengaturan pemasukan",
       "method_picker": {
         "title": "Pilih metode yang cocok",
         "subtitle": "Rekomendasi awal tetap jadi pilihan utama.",
@@ -500,9 +500,9 @@
       "cta_apply_a11y": "Terapkan pembagian limit kategori budget ini",
       "buckets": {
         "rule_50_30_20": {
-          "bucket1": "Essential Needs",
-          "bucket2": "Lifestyle & Wants",
-          "bucket3": "Saving & Investing"
+          "bucket1": "Kebutuhan",
+          "bucket2": "Gaya Hidup",
+          "bucket3": "Nabung & Masa Depan"
         },
         "kakeibo": {
           "bucket1": "Needs · Pokok",

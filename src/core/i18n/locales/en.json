@@ -198,8 +198,8 @@
       "chip": "Your financial profile",
       "cta_secondary": "Choose another",
       "cta_secondary_a11y": "Choose another budgeting method",
-      "cta_primary": "Review profile",
-      "cta_primary_a11y": "Continue to review your financial profile",
+      "cta_primary": "Use this method",
+      "cta_primary_a11y": "Use this method and continue to income setup",
       "method_picker": {
         "title": "Pick a method that fits",
         "subtitle": "Your initial recommendation stays highlighted as the top pick.",
