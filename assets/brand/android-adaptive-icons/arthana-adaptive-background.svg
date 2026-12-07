@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="108" height="108" viewBox="0 0 108 108" role="img" aria-label="Arthana adaptive icon background">
+
+<defs>
+<linearGradient id="ground" x1="0" y1="0" x2="1" y2="1">
+<stop stop-color="#2A2B31"/><stop offset=".52" stop-color="#12171B"/><stop offset="1" stop-color="#064A38"/>
+</linearGradient>
+<linearGradient id="sweep" x1="0" y1="1" x2="1" y2="0">
+<stop stop-color="#034F40"/><stop offset="1" stop-color="#10B981"/>
+</linearGradient>
+</defs>
+<rect width="108" height="108" fill="url(#ground)"/>
+<path d="M0 111 C39 101 63 94 79 78 Q91 66 108 60 V108 H0Z" fill="url(#sweep)"/>
+
+</svg>

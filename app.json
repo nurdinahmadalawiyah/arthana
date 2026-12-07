@@ -1,10 +1,10 @@
 {
   "expo": {
-    "name": "arthana",
+    "name": "Arthana",
     "slug": "arthana",
     "version": "1.0.0",
     "orientation": "default",
-    "icon": "./assets/images/icon.png",
+    "icon": "./assets/brand/app-icons/arthana-app-icon-1024.png",
     "scheme": "heroui-native-app",
     "userInterfaceStyle": "automatic",
     "ios": {
@@ -15,8 +15,8 @@
     "android": {
       "package": "com.nurdinahmad.arthana",
       "adaptiveIcon": {
-        "foregroundImage": "./assets/images/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
+        "foregroundImage": "./assets/brand/android-adaptive-icons/arthana-adaptive-foreground.png",
+        "backgroundImage": "./assets/brand/android-adaptive-icons/arthana-adaptive-background.png"
       },
       "predictiveBackGestureEnabled": false
     },
@@ -26,9 +26,23 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/splash-icon.png",
           "resizeMode": "contain",
-          "backgroundColor": "#ffffff"
+          "backgroundColor": "#F5F7F6",
+          "dark": {
+            "backgroundColor": "#14171A"
+          },
+          "android": {
+            "backgroundColor": "#14171A",
+            "image": "./assets/brand/splash/arthana-splash-lockup-dark.png",
+            "imageWidth": 208
+          },
+          "ios": {
+            "image": "./assets/brand/splash/arthana-splash-lockup-light.png",
+            "imageWidth": 160,
+            "dark": {
+              "image": "./assets/brand/splash/arthana-splash-lockup-dark.png"
+            }
+          }
         }
       ],
       "expo-status-bar",
