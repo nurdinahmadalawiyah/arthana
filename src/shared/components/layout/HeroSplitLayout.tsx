@@ -32,9 +32,9 @@ export function HeroSplitLayout({
   tabletHeader,
   fullBleedIllustration = false,
 }: HeroSplitLayoutProps) {
-  const { isTablet } = useResponsive();
+  const { isTabletLayout } = useResponsive();
 
-  if (!isTablet && mobileIllustration) {
+  if (!isTabletLayout && mobileIllustration) {
     return (
       <View className="flex-1 justify-between pb-4 pt-3">
         <View>{showLogo && <ArthanaLogo className="mb-0 text-[28px] leading-9" />}</View>
@@ -55,7 +55,7 @@ export function HeroSplitLayout({
     );
   }
 
-  if (isTablet && fullBleedIllustration) {
+  if (isTabletLayout && fullBleedIllustration) {
     return (
       <View className="flex-1 flex-row items-stretch">
         <View className="w-1/2 px-12">
@@ -83,8 +83,8 @@ export function HeroSplitLayout({
   }
 
   return (
-    <View className="flex-1 justify-center pb-12 md:flex-row md:items-center md:justify-between md:gap-12 md:pb-0">
-      <View className="md:max-w-115 md:flex-1">
+    <View className="flex-1 justify-center pb-12 tablet:flex-row tablet:items-center tablet:justify-between tablet:gap-12 tablet:pb-0">
+      <View className="tablet:max-w-115 tablet:flex-1">
         {eyebrow && (
           <Text className="mb-3 text-[12px] font-bold tracking-widest text-accent">{eyebrow}</Text>
         )}
@@ -92,12 +92,12 @@ export function HeroSplitLayout({
         <ArthanaHeadline>{headline}</ArthanaHeadline>
         <ArthanaSubtitle>{subtitle}</ArthanaSubtitle>
         {extraContent}
-        {isTablet && tabletActions && (
+        {isTabletLayout && tabletActions && (
           <View className="mt-8 w-full max-w-95 gap-3">{tabletActions}</View>
         )}
       </View>
 
-      {isTablet && illustration && (
+      {isTabletLayout && illustration && (
         <View className="items-center justify-center">{illustration}</View>
       )}
     </View>

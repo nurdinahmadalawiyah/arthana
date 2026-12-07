@@ -31,7 +31,7 @@ export function DashboardHighlightCard({
       <Pressable onPress={onPress} className="active:opacity-95">
         <Card
           variant="default"
-          className="w-full rounded-3xl border border-border bg-surface p-4 shadow-md md:p-5"
+          className="w-full rounded-3xl border border-border bg-surface p-4 shadow-md tablet:p-5"
         >
           <Card.Body className="gap-4">
             <View className="flex-row items-center justify-between gap-2">

@@ -27,7 +27,7 @@ export function ArthanaCurrencyKeypad({ amount, onKeyPress, onDone }: ArthanaCur
   const keyStyle = { height: keyHeight };
 
   return (
-    <View className="w-full max-w-96 self-center border-t border-border pt-2 md:self-end">
+    <View className="w-full max-w-96 self-center border-t border-border pt-2 tablet:self-end">
       <View className="-mx-1 flex-row">
         <View className="w-3/4" style={{ gap: rowGap }}>
           {numberRows.map((row) => (

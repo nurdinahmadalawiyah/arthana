@@ -45,7 +45,7 @@ export function PocketDetailScreen({
   const language = i18n.resolvedLanguage ?? "id";
   const insets = useSafeAreaInsets();
   const fabBottom = Math.max(insets.bottom, 20);
-  const { isTablet } = useResponsive();
+  const { isTabletLayout } = useResponsive();
   const [accentColor, accentForeground, secondaryForeground] = useThemeColor([
     "accent",
     "accent-foreground",
@@ -78,7 +78,7 @@ export function PocketDetailScreen({
       withScrollShadow
       header={
         <AppBarWrapper
-          className="px-5 md:px-8"
+          className="px-5 tablet:px-8"
           title={pocket?.name ?? t("dashboard.pocket_detail.title")}
           backAccessibilityLabel={t("dashboard.pocket_detail.back")}
           onBackPress={() => {
@@ -94,14 +94,14 @@ export function PocketDetailScreen({
             ? fabBottom + TRANSACTION_FAB_SIZE + 16
             : Math.max(insets.bottom, 24),
         }}
-        className="mx-auto w-full max-w-2xl px-5 pt-3 md:max-w-5xl md:px-8 md:pt-4"
+        className="mx-auto w-full max-w-2xl px-5 pt-3 tablet:max-w-5xl tablet:px-8 tablet:pt-4"
       >
         {data && pocket ? (
-          <View className={isTablet ? "flex-row items-start gap-6" : "gap-5"}>
-            <View className={isTablet ? "w-[48%] gap-5" : "gap-5"}>
+          <View className={isTabletLayout ? "flex-row items-start gap-6" : "gap-5"}>
+            <View className={isTabletLayout ? "w-[48%] gap-5" : "gap-5"}>
               <Card
                 variant="default"
-                className="w-full rounded-3xl border border-border bg-surface p-4 md:p-5"
+                className="w-full rounded-3xl border border-border bg-surface p-4 tablet:p-5"
               >
                 <Card.Body className="gap-3">
                   <View className="flex-row items-center justify-between gap-3">
@@ -188,15 +188,17 @@ export function PocketDetailScreen({
                   </Card>
                 </View>
               )}
-              {isTablet && (
+              {isTabletLayout && (
                 <View className="items-center pt-2">
                   <ArthanaCatMascot pose="pose_24_pindah_kantong" size={180} />
                 </View>
               )}
             </View>
 
-            <View className={isTablet ? "flex-1 gap-3" : "gap-3"}>
-              {!isTablet && <ArthanaSectionHeader title={t("dashboard.pocket_detail.history")} />}
+            <View className={isTabletLayout ? "flex-1 gap-3" : "gap-3"}>
+              {!isTabletLayout && (
+                <ArthanaSectionHeader title={t("dashboard.pocket_detail.history")} />
+              )}
               <TransactionFilterBar
                 selectedFilter={selectedFilter}
                 onSelectFilter={setSelectedFilter}
@@ -271,7 +273,7 @@ export function PocketDetailScreen({
           accessibilityLabel={t("transactions.add_a11y")}
           className="absolute items-center justify-center rounded-full bg-accent shadow-lg"
           style={{
-            right: isTablet ? 32 : 20,
+            right: isTabletLayout ? 32 : 20,
             bottom: fabBottom,
             width: TRANSACTION_FAB_SIZE,
             height: TRANSACTION_FAB_SIZE,

@@ -19,7 +19,7 @@ export function DashboardInsightCard({ title, message, className }: DashboardIns
     >
       <Card
         variant="default"
-        className="w-full rounded-3xl border border-border bg-surface p-4 md:p-5"
+        className="w-full rounded-3xl border border-border bg-surface p-4 tablet:p-5"
       >
         <Card.Body className="flex-row items-start gap-3">
           <View className="h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-accent-soft">

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState, type ComponentRef } from "react";
-import { Pressable, ScrollView, Text, View, useWindowDimensions } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import { useIsFocused, useRouter } from "expo-router";
 import { Card } from "heroui-native/card";
 import { useThemeColor } from "heroui-native/hooks";
@@ -17,6 +17,7 @@ import {
   ArthanaLinkButton,
   ArthanaSectionHeader,
 } from "@/shared/components/ui";
+import { useResponsive } from "@/shared/hooks/useResponsive";
 import { listCategoryPockets } from "../../data/categoryPocketRepository";
 import {
   getCategoryDetailById,
@@ -39,8 +40,7 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
   const openPocketDetail = useOpenPocketDetail();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
-  const isTablet = width >= 768;
+  const { isTabletLayout } = useResponsive();
   const [accentColor, accentForeground, foregroundColor, warningColor, mutedColor] = useThemeColor([
     "accent",
     "accent-foreground",
@@ -109,7 +109,7 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
     <View className="gap-4">
       <Card
         variant="default"
-        className="w-full rounded-3xl border border-border bg-surface p-4 md:p-5"
+        className="w-full rounded-3xl border border-border bg-surface p-4 tablet:p-5"
       >
         <Card.Body className="gap-4">
           <View className="flex-row items-center justify-between gap-3">
@@ -257,7 +257,7 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
 
   const donutChartSection = (
     <View className="gap-3">
-      {!isTablet ? (
+      {!isTabletLayout ? (
         <ArthanaSectionHeader title={t("dashboard.category_detail.pocket_proportion")} />
       ) : null}
       <Card variant="default" className="w-full rounded-3xl border border-border bg-surface p-5">
@@ -321,9 +321,9 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
         scrollable
         withScrollShadow
         noPadding
-        header={<AppBarWrapper title={t(category.titleKey)} className="px-5 md:px-8" />}
+        header={<AppBarWrapper title={t(category.titleKey)} className="px-5 tablet:px-8" />}
       >
-        {isTablet ? (
+        {isTabletLayout ? (
           <View
             style={{ paddingBottom: Math.max(insets.bottom, 24) }}
             className="mx-auto w-full max-w-5xl flex-row items-start gap-6 px-8 pt-4"
@@ -360,7 +360,7 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
           title={t("dashboard.category_detail.all_pockets_title")}
           scrollableRef={allPocketsScrollRef}
         >
-          {isTablet ? (
+          {isTabletLayout ? (
             <CategoryPocketList pockets={allPockets} onPressPocket={handlePressPocket} />
           ) : (
             <ScrollView ref={allPocketsScrollRef} nestedScrollEnabled className="shrink">
@@ -411,7 +411,7 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
         pointerEvents="box-none"
         style={{
           position: "absolute",
-          right: isTablet ? 32 : 20,
+          right: isTabletLayout ? 32 : 20,
           bottom: Math.max(insets.bottom, 20),
         }}
         className="flex-row items-center gap-3"

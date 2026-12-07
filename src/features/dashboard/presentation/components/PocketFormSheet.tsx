@@ -68,7 +68,7 @@ export function PocketFormSheet({
   onSaved,
 }: PocketFormSheetProps) {
   const { t } = useTranslation();
-  const { isTablet } = useResponsive();
+  const { isTabletLayout } = useResponsive();
   const [accentColor, foregroundColor, overlayColor] = useThemeColor([
     "accent",
     "foreground",
@@ -447,7 +447,7 @@ export function PocketFormSheet({
         )
       }
     >
-      {isTablet ? (
+      {isTabletLayout ? (
         form
       ) : showSettings ? (
         <ScrollShadow className="shrink" color={overlayColor} size={36}>

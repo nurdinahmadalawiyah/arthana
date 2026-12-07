@@ -1,4 +1,4 @@
-import { Text, View, useWindowDimensions } from "react-native";
+import { Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { Card } from "heroui-native/card";
 import { useThemeColor } from "heroui-native/hooks";
@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { formatRupiahDisplay } from "@/core/utils/currency";
 import { ArthanaCatMascot } from "@/shared/components/ui";
 import { ArthanaIcon } from "@/shared/components/icons";
+import { useResponsive } from "@/shared/hooks/useResponsive";
 
 export interface TransactionHeaderSummaryProps {
   totalIncome: number;
@@ -27,8 +28,7 @@ export function TransactionHeaderSummary({
   className,
 }: TransactionHeaderSummaryProps) {
   const { t } = useTranslation();
-  const { width } = useWindowDimensions();
-  const isTablet = width >= 768;
+  const { isTabletLayout } = useResponsive();
   const [accentColor, warningColor] = useThemeColor(["accent", "warning"]);
   const currencyPrefix = t("transactions.currency_prefix");
 
@@ -37,7 +37,7 @@ export function TransactionHeaderSummary({
       entering={FadeInDown.duration(280)}
       className={
         className ??
-        `mx-auto w-full max-w-2xl gap-4 px-5 md:max-w-5xl md:px-8 ${
+        `mx-auto w-full max-w-2xl gap-4 px-5 tablet:max-w-5xl tablet:px-8 ${
           showTitle ? "pt-3" : "pt-2"
         } ${showSummaryCard ? "" : "pb-3"}`
       }
@@ -50,7 +50,7 @@ export function TransactionHeaderSummary({
             </Text>
             <Text className="mt-0.5 text-[13px] text-muted">{t("transactions.subtitle")}</Text>
           </View>
-          {!isTablet && (
+          {!isTabletLayout && (
             <ArthanaCatMascot
               size={52}
               pose={impulsiveCount > 0 ? "pose_22_jeda_dulu" : "pose_02_catat_dulu"}
@@ -67,12 +67,12 @@ export function TransactionHeaderSummary({
           <Card.Body className="gap-3 p-4">
             <View
               className={
-                isTablet
+                isTabletLayout
                   ? "flex-col items-stretch gap-3"
                   : "flex-row items-center justify-between gap-3"
               }
             >
-              <View className={isTablet ? "w-full gap-1" : "flex-1 gap-1"}>
+              <View className={isTabletLayout ? "w-full gap-1" : "flex-1 gap-1"}>
                 <View className="flex-row items-center gap-1.5">
                   <ArthanaIcon name="incomeArrow" size={15} color={accentColor} />
                   <Text className="text-[12px] font-medium text-muted">
@@ -81,14 +81,16 @@ export function TransactionHeaderSummary({
                 </View>
                 <Text
                   style={{ fontVariant: ["tabular-nums"] }}
-                  className="text-[16px] font-bold text-accent md:text-[18px]"
+                  className="text-[16px] font-bold text-accent tablet:text-[18px]"
                 >
                   +{formatRupiahDisplay(totalIncome, currencyPrefix)}
                 </Text>
               </View>
-              <View className={isTablet ? "h-px w-full bg-border/60" : "h-9 w-px bg-border/60"} />
+              <View
+                className={isTabletLayout ? "h-px w-full bg-border/60" : "h-9 w-px bg-border/60"}
+              />
 
-              <View className={isTablet ? "w-full gap-1" : "flex-1 gap-1 pl-2"}>
+              <View className={isTabletLayout ? "w-full gap-1" : "flex-1 gap-1 pl-2"}>
                 <View className="flex-row items-center gap-1.5">
                   <ArthanaIcon name="expenseArrow" size={15} color={warningColor} />
                   <Text className="text-[12px] font-medium text-muted">
@@ -97,7 +99,7 @@ export function TransactionHeaderSummary({
                 </View>
                 <Text
                   style={{ fontVariant: ["tabular-nums"] }}
-                  className="text-[16px] font-bold text-foreground md:text-[18px]"
+                  className="text-[16px] font-bold text-foreground tablet:text-[18px]"
                 >
                   -{formatRupiahDisplay(totalExpense, currencyPrefix)}
                 </Text>

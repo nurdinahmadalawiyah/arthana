@@ -23,7 +23,7 @@ export function AllPocketsScreen() {
       withScrollShadow
       header={
         <AppBarWrapper
-          className="px-5 md:px-8"
+          className="px-5 tablet:px-8"
           title={t("dashboard.pocket_list.all_title")}
           backAccessibilityLabel={t("dashboard.pocket_detail.back")}
           onBackPress={() => {
@@ -34,7 +34,7 @@ export function AllPocketsScreen() {
       }
     >
       <View
-        className="mx-auto w-full max-w-2xl gap-3 px-5 pt-3 md:px-8 md:pt-4"
+        className="mx-auto w-full max-w-2xl gap-3 px-5 pt-3 tablet:px-8 tablet:pt-4"
         style={{ paddingBottom: Math.max(insets.bottom, 24) }}
       >
         {isLoading && (

@@ -559,6 +559,23 @@
   "settings": {
     "title": "Settings",
     "back_a11y": "Back to home",
+    "navigation_style": {
+      "title": "Navigation Style",
+      "variants": {
+        "split": {
+          "title": "Separate Button",
+          "description": "The + button sits outside the floating bar."
+        },
+        "monochrome": {
+          "title": "Built-in Button",
+          "description": "The + button sits in the middle of the floating bar."
+        },
+        "docked": {
+          "title": "Edge Bar",
+          "description": "The bar sits along the bottom edge, or on the left when a tablet is in landscape."
+        }
+      }
+    },
     "profile": {
       "guest_label": "Guest Account · Stored locally",
       "edit_method": "Change method"

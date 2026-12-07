@@ -1,23 +1,38 @@
 import { Tabs } from "expo-router";
+import { useThemeColor } from "heroui-native/hooks";
 import type { JSX } from "react";
 import { useTranslation } from "react-i18next";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ArthanaIcon } from "@/shared/components/icons";
-import { FloatingTabBar } from "@/shared/components/layout";
+import { FloatingTabBar, NAVIGATION_RAIL_WIDTH } from "@/shared/components/layout";
 import { useTabBarVariant } from "@/shared/components/layout/tabBarVariantStore";
+import { useResponsive } from "@/shared/hooks/useResponsive";
 
 export default function TabsLayout(): JSX.Element {
   const { t } = useTranslation();
   const { variant } = useTabBarVariant();
+  const { isTabletLayout } = useResponsive();
+  const { left } = useSafeAreaInsets();
+  const backgroundColor = useThemeColor("background");
+  const floatingRailInset =
+    isTabletLayout && variant !== "docked" ? NAVIGATION_RAIL_WIDTH + left : 0;
 
   return (
     <Tabs
-      screenOptions={{ headerShown: false }}
+      screenOptions={{
+        headerShown: false,
+        tabBarPosition: isTabletLayout ? "left" : "bottom",
+        sceneStyle: floatingRailInset
+          ? { paddingLeft: floatingRailInset, backgroundColor }
+          : undefined,
+      }}
       tabBar={(props) => <FloatingTabBar {...props} variant={variant} />}
     >
       <Tabs.Screen
         name="dashboard"
         options={{
           title: t("dashboard.tabs.dashboard"),
+          sceneStyle: undefined,
           tabBarIcon: ({ color, focused }) => (
             <ArthanaIcon name={focused ? "home" : "homeOutline"} size={21} color={color} />
           ),

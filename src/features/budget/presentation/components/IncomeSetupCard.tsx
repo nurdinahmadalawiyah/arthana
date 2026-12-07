@@ -21,7 +21,7 @@ export function IncomeSetupCard({ amount, onSelectPreset, keypad }: IncomeSetupC
     <Animated.View entering={FadeInDown.duration(300).delay(80)} className="w-full">
       <Card
         variant="default"
-        className="w-full rounded-3xl border border-border bg-surface p-5 md:p-6"
+        className="w-full rounded-3xl border border-border bg-surface p-5 tablet:p-6"
       >
         <Card.Body className="gap-4">
           <TextField className="gap-2">

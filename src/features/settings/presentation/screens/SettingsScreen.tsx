@@ -11,7 +11,7 @@ import {
   type FloatingTabBarProps,
   type TabBarDesignVariant,
 } from "@/shared/components/layout";
-import { useTabBarVariant } from "@/shared/components/layout/tabBarVariantStore";
+import { TAB_BAR_VARIANTS, useTabBarVariant } from "@/shared/components/layout/tabBarVariantStore";
 import { secureStorage } from "@/core/storage/secureStorage";
 import { applyPersonaAccentTheme } from "@/core/theme/personaTheme";
 import { usePersonaStore } from "@/features/quiz/presentation/usePersonaStore";
@@ -33,12 +33,6 @@ export function SettingsScreen() {
   const [initialLang, setInitialLang] = useState<"id" | "en">("id");
   const [isNavBarSheetOpen, setIsNavBarSheetOpen] = useState(false);
   const { variant: tabBarVariant, setVariant: setTabBarVariant } = useTabBarVariant();
-
-  const TAB_BAR_VARIANT_LABELS: Record<TabBarDesignVariant, string> = {
-    split: "Split",
-    monochrome: "Monochrome",
-    docked: "Docked",
-  };
 
   const handleSelectLanguage = async (nextLang: string) => {
     await i18n.changeLanguage(nextLang);
@@ -126,8 +120,8 @@ export function SettingsScreen() {
           />
           <SettingsRow
             icon="sliders"
-            title="Nav Bar Style"
-            valueText={TAB_BAR_VARIANT_LABELS[tabBarVariant]}
+            title={t("settings.navigation_style.title")}
+            valueText={t(`settings.navigation_style.variants.${tabBarVariant}.title`)}
             showChevron
             onPress={() => setIsNavBarSheetOpen(true)}
           />
@@ -207,24 +201,12 @@ export function SettingsScreen() {
       <SettingsOptionPickerSheet
         isOpen={isNavBarSheetOpen}
         onOpenChange={setIsNavBarSheetOpen}
-        title="Nav Bar Style"
-        options={[
-          {
-            id: "split",
-            title: "Split",
-            description: "Floating pill tab bar with separate + button",
-          },
-          {
-            id: "monochrome",
-            title: "Monochrome",
-            description: "Single floating bar with centered + button",
-          },
-          {
-            id: "docked",
-            title: "Docked",
-            description: "Full-width bottom bar with centered + button",
-          },
-        ]}
+        title={t("settings.navigation_style.title")}
+        options={TAB_BAR_VARIANTS.map((variant) => ({
+          id: variant,
+          title: t(`settings.navigation_style.variants.${variant}.title`),
+          description: t(`settings.navigation_style.variants.${variant}.description`),
+        }))}
         selectedValue={tabBarVariant}
         onSelect={handleSelectTabBarVariant}
         renderPreview={(draftVariant) => {

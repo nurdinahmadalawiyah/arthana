@@ -559,6 +559,23 @@
   "settings": {
     "title": "Pengaturan",
     "back_a11y": "Kembali ke beranda",
+    "navigation_style": {
+      "title": "Gaya Navigasi",
+      "variants": {
+        "split": {
+          "title": "Tombol Terpisah",
+          "description": "Tombol + berada di luar bilah yang mengambang."
+        },
+        "monochrome": {
+          "title": "Tombol Menyatu",
+          "description": "Tombol + berada di tengah bilah yang mengambang."
+        },
+        "docked": {
+          "title": "Menempel di Tepi",
+          "description": "Bilah menempel di bawah, atau di sisi kiri saat tablet dalam posisi landscape."
+        }
+      }
+    },
     "profile": {
       "guest_label": "Akun Tamu · Data tersimpan lokal",
       "edit_method": "Ubah metode"

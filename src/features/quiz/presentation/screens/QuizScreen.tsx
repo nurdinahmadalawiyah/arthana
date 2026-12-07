@@ -75,7 +75,7 @@ export function QuizScreen() {
         </View>
       }
       footer={
-        <FooterWrapper alignOnTablet="end" contentClassName="md:max-w-135">
+        <FooterWrapper alignOnTablet="end" contentClassName="tablet:max-w-135">
           <ArthanaButton
             variant="primary"
             size="md"

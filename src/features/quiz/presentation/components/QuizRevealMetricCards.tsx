@@ -15,18 +15,18 @@ export interface QuizRevealMetricCardsProps {
 
 export function QuizRevealMetricCards({ metrics }: QuizRevealMetricCardsProps) {
   return (
-    <View className="w-full flex-row gap-2.5 md:gap-4">
+    <View className="w-full flex-row gap-2.5 tablet:gap-4">
       {metrics.map((metric) => (
         <Card
           key={metric.id}
           variant="default"
-          className="flex-1 rounded-2xl border border-border/50 bg-surface px-2 py-4 md:px-3 md:py-5"
+          className="flex-1 rounded-2xl border border-border/50 bg-surface px-2 py-4 tablet:px-3 tablet:py-5"
         >
           <Card.Body className="items-center justify-center gap-1">
             <Card.Title
               numberOfLines={1}
               adjustsFontSizeToFit
-              className={`text-center text-[20px] font-extrabold leading-7 tracking-tight md:text-[22px] ${
+              className={`text-center text-[20px] font-extrabold leading-7 tracking-tight tablet:text-[22px] ${
                 metric.highlighted ? "text-accent" : "text-foreground"
               }`}
             >

@@ -5,6 +5,10 @@
 
 @source './node_modules/heroui-native/lib';
 
+@custom-variant tablet (
+  @media (orientation: landscape) and (width >= 768px) and (height >= 600px)
+);
+
 @layer theme {
   :root {
     @variant light {
