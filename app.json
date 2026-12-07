@@ -1,10 +1,10 @@
 {
   "expo": {
-    "name": "arthana",
+    "name": "Arthana",
     "slug": "arthana",
     "version": "1.0.0",
     "orientation": "default",
-    "icon": "./assets/app-icons/icon.png",
+    "icon": "./assets/brand/app-icons/arthana-app-icon-1024.png",
     "scheme": "heroui-native-app",
     "userInterfaceStyle": "automatic",
     "ios": {
@@ -15,8 +15,8 @@
     "android": {
       "package": "com.nurdinahmad.arthana",
       "adaptiveIcon": {
-        "foregroundImage": "./assets/app-icons/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
+        "foregroundImage": "./assets/brand/android-adaptive-icons/arthana-adaptive-foreground.png",
+        "backgroundImage": "./assets/brand/android-adaptive-icons/arthana-adaptive-background.png"
       },
       "predictiveBackGestureEnabled": false
     },
