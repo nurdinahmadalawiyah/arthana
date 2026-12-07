@@ -32,7 +32,7 @@ export function DashboardGoldVaultCard({
       <Pressable onPress={onPress} className="active:opacity-95">
         <Card
           variant="default"
-          className="w-full rounded-3xl border border-border bg-surface p-4 md:p-5"
+          className="w-full rounded-3xl border border-border bg-surface p-4 tablet:p-5"
         >
           <Card.Body className="gap-3">
             <View className="flex-row items-center justify-between gap-3">

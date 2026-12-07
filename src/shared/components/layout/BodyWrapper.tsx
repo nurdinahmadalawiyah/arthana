@@ -32,7 +32,7 @@ export function BodyWrapper({
 }: BodyWrapperProps) {
   const insets = useSafeAreaInsets();
   const { theme } = useUniwind();
-  const horizontalPadding = noPadding ? "" : "px-6 md:px-14";
+  const horizontalPadding = noPadding ? "" : "px-6 tablet:px-14";
 
   const scrollViewElement = (
     <ScrollView

@@ -22,7 +22,7 @@ export function QuizIntroHighlights({ items }: QuizIntroHighlightsProps) {
           <View className="h-9 w-9 items-center justify-center rounded-full border border-border bg-surface">
             <ArthanaIcon name={item.icon} size={17} color={accentColor} />
           </View>
-          <Text className="flex-1 text-[14px] font-medium leading-5 text-foreground/90 md:text-[15px]">
+          <Text className="flex-1 text-[14px] font-medium leading-5 text-foreground/90 tablet:text-[15px]">
             {item.text}
           </Text>
         </View>

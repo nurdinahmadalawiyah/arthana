@@ -11,7 +11,7 @@ import { useTranslation } from "react-i18next";
 export function WelcomeScreen() {
   const router = useRouter();
   const { t } = useTranslation();
-  const { isTablet } = useResponsive();
+  const { isTabletLayout } = useResponsive();
   const mascotIllustration = {
     pose: "pose_01_halo",
     tipIcon: "chat",
@@ -39,17 +39,19 @@ export function WelcomeScreen() {
   );
 
   return (
-    <BodyWrapper noPadding={isTablet}>
+    <BodyWrapper noPadding={isTabletLayout}>
       <HeroSplitLayout
         headline={t("welcome.headline")}
         subtitle={t("welcome.subtitle")}
         fullBleedIllustration
         tabletActions={actions}
-        illustration={<ArthanaMascotIllustration {...mascotIllustration} fullBleed={isTablet} />}
+        illustration={
+          <ArthanaMascotIllustration {...mascotIllustration} fullBleed={isTabletLayout} />
+        }
         mobileIllustration={<ArthanaMascotIllustration {...mascotIllustration} frameless />}
       />
 
-      {!isTablet && <FooterWrapper>{actions}</FooterWrapper>}
+      {!isTabletLayout && <FooterWrapper>{actions}</FooterWrapper>}
     </BodyWrapper>
   );
 }

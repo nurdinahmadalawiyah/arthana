@@ -29,7 +29,7 @@ export function QuizMethodPickerSheet({
   onRetakeQuiz,
 }: QuizMethodPickerSheetProps) {
   const { t } = useTranslation();
-  const { isTablet } = useResponsive();
+  const { isTabletLayout } = useResponsive();
   const [draftPersonaId, setDraftPersonaId] = useState<BudgetingPersonaId>(selectedPersonaId);
   const [prevIsOpen, setPrevIsOpen] = useState(isOpen);
   const [isRetakeConfirmOpen, setIsRetakeConfirmOpen] = useState(false);
@@ -96,8 +96,8 @@ export function QuizMethodPickerSheet({
         return false;
       }}
       footer={
-        <View className="w-full flex-col gap-2 md:flex-row-reverse md:items-center md:gap-3">
-          <View className="w-full md:w-auto md:flex-1">
+        <View className="w-full flex-col gap-2 tablet:flex-row-reverse tablet:items-center tablet:gap-3">
+          <View className="w-full tablet:w-auto tablet:flex-1">
             <ArthanaButton
               variant="primary"
               size="md"
@@ -108,7 +108,7 @@ export function QuizMethodPickerSheet({
             </ArthanaButton>
           </View>
 
-          <View className="w-full md:w-auto md:flex-1">
+          <View className="w-full tablet:w-auto tablet:flex-1">
             <ArthanaButton
               variant="secondary"
               size="md"
@@ -125,7 +125,7 @@ export function QuizMethodPickerSheet({
           isOpen={isRetakeConfirmOpen}
           onOpenChange={setIsRetakeConfirmOpen}
           onConfirm={handleConfirmRetake}
-          presentation={HAS_NATIVE_BOTTOM_SHEET && !isTablet ? "portal" : "overlay"}
+          presentation={HAS_NATIVE_BOTTOM_SHEET && !isTabletLayout ? "portal" : "overlay"}
         />
       }
     >

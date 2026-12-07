@@ -18,14 +18,14 @@ export function BudgetSetupFooter({
   keypad,
 }: BudgetSetupFooterProps) {
   return (
-    <FooterWrapper alignOnTablet="center" contentClassName="md:max-w-260 md:items-end">
+    <FooterWrapper alignOnTablet="center" contentClassName="tablet:max-w-260 tablet:items-end">
       {keypad ? (
         <ArthanaCurrencyKeypad {...keypad} />
       ) : (
         <ArthanaButton
           variant="primary"
           size="md"
-          className="md:w-80"
+          className="tablet:w-80"
           isDisabled={isDisabled}
           accessibilityLabel={accessibilityLabel}
           onPress={onPress}

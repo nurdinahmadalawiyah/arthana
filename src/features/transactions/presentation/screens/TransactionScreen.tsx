@@ -1,8 +1,9 @@
 import { useMemo, useState } from "react";
-import { ScrollView, View, useWindowDimensions } from "react-native";
+import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BodyWrapper, FLOATING_TAB_BAR_OFFSET } from "@/shared/components/layout";
 import { ArthanaCatMascot } from "@/shared/components/ui";
+import { useResponsive } from "@/shared/hooks/useResponsive";
 import { TransactionHeaderSummary } from "../components/TransactionHeaderSummary";
 import {
   filterTransactions,
@@ -15,8 +16,9 @@ import { TransactionHistoryList } from "../components/TransactionHistoryList";
 
 export function TransactionScreen() {
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
-  const isTablet = width >= 768;
+  const { isTabletLayout } = useResponsive();
+  const bottomContentInset =
+    Math.max(insets.bottom, 14) + (isTabletLayout ? 0 : FLOATING_TAB_BAR_OFFSET);
   const [selectedFilter, setSelectedFilter] = useState<TransactionFilterType>("all");
 
   const { totalIncome, totalExpense, impulsiveCount } = useMemo(() => {
@@ -53,7 +55,7 @@ export function TransactionScreen() {
     // TODO: Buka detail / edit transaksi
   };
 
-  if (isTablet) {
+  if (isTabletLayout) {
     return (
       <BodyWrapper
         scrollable={false}
@@ -79,10 +81,7 @@ export function TransactionScreen() {
               className="w-full gap-4"
             />
 
-            <View
-              style={{ paddingBottom: Math.max(insets.bottom, 14) + FLOATING_TAB_BAR_OFFSET }}
-              className="items-center"
-            >
+            <View style={{ paddingBottom: bottomContentInset }} className="items-center">
               <ArthanaCatMascot
                 size={260}
                 pose={impulsiveCount > 0 ? "pose_22_jeda_dulu" : "pose_02_catat_dulu"}
@@ -104,7 +103,7 @@ export function TransactionScreen() {
               className="flex-1"
               showsVerticalScrollIndicator={false}
               contentContainerStyle={{
-                paddingBottom: Math.max(insets.bottom, 14) + FLOATING_TAB_BAR_OFFSET,
+                paddingBottom: bottomContentInset,
               }}
             >
               <TransactionHistoryList
@@ -151,7 +150,7 @@ export function TransactionScreen() {
         onPressTransaction={handleSelectTransaction}
       />
 
-      <View style={{ height: Math.max(insets.bottom, 14) + FLOATING_TAB_BAR_OFFSET }} />
+      <View style={{ height: bottomContentInset }} />
     </BodyWrapper>
   );
 }

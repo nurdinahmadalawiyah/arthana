@@ -25,9 +25,9 @@ export function QuizProfileLoadingView({
   stages,
   progress,
 }: QuizProfileLoadingViewProps) {
-  const { isTablet } = useResponsive();
+  const { isTabletLayout } = useResponsive();
   const [accentColor, mutedColor] = useThemeColor(["accent", "muted"]);
-  const orbitSize = isTablet ? 208 : 164;
+  const orbitSize = isTabletLayout ? 208 : 164;
   const activeStage = progress < 45 ? 0 : progress < 85 ? 1 : 2;
 
   return (
@@ -40,26 +40,26 @@ export function QuizProfileLoadingView({
         </View>
       </View>
 
-      <View className="grow justify-center gap-6 py-7 md:gap-8">
+      <View className="grow justify-center gap-6 py-7 tablet:gap-8">
         <View className="items-center gap-2.5">
           <Text
             accessibilityRole="header"
-            className="text-center text-[34px] font-extrabold leading-9.5 tracking-tight text-foreground md:text-[44px] md:leading-12"
+            className="text-center text-[34px] font-extrabold leading-9.5 tracking-tight text-foreground tablet:text-[44px] tablet:leading-12"
           >
             {headline}
           </Text>
-          <Text className="max-w-95 text-center text-sm leading-5 text-muted md:text-base md:leading-6">
+          <Text className="max-w-95 text-center text-sm leading-5 text-muted tablet:text-base tablet:leading-6">
             {subtitle}
           </Text>
         </View>
 
-        <View className="gap-4 md:flex-row md:items-center md:gap-6">
+        <View className="gap-4 tablet:flex-row tablet:items-center tablet:gap-6">
           <View
             accessible
             accessibilityRole="progressbar"
             accessibilityLabel={stages[activeStage]}
             accessibilityValue={{ min: 0, max: 100, now: progress }}
-            className="items-center overflow-hidden rounded-[28px] border border-border bg-surface py-4 md:flex-1 md:py-5"
+            className="items-center overflow-hidden rounded-[28px] border border-border bg-surface py-4 tablet:flex-1 tablet:py-5"
           >
             <View
               className="items-center justify-center"
@@ -117,7 +117,7 @@ export function QuizProfileLoadingView({
             </Text>
           </View>
 
-          <View className="gap-2 md:flex-1">
+          <View className="gap-2 tablet:flex-1">
             {stages.map((label, index) => {
               const isActive = index === activeStage;
               const isDone = index < activeStage || progress === 100;

@@ -13,7 +13,7 @@ import { useSetupAmountKeypad } from "../hooks/useSetupAmountKeypad";
 export function IncomeSetupScreen() {
   const router = useRouter();
   const { t } = useTranslation();
-  const { isTablet } = useResponsive();
+  const { isTabletLayout } = useResponsive();
   const { persona } = useLocalSearchParams<{ persona?: string }>();
 
   const personaId = resolveBudgetingPersonaId(persona);
@@ -63,7 +63,7 @@ export function IncomeSetupScreen() {
         />
       }
     >
-      {isTablet ? (
+      {isTabletLayout ? (
         <View className="w-full max-w-260 flex-1 flex-row items-center justify-between gap-14 self-center py-6">
           <View className="w-[40%] items-center">
             <View className="relative mb-6 items-center justify-center">

@@ -2,6 +2,7 @@ export { AppBarWrapper, type AppBarWrapperProps } from "./AppBarWrapper";
 export { BodyWrapper, type BodyWrapperProps } from "./BodyWrapper";
 export {
   FLOATING_TAB_BAR_OFFSET,
+  NAVIGATION_RAIL_WIDTH,
   FloatingTabBar,
   type FloatingTabBarProps,
   type TabBarDesignVariant,

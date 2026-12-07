@@ -110,7 +110,7 @@ function NativeArthanaBottomSheet({
   const header = (title || description) && (
     <BottomSheet.Header isSticky={!!scrollableRef} className="gap-1">
       {title && (
-        <BottomSheet.Title className="text-[20px] font-extrabold leading-7 tracking-tight text-foreground md:text-[22px]">
+        <BottomSheet.Title className="text-[20px] font-extrabold leading-7 tracking-tight text-foreground tablet:text-[22px]">
           {title}
         </BottomSheet.Title>
       )}
@@ -151,10 +151,10 @@ function NativeArthanaBottomSheet({
             accessibilityLabel={title}
             style={{ flexGrow: 1, flexShrink: 1 }}
           >
-            <BottomSheet.Body className="shrink px-6 py-3 md:px-8">{children}</BottomSheet.Body>
+            <BottomSheet.Body className="shrink px-6 py-3 tablet:px-8">{children}</BottomSheet.Body>
           </GestureHandlerRootView>
         ) : (
-          <BottomSheet.Content className="gap-5 px-6 pb-8 pt-3 md:px-8">
+          <BottomSheet.Content className="gap-5 px-6 pb-8 pt-3 tablet:px-8">
             {header}
             <BottomSheet.Body>{children}</BottomSheet.Body>
             {footerContent}
@@ -495,7 +495,7 @@ function FallbackArthanaBottomSheet({
   const sheet = (
     <Animated.View
       style={[sheetStyle, { paddingBottom: Math.max(insets.bottom, 20) }]}
-      className="max-h-full w-full gap-5 rounded-t-[28px] bg-overlay px-6 pt-3 md:max-w-160 md:self-center md:px-8"
+      className="max-h-full w-full gap-5 rounded-t-[28px] bg-overlay px-6 pt-3 tablet:max-w-160 tablet:self-center tablet:px-8"
     >
       <View className="gap-4">
         {scrollableRef ? (
@@ -507,7 +507,7 @@ function FallbackArthanaBottomSheet({
         {(title || description) && (
           <View className="gap-1">
             {title && (
-              <Text className="text-[20px] font-extrabold leading-7 tracking-tight text-foreground md:text-[22px]">
+              <Text className="text-[20px] font-extrabold leading-7 tracking-tight text-foreground tablet:text-[22px]">
                 {title}
               </Text>
             )}
@@ -568,9 +568,9 @@ export function ArthanaBottomSheet({
   tabletPresentation = "side-sheet",
   ...props
 }: ArthanaBottomSheetProps) {
-  const { isTablet } = useResponsive();
+  const { isTabletLayout } = useResponsive();
 
-  if (isTablet && tabletPresentation === "side-sheet") {
+  if (isTabletLayout && tabletPresentation === "side-sheet") {
     return <TabletSideSheet {...props} />;
   }
 

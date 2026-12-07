@@ -63,7 +63,7 @@ export function QuizRevealScreen() {
       <BodyWrapper
         scrollable
         footer={
-          <FooterWrapper direction="row" alignOnTablet="end" contentClassName="md:max-w-120">
+          <FooterWrapper direction="row" alignOnTablet="end" contentClassName="tablet:max-w-120">
             <ArthanaButton
               variant="secondary"
               size="md"

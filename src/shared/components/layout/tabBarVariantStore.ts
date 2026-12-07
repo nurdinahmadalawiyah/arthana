@@ -3,7 +3,7 @@ import { secureStorage } from "@/core/storage/secureStorage";
 import type { TabBarDesignVariant } from "./FloatingTabBar";
 
 const STORAGE_KEY = "tab_bar_variant";
-const VALID_VARIANTS: readonly TabBarDesignVariant[] = ["split", "monochrome", "docked"];
+export const TAB_BAR_VARIANTS: readonly TabBarDesignVariant[] = ["split", "monochrome", "docked"];
 
 let currentVariant: TabBarDesignVariant = "split";
 let hydrated = false;
@@ -29,7 +29,7 @@ async function hydrateTabBarVariant() {
   hydrated = true;
   try {
     const saved = await secureStorage.getItem(STORAGE_KEY);
-    if (saved && VALID_VARIANTS.includes(saved as TabBarDesignVariant)) {
+    if (saved && TAB_BAR_VARIANTS.includes(saved as TabBarDesignVariant)) {
       currentVariant = saved as TabBarDesignVariant;
       notify();
     }

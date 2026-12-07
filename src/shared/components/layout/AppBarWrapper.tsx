@@ -77,7 +77,7 @@ export function AppBarWrapper({
                   includeFontPadding: false,
                   textAlignVertical: "center",
                 }}
-                className="mb-0 text-[20px] leading-6.5 md:text-[22px] md:leading-7"
+                className="mb-0 text-[20px] leading-6.5 tablet:text-[22px] tablet:leading-7"
               />
             </View>
           ) : (

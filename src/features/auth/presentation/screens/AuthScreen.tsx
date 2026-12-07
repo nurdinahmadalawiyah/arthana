@@ -17,7 +17,7 @@ import { useTranslation } from "react-i18next";
 export function AuthScreen() {
   const router = useRouter();
   const { t } = useTranslation();
-  const { isTablet } = useResponsive();
+  const { isTabletLayout } = useResponsive();
   const mascotIllustration = {
     pose: "pose_09_lihat_di_sini",
     tipIcon: "shield",
@@ -55,8 +55,8 @@ export function AuthScreen() {
   );
 
   return (
-    <BodyWrapper noPadding={isTablet}>
-      {!isTablet && <AppBarWrapper backAccessibilityLabel={t("login.back_a11y")} />}
+    <BodyWrapper noPadding={isTabletLayout}>
+      {!isTabletLayout && <AppBarWrapper backAccessibilityLabel={t("login.back_a11y")} />}
 
       <HeroSplitLayout
         showLogo={false}
@@ -65,11 +65,13 @@ export function AuthScreen() {
         fullBleedIllustration
         tabletHeader={<AppBarWrapper backAccessibilityLabel={t("login.back_a11y")} />}
         tabletActions={actions}
-        illustration={<ArthanaMascotIllustration {...mascotIllustration} fullBleed={isTablet} />}
+        illustration={
+          <ArthanaMascotIllustration {...mascotIllustration} fullBleed={isTabletLayout} />
+        }
         mobileIllustration={<ArthanaMascotIllustration {...mascotIllustration} frameless />}
       />
 
-      {!isTablet && <FooterWrapper>{actions}</FooterWrapper>}
+      {!isTabletLayout && <FooterWrapper>{actions}</FooterWrapper>}
     </BodyWrapper>
   );
 }

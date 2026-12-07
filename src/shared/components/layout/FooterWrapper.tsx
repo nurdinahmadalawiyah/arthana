@@ -24,12 +24,12 @@ export function FooterWrapper({
 }: FooterWrapperProps) {
   const insets = useSafeAreaInsets();
 
-  const tabletAlignClass = alignOnTablet === "end" ? "md:items-end" : "items-center";
+  const tabletAlignClass = alignOnTablet === "end" ? "tablet:items-end" : "items-center";
   const directionClass = direction === "row" ? "flex-row items-center" : "flex-col";
   const tabletWidthClass = contentClassName
     ? contentClassName
     : constraintOnTablet
-      ? "md:max-w-100"
+      ? "tablet:max-w-100"
       : "";
 
   return (

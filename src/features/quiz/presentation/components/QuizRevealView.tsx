@@ -22,7 +22,7 @@ export function QuizRevealView({
   subtitle,
   metrics,
 }: QuizRevealViewProps) {
-  const { isTablet } = useResponsive();
+  const { isTabletLayout } = useResponsive();
 
   const chipElement = (
     <Animated.View entering={FadeIn.duration(260).delay(60)}>
@@ -31,14 +31,14 @@ export function QuizRevealView({
         size="sm"
         color="accent"
         animation="disable-all"
-        className="self-center rounded-full px-3 py-1 md:self-start"
+        className="self-center rounded-full px-3 py-1 tablet:self-start"
       >
         <Chip.Label className="text-[12px] font-semibold leading-4">{chipLabel}</Chip.Label>
       </Chip>
     </Animated.View>
   );
 
-  if (isTablet) {
+  if (isTabletLayout) {
     return (
       <View className="flex-1 flex-row items-center justify-center gap-16">
         <Animated.View

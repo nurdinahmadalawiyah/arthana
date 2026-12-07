@@ -1,6 +1,6 @@
 import { usePersonaStore } from "@/features/quiz/presentation/usePersonaStore";
 import React, { useState } from "react";
-import { View, useWindowDimensions } from "react-native";
+import { View } from "react-native";
 import { useRouter } from "expo-router";
 import { ScrollShadow } from "heroui-native/scroll-shadow";
 import Animated, {
@@ -11,7 +11,9 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { FLOATING_TAB_BAR_OFFSET } from "@/shared/components/layout";
+import { FLOATING_TAB_BAR_OFFSET, NAVIGATION_RAIL_WIDTH } from "@/shared/components/layout";
+import { useTabBarVariant } from "@/shared/components/layout/tabBarVariantStore";
+import { useResponsive } from "@/shared/hooks/useResponsive";
 import { MOCK_DASHBOARD_SUMMARY, type DashboardActivePocket } from "../../domain/dashboardConfig";
 import { DashboardCategoryList } from "../components/DashboardCategoryList";
 import { DashboardGoldVaultCard } from "../components/DashboardGoldVaultCard";
@@ -26,9 +28,13 @@ import { useOpenPocketDetail } from "../hooks/useOpenPocketDetail";
 export function DashboardScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const bottomContentInset = Math.max(insets.bottom, 14) + FLOATING_TAB_BAR_OFFSET;
-  const { width } = useWindowDimensions();
-  const isTablet = width >= 768;
+  const { isTabletLayout } = useResponsive();
+  const { variant } = useTabBarVariant();
+  const floatingRailInset =
+    isTabletLayout && variant !== "docked" ? NAVIGATION_RAIL_WIDTH + insets.left : 0;
+  const contentInsetStyle = floatingRailInset ? { paddingLeft: floatingRailInset } : undefined;
+  const bottomContentInset =
+    Math.max(insets.bottom, 14) + (isTabletLayout ? 0 : FLOATING_TAB_BAR_OFFSET);
 
   const summary = MOCK_DASHBOARD_SUMMARY;
   const { pockets } = useAllPockets();
@@ -79,15 +85,17 @@ export function DashboardScreen() {
       <Animated.View
         pointerEvents={isStickyVisible ? "auto" : "none"}
         style={[stickyHeaderStyle, { paddingTop: insets.top + 10 }]}
-        className="absolute left-0 right-0 top-0 z-20 rounded-b-3xl bg-accent px-5 pb-3.5 shadow-md md:px-8"
+        className="absolute left-0 right-0 top-0 z-20 rounded-b-3xl bg-accent px-5 pb-3.5 shadow-md tablet:px-8"
       >
-        <View className="mx-auto w-full max-w-2xl md:max-w-5xl">
-          <DashboardTopBar
-            userName={summary.userName}
-            userInitial={summary.userInitial}
-            personaBadgeKey={`quiz.reveal.personas.${personaId}.name`}
-            onPressSettings={handleOpenSettings}
-          />
+        <View style={contentInsetStyle} className="items-center">
+          <View className="w-full max-w-2xl tablet:max-w-5xl">
+            <DashboardTopBar
+              userName={summary.userName}
+              userInitial={summary.userInitial}
+              personaBadgeKey={`quiz.reveal.personas.${personaId}.name`}
+              onPressSettings={handleOpenSettings}
+            />
+          </View>
         </View>
       </Animated.View>
 
@@ -115,24 +123,68 @@ export function DashboardScreen() {
               personaBadgeKey={`quiz.reveal.personas.${personaId}.name`}
               monthlyRemainingBudget={summary.monthlyRemainingBudget}
               monthlySpentAmount={summary.monthlySpentAmount}
+              contentInsetLeft={floatingRailInset}
               onPressSettings={handleOpenSettings}
             />
           </View>
 
-          {isTablet ? (
-            <View className="mx-auto -mt-16 w-full max-w-5xl flex-row items-start gap-6 px-8">
-              <View className="flex-1 gap-4">
+          <View style={contentInsetStyle} className={isTabletLayout ? "-mt-16" : undefined}>
+            {isTabletLayout ? (
+              <View className="mx-auto w-full max-w-5xl flex-row items-start gap-6 px-8">
+                <View className="flex-1 gap-4">
+                  <DashboardHighlightCard
+                    budget={summary.highlightBudget}
+                    onPress={handleOpenTransactions}
+                    className="w-full"
+                  />
+
+                  <DashboardWalletCard
+                    className="w-full gap-3"
+                    pockets={pockets}
+                    onPressPocket={openPocketDetail}
+                    onPressSeeAll={handleOpenAllPockets}
+                  />
+
+                  <DashboardGoldVaultCard
+                    grams={1.45}
+                    estimatedValue={1850000}
+                    targetGrams={2}
+                    onPress={() => router.push("/(tabs)/gold-vault")}
+                    className="w-full"
+                  />
+                </View>
+
+                <View className="flex-[1.2] gap-4">
+                  <DashboardCategoryList
+                    categories={summary.activePockets}
+                    onPressCategory={handlePressCategory}
+                    className="w-full gap-3"
+                    showSectionHeader={false}
+                  />
+
+                  <DashboardInsightCard
+                    title="Guardrail Artha"
+                    message="Pengeluaran impulsif minggu ini masih terkendali. Pertahankan ritme belanja kamu!"
+                    className="w-full"
+                  />
+                </View>
+              </View>
+            ) : (
+              <>
                 <DashboardHighlightCard
                   budget={summary.highlightBudget}
                   onPress={handleOpenTransactions}
-                  className="w-full"
                 />
 
                 <DashboardWalletCard
-                  className="w-full gap-3"
                   pockets={pockets}
                   onPressPocket={openPocketDetail}
                   onPressSeeAll={handleOpenAllPockets}
+                />
+
+                <DashboardCategoryList
+                  categories={summary.activePockets}
+                  onPressCategory={handlePressCategory}
                 />
 
                 <DashboardGoldVaultCard
@@ -140,56 +192,15 @@ export function DashboardScreen() {
                   estimatedValue={1850000}
                   targetGrams={2}
                   onPress={() => router.push("/(tabs)/gold-vault")}
-                  className="w-full"
-                />
-              </View>
-
-              <View className="flex-[1.2] gap-4">
-                <DashboardCategoryList
-                  categories={summary.activePockets}
-                  onPressCategory={handlePressCategory}
-                  className="w-full gap-3"
-                  showSectionHeader={false}
                 />
 
                 <DashboardInsightCard
                   title="Guardrail Artha"
                   message="Pengeluaran impulsif minggu ini masih terkendali. Pertahankan ritme belanja kamu!"
-                  className="w-full"
                 />
-              </View>
-            </View>
-          ) : (
-            <>
-              <DashboardHighlightCard
-                budget={summary.highlightBudget}
-                onPress={handleOpenTransactions}
-              />
-
-              <DashboardWalletCard
-                pockets={pockets}
-                onPressPocket={openPocketDetail}
-                onPressSeeAll={handleOpenAllPockets}
-              />
-
-              <DashboardCategoryList
-                categories={summary.activePockets}
-                onPressCategory={handlePressCategory}
-              />
-
-              <DashboardGoldVaultCard
-                grams={1.45}
-                estimatedValue={1850000}
-                targetGrams={2}
-                onPress={() => router.push("/(tabs)/gold-vault")}
-              />
-
-              <DashboardInsightCard
-                title="Guardrail Artha"
-                message="Pengeluaran impulsif minggu ini masih terkendali. Pertahankan ritme belanja kamu!"
-              />
-            </>
-          )}
+              </>
+            )}
+          </View>
         </Animated.ScrollView>
       </ScrollShadow>
     </View>

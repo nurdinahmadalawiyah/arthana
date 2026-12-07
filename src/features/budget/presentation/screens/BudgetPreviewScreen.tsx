@@ -39,7 +39,7 @@ export function BudgetPreviewScreen() {
   const router = useRouter();
   const { t } = useTranslation();
   const foregroundColor = useThemeColor("foreground");
-  const { isTablet } = useResponsive();
+  const { isTabletLayout } = useResponsive();
   const { persona, income } = useLocalSearchParams<{
     persona?: string;
     income?: string;
@@ -124,12 +124,12 @@ export function BudgetPreviewScreen() {
           });
 
   const summaryHeader = (
-    <View className="gap-2 md:items-center">
-      <Text className="text-[26px] font-bold tracking-tight text-foreground md:text-center md:text-[32px]">
+    <View className="gap-2 tablet:items-center">
+      <Text className="text-[26px] font-bold tracking-tight text-foreground tablet:text-center tablet:text-[32px]">
         {t("budget.preview.title")}
       </Text>
-      <Text className="text-base text-muted md:text-center">{methodName}</Text>
-      <TextField className="mt-4 w-full gap-2 md:max-w-80">
+      <Text className="text-base text-muted tablet:text-center">{methodName}</Text>
+      <TextField className="mt-4 w-full gap-2 tablet:max-w-80">
         <Label>{t("budget.preview.income_label")}</Label>
         <ArthanaCurrencyField
           amount={incomeAmount}
@@ -214,7 +214,7 @@ export function BudgetPreviewScreen() {
         />
       }
     >
-      {isTablet ? (
+      {isTabletLayout ? (
         <View className="w-full max-w-260 flex-1 flex-row items-center justify-between gap-14 self-center py-6">
           <View className="w-[42%] gap-6">
             <View className="relative items-center justify-center">

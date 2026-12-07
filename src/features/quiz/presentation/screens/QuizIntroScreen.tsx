@@ -14,7 +14,7 @@ import { QuizIntroHighlights, type QuizHighlightItem } from "../components/QuizI
 export function QuizIntroScreen() {
   const router = useRouter();
   const { t } = useTranslation();
-  const { isTablet } = useResponsive();
+  const { isTabletLayout } = useResponsive();
   const mascotIllustration = {
     pose: "pose_03_mikir_dulu",
     tipIcon: "gold",
@@ -53,8 +53,8 @@ export function QuizIntroScreen() {
   );
 
   return (
-    <BodyWrapper noPadding={isTablet} scrollable={!isTablet}>
-      {!isTablet && <AppBarWrapper backAccessibilityLabel={t("quiz.intro.back_a11y")} />}
+    <BodyWrapper noPadding={isTabletLayout} scrollable={!isTabletLayout}>
+      {!isTabletLayout && <AppBarWrapper backAccessibilityLabel={t("quiz.intro.back_a11y")} />}
 
       <HeroSplitLayout
         showLogo={false}
@@ -65,11 +65,13 @@ export function QuizIntroScreen() {
         fullBleedIllustration
         tabletHeader={<AppBarWrapper backAccessibilityLabel={t("quiz.intro.back_a11y")} />}
         tabletActions={actions}
-        illustration={<ArthanaMascotIllustration {...mascotIllustration} fullBleed={isTablet} />}
+        illustration={
+          <ArthanaMascotIllustration {...mascotIllustration} fullBleed={isTabletLayout} />
+        }
         mobileIllustration={<ArthanaMascotIllustration {...mascotIllustration} frameless />}
       />
 
-      {!isTablet && <FooterWrapper>{actions}</FooterWrapper>}
+      {!isTabletLayout && <FooterWrapper>{actions}</FooterWrapper>}
     </BodyWrapper>
   );
 }

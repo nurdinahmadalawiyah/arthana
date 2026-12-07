@@ -45,7 +45,7 @@ export function QuizProfileConfirmCard({
   items,
   note,
 }: QuizProfileConfirmCardProps) {
-  const { isTablet } = useResponsive();
+  const { isTabletLayout } = useResponsive();
   const hasBar = items.every((item) => typeof item.barPercent === "number");
 
   const methodChip = (
@@ -54,7 +54,7 @@ export function QuizProfileConfirmCard({
       size="sm"
       color="accent"
       animation="disable-all"
-      className="self-start rounded-full px-2.5 py-0.5 md:self-center"
+      className="self-start rounded-full px-2.5 py-0.5 tablet:self-center"
     >
       <Chip.Label className="text-[11px] font-semibold leading-4">{methodLabel}</Chip.Label>
     </Chip>
@@ -62,12 +62,12 @@ export function QuizProfileConfirmCard({
 
   const breakdownContent = (
     <View className="w-full">
-      <Text className="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted md:mb-3 md:text-[12px]">
+      <Text className="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted tablet:mb-3 tablet:text-[12px]">
         {sectionLabel}
       </Text>
 
       {hasBar && (
-        <View className="mb-3.5 h-2 w-full flex-row gap-1 overflow-hidden rounded-full bg-default md:mb-5 md:h-2.5">
+        <View className="mb-3.5 h-2 w-full flex-row gap-1 overflow-hidden rounded-full bg-default tablet:mb-5 tablet:h-2.5">
           {items.map((item) => (
             <View
               key={item.id}
@@ -78,11 +78,11 @@ export function QuizProfileConfirmCard({
         </View>
       )}
 
-      <View className="gap-3 md:gap-4">
+      <View className="gap-3 tablet:gap-4">
         {items.map((item, index) => {
           const toneStyle = TONE_CLASSES[item.tone];
           return (
-            <View key={item.id} className="gap-0.5 md:gap-1">
+            <View key={item.id} className="gap-0.5 tablet:gap-1">
               <View className="flex-row items-center justify-between gap-3">
                 <View className="flex-1 flex-row items-center gap-2.5">
                   {hasBar ? (
@@ -117,13 +117,13 @@ export function QuizProfileConfirmCard({
         })}
       </View>
 
-      <Separator className="my-3.5 md:my-5" />
+      <Separator className="my-3.5 tablet:my-5" />
 
-      <View className="flex-row items-center gap-3 rounded-2xl border border-border/60 bg-background/60 px-3 py-2.5 md:px-3.5 md:py-3">
+      <View className="flex-row items-center gap-3 rounded-2xl border border-border/60 bg-background/60 px-3 py-2.5 tablet:px-3.5 tablet:py-3">
         <ArthanaCatMascot
           personaId={personaId}
           pose="pose_06_target_tercapai"
-          size={isTablet ? 44 : 38}
+          size={isTabletLayout ? 44 : 38}
         />
         <Text numberOfLines={2} className="flex-1 text-[12px] leading-4.5 text-muted">
           {note}
@@ -132,7 +132,7 @@ export function QuizProfileConfirmCard({
     </View>
   );
 
-  if (isTablet) {
+  if (isTabletLayout) {
     return (
       <Animated.View entering={FadeInDown.duration(300).delay(80)} className="w-full">
         <Card
