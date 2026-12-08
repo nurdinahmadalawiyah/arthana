@@ -23,6 +23,7 @@ export const ARTHANA_ICON_MAP = {
   add: "add",
   remove: "remove",
   edit: "pencil-outline",
+  search: "search-outline",
   close: "close",
   back: "arrow-back",
   backspace: "backspace-outline",

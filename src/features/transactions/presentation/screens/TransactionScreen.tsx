@@ -6,13 +6,13 @@ import { ArthanaCatMascot } from "@/shared/components/ui";
 import { useResponsive } from "@/shared/hooks/useResponsive";
 import { TransactionHeaderSummary } from "../components/TransactionHeaderSummary";
 import {
-  filterTransactions,
   MOCK_TRANSACTIONS,
   TransactionFilterType,
   TransactionListItem,
 } from "../../domain/transactionConfig";
 import { TransactionFilterBar } from "../components/TransactionFilterBar";
 import { TransactionHistoryList } from "../components/TransactionHistoryList";
+import { TransactionSearchButton } from "../components/TransactionSearchButton";
 
 export function TransactionScreen() {
   const insets = useSafeAreaInsets();
@@ -42,9 +42,13 @@ export function TransactionScreen() {
     };
   }, []);
 
-  const filteredTransactions = useMemo(
-    () => filterTransactions(MOCK_TRANSACTIONS, selectedFilter),
-    [selectedFilter]
+  const searchButton = (
+    <TransactionSearchButton
+      transactions={MOCK_TRANSACTIONS}
+      selectedFilter={selectedFilter}
+      onSelectFilter={setSelectedFilter}
+      searchPocketNames
+    />
   );
 
   const handleOpenAddSheet = () => {
@@ -67,6 +71,7 @@ export function TransactionScreen() {
             impulsiveCount={impulsiveCount}
             onPressAdd={handleOpenAddSheet}
             showSummaryCard={false}
+            headerAction={searchButton}
           />
         }
       >
@@ -101,13 +106,15 @@ export function TransactionScreen() {
 
             <ScrollView
               className="flex-1"
+              keyboardShouldPersistTaps="handled"
               showsVerticalScrollIndicator={false}
               contentContainerStyle={{
                 paddingBottom: bottomContentInset,
               }}
             >
               <TransactionHistoryList
-                transactions={filteredTransactions}
+                transactions={MOCK_TRANSACTIONS}
+                filter={selectedFilter}
                 onPressTransaction={handleSelectTransaction}
                 className="mt-3 w-full gap-4"
               />
@@ -130,6 +137,7 @@ export function TransactionScreen() {
           impulsiveCount={impulsiveCount}
           onPressAdd={handleOpenAddSheet}
           showSummaryCard={false}
+          headerAction={searchButton}
         />
       }
     >
@@ -146,7 +154,8 @@ export function TransactionScreen() {
       </View>
 
       <TransactionHistoryList
-        transactions={filteredTransactions}
+        transactions={MOCK_TRANSACTIONS}
+        filter={selectedFilter}
         onPressTransaction={handleSelectTransaction}
       />
 

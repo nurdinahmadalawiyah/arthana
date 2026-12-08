@@ -22,6 +22,7 @@ export function TransactionFilterBar({
   return (
     <ScrollView
       horizontal
+      keyboardShouldPersistTaps="handled"
       showsHorizontalScrollIndicator={false}
       className={className ?? "mx-auto w-full max-w-2xl grow-0"}
       contentContainerClassName={contentContainerClassName ?? "items-center gap-2 px-5 pt-4"}

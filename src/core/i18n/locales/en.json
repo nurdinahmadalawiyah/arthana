@@ -1,4 +1,14 @@
 {
+  "search": {
+    "close": "Close search",
+    "clear": "Clear search",
+    "transactions": "Search transactions or pockets",
+    "pocket_transactions": "Search transactions in this pocket",
+    "pockets": "Search by pocket name",
+    "no_pockets": "No matching pockets.",
+    "no_transactions": "No matching transactions",
+    "try_again": "Try another search term or change the filter."
+  },
   "currency_keypad": {
     "done": "Done",
     "backspace": "Delete last digit",
@@ -512,7 +522,6 @@
       "impulsive_count": "{{count}}x this month",
       "impulsive_safe": "Safe (0x)",
       "pockets_title": "Category Pockets",
-      "all_pockets_title": "All Category Pockets",
       "pocket_proportion": "Pocket Proportion",
       "total_spent": "Total Spent",
       "edit_allocation_title": "Edit Budget Allocation",

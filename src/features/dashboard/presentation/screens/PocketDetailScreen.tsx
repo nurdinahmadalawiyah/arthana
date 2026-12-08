@@ -6,12 +6,10 @@ import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { formatRupiahDisplay } from "@/core/utils/currency";
-import {
-  filterTransactions,
-  type TransactionFilterType,
-} from "@/features/transactions/domain/transactionConfig";
+import type { TransactionFilterType } from "@/features/transactions/domain/transactionConfig";
 import { TransactionFilterBar } from "@/features/transactions/presentation/components/TransactionFilterBar";
 import { TransactionHistoryList } from "@/features/transactions/presentation/components/TransactionHistoryList";
+import { TransactionSearchButton } from "@/features/transactions/presentation/components/TransactionSearchButton";
 import { AppBarWrapper, BodyWrapper } from "@/shared/components/layout";
 import {
   ArthanaButton,
@@ -80,6 +78,15 @@ export function PocketDetailScreen({
         <AppBarWrapper
           className="px-5 tablet:px-8"
           title={pocket?.name ?? t("dashboard.pocket_detail.title")}
+          rightElement={
+            data && (
+              <TransactionSearchButton
+                transactions={data.transactions}
+                selectedFilter={selectedFilter}
+                onSelectFilter={setSelectedFilter}
+              />
+            )
+          }
           backAccessibilityLabel={t("dashboard.pocket_detail.back")}
           onBackPress={() => {
             if (router.canGoBack()) router.back();
@@ -206,7 +213,8 @@ export function PocketDetailScreen({
                 contentContainerClassName="items-center gap-2"
               />
               <TransactionHistoryList
-                transactions={filterTransactions(data.transactions, selectedFilter)}
+                transactions={data.transactions}
+                filter={selectedFilter}
                 className="w-full gap-4"
                 emptyState={
                   selectedFilter === "all"

@@ -15,6 +15,7 @@ export {
   type ArthanaIconBoxTone,
 } from "./ArthanaIconBox";
 export { ArthanaSectionHeader, type ArthanaSectionHeaderProps } from "./ArthanaSectionHeader";
+export { ArthanaSearch } from "./ArthanaSearch";
 export {
   ArthanaSocialButton,
   type ArthanaSocialButtonProps,

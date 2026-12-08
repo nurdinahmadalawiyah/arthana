@@ -1,4 +1,14 @@
 {
+  "search": {
+    "close": "Tutup pencarian",
+    "clear": "Hapus pencarian",
+    "transactions": "Cari transaksi atau kantong",
+    "pocket_transactions": "Cari transaksi di kantong ini",
+    "pockets": "Cari nama kantong",
+    "no_pockets": "Tidak ada kantong yang cocok.",
+    "no_transactions": "Tidak ada transaksi yang cocok",
+    "try_again": "Coba kata lain atau ubah filter."
+  },
   "currency_keypad": {
     "done": "Selesai",
     "backspace": "Hapus digit terakhir",
@@ -512,7 +522,6 @@
       "impulsive_count": "{{count}}x bulan ini",
       "impulsive_safe": "Aman (0x)",
       "pockets_title": "Kantong Kategori",
-      "all_pockets_title": "Semua Kantong Kategori",
       "pocket_proportion": "Proporsi Kantong",
       "total_spent": "Total Terpakai",
       "edit_allocation_title": "Ubah Alokasi Budget",

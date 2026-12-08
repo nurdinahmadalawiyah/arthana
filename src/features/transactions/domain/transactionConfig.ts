@@ -87,11 +87,21 @@ export const MOCK_TRANSACTIONS: readonly TransactionListItem[] = [
 
 export function filterTransactions(
   transactions: readonly TransactionListItem[],
-  filter: TransactionFilterType
+  filter: TransactionFilterType,
+  query = "",
+  searchPocketNames = false
 ): readonly TransactionListItem[] {
-  if (filter === "all") return transactions;
-  if (filter === "impulsive") return transactions.filter(({ isImpulsive }) => isImpulsive);
-  return transactions.filter(({ type }) => type === filter);
+  const term = query.trim().toLowerCase();
+  if (filter === "all" && !term) return transactions;
+  return transactions.filter(({ type, isImpulsive, title, pocketLabel }) => {
+    const matchesFilter =
+      filter === "all" || filter === type || (filter === "impulsive" && isImpulsive);
+    const matchesQuery =
+      !term ||
+      title.toLowerCase().includes(term) ||
+      (searchPocketNames && pocketLabel.toLowerCase().includes(term));
+    return matchesFilter && matchesQuery;
+  });
 }
 
 export function groupTransactionsByDate(
