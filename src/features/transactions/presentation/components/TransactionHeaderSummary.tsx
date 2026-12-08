@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { Card } from "heroui-native/card";
@@ -16,6 +17,7 @@ export interface TransactionHeaderSummaryProps {
   showTitle?: boolean;
   showSummaryCard?: boolean;
   className?: string;
+  headerAction?: ReactNode;
 }
 
 export function TransactionHeaderSummary({
@@ -26,6 +28,7 @@ export function TransactionHeaderSummary({
   showTitle = true,
   showSummaryCard = true,
   className,
+  headerAction,
 }: TransactionHeaderSummaryProps) {
   const { t } = useTranslation();
   const { isTabletLayout } = useResponsive();
@@ -56,6 +59,7 @@ export function TransactionHeaderSummary({
               pose={impulsiveCount > 0 ? "pose_22_jeda_dulu" : "pose_02_catat_dulu"}
             />
           )}
+          {headerAction}
         </View>
       ) : null}
 

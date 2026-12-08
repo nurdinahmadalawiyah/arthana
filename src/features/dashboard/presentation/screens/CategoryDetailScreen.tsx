@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useState, type ComponentRef } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { useEffect, useState } from "react";
+import { Pressable, Text, View } from "react-native";
 import { useIsFocused, useRouter } from "expo-router";
 import { Card } from "heroui-native/card";
 import { useThemeColor } from "heroui-native/hooks";
@@ -52,18 +52,11 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
   const category = getCategoryDetailById(categoryId);
   const [allocatedAmount, setAllocatedAmount] = useState(category.allocatedAmount);
   const [isEditAllocationOpen, setIsEditAllocationOpen] = useState(false);
-  const [isAllPocketsOpen, setIsAllPocketsOpen] = useState(false);
-  const allPocketsScrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const [isCreatePocketOpen, setIsCreatePocketOpen] = useState(false);
   const [savedPockets, setSavedPockets] = useState<CategorySubPocket[]>([]);
   const [hasLoadError, setHasLoadError] = useState(false);
   const [pocketListVersion, setPocketListVersion] = useState(0);
   const [savedCategories, setSavedCategories] = useState<CategoryDetailData[]>([]);
-
-  const handlePressPocket = (pocket: CategorySubPocket) => {
-    setIsAllPocketsOpen(false);
-    openPocketDetail(pocket, category.id);
-  };
 
   const handlePocketCreated = (targetCategories: CategoryDetailData[]) => {
     if (targetCategories.some(({ id }) => id === category.id)) {
@@ -188,15 +181,16 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
     </View>
   );
 
-  const allPockets = [...savedPockets, ...category.subPockets];
-  const visiblePockets = allPockets.slice(0, 5);
+  const visiblePockets = [...savedPockets, ...category.subPockets].slice(0, isTabletLayout ? 5 : 3);
 
   const subPocketsSection = (
     <View className="gap-3">
       <ArthanaSectionHeader
         title={t("dashboard.category_detail.pockets_title")}
         actionLabel={t("dashboard.active_pockets.see_all")}
-        onPressAction={() => setIsAllPocketsOpen(true)}
+        onPressAction={() =>
+          router.push({ pathname: "/pockets", params: { categoryId: category.id } })
+        }
       />
       {hasLoadError && (
         <Text accessibilityRole="alert" className="text-sm text-danger">
@@ -215,7 +209,10 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
           {t("dashboard.create_pocket.saved_to", { category: t(savedCategory.titleKey) })}
         </ArthanaLinkButton>
       ))}
-      <CategoryPocketList pockets={visiblePockets} onPressPocket={handlePressPocket} />
+      <CategoryPocketList
+        pockets={visiblePockets}
+        onPressPocket={(pocket) => openPocketDetail(pocket, category.id)}
+      />
     </View>
   );
 
@@ -353,21 +350,6 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
             {donutChartSection}
           </View>
         )}
-
-        <ArthanaBottomSheet
-          isOpen={isAllPocketsOpen}
-          onOpenChange={setIsAllPocketsOpen}
-          title={t("dashboard.category_detail.all_pockets_title")}
-          scrollableRef={allPocketsScrollRef}
-        >
-          {isTabletLayout ? (
-            <CategoryPocketList pockets={allPockets} onPressPocket={handlePressPocket} />
-          ) : (
-            <ScrollView ref={allPocketsScrollRef} nestedScrollEnabled className="shrink">
-              <CategoryPocketList pockets={allPockets} onPressPocket={handlePressPocket} />
-            </ScrollView>
-          )}
-        </ArthanaBottomSheet>
 
         <ArthanaBottomSheet
           isOpen={isEditAllocationOpen}

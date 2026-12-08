@@ -1,48 +1,147 @@
-import React from "react";
-import { ScrollView } from "react-native";
+import { useState } from "react";
+import { Keyboard, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { ArthanaChip } from "@/shared/components/ui";
-import { TRANSACTION_FILTERS, type TransactionFilterType } from "../../domain/transactionConfig";
+import { useThemeColor } from "heroui-native/hooks";
+import { ArthanaButton, ArthanaChip, ArthanaIcon, ArthanaTab, Chip } from "@/shared/components/ui";
+import {
+  selectTransactionKind,
+  type TransactionFilters,
+  type TransactionListItem,
+} from "../../domain/transactionConfig";
+import { formatFilterDate } from "./TransactionDateRange";
+import { TransactionFilterSheet } from "./TransactionFilterSheet";
 
 export interface TransactionFilterBarProps {
-  selectedFilter: TransactionFilterType;
-  onSelectFilter: (filter: TransactionFilterType) => void;
-  className?: string;
-  contentContainerClassName?: string;
+  transactions: readonly TransactionListItem[];
+  selectedFilter: TransactionFilters;
+  onSelectFilter: (filter: TransactionFilters) => void;
+  includePockets?: boolean;
+  query?: string;
 }
 
 export function TransactionFilterBar({
+  transactions,
   selectedFilter,
   onSelectFilter,
-  className,
-  contentContainerClassName,
+  includePockets = false,
+  query = "",
 }: TransactionFilterBarProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const language = i18n.resolvedLanguage ?? "id";
+  const [foreground, accentForeground] = useThemeColor(["foreground", "accent-foreground"]);
+  const [sheet, setSheet] = useState({ open: false, key: 0 });
+  const { period, categoryIds, pocketIds, impulsiveOnly } = selectedFilter;
+  const chips: { key: string; label: string; clear: () => void }[] = [];
+  if (period.kind !== "all") {
+    chips.push({
+      key: "period",
+      label:
+        period.kind === "month"
+          ? formatFilterDate(period.month, language, true)
+          : `${formatFilterDate(period.from, language)} – ${formatFilterDate(period.to, language)}`,
+      clear: () => onSelectFilter({ ...selectedFilter, period: { kind: "all" } }),
+    });
+  }
+  if (categoryIds.length) {
+    chips.push({
+      key: "category",
+      label:
+        categoryIds.length === 1
+          ? t(`transactions.filters.categories.${categoryIds[0]}`)
+          : t("transactions.filters.category_count", { count: categoryIds.length }),
+      clear: () => onSelectFilter({ ...selectedFilter, categoryIds: [] }),
+    });
+  }
+  if (includePockets && pocketIds.length) {
+    const pocket =
+      pocketIds.length === 1 ? transactions.find((tx) => tx.pocketId === pocketIds[0]) : undefined;
+    chips.push({
+      key: "pocket",
+      label:
+        pocket?.pocketLabel ?? t("transactions.filters.pocket_count", { count: pocketIds.length }),
+      clear: () => onSelectFilter({ ...selectedFilter, pocketIds: [] }),
+    });
+  }
+  if (impulsiveOnly) {
+    chips.push({
+      key: "impulsive",
+      label: t("transactions.filters.impulsive"),
+      clear: () => onSelectFilter({ ...selectedFilter, impulsiveOnly: false }),
+    });
+  }
+  const buttonLabel = chips.length
+    ? t("transactions.filters.active_count", { count: chips.length })
+    : t("transactions.filters.button");
 
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      className={className ?? "mx-auto w-full max-w-2xl grow-0"}
-      contentContainerClassName={contentContainerClassName ?? "items-center gap-2 px-5 pt-4"}
-    >
-      {TRANSACTION_FILTERS.map((filter) => {
-        const isActive = selectedFilter === filter;
-
-        return (
-          <ArthanaChip
-            key={filter}
-            size="md"
-            variant={isActive ? "primary" : "secondary"}
-            color={isActive ? "accent" : "default"}
-            onPress={() => onSelectFilter(filter)}
-            accessibilityRole="button"
-            accessibilityState={{ selected: isActive }}
-          >
-            {t(`transactions.filters.${filter}`)}
-          </ArthanaChip>
-        );
-      })}
-    </ScrollView>
+    <View className="w-full gap-2">
+      <View className="flex-row items-center justify-between gap-3">
+        <Text
+          accessibilityRole="header"
+          className="flex-1 text-lg font-bold tracking-tight text-foreground"
+        >
+          {t("dashboard.pocket_detail.history")}
+        </Text>
+        <ArthanaButton
+          isIconOnly
+          size="md"
+          variant="secondary"
+          className="h-11 w-11"
+          accessibilityLabel={buttonLabel}
+          onPress={() => {
+            Keyboard.dismiss();
+            setSheet(({ key }) => ({ open: true, key: key + 1 }));
+          }}
+        >
+          <ArthanaIcon
+            name={chips.length ? "filter" : "filterOutline"}
+            size={20}
+            color={foreground}
+          />
+        </ArthanaButton>
+      </View>
+      <ArthanaTab
+        accessibilityLabel={t("transactions.filters.type")}
+        items={(["all", "expense", "income"] as const).map((value) => ({
+          value,
+          label: t(`transactions.filters.${value}`),
+        }))}
+        value={selectedFilter.type}
+        onValueChange={(type) => onSelectFilter(selectTransactionKind(selectedFilter, type))}
+      />
+      {chips.length > 0 && (
+        <View className="flex-row flex-wrap gap-x-1.5 gap-y-3 py-1.5">
+          {chips.map(({ key, label, clear }) => (
+            <ArthanaChip
+              key={key}
+              variant="primary"
+              color="accent"
+              accessibilityRole="button"
+              accessibilityLabel={t("transactions.filters.remove", { label })}
+              onPress={clear}
+              className="min-h-8 max-w-full gap-1.5 rounded-full"
+              hitSlop={{ top: 6, bottom: 6 }}
+            >
+              <Chip.Label className="shrink font-semibold">{label}</Chip.Label>
+              <ArthanaIcon name="close" size={14} color={accentForeground} />
+            </ArthanaChip>
+          ))}
+        </View>
+      )}
+      {sheet.key > 0 && (
+        <TransactionFilterSheet
+          key={sheet.key}
+          isOpen={sheet.open}
+          onOpenChange={(open) =>
+            setSheet((current) => (current.key === sheet.key ? { ...current, open } : current))
+          }
+          initialFilter={selectedFilter}
+          onApply={onSelectFilter}
+          transactions={transactions}
+          includePockets={includePockets}
+          query={query}
+        />
+      )}
+    </View>
   );
 }

@@ -31,7 +31,7 @@ export function AuthScreen() {
         provider="google"
         label={t("login.cta_login")}
         accessibilityLabel={t("login.cta_a11y")}
-        onPress={() => router.push("/quiz")}
+        onPress={() => router.dismissTo("/(tabs)/dashboard")}
       />
 
       <ArthanaButton

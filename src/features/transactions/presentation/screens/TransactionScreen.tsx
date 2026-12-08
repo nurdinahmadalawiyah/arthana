@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BodyWrapper, FLOATING_TAB_BAR_OFFSET } from "@/shared/components/layout";
@@ -6,32 +7,44 @@ import { ArthanaCatMascot } from "@/shared/components/ui";
 import { useResponsive } from "@/shared/hooks/useResponsive";
 import { TransactionHeaderSummary } from "../components/TransactionHeaderSummary";
 import {
-  filterTransactions,
-  MOCK_TRANSACTIONS,
-  TransactionFilterType,
-  TransactionListItem,
+  DEFAULT_TRANSACTION_FILTERS,
+  type TransactionListItem,
 } from "../../domain/transactionConfig";
+import { listDemoPockets } from "@/features/dashboard/domain/categoryDetailConfig";
+import { usePocketPreviewStore } from "@/features/dashboard/presentation/store/pocketPreviewStore";
+import { getMockTransactions, MOCK_TRANSACTION_MONTHS } from "../../domain/transactionMocks";
 import { TransactionFilterBar } from "../components/TransactionFilterBar";
 import { TransactionHistoryList } from "../components/TransactionHistoryList";
+import { TransactionSearchButton } from "../components/TransactionSearchButton";
 
 export function TransactionScreen() {
   const insets = useSafeAreaInsets();
   const { isTabletLayout } = useResponsive();
   const bottomContentInset =
     Math.max(insets.bottom, 14) + (isTabletLayout ? 0 : FLOATING_TAB_BAR_OFFSET);
-  const [selectedFilter, setSelectedFilter] = useState<TransactionFilterType>("all");
+  const [selectedFilter, setSelectedFilter] = useState(DEFAULT_TRANSACTION_FILTERS);
+  const { i18n } = useTranslation();
+  const language = i18n.resolvedLanguage ?? "id";
+  const edits = usePocketPreviewStore((state) => state.edits);
+  const transactions = useMemo(() => {
+    const pockets = listDemoPockets().map((pocket) => ({
+      id: pocket.id,
+      name: edits[pocket.id]?.name ?? pocket.name,
+    }));
+    return getMockTransactions(pockets, language);
+  }, [language, edits]);
 
   const { totalIncome, totalExpense, impulsiveCount } = useMemo(() => {
     let income = 0;
     let expense = 0;
     let impulsive = 0;
 
-    for (const tx of MOCK_TRANSACTIONS) {
+    for (const tx of transactions) {
       if (tx.type === "income") {
         income += tx.amount;
       } else {
         expense += tx.amount;
-        if (tx.isImpulsive) impulsive += 1;
+        if (tx.isImpulsive && tx.date.startsWith(MOCK_TRANSACTION_MONTHS[0])) impulsive += 1;
       }
     }
 
@@ -40,12 +53,15 @@ export function TransactionScreen() {
       totalExpense: expense,
       impulsiveCount: impulsive,
     };
-  }, []);
+  }, [transactions]);
 
-  const filteredTransactions = useMemo(
-    () => filterTransactions(MOCK_TRANSACTIONS, selectedFilter),
-    [selectedFilter]
-  );
+  const filterProps = {
+    transactions,
+    selectedFilter,
+    onSelectFilter: setSelectedFilter,
+    includePockets: true,
+  };
+  const searchButton = <TransactionSearchButton {...filterProps} />;
 
   const handleOpenAddSheet = () => {
     // TODO: Buka AddTransactionSheet (@lodev09/react-native-true-sheet)
@@ -67,6 +83,7 @@ export function TransactionScreen() {
             impulsiveCount={impulsiveCount}
             onPressAdd={handleOpenAddSheet}
             showSummaryCard={false}
+            headerAction={searchButton}
           />
         }
       >
@@ -91,23 +108,20 @@ export function TransactionScreen() {
 
           <View className="flex-1">
             <View className="bg-background pb-1">
-              <TransactionFilterBar
-                selectedFilter={selectedFilter}
-                onSelectFilter={setSelectedFilter}
-                className="w-full grow-0"
-                contentContainerClassName="items-center gap-2 pb-1"
-              />
+              <TransactionFilterBar {...filterProps} />
             </View>
 
             <ScrollView
               className="flex-1"
+              keyboardShouldPersistTaps="handled"
               showsVerticalScrollIndicator={false}
               contentContainerStyle={{
                 paddingBottom: bottomContentInset,
               }}
             >
               <TransactionHistoryList
-                transactions={filteredTransactions}
+                transactions={transactions}
+                filter={selectedFilter}
                 onPressTransaction={handleSelectTransaction}
                 className="mt-3 w-full gap-4"
               />
@@ -130,6 +144,7 @@ export function TransactionScreen() {
           impulsiveCount={impulsiveCount}
           onPressAdd={handleOpenAddSheet}
           showSummaryCard={false}
+          headerAction={searchButton}
         />
       }
     >
@@ -141,12 +156,15 @@ export function TransactionScreen() {
         showTitle={false}
       />
 
-      <View className="bg-background py-1">
-        <TransactionFilterBar selectedFilter={selectedFilter} onSelectFilter={setSelectedFilter} />
+      <View className="bg-background py-2">
+        <View className="mx-auto w-full max-w-2xl px-5">
+          <TransactionFilterBar {...filterProps} />
+        </View>
       </View>
 
       <TransactionHistoryList
-        transactions={filteredTransactions}
+        transactions={transactions}
+        filter={selectedFilter}
         onPressTransaction={handleSelectTransaction}
       />
 

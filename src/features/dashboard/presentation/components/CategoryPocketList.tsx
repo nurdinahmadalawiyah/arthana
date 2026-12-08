@@ -13,19 +13,35 @@ export function CategoryPocketList({
   pockets,
   onPressPocket,
   showBalanceOnly = false,
+  query = "",
 }: {
   pockets: readonly CategorySubPocket[];
   onPressPocket: (pocket: CategorySubPocket) => void;
   showBalanceOnly?: boolean;
+  query?: string;
 }) {
   const { t } = useTranslation();
   const mutedColor = useThemeColor("muted");
   const currencyPrefix = t("dashboard.currency_prefix");
   const edits = usePocketPreviewStore((state) => state.edits);
+  const term = query.trim().toLowerCase();
+  const visiblePockets = term
+    ? pockets.filter((pocket) =>
+        (edits[pocket.id]?.name ?? pocket.name).toLowerCase().includes(term)
+      )
+    : pockets;
+
+  if (term && visiblePockets.length === 0) {
+    return (
+      <Text accessibilityLiveRegion="polite" className="px-1 py-4 text-center text-sm text-muted">
+        {t("search.no_pockets")}
+      </Text>
+    );
+  }
 
   return (
     <ArthanaGroupedCard>
-      {pockets.map((pocket, index) => {
+      {visiblePockets.map((pocket, index) => {
         const pocketEdits = edits[pocket.id];
         const type = pocketEdits?.type ?? pocket.type;
         const meta = type ? t(`dashboard.create_pocket.types.${type}`) : pocket.fundingSource;

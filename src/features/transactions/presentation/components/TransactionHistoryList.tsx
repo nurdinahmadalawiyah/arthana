@@ -6,28 +6,46 @@ import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
 import { formatRupiahDisplay } from "@/core/utils/currency";
 import { ArthanaGroupedCard, ArthanaIcon, ArthanaIconBox } from "@/shared/components/ui";
-import { groupTransactionsByDate, type TransactionListItem } from "../../domain/transactionConfig";
+import {
+  filterTransactions,
+  groupTransactionsByDate,
+  type TransactionFilters,
+  type TransactionListItem,
+} from "../../domain/transactionConfig";
 
 export interface TransactionHistoryListProps {
   transactions: readonly TransactionListItem[];
+  filter: TransactionFilters;
+  query?: string;
+  searchPocketNames?: boolean;
   onPressTransaction?: (transaction: TransactionListItem) => void;
   className?: string;
-  emptyState?: { title: string; subtitle: string };
 }
 
 export function TransactionHistoryList({
   transactions,
+  filter,
+  query = "",
+  searchPocketNames = false,
   onPressTransaction,
   className,
-  emptyState,
 }: TransactionHistoryListProps) {
   const { t } = useTranslation();
   const warningColor = useThemeColor("warning");
   const currencyPrefix = t("transactions.currency_prefix");
 
-  const dateGroups = useMemo(() => groupTransactionsByDate(transactions), [transactions]);
+  const dateGroups = useMemo(
+    () =>
+      groupTransactionsByDate(filterTransactions(transactions, filter, query, searchPocketNames)),
+    [transactions, filter, query, searchPocketNames]
+  );
 
-  if (transactions.length === 0) {
+  if (dateGroups.length === 0) {
+    const message = query.trim()
+      ? { title: t("search.no_transactions"), subtitle: t("search.try_again") }
+      : transactions.length
+        ? { title: t("search.no_transactions"), subtitle: t("transactions.filters.try_again") }
+        : undefined;
     return (
       <Animated.View
         entering={FadeInDown.duration(300).delay(100)}
@@ -37,10 +55,10 @@ export function TransactionHistoryList({
           <Card.Body className="items-center gap-2 p-0">
             <ArthanaIconBox name="transactionsOutline" size={22} className="mb-1 h-12 w-12" />
             <Text className="text-[16px] font-bold text-foreground">
-              {emptyState?.title ?? t("transactions.empty.title")}
+              {message?.title ?? t("transactions.empty.title")}
             </Text>
             <Text className="text-center text-[13px] leading-5 text-muted">
-              {emptyState?.subtitle ?? t("transactions.empty.subtitle")}
+              {message?.subtitle ?? t("transactions.empty.subtitle")}
             </Text>
           </Card.Body>
         </Card>
