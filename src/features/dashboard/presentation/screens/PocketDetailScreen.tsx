@@ -6,7 +6,7 @@ import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { formatRupiahDisplay } from "@/core/utils/currency";
-import type { TransactionFilterType } from "@/features/transactions/domain/transactionConfig";
+import { DEFAULT_TRANSACTION_FILTERS } from "@/features/transactions/domain/transactionConfig";
 import { TransactionFilterBar } from "@/features/transactions/presentation/components/TransactionFilterBar";
 import { TransactionHistoryList } from "@/features/transactions/presentation/components/TransactionHistoryList";
 import { TransactionSearchButton } from "@/features/transactions/presentation/components/TransactionSearchButton";
@@ -49,7 +49,7 @@ export function PocketDetailScreen({
     "accent-foreground",
     "accent-soft-foreground",
   ]);
-  const [selectedFilter, setSelectedFilter] = useState<TransactionFilterType>("all");
+  const [selectedFilter, setSelectedFilter] = useState(DEFAULT_TRANSACTION_FILTERS);
   const [action, setAction] = useState<{ mode: PocketActionMode; isOpen: boolean; key: number }>();
   const preview = usePocketPreviewStore((state) =>
     pocketId?.startsWith("custom-") ? state.pockets[pocketId] : undefined
@@ -203,27 +203,15 @@ export function PocketDetailScreen({
             </View>
 
             <View className={isTabletLayout ? "flex-1 gap-3" : "gap-3"}>
-              {!isTabletLayout && (
-                <ArthanaSectionHeader title={t("dashboard.pocket_detail.history")} />
-              )}
               <TransactionFilterBar
+                transactions={data.transactions}
                 selectedFilter={selectedFilter}
                 onSelectFilter={setSelectedFilter}
-                className="w-full grow-0"
-                contentContainerClassName="items-center gap-2"
               />
               <TransactionHistoryList
                 transactions={data.transactions}
                 filter={selectedFilter}
                 className="w-full gap-4"
-                emptyState={
-                  selectedFilter === "all"
-                    ? undefined
-                    : {
-                        title: t("dashboard.pocket_detail.filter_empty_title"),
-                        subtitle: t("dashboard.pocket_detail.filter_empty_subtitle"),
-                      }
-                }
               />
             </View>
           </View>

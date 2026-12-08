@@ -70,6 +70,9 @@ export const CATEGORY_DETAIL_MAP: Record<string, CategoryDetailData> = {
     transactions: [
       {
         id: "cat-tx-1",
+        pocketId: "bank-bri",
+        date: "2026-12-06",
+        categoryId: "essential-needs",
         title: "Belanja Bulanan & Groceries",
         pocketLabel: "BRI",
         timeLabel: "10:05",
@@ -81,6 +84,9 @@ export const CATEGORY_DETAIL_MAP: Record<string, CategoryDetailData> = {
       },
       {
         id: "cat-tx-2",
+        pocketId: "cash",
+        date: "2026-11-29",
+        categoryId: "essential-needs",
         title: "Listrik & Internet Kos",
         pocketLabel: "Cash",
         timeLabel: "16:10",
@@ -116,6 +122,9 @@ export const CATEGORY_DETAIL_MAP: Record<string, CategoryDetailData> = {
     transactions: [
       {
         id: "cat-tx-3",
+        pocketId: "ewallet-gopay",
+        date: "2026-12-06",
+        categoryId: "lifestyle-wants",
         title: "Kopi Susu & Croissant",
         pocketLabel: "GoPay",
         timeLabel: "14:20",
@@ -127,6 +136,9 @@ export const CATEGORY_DETAIL_MAP: Record<string, CategoryDetailData> = {
       },
       {
         id: "cat-tx-4",
+        pocketId: "ewallet-shopee",
+        date: "2026-11-30",
+        categoryId: "lifestyle-wants",
         title: "Checkout Flash Sale 12.12",
         pocketLabel: "ShopeePay",
         timeLabel: "21:45",
@@ -161,6 +173,9 @@ export const CATEGORY_DETAIL_MAP: Record<string, CategoryDetailData> = {
     transactions: [
       {
         id: "cat-tx-5",
+        pocketId: "bank-bri",
+        date: "2026-12-01",
+        categoryId: null,
         title: "Top Up Dana Darurat",
         pocketLabel: "BRI",
         timeLabel: "09:15",

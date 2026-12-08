@@ -181,7 +181,7 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
     </View>
   );
 
-  const visiblePockets = [...savedPockets, ...category.subPockets].slice(0, 5);
+  const visiblePockets = [...savedPockets, ...category.subPockets].slice(0, isTabletLayout ? 5 : 3);
 
   const subPocketsSection = (
     <View className="gap-3">

@@ -555,7 +555,35 @@
       "all": "Semua",
       "expense": "Pengeluaran",
       "income": "Pemasukan",
-      "impulsive": "Impulsif"
+      "impulsive": "Impulsif",
+      "button": "Filter",
+      "active_count": "Filter ({{count}})",
+      "close": "Tutup filter",
+      "title": "Filter transaksi",
+      "type": "Jenis transaksi",
+      "period": "Periode",
+      "all_dates": "Semua tanggal",
+      "range": "Rentang tanggal",
+      "from": "Dari",
+      "to": "Sampai",
+      "choose_date": "Pilih tanggal",
+      "previous_month": "Bulan sebelumnya",
+      "next_month": "Bulan berikutnya",
+      "category": "Kategori limit",
+      "pocket": "Kantong",
+      "categories": {
+        "essential-needs": "Kebutuhan",
+        "lifestyle-wants": "Gaya Hidup"
+      },
+      "category_count": "{{count}} kategori",
+      "pocket_count": "{{count}} kantong",
+      "impulsive_only": "Hanya pengeluaran impulsif",
+      "reset": "Reset",
+      "reset_a11y": "Reset filter",
+      "show": "Tampilkan {{count}} transaksi",
+      "complete_range": "Lengkapi rentang tanggal",
+      "remove": "Hapus filter {{label}}",
+      "try_again": "Ubah atau hapus filter untuk melihat transaksi lain."
     },
     "badges": {
       "impulsive": "Impulsif"

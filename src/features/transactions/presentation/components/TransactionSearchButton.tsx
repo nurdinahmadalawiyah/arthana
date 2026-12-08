@@ -1,47 +1,23 @@
 import { useTranslation } from "react-i18next";
 import { ArthanaSearch } from "@/shared/components/ui";
-import type { TransactionListItem } from "../../domain/transactionConfig";
 import { TransactionFilterBar, type TransactionFilterBarProps } from "./TransactionFilterBar";
 import { TransactionHistoryList } from "./TransactionHistoryList";
 
-interface TransactionSearchButtonProps extends Pick<
-  TransactionFilterBarProps,
-  "selectedFilter" | "onSelectFilter"
-> {
-  transactions: readonly TransactionListItem[];
-  searchPocketNames?: boolean;
-}
-
-export function TransactionSearchButton({
-  transactions,
-  selectedFilter,
-  onSelectFilter,
-  searchPocketNames = false,
-}: TransactionSearchButtonProps) {
+export function TransactionSearchButton(props: Omit<TransactionFilterBarProps, "query">) {
   const { t } = useTranslation();
   return (
     <ArthanaSearch
-      placeholder={t(searchPocketNames ? "search.transactions" : "search.pocket_transactions")}
+      placeholder={t(props.includePockets ? "search.transactions" : "search.pocket_transactions")}
     >
       {(query) => (
         <>
-          <TransactionFilterBar
-            selectedFilter={selectedFilter}
-            onSelectFilter={onSelectFilter}
-            className="w-full grow-0"
-            contentContainerClassName="items-center gap-2"
-          />
+          <TransactionFilterBar {...props} query={query} />
           <TransactionHistoryList
-            transactions={transactions}
-            filter={selectedFilter}
+            transactions={props.transactions}
+            filter={props.selectedFilter}
             query={query}
-            searchPocketNames={searchPocketNames}
+            searchPocketNames={props.includePockets}
             className="w-full gap-4"
-            emptyState={
-              selectedFilter === "all"
-                ? undefined
-                : { title: t("search.no_transactions"), subtitle: t("search.try_again") }
-            }
           />
         </>
       )}

@@ -13,11 +13,10 @@ import { ArthanaIcon } from "@/shared/components/icons";
 import {
   ArthanaBottomSheet,
   ArthanaButton,
-  ArthanaCheckbox,
   ArthanaChip,
   ArthanaCurrencyField,
   ArthanaCurrencyKeypad,
-  ArthanaGroupedCard,
+  ArthanaSelect,
   Chip,
 } from "@/shared/components/ui";
 import { CATEGORY_DETAIL_MAP } from "../../domain/categoryDetailConfig";
@@ -96,9 +95,10 @@ export function PocketFormSheet({
   const lastCustomColor = useRef<PocketIconHex>(
     isPocketIconHex(iconColor) ? iconColor : DEFAULT_CUSTOM_ICON_COLOR
   );
-  const [selectedCategories, setSelectedCategories] = useState(() =>
-    categories.filter(({ id }) => initialValues.categoryIds.includes(id))
-  );
+  const initialCategoryIds = categories
+    .filter(({ id }) => initialValues.categoryIds.includes(id))
+    .map(({ id }) => id);
+  const [selectedCategoryIds, setSelectedCategoryIds] = useState(initialCategoryIds);
   const [isCategoryExpanded, setIsCategoryExpanded] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [hasSaveError, setHasSaveError] = useState(false);
@@ -109,7 +109,7 @@ export function PocketFormSheet({
   const customIconColor = isPocketIconHex(iconColor) ? iconColor : null;
   const visibleIconColor = iconColor === matchingPreset ? "default" : iconColor;
   const canSave =
-    (!showSettings || (Boolean(name.trim()) && selectedCategories.length > 0)) &&
+    (!showSettings || (Boolean(name.trim()) && selectedCategoryIds.length > 0)) &&
     (!showBalance || balance !== null) &&
     isIconColorValid;
 
@@ -126,7 +126,7 @@ export function PocketFormSheet({
         initialValues.iconColor && isPocketIconHex(initialValues.iconColor)
           ? initialValues.iconColor
           : DEFAULT_CUSTOM_ICON_COLOR;
-      setSelectedCategories(categories.filter(({ id }) => initialValues.categoryIds.includes(id)));
+      setSelectedCategoryIds(initialCategoryIds);
       setIsCategoryExpanded(false);
       setHasSaveError(false);
     }
@@ -148,7 +148,7 @@ export function PocketFormSheet({
     setHasSaveError(false);
     try {
       await onSave({
-        categoryIds: selectedCategories.map(({ id }) => id),
+        categoryIds: selectedCategoryIds,
         name: name.trim(),
         type,
         balance,
@@ -164,7 +164,7 @@ export function PocketFormSheet({
       setIsSaving(false);
     }
     handleOpenChange(false);
-    onSaved?.(selectedCategories.map(({ id }) => id));
+    onSaved?.(selectedCategoryIds);
   };
 
   const title = t(
@@ -179,10 +179,6 @@ export function PocketFormSheet({
     mode === "balance" ? "dashboard.pocket_detail.new_balance" : "dashboard.create_pocket.balance"
   );
   const currencyPrefix = t("dashboard.currency_prefix");
-  const categoryLabel = t("dashboard.create_pocket.category");
-  const selectedCategoryLabel = selectedCategories.length
-    ? selectedCategories.map(({ titleKey }) => t(titleKey)).join(", ")
-    : t("dashboard.create_pocket.category_placeholder");
 
   const form = (
     <View
@@ -349,48 +345,21 @@ export function PocketFormSheet({
             )}
           </View>
 
-          <View className="gap-2">
-            <Label>{categoryLabel}</Label>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`${categoryLabel}, ${selectedCategoryLabel}`}
-              accessibilityState={{ expanded: isCategoryExpanded, disabled: isSaving }}
-              disabled={isSaving}
-              onPress={() => {
-                Keyboard.dismiss();
-                closeBalanceKeypad();
-                setIsCategoryExpanded(!isCategoryExpanded);
-              }}
-              className="min-h-12 flex-row items-center gap-3 rounded-field bg-default px-3 py-2 disabled:opacity-disabled"
-            >
-              <Text className="flex-1 text-base text-foreground">{selectedCategoryLabel}</Text>
-              <ArthanaIcon name="chevronDown" size={19} color={foregroundColor} />
-            </Pressable>
-            {isCategoryExpanded && (
-              <ArthanaGroupedCard className="bg-surface-secondary">
-                {categories.map((option, index) => {
-                  const isSelected = selectedCategories.some(({ id }) => id === option.id);
-                  return (
-                    <View key={option.id}>
-                      {index > 0 && <ArthanaGroupedCard.Divider />}
-                      <ArthanaCheckbox
-                        label={t(option.titleKey)}
-                        className="gap-3.5 px-4 py-4 active:bg-default/40"
-                        isSelected={isSelected}
-                        isDisabled={isSaving}
-                        onSelectedChange={(checked) => {
-                          setSelectedCategories((previous) => {
-                            const otherCategories = previous.filter(({ id }) => id !== option.id);
-                            return checked ? [...otherCategories, option] : otherCategories;
-                          });
-                        }}
-                      />
-                    </View>
-                  );
-                })}
-              </ArthanaGroupedCard>
-            )}
-          </View>
+          <ArthanaSelect
+            multiple
+            label={t("dashboard.create_pocket.category")}
+            placeholder={t("dashboard.create_pocket.category_placeholder")}
+            options={categories.map(({ id, titleKey }) => ({ value: id, label: t(titleKey) }))}
+            value={selectedCategoryIds}
+            onValueChange={setSelectedCategoryIds}
+            isOpen={isCategoryExpanded}
+            isDisabled={isSaving}
+            onOpenChange={(open) => {
+              Keyboard.dismiss();
+              closeBalanceKeypad();
+              setIsCategoryExpanded(open);
+            }}
+          />
         </>
       )}
 

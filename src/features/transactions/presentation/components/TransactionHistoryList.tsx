@@ -9,18 +9,17 @@ import { ArthanaGroupedCard, ArthanaIcon, ArthanaIconBox } from "@/shared/compon
 import {
   filterTransactions,
   groupTransactionsByDate,
-  type TransactionFilterType,
+  type TransactionFilters,
   type TransactionListItem,
 } from "../../domain/transactionConfig";
 
 export interface TransactionHistoryListProps {
   transactions: readonly TransactionListItem[];
-  filter: TransactionFilterType;
+  filter: TransactionFilters;
   query?: string;
   searchPocketNames?: boolean;
   onPressTransaction?: (transaction: TransactionListItem) => void;
   className?: string;
-  emptyState?: { title: string; subtitle: string };
 }
 
 export function TransactionHistoryList({
@@ -30,7 +29,6 @@ export function TransactionHistoryList({
   searchPocketNames = false,
   onPressTransaction,
   className,
-  emptyState,
 }: TransactionHistoryListProps) {
   const { t } = useTranslation();
   const warningColor = useThemeColor("warning");
@@ -45,7 +43,9 @@ export function TransactionHistoryList({
   if (dateGroups.length === 0) {
     const message = query.trim()
       ? { title: t("search.no_transactions"), subtitle: t("search.try_again") }
-      : emptyState;
+      : transactions.length
+        ? { title: t("search.no_transactions"), subtitle: t("transactions.filters.try_again") }
+        : undefined;
     return (
       <Animated.View
         entering={FadeInDown.duration(300).delay(100)}

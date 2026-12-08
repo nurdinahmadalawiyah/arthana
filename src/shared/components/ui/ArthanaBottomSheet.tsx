@@ -31,6 +31,7 @@ export interface ArthanaBottomSheetProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   title?: string;
+  closeLabel?: string;
   description?: string;
   children: React.ReactNode;
   footer?: React.ReactNode;
@@ -76,10 +77,37 @@ function isNativeTrueSheetAvailable(): boolean {
 
 export const HAS_NATIVE_BOTTOM_SHEET = isNativeTrueSheetAvailable();
 
+function SheetTitleRow({
+  children,
+  closeLabel,
+  onClose,
+}: {
+  children: React.ReactNode;
+  closeLabel?: string;
+  onClose: () => void;
+}) {
+  const foreground = useThemeColor("foreground");
+  if (!closeLabel) return children;
+  return (
+    <View className="flex-row items-center justify-between gap-3">
+      <View className="flex-1">{children}</View>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={closeLabel}
+        onPress={onClose}
+        className="h-11 w-11 items-center justify-center rounded-full bg-surface-secondary active:opacity-70"
+      >
+        <ArthanaIcon name="close" size={18} color={foreground} />
+      </Pressable>
+    </View>
+  );
+}
+
 function NativeArthanaBottomSheet({
   isOpen,
   onOpenChange,
   title,
+  closeLabel,
   description,
   children,
   footer,
@@ -110,9 +138,11 @@ function NativeArthanaBottomSheet({
   const header = (title || description) && (
     <BottomSheet.Header isSticky={!!scrollableRef} className="gap-1">
       {title && (
-        <BottomSheet.Title className="text-[20px] font-extrabold leading-7 tracking-tight text-foreground tablet:text-[22px]">
-          {title}
-        </BottomSheet.Title>
+        <SheetTitleRow closeLabel={closeLabel} onClose={() => sheetRef.current?.dismiss()}>
+          <BottomSheet.Title className="text-[20px] font-extrabold leading-7 tracking-tight text-foreground tablet:text-[22px]">
+            {title}
+          </BottomSheet.Title>
+        </SheetTitleRow>
       )}
       {description && (
         <BottomSheet.Description className="text-[13px] leading-5 text-muted">
@@ -171,6 +201,7 @@ function TabletSideSheet({
   isOpen,
   onOpenChange,
   title,
+  closeLabel,
   description,
   children,
   footer,
@@ -320,7 +351,7 @@ function TabletSideSheet({
               className="flex-1"
               onPress={handleUserDismiss}
               accessibilityRole="button"
-              accessibilityLabel="Close side sheet"
+              accessibilityLabel={closeLabel ?? "Close side sheet"}
             />
           </Animated.View>
 
@@ -355,7 +386,7 @@ function TabletSideSheet({
                   variant="secondary"
                   size="sm"
                   className="h-9 w-9 bg-surface-secondary"
-                  accessibilityLabel="Close"
+                  accessibilityLabel={closeLabel ?? "Close"}
                   onPress={handleUserDismiss}
                 >
                   <ArthanaIcon name="close" size={18} color={foregroundColor} />
@@ -385,6 +416,7 @@ function FallbackArthanaBottomSheet({
   isOpen,
   onOpenChange,
   title,
+  closeLabel,
   description,
   children,
   footer,
@@ -507,9 +539,11 @@ function FallbackArthanaBottomSheet({
         {(title || description) && (
           <View className="gap-1">
             {title && (
-              <Text className="text-[20px] font-extrabold leading-7 tracking-tight text-foreground tablet:text-[22px]">
-                {title}
-              </Text>
+              <SheetTitleRow closeLabel={closeLabel} onClose={handleUserDismiss}>
+                <Text className="text-[20px] font-extrabold leading-7 tracking-tight text-foreground tablet:text-[22px]">
+                  {title}
+                </Text>
+              </SheetTitleRow>
             )}
             {description && <Text className="text-[13px] leading-5 text-muted">{description}</Text>}
           </View>
@@ -551,7 +585,7 @@ function FallbackArthanaBottomSheet({
               className="flex-1"
               onPress={handleUserDismiss}
               accessibilityRole="button"
-              accessibilityLabel="Close bottom sheet"
+              accessibilityLabel={closeLabel ?? "Close bottom sheet"}
             />
           </Animated.View>
 
