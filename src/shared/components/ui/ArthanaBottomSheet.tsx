@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import {
   KeyboardAvoidingView,
   Modal,
@@ -14,6 +14,7 @@ import Animated, {
   Easing,
   interpolate,
   useAnimatedStyle,
+  useReducedMotion,
   useSharedValue,
   withSpring,
   withTiming,
@@ -24,6 +25,7 @@ import { ScrollShadow } from "heroui-native/scroll-shadow";
 import { ArthanaIcon } from "../icons/ArthanaIcon";
 import { useThemeColor } from "heroui-native/hooks";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { log } from "@/core/logger/logger";
 import { useResponsive } from "@/shared/hooks/useResponsive";
 import { ArthanaButton } from "./ArthanaButton";
 
@@ -32,6 +34,7 @@ export interface ArthanaBottomSheetProps {
   onOpenChange: (open: boolean) => void;
   title?: string;
   closeLabel?: string;
+  compactCloseButton?: boolean;
   description?: string;
   children: React.ReactNode;
   footer?: React.ReactNode;
@@ -45,6 +48,8 @@ export interface ArthanaBottomSheetProps {
   overlay?: React.ReactNode;
   /** Called when the user dismisses via backdrop tap, swipe gesture, close button, or hardware back. */
   onDismiss?: () => void;
+  /** Called after dismissal finishes, including when isOpen changes to false. */
+  onDismissed?: () => void;
   /** Return `true` to handle hardware back press yourself (e.g. close an active overlay). */
   onBackPress?: () => boolean;
   /**
@@ -77,28 +82,51 @@ function isNativeTrueSheetAvailable(): boolean {
 
 export const HAS_NATIVE_BOTTOM_SHEET = isNativeTrueSheetAvailable();
 
+function SheetCloseButton({
+  label,
+  onClose,
+  compact = false,
+}: {
+  label: string;
+  onClose: () => void;
+  compact?: boolean;
+}) {
+  const foreground = useThemeColor("foreground");
+  const icon = <ArthanaIcon name="close" size={compact ? 14 : 18} color={foreground} />;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onClose}
+      className={`h-11 w-11 items-center justify-center rounded-full active:opacity-70 ${compact ? "" : "bg-surface-secondary"}`}
+    >
+      {compact ? (
+        <View className="h-7 w-7 items-center justify-center rounded-full bg-surface-secondary">
+          {icon}
+        </View>
+      ) : (
+        icon
+      )}
+    </Pressable>
+  );
+}
+
 function SheetTitleRow({
   children,
   closeLabel,
   onClose,
+  compactCloseButton,
 }: {
   children: React.ReactNode;
   closeLabel?: string;
   onClose: () => void;
+  compactCloseButton?: boolean;
 }) {
-  const foreground = useThemeColor("foreground");
   if (!closeLabel) return children;
   return (
     <View className="flex-row items-center justify-between gap-3">
       <View className="flex-1">{children}</View>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={closeLabel}
-        onPress={onClose}
-        className="h-11 w-11 items-center justify-center rounded-full bg-surface-secondary active:opacity-70"
-      >
-        <ArthanaIcon name="close" size={18} color={foreground} />
-      </Pressable>
+      <SheetCloseButton label={closeLabel} onClose={onClose} compact={compactCloseButton} />
     </View>
   );
 }
@@ -108,37 +136,70 @@ function NativeArthanaBottomSheet({
   onOpenChange,
   title,
   closeLabel,
+  compactCloseButton,
   description,
   children,
   footer,
   scrollableRef,
   overlay,
   onDismiss,
+  onDismissed,
 }: ArthanaBottomSheetProps) {
   const sheetRef = useRef<BottomSheetRef>(null);
+  const hasOpenRequest = useRef(false);
   const programmaticCloseRef = useRef(false);
-
-  useEffect(() => {
-    if (isOpen) {
-      programmaticCloseRef.current = false;
-      sheetRef.current?.present();
-    } else {
-      programmaticCloseRef.current = true;
-      sheetRef.current?.dismiss();
-    }
-  }, [isOpen]);
+  const reduceMotion = useReducedMotion();
 
   const handleDidDismiss = () => {
+    if (!hasOpenRequest.current && !programmaticCloseRef.current) return;
+    hasOpenRequest.current = false;
     if (!programmaticCloseRef.current) {
       onDismiss?.();
     }
+    programmaticCloseRef.current = false;
     onOpenChange(false);
+    onDismissed?.();
   };
+
+  const reportPresentationFailure = useEffectEvent((error: unknown) => {
+    if (!hasOpenRequest.current) return;
+    hasOpenRequest.current = false;
+    log.error("Failed to present bottom sheet:", error);
+    onOpenChange(false);
+    onDismissed?.();
+  });
+  const finishRequestedDismissal = useEffectEvent(() => {
+    if (programmaticCloseRef.current) handleDidDismiss();
+  });
+
+  useEffect(() => {
+    if (hasOpenRequest.current === isOpen) return;
+    hasOpenRequest.current = isOpen;
+    if (isOpen) {
+      programmaticCloseRef.current = false;
+      void sheetRef.current
+        ?.present(0, !reduceMotion)
+        .catch((error) => reportPresentationFailure(error));
+    } else {
+      programmaticCloseRef.current = true;
+      void sheetRef.current?.dismiss(!reduceMotion).then(
+        () => finishRequestedDismissal(),
+        (error) => {
+          log.error("Failed to dismiss bottom sheet:", error);
+          finishRequestedDismissal();
+        }
+      );
+    }
+  }, [isOpen, reduceMotion]);
 
   const header = (title || description) && (
     <BottomSheet.Header isSticky={!!scrollableRef} className="gap-1">
       {title && (
-        <SheetTitleRow closeLabel={closeLabel} onClose={() => sheetRef.current?.dismiss()}>
+        <SheetTitleRow
+          closeLabel={closeLabel}
+          compactCloseButton={compactCloseButton}
+          onClose={() => sheetRef.current?.dismiss(!reduceMotion)}
+        >
           <BottomSheet.Title className="text-[20px] font-extrabold leading-7 tracking-tight text-foreground tablet:text-[22px]">
             {title}
           </BottomSheet.Title>
@@ -202,6 +263,7 @@ function TabletSideSheet({
   onOpenChange,
   title,
   closeLabel,
+  compactCloseButton,
   description,
   children,
   footer,
@@ -209,6 +271,7 @@ function TabletSideSheet({
   avoidKeyboard = false,
   overlay,
   onDismiss,
+  onDismissed,
   onBackPress,
   sideSheetSwipeToDismiss = true,
   withSideSheetScrollShadow = false,
@@ -234,7 +297,8 @@ function TabletSideSheet({
 
   const finishClose = useCallback(() => {
     setMounted(false);
-  }, []);
+    onDismissed?.();
+  }, [onDismissed]);
 
   const handleUserDismiss = useCallback(() => {
     onDismiss?.();
@@ -381,16 +445,24 @@ function TabletSideSheet({
                   )}
                 </View>
 
-                <ArthanaButton
-                  isIconOnly
-                  variant="secondary"
-                  size="sm"
-                  className="h-9 w-9 bg-surface-secondary"
-                  accessibilityLabel={closeLabel ?? "Close"}
-                  onPress={handleUserDismiss}
-                >
-                  <ArthanaIcon name="close" size={18} color={foregroundColor} />
-                </ArthanaButton>
+                {compactCloseButton ? (
+                  <SheetCloseButton
+                    label={closeLabel ?? "Close"}
+                    onClose={handleUserDismiss}
+                    compact
+                  />
+                ) : (
+                  <ArthanaButton
+                    isIconOnly
+                    variant="secondary"
+                    size="sm"
+                    className="h-9 w-9 bg-surface-secondary"
+                    accessibilityLabel={closeLabel ?? "Close"}
+                    onPress={handleUserDismiss}
+                  >
+                    <ArthanaIcon name="close" size={18} color={foregroundColor} />
+                  </ArthanaButton>
+                )}
               </View>
 
               {withSideSheetScrollShadow ? (
@@ -417,6 +489,7 @@ function FallbackArthanaBottomSheet({
   onOpenChange,
   title,
   closeLabel,
+  compactCloseButton,
   description,
   children,
   footer,
@@ -424,6 +497,7 @@ function FallbackArthanaBottomSheet({
   avoidKeyboard = false,
   overlay,
   onDismiss,
+  onDismissed,
   onBackPress,
 }: ArthanaBottomSheetProps) {
   const insets = useSafeAreaInsets();
@@ -444,7 +518,8 @@ function FallbackArthanaBottomSheet({
 
   const finishClose = useCallback(() => {
     setMounted(false);
-  }, []);
+    onDismissed?.();
+  }, [onDismissed]);
 
   const handleUserDismiss = useCallback(() => {
     onDismiss?.();
@@ -539,7 +614,11 @@ function FallbackArthanaBottomSheet({
         {(title || description) && (
           <View className="gap-1">
             {title && (
-              <SheetTitleRow closeLabel={closeLabel} onClose={handleUserDismiss}>
+              <SheetTitleRow
+                closeLabel={closeLabel}
+                onClose={handleUserDismiss}
+                compactCloseButton={compactCloseButton}
+              >
                 <Text className="text-[20px] font-extrabold leading-7 tracking-tight text-foreground tablet:text-[22px]">
                   {title}
                 </Text>

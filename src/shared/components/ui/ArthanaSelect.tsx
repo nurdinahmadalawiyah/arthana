@@ -13,6 +13,7 @@ interface ArthanaSelectBaseProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   isDisabled?: boolean;
+  isRequired?: boolean;
 }
 
 export type ArthanaSelectProps = ArthanaSelectBaseProps &
@@ -24,7 +25,15 @@ export type ArthanaSelectProps = ArthanaSelectBaseProps &
 const optionClassName = "gap-3.5 px-4 py-4 active:bg-default/40";
 
 export function ArthanaSelect(props: ArthanaSelectProps) {
-  const { label, placeholder, options, isOpen, onOpenChange, isDisabled = false } = props;
+  const {
+    label,
+    placeholder,
+    options,
+    isOpen,
+    onOpenChange,
+    isDisabled = false,
+    isRequired,
+  } = props;
   const foreground = useThemeColor("foreground");
   const selection = props.multiple ? props.value : props.value === null ? [] : [props.value];
   const selectedLabel = selection
@@ -35,7 +44,7 @@ export function ArthanaSelect(props: ArthanaSelectProps) {
 
   return (
     <View className="gap-2">
-      <Label>{label}</Label>
+      <Label isRequired={isRequired}>{label}</Label>
       <Pressable
         role="combobox"
         accessibilityLabel={label}

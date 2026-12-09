@@ -520,6 +520,7 @@
       "not_found": "Kantong ini tidak ditemukan."
     },
     "category_detail": {
+      "expense_categories": "Kategori pengeluaran",
       "remaining_budget": "Sisa Budget Kategori",
       "spent_label": "Terpakai {{amount}}",
       "of_total": "{{percent}}% dari {{total}}",
@@ -547,20 +548,71 @@
       "gold_vault": "Emas"
     }
   },
+  "calendar": {
+    "previous_month": "Bulan sebelumnya",
+    "next_month": "Bulan berikutnya"
+  },
   "transactions": {
     "title": "Transaksi",
     "subtitle": "Catatan cashflow & pantauan jajanmu.",
     "add_a11y": "Tambah transaksi baru",
     "currency_prefix": "Rp",
+    "add": {
+      "title": "Tambah transaksi",
+      "close": "Tutup form transaksi",
+      "amount": "Nominal",
+      "source_pocket": "Kantong sumber",
+      "destination_pocket": "Kantong tujuan",
+      "loading_pockets": "Memuat kantong…",
+      "pockets_load_error": "Kantong tambahan belum bisa dimuat.",
+      "retry": "Coba lagi",
+      "category_limit": "{{category}} · Sisa limit {{amount}}",
+      "expense_category": "Kategori",
+      "expense_category_placeholder": "Buat apa?",
+      "expense_category_question": "Uangnya buat apa?",
+      "back_to_transaction": "Kembali ke transaksi",
+      "date": "Tanggal",
+      "today": "Hari ini",
+      "note": "Catatan (opsional)",
+      "note_placeholder": "Tulis catatan",
+      "impulsive": "Pengeluaran impulsif",
+      "over_limit": "Nominal ini melewati sisa limit harian atau kategori.",
+      "save": "Simpan transaksi",
+      "save_transfer": "Simpan transfer",
+      "transfer_missing_balance": "Isi saldo kantong sumber sebelum transfer.",
+      "transfer_insufficient_balance": "Nominal transfer melebihi saldo kantong sumber.",
+      "transfer_savings": "{{amount}} dana tabungan ikut pindah ke kantong tujuan.",
+      "transfer_save_error": "Transfer belum tersimpan. Periksa kantong dan saldo lalu coba lagi.",
+      "savings_title": "Transaksi memakai dana tabungan",
+      "savings_warning": "Transaksi ini akan memakai {{amount}} dari dana tabungan di {{pocket}}.",
+      "edit_draft": "Ubah transaksi",
+      "save_anyway": "Tetap simpan"
+    },
+    "subcategories": {
+      "food-and-drinks": "Makan & Minum",
+      "transportation": "Transportasi",
+      "groceries": "Bahan Makanan",
+      "bills": "Tagihan",
+      "health": "Kesehatan",
+      "other-needs": "Kebutuhan Lainnya",
+      "dining-and-coffee": "Jajan & Nongkrong",
+      "entertainment": "Hiburan",
+      "shopping": "Belanja",
+      "subscriptions": "Langganan",
+      "other-lifestyle": "Gaya Hidup Lainnya",
+      "other": "Lainnya"
+    },
     "summary": {
       "income": "Pemasukan",
       "expense": "Pengeluaran",
+      "transfer": "Transfer",
       "impulsive_alert": "{{count}} transaksi impulsif bulan ini"
     },
     "filters": {
       "all": "Semua",
       "expense": "Pengeluaran",
       "income": "Pemasukan",
+      "transfer": "Transfer",
       "impulsive": "Impulsif",
       "button": "Filter",
       "active_count": "Filter ({{count}})",
@@ -573,8 +625,6 @@
       "from": "Dari",
       "to": "Sampai",
       "choose_date": "Pilih tanggal",
-      "previous_month": "Bulan sebelumnya",
-      "next_month": "Bulan berikutnya",
       "category": "Kategori limit",
       "pocket": "Kantong",
       "categories": {

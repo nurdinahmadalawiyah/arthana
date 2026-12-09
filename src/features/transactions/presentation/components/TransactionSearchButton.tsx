@@ -3,7 +3,10 @@ import { ArthanaSearch } from "@/shared/components/ui";
 import { TransactionFilterBar, type TransactionFilterBarProps } from "./TransactionFilterBar";
 import { TransactionHistoryList } from "./TransactionHistoryList";
 
-export function TransactionSearchButton(props: Omit<TransactionFilterBarProps, "query">) {
+export function TransactionSearchButton({
+  pocketId,
+  ...props
+}: Omit<TransactionFilterBarProps, "query"> & { pocketId?: string }) {
   const { t } = useTranslation();
   return (
     <ArthanaSearch
@@ -17,6 +20,7 @@ export function TransactionSearchButton(props: Omit<TransactionFilterBarProps, "
             filter={props.selectedFilter}
             query={query}
             searchPocketNames={props.includePockets}
+            pocketId={pocketId}
             className="w-full gap-4"
           />
         </>

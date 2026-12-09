@@ -7,12 +7,15 @@ import { ArthanaCatMascot } from "@/shared/components/ui";
 import { useResponsive } from "@/shared/hooks/useResponsive";
 import { TransactionHeaderSummary } from "../components/TransactionHeaderSummary";
 import {
+  compareTransactionDates,
   DEFAULT_TRANSACTION_FILTERS,
+  getRecordedTransactionItems,
   type TransactionListItem,
 } from "../../domain/transactionConfig";
 import { listDemoPockets } from "@/features/dashboard/domain/categoryDetailConfig";
 import { usePocketPreviewStore } from "@/features/dashboard/presentation/store/pocketPreviewStore";
-import { getMockTransactions, MOCK_TRANSACTION_MONTHS } from "../../domain/transactionMocks";
+import { getMockTransactions } from "../../domain/transactionMocks";
+import { getLocalTransactionDate } from "../../domain/transactionEntry";
 import { TransactionFilterBar } from "../components/TransactionFilterBar";
 import { TransactionHistoryList } from "../components/TransactionHistoryList";
 import { TransactionSearchButton } from "../components/TransactionSearchButton";
@@ -26,13 +29,16 @@ export function TransactionScreen() {
   const { i18n } = useTranslation();
   const language = i18n.resolvedLanguage ?? "id";
   const edits = usePocketPreviewStore((state) => state.edits);
+  const recorded = usePocketPreviewStore((state) => state.transactions);
   const transactions = useMemo(() => {
     const pockets = listDemoPockets().map((pocket) => ({
       id: pocket.id,
       name: edits[pocket.id]?.name ?? pocket.name,
     }));
-    return getMockTransactions(pockets, language);
-  }, [language, edits]);
+    const added = getRecordedTransactionItems(recorded, language, (id) => edits[id]?.name);
+    return [...added, ...getMockTransactions(pockets, language)].sort(compareTransactionDates);
+  }, [language, edits, recorded]);
+  const currentMonth = getLocalTransactionDate(new Date()).slice(0, 7);
 
   const { totalIncome, totalExpense, impulsiveCount } = useMemo(() => {
     let income = 0;
@@ -42,9 +48,9 @@ export function TransactionScreen() {
     for (const tx of transactions) {
       if (tx.type === "income") {
         income += tx.amount;
-      } else {
+      } else if (tx.type === "expense") {
         expense += tx.amount;
-        if (tx.isImpulsive && tx.date.startsWith(MOCK_TRANSACTION_MONTHS[0])) impulsive += 1;
+        if (tx.isImpulsive && tx.date.startsWith(currentMonth)) impulsive += 1;
       }
     }
 
@@ -53,7 +59,7 @@ export function TransactionScreen() {
       totalExpense: expense,
       impulsiveCount: impulsive,
     };
-  }, [transactions]);
+  }, [transactions, currentMonth]);
 
   const filterProps = {
     transactions,
@@ -62,10 +68,6 @@ export function TransactionScreen() {
     includePockets: true,
   };
   const searchButton = <TransactionSearchButton {...filterProps} />;
-
-  const handleOpenAddSheet = () => {
-    // TODO: Buka AddTransactionSheet (@lodev09/react-native-true-sheet)
-  };
 
   const handleSelectTransaction = (_transaction: TransactionListItem) => {
     // TODO: Buka detail / edit transaksi
@@ -81,7 +83,6 @@ export function TransactionScreen() {
             totalIncome={totalIncome}
             totalExpense={totalExpense}
             impulsiveCount={impulsiveCount}
-            onPressAdd={handleOpenAddSheet}
             showSummaryCard={false}
             headerAction={searchButton}
           />
@@ -93,7 +94,6 @@ export function TransactionScreen() {
               totalIncome={totalIncome}
               totalExpense={totalExpense}
               impulsiveCount={impulsiveCount}
-              onPressAdd={handleOpenAddSheet}
               showTitle={false}
               className="w-full gap-4"
             />
@@ -142,7 +142,6 @@ export function TransactionScreen() {
           totalIncome={totalIncome}
           totalExpense={totalExpense}
           impulsiveCount={impulsiveCount}
-          onPressAdd={handleOpenAddSheet}
           showSummaryCard={false}
           headerAction={searchButton}
         />
@@ -152,7 +151,6 @@ export function TransactionScreen() {
         totalIncome={totalIncome}
         totalExpense={totalExpense}
         impulsiveCount={impulsiveCount}
-        onPressAdd={handleOpenAddSheet}
         showTitle={false}
       />
 

@@ -11,17 +11,19 @@ import {
   ArthanaSelect,
   Button,
   Chip,
+  formatCalendarDate,
 } from "@/shared/components/ui";
 import { useResponsive } from "@/shared/hooks/useResponsive";
 import {
   DEFAULT_TRANSACTION_FILTERS,
   filterTransactions,
+  getTransactionPockets,
   type TransactionFilters,
   type TransactionListItem,
   type TransactionPeriod,
 } from "../../domain/transactionConfig";
 import { MOCK_TRANSACTION_MONTHS } from "../../domain/transactionMocks";
-import { formatFilterDate, TransactionDateRange } from "./TransactionDateRange";
+import { TransactionDateRange } from "./TransactionDateRange";
 
 function FilterSection({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -89,15 +91,20 @@ export function TransactionFilterSheet({
   const [draft, setDraft] = useState(initialFilter);
   const [periodMenuOpen, setPeriodMenuOpen] = useState(false);
   const { period } = draft;
+  const months = [
+    ...new Set([...MOCK_TRANSACTION_MONTHS, ...transactions.map(({ date }) => date.slice(0, 7))]),
+  ]
+    .sort()
+    .reverse();
   const periodOptions = [
     {
       value: "all",
       label: t("transactions.filters.all_dates"),
       period: { kind: "all" },
     },
-    ...MOCK_TRANSACTION_MONTHS.map((month) => ({
+    ...months.map((month) => ({
       value: month,
-      label: formatFilterDate(month, language, true),
+      label: formatCalendarDate(month, language, true),
       period: { kind: "month" as const, month },
     })),
     {
@@ -108,8 +115,11 @@ export function TransactionFilterSheet({
   ] satisfies { value: string; label: string; period: TransactionPeriod }[];
   const periodValue = period.kind === "month" ? period.month : period.kind;
   const valid = period.kind !== "range" || !!(period.from && period.to && period.from <= period.to);
-  const count = filterTransactions(transactions, draft, query, includePockets).length;
-  const pockets = new Map(transactions.map((tx) => [tx.pocketId, tx.pocketLabel]));
+  const count = filterTransactions(transactions, draft, query, includePockets, (id) =>
+    t(`transactions.subcategories.${id}`)
+  ).length;
+  const pockets = new Map(transactions.flatMap(getTransactionPockets));
+  const showsExpenseFilters = draft.type === "all" || draft.type === "expense";
   const categories = [
     ...new Set(transactions.flatMap((tx) => (tx.categoryId ? [tx.categoryId] : []))),
   ];
@@ -134,12 +144,12 @@ export function TransactionFilterSheet({
         {period.kind === "range" && (
           <TransactionDateRange
             range={period}
-            initialMonth={MOCK_TRANSACTION_MONTHS[0]}
+            initialMonth={months[0]}
             onChange={(range) => setDraft({ ...draft, period: range })}
           />
         )}
       </View>
-      {draft.type !== "income" && categories.length > 0 && (
+      {showsExpenseFilters && categories.length > 0 && (
         <FilterSection label={t("transactions.filters.category")}>
           <View className="flex-row flex-wrap gap-x-2 gap-y-3 py-1.5">
             {categories.map((id) => (
@@ -167,7 +177,7 @@ export function TransactionFilterSheet({
           </View>
         </FilterSection>
       )}
-      {draft.type !== "income" && (
+      {showsExpenseFilters && (
         <View className="flex-row items-center justify-between gap-3 py-1">
           <Text className="flex-1 text-[15px] font-semibold text-foreground">
             {t("transactions.filters.impulsive_only")}

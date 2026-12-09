@@ -7,6 +7,7 @@ export interface ArthanaTabProps<Value extends string> {
   value: Value;
   onValueChange: (value: Value) => void;
   accessibilityLabel?: string;
+  triggerClassName?: string;
 }
 
 export function ArthanaTab<Value extends string>({
@@ -14,6 +15,7 @@ export function ArthanaTab<Value extends string>({
   value,
   onValueChange,
   accessibilityLabel,
+  triggerClassName = "min-h-8",
 }: ArthanaTabProps<Value>) {
   return (
     <Tabs
@@ -36,7 +38,7 @@ export function ArthanaTab<Value extends string>({
           <Tabs.Trigger
             key={item.value}
             value={item.value}
-            className="min-h-8 min-w-0 flex-1 px-0.5 py-1"
+            className={`min-w-0 flex-1 px-0.5 py-1 ${triggerClassName}`}
           >
             <Tabs.Label
               className={`shrink text-center text-sm leading-5 ${item.value === value ? "text-accent-foreground" : ""}`}

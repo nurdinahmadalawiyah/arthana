@@ -1,5 +1,11 @@
 import { getMockTransactions } from "@/features/transactions/domain/transactionMocks";
 import {
+  compareTransactionDates,
+  getRecordedTransactionItems,
+  getTransactionPockets,
+  type TransactionRecord,
+} from "@/features/transactions/domain/transactionConfig";
+import {
   getDemoPocketSummary,
   type CategorySubPocket,
   type PocketDetailData,
@@ -11,7 +17,8 @@ export function getPocketDetailMock(
   language: string,
   preview?: CategorySubPocket,
   categoryId?: string,
-  edits?: PocketDetailEdits
+  edits: Readonly<Record<string, PocketDetailEdits>> = {},
+  records: readonly TransactionRecord[] = []
 ): PocketDetailData | null {
   if (!pocketId) return null;
 
@@ -20,9 +27,18 @@ export function getPocketDetailMock(
     : getDemoPocketSummary(pocketId);
   if (!summary) return null;
 
-  const { categoryIds = summary.categoryIds, ...pocketEdits } = edits ?? {};
+  const { categoryIds = summary.categoryIds, ...pocketEdits } = edits[pocketId] ?? {};
   const pocket = { ...summary.pocket, ...pocketEdits };
-  const transactions = getMockTransactions([pocket], language);
+  const added = getRecordedTransactionItems(
+    records.filter((transaction) =>
+      getTransactionPockets(transaction).some(([id]) => id === pocketId)
+    ),
+    language,
+    (id) => (id === pocketId ? pocket.name : edits[id]?.name)
+  );
+  const transactions = [...added, ...getMockTransactions([pocket], language)].sort(
+    compareTransactionDates
+  );
 
   return { ...summary, pocket, categoryIds, transactions };
 }

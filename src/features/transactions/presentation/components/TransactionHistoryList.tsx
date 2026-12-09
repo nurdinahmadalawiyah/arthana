@@ -18,6 +18,7 @@ export interface TransactionHistoryListProps {
   filter: TransactionFilters;
   query?: string;
   searchPocketNames?: boolean;
+  pocketId?: string;
   onPressTransaction?: (transaction: TransactionListItem) => void;
   className?: string;
 }
@@ -27,6 +28,7 @@ export function TransactionHistoryList({
   filter,
   query = "",
   searchPocketNames = false,
+  pocketId,
   onPressTransaction,
   className,
 }: TransactionHistoryListProps) {
@@ -36,8 +38,12 @@ export function TransactionHistoryList({
 
   const dateGroups = useMemo(
     () =>
-      groupTransactionsByDate(filterTransactions(transactions, filter, query, searchPocketNames)),
-    [transactions, filter, query, searchPocketNames]
+      groupTransactionsByDate(
+        filterTransactions(transactions, filter, query, searchPocketNames, (id) =>
+          t(`transactions.subcategories.${id}`)
+        )
+      ),
+    [transactions, filter, query, searchPocketNames, t]
   );
 
   if (dateGroups.length === 0) {
@@ -81,8 +87,21 @@ export function TransactionHistoryList({
           <ArthanaGroupedCard>
             {group.items.map((item, index) => {
               const isLast = index === group.items.length - 1;
-              const isIncome = item.type === "income";
-              const amountPrefix = isIncome ? "+" : "-";
+              const isTransfer = item.type === "transfer";
+              const isIncoming =
+                item.type === "income" || (isTransfer && item.destinationPocketId === pocketId);
+              const amountPrefix = isIncoming ? "+" : isTransfer && !pocketId ? "" : "-";
+              const pocketLabel = isTransfer
+                ? `${item.pocketLabel} → ${item.destinationPocketLabel}`
+                : item.pocketLabel;
+              const subcategory =
+                item.type === "expense" && item.subcategoryId
+                  ? t(`transactions.subcategories.${item.subcategoryId}`)
+                  : undefined;
+              const subtitle =
+                subcategory && subcategory !== item.title
+                  ? `${subcategory} · ${pocketLabel} · ${item.timeLabel}`
+                  : `${pocketLabel} · ${item.timeLabel}`;
 
               return (
                 <React.Fragment key={item.id}>
@@ -97,8 +116,11 @@ export function TransactionHistoryList({
                         {item.title}
                       </Text>
 
-                      <Text numberOfLines={1} className="text-[12px] font-medium text-muted">
-                        {item.pocketLabel} · {item.timeLabel}
+                      <Text
+                        numberOfLines={isTransfer || subcategory ? 2 : 1}
+                        className="text-[12px] font-medium text-muted"
+                      >
+                        {subtitle}
                       </Text>
                     </View>
 
@@ -106,7 +128,7 @@ export function TransactionHistoryList({
                       <Text
                         style={{ fontVariant: ["tabular-nums"] }}
                         className={`text-[15px] font-bold ${
-                          isIncome ? "text-accent" : "text-foreground"
+                          isIncoming ? "text-accent" : "text-foreground"
                         }`}
                       >
                         {amountPrefix}

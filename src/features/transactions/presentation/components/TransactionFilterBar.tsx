@@ -2,13 +2,21 @@ import { useState } from "react";
 import { Keyboard, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useThemeColor } from "heroui-native/hooks";
-import { ArthanaButton, ArthanaChip, ArthanaIcon, ArthanaTab, Chip } from "@/shared/components/ui";
 import {
+  formatCalendarDate,
+  ArthanaButton,
+  ArthanaChip,
+  ArthanaIcon,
+  ArthanaTab,
+  Chip,
+} from "@/shared/components/ui";
+import {
+  getTransactionPockets,
   selectTransactionKind,
+  TRANSACTION_TYPES,
   type TransactionFilters,
   type TransactionListItem,
 } from "../../domain/transactionConfig";
-import { formatFilterDate } from "./TransactionDateRange";
 import { TransactionFilterSheet } from "./TransactionFilterSheet";
 
 export interface TransactionFilterBarProps {
@@ -37,8 +45,8 @@ export function TransactionFilterBar({
       key: "period",
       label:
         period.kind === "month"
-          ? formatFilterDate(period.month, language, true)
-          : `${formatFilterDate(period.from, language)} – ${formatFilterDate(period.to, language)}`,
+          ? formatCalendarDate(period.month, language, true)
+          : `${formatCalendarDate(period.from, language)} – ${formatCalendarDate(period.to, language)}`,
       clear: () => onSelectFilter({ ...selectedFilter, period: { kind: "all" } }),
     });
   }
@@ -54,11 +62,12 @@ export function TransactionFilterBar({
   }
   if (includePockets && pocketIds.length) {
     const pocket =
-      pocketIds.length === 1 ? transactions.find((tx) => tx.pocketId === pocketIds[0]) : undefined;
+      pocketIds.length === 1
+        ? transactions.flatMap(getTransactionPockets).find(([id]) => id === pocketIds[0])
+        : undefined;
     chips.push({
       key: "pocket",
-      label:
-        pocket?.pocketLabel ?? t("transactions.filters.pocket_count", { count: pocketIds.length }),
+      label: pocket?.[1] ?? t("transactions.filters.pocket_count", { count: pocketIds.length }),
       clear: () => onSelectFilter({ ...selectedFilter, pocketIds: [] }),
     });
   }
@@ -102,7 +111,7 @@ export function TransactionFilterBar({
       </View>
       <ArthanaTab
         accessibilityLabel={t("transactions.filters.type")}
-        items={(["all", "expense", "income"] as const).map((value) => ({
+        items={(["all", ...TRANSACTION_TYPES] as const).map((value) => ({
           value,
           label: t(`transactions.filters.${value}`),
         }))}

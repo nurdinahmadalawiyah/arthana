@@ -10,6 +10,7 @@ import { DEFAULT_TRANSACTION_FILTERS } from "@/features/transactions/domain/tran
 import { TransactionFilterBar } from "@/features/transactions/presentation/components/TransactionFilterBar";
 import { TransactionHistoryList } from "@/features/transactions/presentation/components/TransactionHistoryList";
 import { TransactionSearchButton } from "@/features/transactions/presentation/components/TransactionSearchButton";
+import { useTransactionEntryStore } from "@/features/transactions/presentation/store/transactionEntryStore";
 import { AppBarWrapper, BodyWrapper } from "@/shared/components/layout";
 import {
   ArthanaButton,
@@ -54,9 +55,11 @@ export function PocketDetailScreen({
   const preview = usePocketPreviewStore((state) =>
     pocketId?.startsWith("custom-") ? state.pockets[pocketId] : undefined
   );
-  const edits = usePocketPreviewStore((state) => (pocketId ? state.edits[pocketId] : undefined));
+  const edits = usePocketPreviewStore((state) => state.edits);
   const updatePocket = usePocketPreviewStore((state) => state.updatePocket);
-  const data = getPocketDetailMock(pocketId, language, preview, categoryId, edits);
+  const transactions = usePocketPreviewStore((state) => state.transactions);
+  const openAddTransaction = useTransactionEntryStore((state) => state.open);
+  const data = getPocketDetailMock(pocketId, language, preview, categoryId, edits, transactions);
   const pocket = data?.pocket;
   const formType = pocket?.type ?? "other";
   const formIcon = pocket?.iconName ?? POCKET_TYPE_ICONS[formType];
@@ -81,6 +84,7 @@ export function PocketDetailScreen({
           rightElement={
             data && (
               <TransactionSearchButton
+                pocketId={pocketId}
                 transactions={data.transactions}
                 selectedFilter={selectedFilter}
                 onSelectFilter={setSelectedFilter}
@@ -209,6 +213,7 @@ export function PocketDetailScreen({
                 onSelectFilter={setSelectedFilter}
               />
               <TransactionHistoryList
+                pocketId={pocketId}
                 transactions={data.transactions}
                 filter={selectedFilter}
                 className="w-full gap-4"
@@ -263,9 +268,8 @@ export function PocketDetailScreen({
       {content}
       {pocket && (
         <Pressable
-          disabled
+          onPress={() => openAddTransaction(pocket.id)}
           accessibilityRole="button"
-          accessibilityState={{ disabled: true }}
           accessibilityLabel={t("transactions.add_a11y")}
           className="absolute items-center justify-center rounded-full bg-accent shadow-lg"
           style={{

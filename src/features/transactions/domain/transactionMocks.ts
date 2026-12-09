@@ -1,4 +1,9 @@
-import type { ExpenseCategory, TransactionListItem } from "./transactionConfig";
+import {
+  compareTransactionDates,
+  getRecordedTransactionItems,
+  type ExpenseCategory,
+  type TransactionListItem,
+} from "./transactionConfig";
 
 type SampleTransaction = readonly [
   pocketId: string,
@@ -117,31 +122,23 @@ export function getMockTransactions(
   pockets: readonly { id: string; name: string }[],
   language: string
 ): TransactionListItem[] {
-  const dateFormat = new Intl.DateTimeFormat(language, {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
+  const records = pockets.flatMap((pocket) => {
+    const sampleId = pocket.id.startsWith("custom-") ? "custom" : pocket.id;
+    return SAMPLE_TRANSACTIONS.filter(([id]) => id === sampleId).map(
+      ([, title, classification, amount, occurredAt, iconName, isImpulsive = false]) => ({
+        id: `${pocket.id}-${occurredAt}`,
+        title,
+        type: classification === "income" ? ("income" as const) : ("expense" as const),
+        categoryId: classification === "income" ? null : classification,
+        amount,
+        pocketId: pocket.id,
+        pocketLabel: pocket.name,
+        date: occurredAt.slice(0, 10),
+        timeLabel: occurredAt.slice(11, 16),
+        iconName,
+        isImpulsive,
+      })
+    );
   });
-  return pockets
-    .flatMap((pocket) => {
-      const sampleId = pocket.id.startsWith("custom-") ? "custom" : pocket.id;
-      return SAMPLE_TRANSACTIONS.filter(([id]) => id === sampleId).map<TransactionListItem>(
-        ([, title, classification, amount, occurredAt, iconName, isImpulsive = false]) => ({
-          id: `${pocket.id}-${occurredAt}`,
-          title,
-          type: classification === "income" ? "income" : "expense",
-          categoryId: classification === "income" ? null : classification,
-          amount,
-          pocketId: pocket.id,
-          pocketLabel: pocket.name,
-          date: occurredAt.slice(0, 10),
-          timeLabel: occurredAt.slice(11, 16),
-          dateGroupLabel: dateFormat.format(new Date(occurredAt)),
-          iconName,
-          isImpulsive,
-        })
-      );
-    })
-    .sort((a, b) => b.date.localeCompare(a.date) || b.timeLabel.localeCompare(a.timeLabel));
+  return getRecordedTransactionItems(records, language).sort(compareTransactionDates);
 }

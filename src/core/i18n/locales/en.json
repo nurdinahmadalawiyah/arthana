@@ -520,6 +520,7 @@
       "not_found": "This pocket couldn't be found."
     },
     "category_detail": {
+      "expense_categories": "Expense categories",
       "remaining_budget": "Remaining Category Budget",
       "spent_label": "Spent {{amount}}",
       "of_total": "{{percent}}% of {{total}}",
@@ -547,20 +548,71 @@
       "gold_vault": "Gold"
     }
   },
+  "calendar": {
+    "previous_month": "Previous month",
+    "next_month": "Next month"
+  },
   "transactions": {
     "title": "Transactions",
     "subtitle": "Your cashflow log & impulse spending tracker.",
     "add_a11y": "Add new transaction",
     "currency_prefix": "Rp",
+    "add": {
+      "title": "Add transaction",
+      "close": "Close transaction form",
+      "amount": "Amount",
+      "source_pocket": "Source pocket",
+      "destination_pocket": "Destination pocket",
+      "loading_pockets": "Loading pockets…",
+      "pockets_load_error": "Additional pockets couldn’t be loaded.",
+      "retry": "Try again",
+      "category_limit": "{{category}} · Remaining limit {{amount}}",
+      "expense_category": "Category",
+      "expense_category_placeholder": "What for?",
+      "expense_category_question": "What was it for?",
+      "back_to_transaction": "Back to transaction",
+      "date": "Date",
+      "today": "Today",
+      "note": "Note (optional)",
+      "note_placeholder": "Write a note",
+      "impulsive": "Impulsive expense",
+      "over_limit": "This amount exceeds the remaining daily or category limit.",
+      "save": "Save transaction",
+      "save_transfer": "Save transfer",
+      "transfer_missing_balance": "Set a balance for the source pocket before transferring.",
+      "transfer_insufficient_balance": "The transfer amount exceeds the source pocket balance.",
+      "transfer_savings": "{{amount}} set aside for savings will move to the destination pocket.",
+      "transfer_save_error": "The transfer couldn’t be saved. Check your pockets and balance, then try again.",
+      "savings_title": "This transaction uses savings",
+      "savings_warning": "This transaction will use {{amount}} set aside for savings in {{pocket}}.",
+      "edit_draft": "Edit transaction",
+      "save_anyway": "Save anyway"
+    },
+    "subcategories": {
+      "food-and-drinks": "Food & Drink",
+      "transportation": "Transport",
+      "groceries": "Groceries",
+      "bills": "Bills",
+      "health": "Health",
+      "other-needs": "Other essentials",
+      "dining-and-coffee": "Dining Out & Coffee",
+      "entertainment": "Entertainment",
+      "shopping": "Shopping",
+      "subscriptions": "Subscriptions",
+      "other-lifestyle": "Other lifestyle expenses",
+      "other": "Other"
+    },
     "summary": {
       "income": "Income",
       "expense": "Expenses",
+      "transfer": "Transfer",
       "impulsive_alert": "{{count}} impulsive transactions this month"
     },
     "filters": {
       "all": "All",
       "expense": "Expenses",
       "income": "Income",
+      "transfer": "Transfers",
       "impulsive": "Impulsive",
       "button": "Filter",
       "active_count": "Filter ({{count}})",
@@ -573,8 +625,6 @@
       "from": "From",
       "to": "To",
       "choose_date": "Choose date",
-      "previous_month": "Previous month",
-      "next_month": "Next month",
       "category": "Budget category",
       "pocket": "Pocket",
       "categories": {

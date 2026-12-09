@@ -13,7 +13,6 @@ export interface TransactionHeaderSummaryProps {
   totalIncome: number;
   totalExpense: number;
   impulsiveCount: number;
-  onPressAdd: () => void;
   showTitle?: boolean;
   showSummaryCard?: boolean;
   className?: string;
@@ -24,7 +23,6 @@ export function TransactionHeaderSummary({
   totalIncome,
   totalExpense,
   impulsiveCount,
-  onPressAdd,
   showTitle = true,
   showSummaryCard = true,
   className,
