@@ -1,25 +1,25 @@
 ﻿nomor,kode_stabil,label,kelompok,kegunaan,filename
-01,pose_01_halo,Halo!,dasar,Menyambut pengguna pada onboarding atau dashboard,pose_01_halo.png
-02,pose_02_catat_dulu,Catat dulu,dasar,Mengajak mencatat transaksi atau mengisi jurnal Kakeibo,pose_02_catat_dulu.png
-03,pose_03_mikir_dulu,Mikir dulu,dasar,Mendampingi kuis profil atau refleksi sebelum berbelanja,pose_03_mikir_dulu.png
-04,pose_04_cek_budget,Cek budget,dasar,Memberi pengingat budget dengan ekspresi empatik,pose_04_cek_budget.png
-05,pose_05_nabung,Nabung,dasar,Menampilkan kontribusi tabungan atau progres sinking fund,pose_05_nabung.png
-06,pose_06_target_tercapai,Target tercapai!,dasar,Merayakan pencapaian target atau selesainya onboarding,pose_06_target_tercapai.png
-07,pose_07_gold_vault,Gold Vault,dasar,Mendampingi pencatatan emas dan perkembangan gold goals,pose_07_gold_vault.png
-08,pose_08_santai,Santai,dasar,Menggambarkan rasa lega atau momen istirahat setelah mengatur keuangan,pose_08_santai.png
-09,pose_09_lihat_di_sini,Lihat di sini,umum,Mengarahkan perhatian pada informasi atau langkah tutorial,pose_09_lihat_di_sini.png
-10,pose_10_beres,Beres!,umum,Mengonfirmasi transaksi tersimpan atau tindakan selesai,pose_10_beres.png
-11,pose_11_tunggu_sebentar,Tunggu sebentar,umum,Mendampingi proses yang sedang berlangsung,pose_11_tunggu_sebentar.png
-12,pose_12_belum_ada_data,Belum ada data,umum,Mengisi tampilan tanpa transaksi atau data awal,pose_12_belum_ada_data.png
-13,pose_13_lagi_cari,Lagi cari,umum,Mendampingi pencarian atau penelusuran informasi,pose_13_lagi_cari.png
-14,pose_14_ada_pengingat,Ada pengingat,umum,Menandai pengingat pencatatan atau jadwal kontribusi,pose_14_ada_pengingat.png
-15,pose_15_coba_lagi,"Coba lagi, yuk",umum,Mengajak mencoba kembali setelah tindakan belum berhasil,pose_15_coba_lagi.png
-16,pose_16_kamu_bisa,Kamu bisa!,umum,Memberi semangat untuk melanjutkan kebiasaan atau progres,pose_16_kamu_bisa.png
-17,pose_17_bagi_budget,Bagi budget,persona,Menjelaskan pembagian budget dan mengenalkan profil 50/30/20,pose_17_bagi_budget.png
-18,pose_18_rancang_budget,Rancang budget,persona,Menjelaskan rencana alokasi uang dan mengenalkan profil Zero-Based,pose_18_rancang_budget.png
-19,pose_19_kejar_target,Kejar target,persona,Mendampingi tujuan tabungan dan mengenalkan profil Sinking Fund,pose_19_kejar_target.png
-20,pose_20_siap_berangkat,Siap berangkat,persona,Menggambarkan kebebasan memilih dan mengenalkan profil FIRE,pose_20_siap_berangkat.png
-21,pose_21_uang_masuk,Uang masuk,tambahan_finansial,Mengisi pemasukan bulanan atau mencatat gaji,pose_21_uang_masuk.png
-22,pose_22_jeda_dulu,Jeda dulu,tambahan_finansial,Mengajak jeda saat pengeluaran melewati batas harian atau transaksi ditandai impulsif,pose_22_jeda_dulu.png
-23,pose_23_intip_minggu_ini,Intip minggu ini,tambahan_finansial,Mendampingi ringkasan mingguan pada dashboard atau Arthana Pulse,pose_23_intip_minggu_ini.png
-24,pose_24_pindah_kantong,Pindah kantong,tambahan_finansial,Memindahkan atau menyesuaikan alokasi dana antarkantong anggaran,pose_24_pindah_kantong.png
+01,pose_01_halo,Halo!,dasar,Menyambut pengguna pada onboarding atau dashboard,pose_01_halo.webp
+02,pose_02_catat_dulu,Catat dulu,dasar,Mengajak mencatat transaksi atau mengisi jurnal Kakeibo,pose_02_catat_dulu.webp
+03,pose_03_mikir_dulu,Mikir dulu,dasar,Mendampingi kuis profil atau refleksi sebelum berbelanja,pose_03_mikir_dulu.webp
+04,pose_04_cek_budget,Cek budget,dasar,Memberi pengingat budget dengan ekspresi empatik,pose_04_cek_budget.webp
+05,pose_05_nabung,Nabung,dasar,Menampilkan kontribusi tabungan atau progres sinking fund,pose_05_nabung.webp
+06,pose_06_target_tercapai,Target tercapai!,dasar,Merayakan pencapaian target atau selesainya onboarding,pose_06_target_tercapai.webp
+07,pose_07_gold_vault,Gold Vault,dasar,Mendampingi pencatatan emas dan perkembangan gold goals,pose_07_gold_vault.webp
+08,pose_08_santai,Santai,dasar,Menggambarkan rasa lega atau momen istirahat setelah mengatur keuangan,pose_08_santai.webp
+09,pose_09_lihat_di_sini,Lihat di sini,umum,Mengarahkan perhatian pada informasi atau langkah tutorial,pose_09_lihat_di_sini.webp
+10,pose_10_beres,Beres!,umum,Mengonfirmasi transaksi tersimpan atau tindakan selesai,pose_10_beres.webp
+11,pose_11_tunggu_sebentar,Tunggu sebentar,umum,Mendampingi proses yang sedang berlangsung,pose_11_tunggu_sebentar.webp
+12,pose_12_belum_ada_data,Belum ada data,umum,Mengisi tampilan tanpa transaksi atau data awal,pose_12_belum_ada_data.webp
+13,pose_13_lagi_cari,Lagi cari,umum,Mendampingi pencarian atau penelusuran informasi,pose_13_lagi_cari.webp
+14,pose_14_ada_pengingat,Ada pengingat,umum,Menandai pengingat pencatatan atau jadwal kontribusi,pose_14_ada_pengingat.webp
+15,pose_15_coba_lagi,"Coba lagi, yuk",umum,Mengajak mencoba kembali setelah tindakan belum berhasil,pose_15_coba_lagi.webp
+16,pose_16_kamu_bisa,Kamu bisa!,umum,Memberi semangat untuk melanjutkan kebiasaan atau progres,pose_16_kamu_bisa.webp
+17,pose_17_bagi_budget,Bagi budget,persona,Menjelaskan pembagian budget dan mengenalkan profil 50/30/20,pose_17_bagi_budget.webp
+18,pose_18_rancang_budget,Rancang budget,persona,Menjelaskan rencana alokasi uang dan mengenalkan profil Zero-Based,pose_18_rancang_budget.webp
+19,pose_19_kejar_target,Kejar target,persona,Mendampingi tujuan tabungan dan mengenalkan profil Sinking Fund,pose_19_kejar_target.webp
+20,pose_20_siap_berangkat,Siap berangkat,persona,Menggambarkan kebebasan memilih dan mengenalkan profil FIRE,pose_20_siap_berangkat.webp
+21,pose_21_uang_masuk,Uang masuk,tambahan_finansial,Mengisi pemasukan bulanan atau mencatat gaji,pose_21_uang_masuk.webp
+22,pose_22_jeda_dulu,Jeda dulu,tambahan_finansial,Mengajak jeda saat pengeluaran melewati batas harian atau transaksi ditandai impulsif,pose_22_jeda_dulu.webp
+23,pose_23_intip_minggu_ini,Intip minggu ini,tambahan_finansial,Mendampingi ringkasan mingguan pada dashboard atau Arthana Pulse,pose_23_intip_minggu_ini.webp
+24,pose_24_pindah_kantong,Pindah kantong,tambahan_finansial,Memindahkan atau menyesuaikan alokasi dana antarkantong anggaran,pose_24_pindah_kantong.webp
