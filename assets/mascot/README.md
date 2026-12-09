@@ -1,6 +1,6 @@
-# Koleksi PNG transparan maskot kucing tuxedo
+# Koleksi WebP transparan maskot kucing tuxedo
 
-Paket ini berisi **24 pose × 5 profil = 120 PNG terpisah**. Setiap PNG memuat satu pose pada kanvas **1024 × 1024 piksel**, dalam mode **RGBA dengan latar transparan**. Karakter menggunakan gaya 3D clay, pola hitam-putih, mata amber madu, dan gantungan koin emas.
+Paket ini berisi **24 pose × 5 profil = 120 gambar WebP**. Setiap gambar memuat satu pose pada kanvas **1024 × 1024 piksel**, dalam mode **RGBA dengan latar transparan**. Karakter menggunakan gaya 3D clay, pola hitam-putih, mata amber madu, dan gantungan koin emas.
 
 ## Folder profil
 
@@ -12,13 +12,12 @@ Paket ini berisi **24 pose × 5 profil = 120 PNG terpisah**. Setiap PNG memuat s
 | `sinking_fund_ungu` | Sinking Fund Strategy | Ungu               |
 | `fire_merah`        | FIRE Mode             | Merah              |
 
-Setiap folder memiliki nomor pose **01–24** dengan nama file yang sama. Contoh: `50_30_20_biru/pose_21_uang_masuk.png`. Dengan susunan ini, aplikasi dapat memilih folder berdasarkan profil dan memilih nomor pose berdasarkan aktivitas.
+Setiap folder memiliki nomor pose **01–24** dengan nama file yang sama, misalnya `50_30_20_biru/pose_21_uang_masuk.webp`. Dengan susunan ini, aplikasi dapat memilih folder berdasarkan profil dan memilih nomor pose berdasarkan aktivitas.
 
 ## Isi pendamping
 
 - `pose_catalog.csv`: daftar 24 pose, kode stabil, label, dan konteks penggunaannya.
-- `asset_manifest.csv`: daftar seluruh PNG, profil, ukuran, mode warna, jumlah piksel transparan, dan checksum SHA-256.
-- `tools/export_pngs.py`: skrip ekspor yang digunakan untuk menyesuaikan ukuran PNG sambil mempertahankan rasio aspek dan channel alpha. Skrip menggunakan Python dan Pillow; pembuatan karakter dilakukan terpisah.
+- `asset_manifest.csv`: daftar seluruh WebP, profil, ukuran, mode warna, jumlah piksel transparan, dan checksum SHA-256.
 
 ## Daftar pose
 
@@ -60,6 +59,6 @@ Setiap folder memiliki nomor pose **01–24** dengan nama file yang sama. Contoh
 
 Warna tas mengikuti **profil pengguna**, sementara pose mengikuti **aktivitas**. Pengguna Zero-Based, misalnya, memakai tas kuning pada pose mencatat, menabung, maupun selebrasi. Nama atau ikon profil tetap dapat ditampilkan oleh antarmuka aplikasi.
 
-PNG tidak memuat judul, nomor, atau bingkai lembar katalog. Label berada pada nama file dan CSV. Area transparan dapat ditampilkan di atas latar aplikasi; warna yang terlihat di area tersebut mengikuti latar penampil gambar.
+Gambar tidak memuat judul, nomor, atau bingkai lembar katalog. Label berada pada nama file dan CSV. Warna yang terlihat di area transparan mengikuti latar aplikasi saat gambar ditampilkan.
 
 Ekspor mempertahankan rasio aspek karakter dan seluruh properti, lalu menempatkannya pada kanvas persegi transparan. Pose yang melebar, seperti bersantai atau membuka gulungan, memiliki ruang kosong yang berbeda dari pose berdiri.

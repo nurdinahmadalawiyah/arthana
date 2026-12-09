@@ -28,9 +28,9 @@ splash/
    pembuka yang ditata oleh aplikasi.
 
 mascot/
-   Potongan maskot 3D dari ikon yang disetujui tersedia sebagai PNG
+   Potongan maskot 3D dari ikon yang disetujui tersedia sebagai WebP
    transparan dan SVG. Pose utuh dengan tas hijau dan jam pasir berasal
-   dari ilustrasi maskot sebelumnya dan tersedia sebagai PNG transparan.
+   dari ilustrasi maskot sebelumnya dan tersedia sebagai WebP transparan.
    SVG yang memuat artwork 3D menyematkan PNG. Wordmark, bidang latar,
    dan background adaptive tetap berbentuk vektor.
 
