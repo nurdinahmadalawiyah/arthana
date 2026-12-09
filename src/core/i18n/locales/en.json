@@ -374,6 +374,12 @@
       "back": "Back to budget breakdown",
       "create": "Create Cash pocket"
     },
+    "setup_complete": {
+      "title": "You're all set!",
+      "description": "See your financial overview and pockets on the dashboard.",
+      "cta_dashboard": "Go to dashboard",
+      "cta_dashboard_a11y": "Go to dashboard"
+    },
     "preview": {
       "limits": "Category limits",
       "back_a11y": "Go back to income setup",

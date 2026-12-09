@@ -43,7 +43,9 @@ export function CashSetupScreen() {
       footer={
         <BudgetSetupFooter
           isDisabled={cashBalance === null}
-          onPress={() => router.dismissTo("/(tabs)/dashboard")}
+          onPress={() =>
+            router.replace({ pathname: "/setup-complete", params: { persona: personaId } })
+          }
           label={t("budget.cash_setup.create")}
           keypad={keypad}
         />

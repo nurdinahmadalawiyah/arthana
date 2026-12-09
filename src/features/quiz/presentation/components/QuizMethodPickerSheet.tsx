@@ -96,28 +96,26 @@ export function QuizMethodPickerSheet({
         return false;
       }}
       footer={
-        <View className="w-full flex-col gap-2 tablet:flex-row-reverse tablet:items-center tablet:gap-3">
-          <View className="w-full tablet:w-auto tablet:flex-1">
-            <ArthanaButton
-              variant="primary"
-              size="md"
-              accessibilityLabel={t("quiz.reveal.method_picker.cta_apply_a11y")}
-              onPress={handleApply}
-            >
-              {t("quiz.reveal.method_picker.cta_apply")}
-            </ArthanaButton>
-          </View>
+        <View className="w-full flex-row gap-2 tablet:gap-3">
+          <ArthanaButton
+            variant="secondary"
+            size="md"
+            className="h-auto min-h-12 w-auto min-w-0 flex-1 flex-col px-3 py-2"
+            accessibilityLabel={t("quiz.reveal.method_picker.retake_a11y")}
+            onPress={() => setIsRetakeConfirmOpen(true)}
+          >
+            {t("quiz.reveal.method_picker.retake_action")}
+          </ArthanaButton>
 
-          <View className="w-full tablet:w-auto tablet:flex-1">
-            <ArthanaButton
-              variant="secondary"
-              size="md"
-              accessibilityLabel={t("quiz.reveal.method_picker.retake_a11y")}
-              onPress={() => setIsRetakeConfirmOpen(true)}
-            >
-              {t("quiz.reveal.method_picker.retake_action")}
-            </ArthanaButton>
-          </View>
+          <ArthanaButton
+            variant="primary"
+            size="md"
+            className="h-auto min-h-12 w-auto min-w-0 flex-1 flex-col px-3 py-2"
+            accessibilityLabel={t("quiz.reveal.method_picker.cta_apply_a11y")}
+            onPress={handleApply}
+          >
+            {t("quiz.reveal.method_picker.cta_apply")}
+          </ArthanaButton>
         </View>
       }
       overlay={

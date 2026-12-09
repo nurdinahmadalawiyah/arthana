@@ -1,1 +1,5 @@
-export { CashSetupScreen as default } from "@/features/budget/presentation/screens/CashSetupScreen";
+import { CashSetupScreen } from "@/features/budget/presentation/screens/CashSetupScreen";
+
+export default function CashSetupRoute() {
+  return <CashSetupScreen />;
+}
