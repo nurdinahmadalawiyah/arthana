@@ -9,7 +9,6 @@ import {
   ArthanaCatMascot,
   ArthanaHeadline,
   ArthanaSubtitle,
-  Button,
 } from "@/shared/components/ui";
 import { useResponsive } from "@/shared/hooks/useResponsive";
 
@@ -26,12 +25,13 @@ export function SetupCompleteScreen() {
       footer={
         <FooterWrapper>
           <ArthanaButton
-            className="h-auto min-h-14 py-3"
+            variant="primary"
+            size="md"
+            className="tablet:w-80"
+            accessibilityLabel={t("budget.setup_complete.cta_dashboard_a11y")}
             onPress={() => router.dismissTo("/(tabs)/dashboard")}
           >
-            <Button.Label className="shrink text-center font-semibold text-black">
-              {t("budget.setup_complete.cta_dashboard")}
-            </Button.Label>
+            {t("budget.setup_complete.cta_dashboard")}
           </ArthanaButton>
         </FooterWrapper>
       }
