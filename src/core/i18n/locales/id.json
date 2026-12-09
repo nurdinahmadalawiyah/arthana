@@ -374,6 +374,11 @@
       "back": "Kembali ke pembagian budget",
       "create": "Buat kantong Cash"
     },
+    "setup_complete": {
+      "title": "Selamat, setup selesai!",
+      "description": "Lihat ringkasan keuangan dan kantongmu di dashboard.",
+      "cta_dashboard": "Masuk ke dashboard"
+    },
     "preview": {
       "limits": "Limit per kategori",
       "back_a11y": "Kembali ke pengaturan pemasukan",
