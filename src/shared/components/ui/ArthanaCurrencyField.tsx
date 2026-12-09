@@ -1,6 +1,7 @@
 import React from "react";
 import { Pressable, Text } from "react-native";
 import { InputGroup } from "heroui-native/input-group";
+import { twMerge } from "tailwind-merge";
 import { formatRupiahDisplay, formatRupiahInput, parseRupiahInput } from "@/core/utils/currency";
 
 interface ArthanaCurrencyFieldProps {
@@ -28,6 +29,7 @@ export function ArthanaCurrencyField({
   suffix,
   keypad,
 }: ArthanaCurrencyFieldProps) {
+  const isKeypadActive = keypad?.isOpen && !keypad.disabled;
   const field = (
     <InputGroup
       pointerEvents={keypad ? "none" : undefined}
@@ -48,7 +50,10 @@ export function ArthanaCurrencyField({
         keyboardType="number-pad"
         returnKeyType="done"
         placeholder={placeholder}
-        className={inputClassName}
+        className={twMerge(
+          inputClassName,
+          isKeypadActive && "ios:outline-accent android:border-accent"
+        )}
         accessibilityLabel={accessibilityLabel}
       />
       {suffix && <InputGroup.Suffix>{suffix}</InputGroup.Suffix>}
