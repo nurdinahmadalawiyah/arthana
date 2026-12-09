@@ -18,21 +18,53 @@ export const EXPENSE_SUBCATEGORIES = {
   subscriptions: "lifestyle-wants",
   "other-lifestyle": "lifestyle-wants",
 } as const satisfies Record<string, ExpenseCategory>;
-export type SelectableExpenseSubcategory = keyof typeof EXPENSE_SUBCATEGORIES;
+export type BuiltinExpenseSubcategory = keyof typeof EXPENSE_SUBCATEGORIES;
+export type CustomExpenseSubcategoryId = `custom-expense-${number}`;
+export type SelectableExpenseSubcategory = BuiltinExpenseSubcategory | CustomExpenseSubcategoryId;
 export type ExpenseSubcategory = SelectableExpenseSubcategory | "other";
 
-export function isSelectableExpenseSubcategory(
-  value: string
-): value is SelectableExpenseSubcategory {
+export interface CustomExpenseSubcategory {
+  id: CustomExpenseSubcategoryId;
+  categoryId: ExpenseCategory;
+  name: string;
+}
+
+export type CustomExpenseSubcategories = Partial<
+  Record<CustomExpenseSubcategoryId, CustomExpenseSubcategory>
+>;
+
+export const EXPENSE_SUBCATEGORY_NAME_LIMIT = 40;
+
+export function getExpenseSubcategoryNameKey(name: string) {
+  return name.normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
+}
+
+export function isBuiltinExpenseSubcategory(value: string): value is BuiltinExpenseSubcategory {
   return Object.hasOwn(EXPENSE_SUBCATEGORIES, value);
 }
 
-const selectableSubcategoryIds = Object.keys(EXPENSE_SUBCATEGORIES).filter(
-  isSelectableExpenseSubcategory
+const builtinSubcategoryIds = Object.keys(EXPENSE_SUBCATEGORIES).filter(
+  isBuiltinExpenseSubcategory
 );
 
-export function getExpenseSubcategories(categoryId: string) {
-  return selectableSubcategoryIds.filter((id) => EXPENSE_SUBCATEGORIES[id] === categoryId);
+export function getExpenseSubcategories(
+  categoryId: ExpenseCategory,
+  customSubcategories: CustomExpenseSubcategories
+): SelectableExpenseSubcategory[] {
+  const builtin = builtinSubcategoryIds.filter((id) => EXPENSE_SUBCATEGORIES[id] === categoryId);
+  const custom = Object.values(customSubcategories).flatMap((subcategory) =>
+    subcategory?.categoryId === categoryId ? [subcategory.id] : []
+  );
+  return [...builtin, ...custom];
+}
+
+export function getExpenseCategoryForSubcategory(
+  id: SelectableExpenseSubcategory,
+  customSubcategories: CustomExpenseSubcategories
+): ExpenseCategory | null {
+  return isBuiltinExpenseSubcategory(id)
+    ? EXPENSE_SUBCATEGORIES[id]
+    : (customSubcategories[id]?.categoryId ?? null);
 }
 
 export type TransactionPeriod =

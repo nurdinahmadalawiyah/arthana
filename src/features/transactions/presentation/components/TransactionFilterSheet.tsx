@@ -23,6 +23,7 @@ import {
   type TransactionPeriod,
 } from "../../domain/transactionConfig";
 import { MOCK_TRANSACTION_MONTHS } from "../../domain/transactionMocks";
+import { useExpenseSubcategories } from "../hooks/useExpenseSubcategories";
 import { TransactionDateRange } from "./TransactionDateRange";
 
 function FilterSection({ label, children }: { label: string; children: ReactNode }) {
@@ -84,6 +85,7 @@ export function TransactionFilterSheet({
   query,
 }: TransactionFilterSheetProps) {
   const { t, i18n } = useTranslation();
+  const { getLabel } = useExpenseSubcategories();
   const language = i18n.resolvedLanguage ?? "id";
   const overlayColor = useThemeColor("overlay");
   const { isTabletLayout } = useResponsive();
@@ -115,9 +117,7 @@ export function TransactionFilterSheet({
   ] satisfies { value: string; label: string; period: TransactionPeriod }[];
   const periodValue = period.kind === "month" ? period.month : period.kind;
   const valid = period.kind !== "range" || !!(period.from && period.to && period.from <= period.to);
-  const count = filterTransactions(transactions, draft, query, includePockets, (id) =>
-    t(`transactions.subcategories.${id}`)
-  ).length;
+  const count = filterTransactions(transactions, draft, query, includePockets, getLabel).length;
   const pockets = new Map(transactions.flatMap(getTransactionPockets));
   const showsExpenseFilters = draft.type === "all" || draft.type === "expense";
   const categories = [

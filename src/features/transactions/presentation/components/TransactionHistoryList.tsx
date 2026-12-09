@@ -12,6 +12,7 @@ import {
   type TransactionFilters,
   type TransactionListItem,
 } from "../../domain/transactionConfig";
+import { useExpenseSubcategories } from "../hooks/useExpenseSubcategories";
 
 export interface TransactionHistoryListProps {
   transactions: readonly TransactionListItem[];
@@ -33,17 +34,16 @@ export function TransactionHistoryList({
   className,
 }: TransactionHistoryListProps) {
   const { t } = useTranslation();
+  const { getLabel } = useExpenseSubcategories();
   const warningColor = useThemeColor("warning");
   const currencyPrefix = t("transactions.currency_prefix");
 
   const dateGroups = useMemo(
     () =>
       groupTransactionsByDate(
-        filterTransactions(transactions, filter, query, searchPocketNames, (id) =>
-          t(`transactions.subcategories.${id}`)
-        )
+        filterTransactions(transactions, filter, query, searchPocketNames, getLabel)
       ),
-    [transactions, filter, query, searchPocketNames, t]
+    [transactions, filter, query, searchPocketNames, getLabel]
   );
 
   if (dateGroups.length === 0) {
@@ -96,7 +96,7 @@ export function TransactionHistoryList({
                 : item.pocketLabel;
               const subcategory =
                 item.type === "expense" && item.subcategoryId
-                  ? t(`transactions.subcategories.${item.subcategoryId}`)
+                  ? getLabel(item.subcategoryId)
                   : undefined;
               const subtitle =
                 subcategory && subcategory !== item.title

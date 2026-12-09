@@ -519,6 +519,16 @@
       "filter_empty_subtitle": "Pilih filter lain untuk melihat transaksi di kantong ini.",
       "not_found": "Kantong ini tidak ditemukan."
     },
+    "create_expense_category": {
+      "action": "Tambah",
+      "title": "Tambah kategori",
+      "name": "Nama kategori",
+      "close": "Tutup form kategori",
+      "save": "Simpan",
+      "saving": "Menyimpan…",
+      "duplicate_name": "Nama itu sudah dipakai di budget ini.",
+      "save_error": "Kategori belum tersimpan. Coba lagi."
+    },
     "category_detail": {
       "expense_categories": "Kategori pengeluaran",
       "close_expenses": "Tutup riwayat pengeluaran",

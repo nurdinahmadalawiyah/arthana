@@ -519,6 +519,16 @@
       "filter_empty_subtitle": "Choose another filter to see transactions in this pocket.",
       "not_found": "This pocket couldn't be found."
     },
+    "create_expense_category": {
+      "action": "Add",
+      "title": "Add category",
+      "name": "Category name",
+      "close": "Close category form",
+      "save": "Save",
+      "saving": "Saving…",
+      "duplicate_name": "This name is already used in this budget.",
+      "save_error": "Couldn't save the category. Try again."
+    },
     "category_detail": {
       "expense_categories": "Expense categories",
       "close_expenses": "Close expense history",

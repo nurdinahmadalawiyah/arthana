@@ -1,7 +1,11 @@
 import type { ArthanaIconName } from "@/shared/components/icons";
-import type { SelectableExpenseSubcategory } from "../domain/transactionConfig";
+import {
+  isBuiltinExpenseSubcategory,
+  type BuiltinExpenseSubcategory,
+  type SelectableExpenseSubcategory,
+} from "../domain/transactionConfig";
 
-export const EXPENSE_SUBCATEGORY_ICONS = {
+const EXPENSE_SUBCATEGORY_ICONS = {
   "food-and-drinks": "restaurant",
   transportation: "bus",
   groceries: "cart",
@@ -13,4 +17,8 @@ export const EXPENSE_SUBCATEGORY_ICONS = {
   shopping: "shoppingBag",
   subscriptions: "refresh",
   "other-lifestyle": "grid",
-} as const satisfies Record<SelectableExpenseSubcategory, ArthanaIconName>;
+} as const satisfies Record<BuiltinExpenseSubcategory, ArthanaIconName>;
+
+export function getExpenseSubcategoryIcon(id: SelectableExpenseSubcategory): ArthanaIconName {
+  return isBuiltinExpenseSubcategory(id) ? EXPENSE_SUBCATEGORY_ICONS[id] : "grid";
+}

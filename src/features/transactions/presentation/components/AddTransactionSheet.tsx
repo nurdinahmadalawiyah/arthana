@@ -28,7 +28,7 @@ import {
 import { useArthanaAmountKeypad } from "@/shared/hooks/useArthanaAmountKeypad";
 import { useResponsive } from "@/shared/hooks/useResponsive";
 import {
-  EXPENSE_SUBCATEGORIES,
+  getExpenseCategoryForSubcategory,
   TRANSACTION_TYPES,
   type SelectableExpenseSubcategory,
   type TransactionType,
@@ -39,6 +39,7 @@ import {
   getPreviewSpending,
   getSavingsUsed,
 } from "../../domain/transactionEntry";
+import { useExpenseSubcategories } from "../hooks/useExpenseSubcategories";
 import { useTransactionEntryStore } from "../store/transactionEntryStore";
 import { ExpenseSubcategoryPicker } from "./ExpenseSubcategoryPicker";
 
@@ -61,6 +62,7 @@ function AddTransactionSheet({ isOpen, onClose, initialPocketId }: AddTransactio
   const amountPosition = useRef(0);
   const didSave = useRef(false);
   const { pockets, isLoading, hasLoadError, retry } = usePocketList(isOpen);
+  const { customSubcategories, getLabel } = useExpenseSubcategories();
   const edits = usePocketPreviewStore((state) => state.edits);
   const transactions = usePocketPreviewStore((state) => state.transactions);
   const allocations = usePocketPreviewStore((state) => state.categoryAllocations);
@@ -88,11 +90,14 @@ function AddTransactionSheet({ isOpen, onClose, initialPocketId }: AddTransactio
   const availablePockets = pockets.map((pocket) => ({ ...pocket, ...edits[pocket.id] }));
   const pocket = availablePockets.find(({ id }) => id === pocketId);
   const destination = availablePockets.find(({ id }) => id === destinationId && id !== pocketId);
-  const categoryId = isExpense && subcategoryId ? EXPENSE_SUBCATEGORIES[subcategoryId] : null;
+  const categoryId =
+    isExpense && subcategoryId
+      ? getExpenseCategoryForSubcategory(subcategoryId, customSubcategories)
+      : null;
   const limits = getPreviewSpending(transactions, allocations, date);
   const categoryLimit = categoryId ? limits.remainingByCategory[categoryId] : undefined;
   const subcategoryLabel = subcategoryId
-    ? t(`transactions.subcategories.${subcategoryId}`)
+    ? getLabel(subcategoryId)
     : t("transactions.add.expense_category_placeholder");
   const categorySummary =
     categoryId && categoryLimit !== undefined
@@ -120,7 +125,7 @@ function AddTransactionSheet({ isOpen, onClose, initialPocketId }: AddTransactio
     pocket &&
     amount !== null &&
     amount > 0 &&
-    (isTransfer ? destination && hasTransferBalance : !isExpense || subcategoryId)
+    (isTransfer ? destination && hasTransferBalance : !isExpense || categoryId)
   );
   const amountLabel = t("transactions.add.amount");
   const pocketLabel = t(
@@ -211,11 +216,7 @@ function AddTransactionSheet({ isOpen, onClose, initialPocketId }: AddTransactio
       amount,
       title:
         note.trim() ||
-        t(
-          expense
-            ? `transactions.subcategories.${expense.subcategoryId}`
-            : `transactions.summary.${type}`
-        ),
+        (expense ? getLabel(expense.subcategoryId) : t(`transactions.summary.${type}`)),
       date,
       timeLabel: `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`,
     };

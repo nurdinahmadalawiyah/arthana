@@ -7,7 +7,8 @@ import {
   getExpenseSubcategories,
   type SelectableExpenseSubcategory,
 } from "../../domain/transactionConfig";
-import { EXPENSE_SUBCATEGORY_ICONS } from "../expenseSubcategoryIcons";
+import { getExpenseSubcategoryIcon } from "../expenseSubcategoryIcons";
+import { useExpenseSubcategories } from "../hooks/useExpenseSubcategories";
 
 interface ExpenseSubcategoryPickerProps {
   value: SelectableExpenseSubcategory | null;
@@ -16,6 +17,7 @@ interface ExpenseSubcategoryPickerProps {
 
 export function ExpenseSubcategoryPicker({ value, onSelect }: ExpenseSubcategoryPickerProps) {
   const { t } = useTranslation();
+  const { customSubcategories, getLabel } = useExpenseSubcategories();
   const foreground = useThemeColor("foreground");
   const { width, fontScale } = useWindowDimensions();
   const tileWidth =
@@ -29,14 +31,14 @@ export function ExpenseSubcategoryPicker({ value, onSelect }: ExpenseSubcategory
     <View className="w-full max-w-xl gap-5 self-center pb-1">
       {EXPENSE_CATEGORIES.map((categoryId) => {
         const title = t(`transactions.filters.categories.${categoryId}`);
-        const options = getExpenseSubcategories(categoryId);
+        const options = getExpenseSubcategories(categoryId, customSubcategories);
 
         return (
           <View key={categoryId} className="gap-2" role="radiogroup" accessibilityLabel={title}>
             <ArthanaSectionHeader title={title} className="px-1" />
             <View className="-mx-1 flex-row flex-wrap">
               {options.map((id) => {
-                const label = t(`transactions.subcategories.${id}`);
+                const label = getLabel(id);
                 const selected = value === id;
 
                 return (
@@ -50,7 +52,7 @@ export function ExpenseSubcategoryPicker({ value, onSelect }: ExpenseSubcategory
                     >
                       <View className="flex-row items-start justify-between gap-2">
                         <ArthanaIconBox
-                          name={EXPENSE_SUBCATEGORY_ICONS[id]}
+                          name={getExpenseSubcategoryIcon(id)}
                           size={18}
                           className="h-9 w-9 rounded-xl"
                         />

@@ -6,14 +6,15 @@ import { ScrollShadow } from "heroui-native/scroll-shadow";
 import { formatRupiahDisplay } from "@/core/utils/currency";
 import {
   DEFAULT_TRANSACTION_FILTERS,
-  EXPENSE_SUBCATEGORIES,
+  getExpenseCategoryForSubcategory,
   getExpenseSubcategories,
   type ExpenseCategory,
   type SelectableExpenseSubcategory,
   type TransactionListItem,
 } from "@/features/transactions/domain/transactionConfig";
 import { TransactionHistoryList } from "@/features/transactions/presentation/components/TransactionHistoryList";
-import { EXPENSE_SUBCATEGORY_ICONS } from "@/features/transactions/presentation/expenseSubcategoryIcons";
+import { getExpenseSubcategoryIcon } from "@/features/transactions/presentation/expenseSubcategoryIcons";
+import { useExpenseSubcategories } from "@/features/transactions/presentation/hooks/useExpenseSubcategories";
 import { usePreviewTransactions } from "@/features/transactions/presentation/hooks/usePreviewTransactions";
 import {
   ArthanaBottomSheet,
@@ -23,11 +24,20 @@ import {
   formatCalendarDate,
 } from "@/shared/components/ui";
 import { useResponsive } from "@/shared/hooks/useResponsive";
+import { CreateExpenseSubcategorySheet } from "./CreateExpenseSubcategorySheet";
 
 interface ExpenseSummary {
   total: number;
   transactions: TransactionListItem[];
 }
+
+type ExpenseSheet =
+  | { kind: "create" }
+  | {
+      kind: "history";
+      id: SelectableExpenseSubcategory;
+      isOpen: boolean;
+    };
 
 export function CategoryExpenseList({
   categoryId,
@@ -39,17 +49,16 @@ export function CategoryExpenseList({
   const { t, i18n } = useTranslation();
   const language = i18n.resolvedLanguage ?? "id";
   const transactions = usePreviewTransactions(language);
-  const subcategories = getExpenseSubcategories(categoryId);
+  const { customSubcategories, getLabel } = useExpenseSubcategories();
+  const subcategories = getExpenseSubcategories(categoryId, customSubcategories);
   const { isTabletLayout } = useResponsive();
   const { width, fontScale } = useWindowDimensions();
   const tileWidth = width < 320 || fontScale >= 1.6 ? "100%" : "50%";
   const [overlayColor, mutedColor] = useThemeColor(["overlay", "muted"]);
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
-  const [history, setHistory] = useState<{
-    id: SelectableExpenseSubcategory;
-    isOpen: boolean;
-  } | null>(null);
-  const finishClose = useCallback(() => setHistory(null), [setHistory]);
+  const [sheet, setSheet] = useState<ExpenseSheet | null>(null);
+  const history = sheet?.kind === "history" ? sheet : null;
+  const finishClose = useCallback(() => setSheet(null), [setSheet]);
   const monthLabel = formatCalendarDate(month, language, true);
   const currencyPrefix = t("transactions.currency_prefix");
 
@@ -71,7 +80,8 @@ export function CategoryExpenseList({
       } else if (subcategoryId === "food-and-drinks" && categoryId === "lifestyle-wants") {
         subcategoryId = "dining-and-coffee";
       }
-      if (EXPENSE_SUBCATEGORIES[subcategoryId] !== categoryId) continue;
+      if (getExpenseCategoryForSubcategory(subcategoryId, customSubcategories) !== categoryId)
+        continue;
 
       const existing = summaries.get(subcategoryId);
       if (existing) {
@@ -85,7 +95,7 @@ export function CategoryExpenseList({
       }
     }
     return summaries;
-  }, [categoryId, month, transactions]);
+  }, [categoryId, customSubcategories, month, transactions]);
 
   const selected = history && expenseSummaries.get(history.id);
   const historyContent = (
@@ -113,12 +123,16 @@ export function CategoryExpenseList({
   return (
     <View className="gap-3">
       <View className="gap-1">
-        <ArthanaSectionHeader title={t("dashboard.category_detail.expense_categories")} />
+        <ArthanaSectionHeader
+          title={t("dashboard.category_detail.expense_categories")}
+          actionLabel={t("dashboard.create_expense_category.action")}
+          onPressAction={() => setSheet((current) => current ?? { kind: "create" })}
+        />
         <Text className="text-xs text-muted">{monthLabel}</Text>
       </View>
       <View className="-mx-1 flex-row flex-wrap">
         {subcategories.map((id) => {
-          const label = t(`transactions.subcategories.${id}`);
+          const label = getLabel(id);
           const total = formatRupiahDisplay(expenseSummaries.get(id)?.total ?? 0, currencyPrefix);
           return (
             <View key={id} className="px-1 pb-2" style={{ width: tileWidth }}>
@@ -127,11 +141,13 @@ export function CategoryExpenseList({
                 accessibilityLabel={label}
                 accessibilityValue={{ text: total }}
                 className="min-h-28 flex-1 justify-between gap-2 rounded-2xl border border-border bg-surface px-3 py-2.5 active:opacity-80"
-                onPress={() => setHistory((current) => current ?? { id, isOpen: true })}
+                onPress={() =>
+                  setSheet((current) => current ?? { kind: "history", id, isOpen: true })
+                }
               >
                 <View className="flex-row items-center justify-between gap-2">
                   <ArthanaIconBox
-                    name={EXPENSE_SUBCATEGORY_ICONS[id]}
+                    name={getExpenseSubcategoryIcon(id)}
                     size={17}
                     className="h-8 w-8 rounded-xl"
                   />
@@ -146,15 +162,22 @@ export function CategoryExpenseList({
           );
         })}
       </View>
+      {sheet?.kind === "create" && (
+        <CreateExpenseSubcategorySheet categoryId={categoryId} onDismissed={finishClose} />
+      )}
       {history && (
         <ArthanaBottomSheet
           isOpen={history.isOpen}
           onOpenChange={(open) => {
             if (!open)
-              setHistory((current) => (current?.isOpen ? { ...current, isOpen: false } : current));
+              setSheet((current) =>
+                current?.kind === "history" && current.isOpen
+                  ? { ...current, isOpen: false }
+                  : current
+              );
           }}
           onDismissed={finishClose}
-          title={t(`transactions.subcategories.${history.id}`)}
+          title={getLabel(history.id)}
           description={monthLabel}
           closeLabel={t("dashboard.category_detail.close_expenses")}
           compactCloseButton

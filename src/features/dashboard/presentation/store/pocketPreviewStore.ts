@@ -1,7 +1,6 @@
 import { create } from "zustand";
 import {
-  EXPENSE_SUBCATEGORIES,
-  isSelectableExpenseSubcategory,
+  getExpenseCategoryForSubcategory,
   type CashflowDraft,
   type CashflowTransaction,
   type TransactionRecord,
@@ -10,6 +9,7 @@ import {
   canTransferFromBalance,
   getSavingsUsed,
 } from "@/features/transactions/domain/transactionEntry";
+import { useExpenseSubcategoryStore } from "@/features/transactions/presentation/store/expenseSubcategoryStore";
 import type { CategorySubPocket, PocketDetailEdits } from "../../domain/categoryDetailConfig";
 
 interface PocketPreviewState {
@@ -39,7 +39,13 @@ export const usePocketPreviewStore = create<PocketPreviewState>((set) => ({
     set((state) => {
       const { edits, transactions } = state;
       const isExpense = transaction.type === "expense";
-      if (isExpense && !isSelectableExpenseSubcategory(transaction.subcategoryId)) return state;
+      const categoryId = isExpense
+        ? getExpenseCategoryForSubcategory(
+            transaction.subcategoryId,
+            useExpenseSubcategoryStore.getState().customSubcategories
+          )
+        : null;
+      if (isExpense && !categoryId) return state;
 
       const current = { ...pocket, ...edits[pocket.id] };
       const balance = current.balance ?? 0;
@@ -48,7 +54,7 @@ export const usePocketPreviewStore = create<PocketPreviewState>((set) => ({
         transactions: [
           {
             ...transaction,
-            categoryId: isExpense ? EXPENSE_SUBCATEGORIES[transaction.subcategoryId] : null,
+            categoryId,
             id: `recorded-${transactions.length + 1}`,
           },
           ...transactions,

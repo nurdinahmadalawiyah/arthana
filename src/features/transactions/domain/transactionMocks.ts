@@ -2,16 +2,16 @@ import {
   compareTransactionDates,
   EXPENSE_SUBCATEGORIES,
   getRecordedTransactionItems,
-  isSelectableExpenseSubcategory,
+  isBuiltinExpenseSubcategory,
+  type BuiltinExpenseSubcategory,
   type ExpenseCategory,
-  type SelectableExpenseSubcategory,
   type TransactionListItem,
 } from "./transactionConfig";
 
 type SampleTransaction = readonly [
   pocketId: string,
   title: string,
-  classification: "income" | ExpenseCategory | SelectableExpenseSubcategory,
+  classification: "income" | ExpenseCategory | BuiltinExpenseSubcategory,
   amount: number,
   occurredAt: string,
   iconName: TransactionListItem["iconName"],
@@ -106,7 +106,7 @@ export function getMockTransactions(
     const sampleId = pocket.id.startsWith("custom-") ? "custom" : pocket.id;
     return SAMPLE_TRANSACTIONS.filter(([id]) => id === sampleId).map(
       ([, title, classification, amount, occurredAt, iconName, isImpulsive = false]) => {
-        const category = isSelectableExpenseSubcategory(classification)
+        const category = isBuiltinExpenseSubcategory(classification)
           ? { categoryId: EXPENSE_SUBCATEGORIES[classification], subcategoryId: classification }
           : { categoryId: classification === "income" ? null : classification };
 

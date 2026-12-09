@@ -32,6 +32,14 @@ async function initializeDatabase(): Promise<SQLite.SQLiteDatabase> {
 
       INSERT OR IGNORE INTO pocket_categories (pocket_id, category_id)
         SELECT id, category_id FROM category_pockets;
+
+      CREATE TABLE IF NOT EXISTS expense_subcategories (
+        id INTEGER PRIMARY KEY,
+        category_id TEXT NOT NULL,
+        name TEXT NOT NULL CHECK (length(trim(name)) > 0),
+        name_key TEXT NOT NULL,
+        UNIQUE (category_id, name_key)
+      );
     `);
 
     const columns = await database.getAllAsync<{ name: string }>(
