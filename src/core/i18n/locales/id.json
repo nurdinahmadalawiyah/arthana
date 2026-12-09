@@ -521,6 +521,8 @@
     },
     "category_detail": {
       "expense_categories": "Kategori pengeluaran",
+      "close_expenses": "Tutup riwayat pengeluaran",
+      "no_expenses_this_month": "Belum ada pengeluaran di kategori ini bulan ini.",
       "remaining_budget": "Sisa Budget Kategori",
       "spent_label": "Terpakai {{amount}}",
       "of_total": "{{percent}}% dari {{total}}",

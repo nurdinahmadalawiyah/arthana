@@ -7,14 +7,10 @@ import { ArthanaCatMascot } from "@/shared/components/ui";
 import { useResponsive } from "@/shared/hooks/useResponsive";
 import { TransactionHeaderSummary } from "../components/TransactionHeaderSummary";
 import {
-  compareTransactionDates,
   DEFAULT_TRANSACTION_FILTERS,
-  getRecordedTransactionItems,
   type TransactionListItem,
 } from "../../domain/transactionConfig";
-import { listDemoPockets } from "@/features/dashboard/domain/categoryDetailConfig";
-import { usePocketPreviewStore } from "@/features/dashboard/presentation/store/pocketPreviewStore";
-import { getMockTransactions } from "../../domain/transactionMocks";
+import { usePreviewTransactions } from "../hooks/usePreviewTransactions";
 import { getLocalTransactionDate } from "../../domain/transactionEntry";
 import { TransactionFilterBar } from "../components/TransactionFilterBar";
 import { TransactionHistoryList } from "../components/TransactionHistoryList";
@@ -28,16 +24,7 @@ export function TransactionScreen() {
   const [selectedFilter, setSelectedFilter] = useState(DEFAULT_TRANSACTION_FILTERS);
   const { i18n } = useTranslation();
   const language = i18n.resolvedLanguage ?? "id";
-  const edits = usePocketPreviewStore((state) => state.edits);
-  const recorded = usePocketPreviewStore((state) => state.transactions);
-  const transactions = useMemo(() => {
-    const pockets = listDemoPockets().map((pocket) => ({
-      id: pocket.id,
-      name: edits[pocket.id]?.name ?? pocket.name,
-    }));
-    const added = getRecordedTransactionItems(recorded, language, (id) => edits[id]?.name);
-    return [...added, ...getMockTransactions(pockets, language)].sort(compareTransactionDates);
-  }, [language, edits, recorded]);
+  const transactions = usePreviewTransactions(language);
   const currentMonth = getLocalTransactionDate(new Date()).slice(0, 7);
 
   const { totalIncome, totalExpense, impulsiveCount } = useMemo(() => {

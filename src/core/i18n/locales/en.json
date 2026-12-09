@@ -521,6 +521,8 @@
     },
     "category_detail": {
       "expense_categories": "Expense categories",
+      "close_expenses": "Close expense history",
+      "no_expenses_this_month": "No expenses in this category this month.",
       "remaining_budget": "Remaining Category Budget",
       "spent_label": "Spent {{amount}}",
       "of_total": "{{percent}}% of {{total}}",

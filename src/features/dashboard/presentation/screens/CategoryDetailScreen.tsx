@@ -62,11 +62,8 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
   const transactions = usePocketPreviewStore((state) => state.transactions);
   const allocatedAmount = allocations[category.id] ?? category.allocatedAmount;
   const spendingId = EXPENSE_CATEGORIES.find((id) => id === category.id);
-  const spending = getPreviewSpending(
-    transactions,
-    allocations,
-    getLocalTransactionDate(new Date())
-  );
+  const today = getLocalTransactionDate(new Date());
+  const spending = getPreviewSpending(transactions, allocations, today);
   const spentAmount = spendingId ? spending.spentByCategory[spendingId] : category.spentAmount;
   const [isEditAllocationOpen, setIsEditAllocationOpen] = useState(false);
   const [isCreatePocketOpen, setIsCreatePocketOpen] = useState(false);
@@ -328,7 +325,9 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
       </Card>
     </View>
   );
-  const expenseList = <CategoryExpenseList categoryId={category.id} />;
+  const expenseList = spendingId && (
+    <CategoryExpenseList categoryId={spendingId} month={today.slice(0, 7)} />
+  );
 
   return (
     <View className="flex-1">
