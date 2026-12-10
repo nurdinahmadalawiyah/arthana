@@ -184,7 +184,7 @@ export function PocketFormSheet({
     <View
       className="gap-4"
       onLayout={() => {
-        if (isCategoryExpanded) scrollableRef.current?.scrollToEnd();
+        if (isCategoryExpanded) scrollableRef.current?.scrollToEnd({ animated: false });
       }}
     >
       {showSettings && (

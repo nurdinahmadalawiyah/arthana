@@ -5,6 +5,7 @@ import { ArthanaCalendar, formatCalendarDate } from "@/shared/components/ui";
 import type { TransactionPeriod } from "../../domain/transactionConfig";
 
 type DateRange = Extract<TransactionPeriod, { kind: "range" }>;
+type DateRangeField = "from" | "to";
 
 export function TransactionDateRange({
   range,
@@ -17,53 +18,94 @@ export function TransactionDateRange({
 }) {
   const { t, i18n } = useTranslation();
   const language = i18n.resolvedLanguage ?? "id";
-  const [field, setField] = useState<"from" | "to">("from");
+  const [field, setField] = useState<DateRangeField>("from");
+  const [isOpen, setIsOpen] = useState(false);
   const [month, setMonth] = useState(range.from.slice(0, 7) || initialMonth);
+  const [draftRange, setDraftRange] = useState(range);
+  const hasValidRange = Boolean(
+    draftRange.from && draftRange.to && draftRange.from <= draftRange.to
+  );
+
+  function focusField(key: DateRangeField, dates: DateRange) {
+    const nextField = dates.from ? key : "from";
+    const date = dates[nextField] || dates.from || dates.to;
+    setField(nextField);
+    setMonth(date ? date.slice(0, 7) : initialMonth);
+  }
+
+  function openPicker(key: DateRangeField) {
+    setDraftRange(range);
+    focusField(key, range);
+    setIsOpen(true);
+  }
 
   function selectDate(date: string) {
     if (field === "from") {
-      onChange({ ...range, from: date, to: range.to < date ? "" : range.to });
+      setDraftRange((current) => ({
+        ...current,
+        from: date,
+        to: current.to < date ? "" : current.to,
+      }));
       setField("to");
     } else {
-      onChange({ ...range, to: date });
-      if (!range.from) setField("from");
+      setDraftRange((current) => ({ ...current, to: date }));
     }
+  }
+
+  function dateFields(
+    dates: DateRange,
+    onPressField: (key: DateRangeField) => void,
+    activeField?: DateRangeField
+  ) {
+    return (
+      <View className="flex-row gap-2">
+        {(["from", "to"] as const).map((key) => {
+          const label = t(`transactions.filters.${key}`);
+          const dateLabel = dates[key]
+            ? formatCalendarDate(dates[key], language)
+            : t("transactions.filters.choose_date");
+          const selected = key === activeField;
+          return (
+            <Pressable
+              key={key}
+              accessibilityRole="button"
+              accessibilityLabel={label}
+              accessibilityValue={{ text: dateLabel }}
+              accessibilityState={activeField ? { selected } : undefined}
+              className={`min-h-12 flex-1 justify-center gap-1 rounded-field border bg-default px-3 py-2 ${selected ? "border-accent-soft-foreground" : "border-transparent"}`}
+              onPress={() => onPressField(key)}
+            >
+              <Text className="text-xs font-medium text-muted">{label}</Text>
+              <Text
+                className={`text-sm ${dates[key] ? "text-foreground" : "text-field-placeholder"}`}
+              >
+                {dateLabel}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    );
   }
 
   return (
     <View className="gap-2">
-      <View className="flex-row gap-2">
-        {(["from", "to"] as const).map((key) => (
-          <Pressable
-            key={key}
-            accessibilityRole="button"
-            accessibilityState={{ selected: key === field }}
-            className={`min-h-12 flex-1 justify-center gap-1 rounded-field border bg-default px-3 py-2 ${key === field ? "border-accent-soft-foreground" : "border-transparent"}`}
-            onPress={() => {
-              setField(key);
-              const value = range[key] || range.from;
-              if (value) setMonth(value.slice(0, 7));
-            }}
-          >
-            <Text className="text-xs font-medium text-muted">
-              {t(`transactions.filters.${key}`)}
-            </Text>
-            <Text
-              className={`text-sm ${range[key] ? "text-foreground" : "text-field-placeholder"}`}
-            >
-              {range[key]
-                ? formatCalendarDate(range[key], language)
-                : t("transactions.filters.choose_date")}
-            </Text>
-          </Pressable>
-        ))}
-      </View>
+      {dateFields(range, openPicker)}
       <ArthanaCalendar
+        isOpen={isOpen}
+        onOpenChange={setIsOpen}
+        title={t(field === "from" ? "calendar.choose_start_date" : "calendar.choose_end_date")}
+        header={dateFields(draftRange, (key) => focusField(key, draftRange), field)}
+        confirmation={{
+          label: t("calendar.apply_range"),
+          onConfirm: () => onChange(draftRange),
+          isDisabled: !hasValidRange,
+        }}
         month={month}
         onMonthChange={setMonth}
-        value={range.from}
-        rangeEnd={range.to}
-        minDate={field === "to" ? range.from : undefined}
+        value={draftRange.from}
+        rangeEnd={draftRange.to}
+        minDate={field === "to" ? draftRange.from : undefined}
         onSelect={selectDate}
       />
     </View>

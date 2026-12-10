@@ -562,6 +562,11 @@
     }
   },
   "calendar": {
+    "choose_date": "Choose a date",
+    "choose_start_date": "Choose the start date",
+    "choose_end_date": "Choose the end date",
+    "apply_range": "Use date range",
+    "cancel": "Cancel",
     "previous_month": "Previous month",
     "next_month": "Next month"
   },

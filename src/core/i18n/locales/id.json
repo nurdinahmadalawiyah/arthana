@@ -562,6 +562,11 @@
     }
   },
   "calendar": {
+    "choose_date": "Pilih tanggal",
+    "choose_start_date": "Pilih tanggal mulai",
+    "choose_end_date": "Pilih tanggal akhir",
+    "apply_range": "Pakai rentang",
+    "cancel": "Batal",
     "previous_month": "Bulan sebelumnya",
     "next_month": "Bulan berikutnya"
   },

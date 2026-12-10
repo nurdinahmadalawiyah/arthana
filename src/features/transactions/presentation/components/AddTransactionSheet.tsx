@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState, type ComponentRef } from "react";
-import { Keyboard, Pressable, ScrollView, Text, View, type LayoutChangeEvent } from "react-native";
+import { Keyboard, Pressable, ScrollView, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useThemeColor } from "heroui-native/hooks";
 import { Label } from "heroui-native/label";
@@ -168,19 +168,11 @@ function AddTransactionSheet({ isOpen, onClose, initialPocketId }: AddTransactio
     setHasTransferError(false);
   }
 
-  function toggleDatePicker() {
-    if (!isDateOpen) {
-      Keyboard.dismiss();
-      closeKeypad();
-      setMonth(date.slice(0, 7));
-    }
-    setIsDateOpen(!isDateOpen);
-  }
-
-  function scrollToDatePicker(event: LayoutChangeEvent) {
-    if (isDateOpen) {
-      scrollRef.current?.scrollTo({ y: Math.max(0, event.nativeEvent.layout.y - 8) });
-    }
+  function openDatePicker() {
+    Keyboard.dismiss();
+    closeKeypad();
+    setMonth(date.slice(0, 7));
+    setIsDateOpen(true);
   }
 
   function openCategoryPicker() {
@@ -381,35 +373,21 @@ function AddTransactionSheet({ isOpen, onClose, initialPocketId }: AddTransactio
         </View>
       )}
 
-      <View className="gap-2" onLayout={scrollToDatePicker}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={dateLabel}
-          accessibilityValue={{ text: dateValue }}
-          accessibilityState={{ expanded: isDateOpen }}
-          className={`min-h-14 flex-row items-center gap-3 rounded-2xl border bg-surface px-3 py-2 active:bg-default/40 ${isDateOpen ? "border-accent" : "border-border"}`}
-          onPress={toggleDatePicker}
-        >
-          <ArthanaIconBox name="calendar" size={18} className="h-9 w-9 rounded-xl" />
-          <View className="min-w-0 flex-1 gap-0.5">
-            <Text className="text-xs font-medium text-muted">{dateLabel}</Text>
-            <Text className="text-sm font-semibold text-foreground">{dateValue}</Text>
-          </View>
-          <ArthanaIcon name="chevronDown" size={19} color={foreground} />
-        </Pressable>
-        {isDateOpen && (
-          <ArthanaCalendar
-            month={month}
-            onMonthChange={setMonth}
-            value={date}
-            maxDate={today}
-            onSelect={(value) => {
-              setDate(value);
-              setIsDateOpen(false);
-            }}
-          />
-        )}
-      </View>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={dateLabel}
+        accessibilityValue={{ text: dateValue }}
+        accessibilityState={{ expanded: isDateOpen }}
+        className={`min-h-14 flex-row items-center gap-3 rounded-2xl border bg-surface px-3 py-2 active:bg-default/40 ${isDateOpen ? "border-accent" : "border-border"}`}
+        onPress={openDatePicker}
+      >
+        <ArthanaIconBox name="calendar" size={18} className="h-9 w-9 rounded-xl" />
+        <View className="min-w-0 flex-1 gap-0.5">
+          <Text className="text-xs font-medium text-muted">{dateLabel}</Text>
+          <Text className="text-sm font-semibold text-foreground">{dateValue}</Text>
+        </View>
+        <ArthanaIcon name="chevronRight" size={19} color={foreground} />
+      </Pressable>
 
       <TextField className="gap-2">
         <Label>{noteLabel}</Label>
@@ -548,6 +526,15 @@ function AddTransactionSheet({ isOpen, onClose, initialPocketId }: AddTransactio
           </ScrollView>
         </ScrollShadow>
       )}
+      <ArthanaCalendar
+        isOpen={isOpen && isDateOpen}
+        onOpenChange={setIsDateOpen}
+        month={month}
+        onMonthChange={setMonth}
+        value={date}
+        maxDate={today}
+        onSelect={setDate}
+      />
     </ArthanaBottomSheet>
   );
 }
