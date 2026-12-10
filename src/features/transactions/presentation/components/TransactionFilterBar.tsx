@@ -17,6 +17,7 @@ import {
   type TransactionFilters,
   type TransactionListItem,
 } from "../../domain/transactionConfig";
+import { useExpenseSubcategories } from "../hooks/useExpenseSubcategories";
 import { TransactionFilterSheet } from "./TransactionFilterSheet";
 
 export interface TransactionFilterBarProps {
@@ -38,9 +39,10 @@ export function TransactionFilterBar({
 }: TransactionFilterBarProps) {
   const { t, i18n } = useTranslation();
   const language = i18n.resolvedLanguage ?? "id";
+  const { getLabel } = useExpenseSubcategories();
   const [foreground, accentForeground] = useThemeColor(["foreground", "accent-foreground"]);
   const [sheet, setSheet] = useState({ open: false, key: 0 });
-  const { period, categoryIds, pocketIds, impulsiveOnly } = selectedFilter;
+  const { period, categoryIds, subcategoryIds, pocketIds, impulsiveOnly } = selectedFilter;
   const chips: { key: string; label: string; clear: () => void }[] = [];
   if (period.kind !== "all") {
     chips.push({
@@ -59,7 +61,17 @@ export function TransactionFilterBar({
         categoryIds.length === 1
           ? t(`transactions.filters.categories.${categoryIds[0]}`)
           : t("transactions.filters.category_count", { count: categoryIds.length }),
-      clear: () => onSelectFilter({ ...selectedFilter, categoryIds: [] }),
+      clear: () => onSelectFilter({ ...selectedFilter, categoryIds: [], subcategoryIds: [] }),
+    });
+  }
+  if (categoryIds.length && subcategoryIds.length) {
+    chips.push({
+      key: "subcategory",
+      label:
+        subcategoryIds.length === 1
+          ? getLabel(subcategoryIds[0])
+          : t("transactions.filters.expense_detail_count", { count: subcategoryIds.length }),
+      clear: () => onSelectFilter({ ...selectedFilter, subcategoryIds: [] }),
     });
   }
   if (includePockets && pocketIds.length) {

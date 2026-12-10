@@ -644,12 +644,14 @@
       "to": "Sampai",
       "choose_date": "Pilih tanggal",
       "category": "Kategori limit",
+      "expense_detail": "Rincian pengeluaran",
       "pocket": "Kantong",
       "categories": {
         "essential-needs": "Kebutuhan",
         "lifestyle-wants": "Gaya Hidup"
       },
       "category_count": "{{count}} kategori",
+      "expense_detail_count": "{{count}} rincian",
       "pocket_count": "{{count}} kantong",
       "impulsive_only": "Hanya pengeluaran impulsif",
       "reset": "Reset",

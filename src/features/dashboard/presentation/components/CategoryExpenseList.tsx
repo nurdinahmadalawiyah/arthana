@@ -8,6 +8,7 @@ import {
   DEFAULT_TRANSACTION_FILTERS,
   getExpenseCategoryForSubcategory,
   getExpenseSubcategories,
+  getTransactionExpenseSubcategoryId,
   type ExpenseCategory,
   type SelectableExpenseSubcategory,
   type TransactionListItem,
@@ -68,19 +69,15 @@ export function CategoryExpenseList({
       if (
         transaction.type !== "expense" ||
         transaction.categoryId !== categoryId ||
-        !transaction.subcategoryId ||
         !transaction.date.startsWith(`${month}-`)
       )
         continue;
 
-      // Legacy records could share these two choices across both budgets.
-      let { subcategoryId } = transaction;
-      if (subcategoryId === "other") {
-        subcategoryId = categoryId === "essential-needs" ? "other-needs" : "other-lifestyle";
-      } else if (subcategoryId === "food-and-drinks" && categoryId === "lifestyle-wants") {
-        subcategoryId = "dining-and-coffee";
-      }
-      if (getExpenseCategoryForSubcategory(subcategoryId, customSubcategories) !== categoryId)
+      const subcategoryId = getTransactionExpenseSubcategoryId(transaction);
+      if (
+        !subcategoryId ||
+        getExpenseCategoryForSubcategory(subcategoryId, customSubcategories) !== categoryId
+      )
         continue;
 
       const existing = summaries.get(subcategoryId);

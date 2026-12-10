@@ -74,6 +74,7 @@ export interface TransactionFilters {
   type: TransactionKind;
   period: TransactionPeriod;
   categoryIds: readonly ExpenseCategory[];
+  subcategoryIds: readonly SelectableExpenseSubcategory[];
   pocketIds: readonly string[];
   impulsiveOnly: boolean;
 }
@@ -82,6 +83,7 @@ export const DEFAULT_TRANSACTION_FILTERS: TransactionFilters = {
   type: "all",
   period: { kind: "all" },
   categoryIds: [],
+  subcategoryIds: [],
   pocketIds: [],
   impulsiveOnly: false,
 };
@@ -91,7 +93,7 @@ export function selectTransactionKind(
   type: TransactionKind
 ): TransactionFilters {
   return type === "income" || type === "transfer"
-    ? { ...filters, type, categoryIds: [], impulsiveOnly: false }
+    ? { ...filters, type, categoryIds: [], subcategoryIds: [], impulsiveOnly: false }
     : { ...filters, type };
 }
 
@@ -142,6 +144,21 @@ export function getTransactionPockets(transaction: RecordedTransaction): [string
     : [source];
 }
 
+export function getTransactionExpenseSubcategoryId(
+  transaction: RecordedTransaction
+): SelectableExpenseSubcategory | undefined {
+  if (transaction.type !== "expense" || !transaction.categoryId) return undefined;
+
+  const { categoryId, subcategoryId } = transaction;
+  if (subcategoryId === "other") {
+    return categoryId === "essential-needs" ? "other-needs" : "other-lifestyle";
+  }
+  if (subcategoryId === "food-and-drinks" && categoryId === "lifestyle-wants") {
+    return "dining-and-coffee";
+  }
+  return subcategoryId;
+}
+
 export function getRecordedTransactionItems(
   records: readonly TransactionRecord[],
   language: string,
@@ -175,19 +192,23 @@ export function compareTransactionDates(a: TransactionListItem, b: TransactionLi
 
 export function filterTransactions(
   transactions: readonly TransactionListItem[],
-  { type, period, categoryIds, pocketIds, impulsiveOnly }: TransactionFilters,
+  { type, period, categoryIds, subcategoryIds, pocketIds, impulsiveOnly }: TransactionFilters,
   query = "",
   searchPocketNames = false,
   getSubcategoryLabel?: (id: ExpenseSubcategory) => string
 ): readonly TransactionListItem[] {
   const term = query.trim().toLowerCase();
+  const hasSubcategoryFilter = categoryIds.length > 0 && subcategoryIds.length > 0;
   return transactions.filter((tx) => {
     const pockets = getTransactionPockets(tx);
+    const subcategoryId = hasSubcategoryFilter ? getTransactionExpenseSubcategoryId(tx) : undefined;
     return (
       (type === "all" || tx.type === type) &&
       (period.kind !== "month" || tx.date.startsWith(period.month)) &&
       (period.kind !== "range" || (period.from <= tx.date && tx.date <= period.to)) &&
       (!categoryIds.length || (tx.categoryId !== null && categoryIds.includes(tx.categoryId))) &&
+      (!hasSubcategoryFilter ||
+        (subcategoryId !== undefined && subcategoryIds.includes(subcategoryId))) &&
       (!pocketIds.length || pockets.some(([id]) => pocketIds.includes(id))) &&
       (!impulsiveOnly || (tx.type === "expense" && tx.isImpulsive)) &&
       (!term ||

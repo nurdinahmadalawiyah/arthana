@@ -644,6 +644,7 @@
       "to": "To",
       "choose_date": "Choose date",
       "category": "Budget category",
+      "expense_detail": "Expense details",
       "pocket": "Pocket",
       "categories": {
         "essential-needs": "Needs",
@@ -651,6 +652,8 @@
       },
       "category_count_one": "{{count}} category",
       "category_count_other": "{{count}} categories",
+      "expense_detail_count_one": "{{count}} expense detail",
+      "expense_detail_count_other": "{{count}} expense details",
       "pocket_count_one": "{{count}} pocket",
       "pocket_count_other": "{{count}} pockets",
       "impulsive_only": "Impulsive expenses only",

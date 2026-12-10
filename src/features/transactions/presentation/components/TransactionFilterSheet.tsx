@@ -4,26 +4,35 @@ import { useTranslation } from "react-i18next";
 import { useThemeColor } from "heroui-native/hooks";
 import { ScrollShadow } from "heroui-native/scroll-shadow";
 import { Switch } from "heroui-native/switch";
+import { CATEGORY_DETAIL_MAP } from "@/features/dashboard/domain/categoryDetailConfig";
+import { getPocketIcon } from "@/features/dashboard/domain/categoryPocket";
+import { usePocketList } from "@/features/dashboard/presentation/hooks/useAllPockets";
+import { usePocketPreviewStore } from "@/features/dashboard/presentation/store/pocketPreviewStore";
 import {
   ArthanaBottomSheet,
   ArthanaButton,
   ArthanaChip,
+  ArthanaIcon,
   ArthanaSelect,
   Button,
   Chip,
   formatCalendarDate,
+  type ArthanaIconName,
 } from "@/shared/components/ui";
 import { useResponsive } from "@/shared/hooks/useResponsive";
 import {
   DEFAULT_TRANSACTION_FILTERS,
   filterTransactions,
+  getExpenseCategoryForSubcategory,
   getTransactionPockets,
+  type ExpenseCategory,
   type TransactionFilters,
   type TransactionListItem,
   type TransactionPeriod,
 } from "../../domain/transactionConfig";
 import { MOCK_TRANSACTION_MONTHS } from "../../domain/transactionMocks";
 import { useExpenseSubcategories } from "../hooks/useExpenseSubcategories";
+import { ExpenseSubcategoryPicker } from "./ExpenseSubcategoryPicker";
 import { TransactionDateRange } from "./TransactionDateRange";
 
 function FilterSection({ label, children }: { label: string; children: ReactNode }) {
@@ -39,23 +48,28 @@ function FilterSection({ label, children }: { label: string; children: ReactNode
 
 function FilterChoiceChip({
   label,
+  iconName,
   selected,
   onPress,
 }: {
   label: string;
+  iconName: ArthanaIconName;
   selected: boolean;
   onPress: () => void;
 }) {
+  const iconColor = useThemeColor(selected ? "accent-foreground" : "default-soft-foreground");
   return (
     <ArthanaChip
       variant={selected ? "primary" : "secondary"}
       color={selected ? "accent" : "default"}
       accessibilityRole="checkbox"
+      accessibilityLabel={label}
       accessibilityState={{ checked: selected }}
-      className="min-h-8 max-w-full rounded-full"
+      className="min-h-8 max-w-full gap-1.5 rounded-full"
       hitSlop={{ top: 6, bottom: 6 }}
       onPress={onPress}
     >
+      <ArthanaIcon name={iconName} size={14} color={iconColor} />
       <Chip.Label className="shrink font-semibold">{label}</Chip.Label>
     </ArthanaChip>
   );
@@ -85,7 +99,9 @@ export function TransactionFilterSheet({
   query,
 }: TransactionFilterSheetProps) {
   const { t, i18n } = useTranslation();
-  const { getLabel } = useExpenseSubcategories();
+  const { customSubcategories, getLabel } = useExpenseSubcategories();
+  const { pockets: availablePockets } = usePocketList(isOpen && includePockets);
+  const pocketEdits = usePocketPreviewStore((state) => state.edits);
   const language = i18n.resolvedLanguage ?? "id";
   const overlayColor = useThemeColor("overlay");
   const { isTabletLayout } = useResponsive();
@@ -119,10 +135,22 @@ export function TransactionFilterSheet({
   const valid = period.kind !== "range" || !!(period.from && period.to && period.from <= period.to);
   const count = filterTransactions(transactions, draft, query, includePockets, getLabel).length;
   const pockets = new Map(transactions.flatMap(getTransactionPockets));
+  const pocketIcons = new Map(availablePockets.map(({ id, iconName }) => [id, iconName]));
   const showsExpenseFilters = draft.type === "all" || draft.type === "expense";
   const categories = [
     ...new Set(transactions.flatMap((tx) => (tx.categoryId ? [tx.categoryId] : []))),
   ];
+  function toggleCategory(id: ExpenseCategory) {
+    setDraft((current) => {
+      const categoryIds = toggleId(current.categoryIds, id);
+      const subcategoryIds = current.subcategoryIds.filter((subcategoryId) => {
+        const categoryId = getExpenseCategoryForSubcategory(subcategoryId, customSubcategories);
+        return categoryId !== null && categoryIds.includes(categoryId);
+      });
+      return { ...current, categoryIds, subcategoryIds };
+    });
+    setPeriodMenuOpen(false);
+  }
 
   const form = (
     <View className="gap-4">
@@ -156,11 +184,28 @@ export function TransactionFilterSheet({
               <FilterChoiceChip
                 key={id}
                 label={t(`transactions.filters.categories.${id}`)}
+                iconName={CATEGORY_DETAIL_MAP[id].iconName}
                 selected={draft.categoryIds.includes(id)}
-                onPress={() => setDraft({ ...draft, categoryIds: toggleId(draft.categoryIds, id) })}
+                onPress={() => toggleCategory(id)}
               />
             ))}
           </View>
+        </FilterSection>
+      )}
+      {showsExpenseFilters && draft.categoryIds.length > 0 && (
+        <FilterSection label={t("transactions.filters.expense_detail")}>
+          <ExpenseSubcategoryPicker
+            multiple
+            layout="horizontal"
+            categoryIds={draft.categoryIds}
+            value={draft.subcategoryIds}
+            onSelect={(id) => {
+              setDraft((current) => ({
+                ...current,
+                subcategoryIds: toggleId(current.subcategoryIds, id),
+              }));
+            }}
+          />
         </FilterSection>
       )}
       {includePockets && (
@@ -170,6 +215,7 @@ export function TransactionFilterSheet({
               <FilterChoiceChip
                 key={id}
                 label={label}
+                iconName={getPocketIcon(id, pocketEdits[id]?.iconName ?? pocketIcons.get(id))}
                 selected={draft.pocketIds.includes(id)}
                 onPress={() => setDraft({ ...draft, pocketIds: toggleId(draft.pocketIds, id) })}
               />
