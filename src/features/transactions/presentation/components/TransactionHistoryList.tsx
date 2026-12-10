@@ -1,11 +1,15 @@
 import React, { useMemo } from "react";
 import { Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
-import { Card } from "heroui-native/card";
 import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
 import { formatRupiahDisplay } from "@/core/utils/currency";
-import { ArthanaGroupedCard, ArthanaIcon, ArthanaIconBox } from "@/shared/components/ui";
+import {
+  ArthanaEmptyState,
+  ArthanaGroupedCard,
+  ArthanaIcon,
+  ArthanaIconBox,
+} from "@/shared/components/ui";
 import {
   filterTransactions,
   groupTransactionsByDate,
@@ -48,26 +52,16 @@ export function TransactionHistoryList({
 
   if (dateGroups.length === 0) {
     const message = query.trim()
-      ? { title: t("search.no_transactions"), subtitle: t("search.try_again") }
+      ? { title: t("search.no_transactions"), description: t("search.try_again") }
       : transactions.length
-        ? { title: t("search.no_transactions"), subtitle: t("transactions.filters.try_again") }
-        : undefined;
+        ? { title: t("search.no_transactions"), description: t("transactions.filters.try_again") }
+        : { title: t("transactions.empty.title"), description: t("transactions.empty.subtitle") };
     return (
       <Animated.View
         entering={FadeInDown.duration(300).delay(100)}
         className={className ?? "mx-auto mt-4 w-full max-w-2xl px-5"}
       >
-        <Card variant="default" className="w-full rounded-3xl border border-border bg-surface p-6">
-          <Card.Body className="items-center gap-2 p-0">
-            <ArthanaIconBox name="transactionsOutline" size={22} className="mb-1 h-12 w-12" />
-            <Text className="text-[16px] font-bold text-foreground">
-              {message?.title ?? t("transactions.empty.title")}
-            </Text>
-            <Text className="text-center text-[13px] leading-5 text-muted">
-              {message?.subtitle ?? t("transactions.empty.subtitle")}
-            </Text>
-          </Card.Body>
-        </Card>
+        <ArthanaEmptyState {...message} />
       </Animated.View>
     );
   }
