@@ -22,6 +22,7 @@ export function TransactionScreen() {
   const bottomContentInset =
     Math.max(insets.bottom, 14) + (isTabletLayout ? 0 : FLOATING_TAB_BAR_OFFSET);
   const [selectedFilter, setSelectedFilter] = useState(DEFAULT_TRANSACTION_FILTERS);
+  const [tabletMascotSize, setTabletMascotSize] = useState(0);
   const { i18n } = useTranslation();
   const language = i18n.resolvedLanguage ?? "id";
   const transactions = usePreviewTransactions(language);
@@ -54,7 +55,7 @@ export function TransactionScreen() {
     onSelectFilter: setSelectedFilter,
     includePockets: true,
   };
-  const searchButton = <TransactionSearchButton {...filterProps} />;
+  const searchButton = <TransactionSearchButton {...filterProps} showLabel={isTabletLayout} />;
 
   const handleSelectTransaction = (_transaction: TransactionListItem) => {
     // TODO: Buka detail / edit transaksi
@@ -76,7 +77,7 @@ export function TransactionScreen() {
         }
       >
         <View className="mx-auto w-full max-w-5xl flex-1 flex-row items-stretch gap-6 px-8 pt-2">
-          <View className="w-[38%] justify-between gap-4">
+          <View className="w-[38%] gap-6" style={{ paddingBottom: bottomContentInset }}>
             <TransactionHeaderSummary
               totalIncome={totalIncome}
               totalExpense={totalExpense}
@@ -85,17 +86,25 @@ export function TransactionScreen() {
               className="w-full gap-4"
             />
 
-            <View style={{ paddingBottom: bottomContentInset }} className="items-center">
-              <ArthanaCatMascot
-                size={260}
-                pose={impulsiveCount > 0 ? "pose_22_jeda_dulu" : "pose_02_catat_dulu"}
-              />
+            <View
+              className="mx-3 min-h-0 flex-1 items-center justify-center"
+              onLayout={({ nativeEvent }) => {
+                const { width, height } = nativeEvent.layout;
+                setTabletMascotSize(Math.floor(Math.min(width, height)));
+              }}
+            >
+              {tabletMascotSize > 0 && (
+                <ArthanaCatMascot
+                  size={tabletMascotSize}
+                  pose={impulsiveCount > 0 ? "pose_22_jeda_dulu" : "pose_02_catat_dulu"}
+                />
+              )}
             </View>
           </View>
 
           <View className="flex-1">
             <View className="bg-background pb-1">
-              <TransactionFilterBar {...filterProps} />
+              <TransactionFilterBar {...filterProps} layout="inline" />
             </View>
 
             <ScrollView

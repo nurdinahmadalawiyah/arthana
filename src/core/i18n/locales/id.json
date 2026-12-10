@@ -2,6 +2,7 @@
   "search": {
     "close": "Tutup pencarian",
     "clear": "Hapus pencarian",
+    "transactions_label": "Cari transaksi",
     "transactions": "Cari transaksi atau kantong",
     "pocket_transactions": "Cari transaksi di kantong ini",
     "pockets": "Cari nama kantong",

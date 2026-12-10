@@ -5,12 +5,14 @@ import { TransactionHistoryList } from "./TransactionHistoryList";
 
 export function TransactionSearchButton({
   pocketId,
+  showLabel,
   ...props
-}: Omit<TransactionFilterBarProps, "query"> & { pocketId?: string }) {
+}: Omit<TransactionFilterBarProps, "query"> & { pocketId?: string; showLabel?: boolean }) {
   const { t } = useTranslation();
   return (
     <ArthanaSearch
       placeholder={t(props.includePockets ? "search.transactions" : "search.pocket_transactions")}
+      triggerLabel={showLabel ? t("search.transactions_label") : undefined}
     >
       {(query) => (
         <>

@@ -5,7 +5,6 @@ import { Card } from "heroui-native/card";
 import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
 import { formatRupiahDisplay } from "@/core/utils/currency";
-import { ArthanaCatMascot } from "@/shared/components/ui";
 import { ArthanaIcon } from "@/shared/components/icons";
 import { useResponsive } from "@/shared/hooks/useResponsive";
 
@@ -29,9 +28,23 @@ export function TransactionHeaderSummary({
   headerAction,
 }: TransactionHeaderSummaryProps) {
   const { t } = useTranslation();
-  const { isTabletLayout } = useResponsive();
+  const { isTabletLayout, width } = useResponsive();
+  const isCompactTablet = isTabletLayout && width < 900;
   const [accentColor, warningColor] = useThemeColor(["accent", "warning"]);
   const currencyPrefix = t("transactions.currency_prefix");
+  const summaryIconSize = isTabletLayout ? 18 : 15;
+  const summaryItemClassName = isTabletLayout
+    ? "min-h-10 flex-row items-center gap-2"
+    : "flex-1 gap-1";
+  const summaryLabelClassName = `flex-row items-center gap-1.5 ${
+    isTabletLayout ? "max-w-[60%] shrink-0" : ""
+  }`;
+  const summaryLabelTextClassName = isTabletLayout
+    ? `shrink font-semibold text-foreground ${isCompactTablet ? "text-[13px]" : "text-sm"}`
+    : "shrink text-[12px] font-medium text-muted";
+  const summaryAmountClassName = `font-bold ${
+    isTabletLayout && !isCompactTablet ? "text-lg" : "text-base"
+  } ${isTabletLayout ? "min-w-0 flex-1 text-right" : ""}`;
 
   return (
     <Animated.View
@@ -51,12 +64,6 @@ export function TransactionHeaderSummary({
             </Text>
             <Text className="mt-0.5 text-[13px] text-muted">{t("transactions.subtitle")}</Text>
           </View>
-          {!isTabletLayout && (
-            <ArthanaCatMascot
-              size={52}
-              pose={impulsiveCount > 0 ? "pose_22_jeda_dulu" : "pose_02_catat_dulu"}
-            />
-          )}
           {headerAction}
         </View>
       ) : null}
@@ -66,24 +73,26 @@ export function TransactionHeaderSummary({
           variant="default"
           className="w-full overflow-hidden rounded-3xl border border-border bg-surface p-0"
         >
-          <Card.Body className="gap-3 p-4">
+          <Card.Body className={isCompactTablet ? "gap-3 px-3 py-4" : "gap-3 p-4"}>
             <View
               className={
                 isTabletLayout
-                  ? "flex-col items-stretch gap-3"
+                  ? "flex-col items-stretch gap-1"
                   : "flex-row items-center justify-between gap-3"
               }
             >
-              <View className={isTabletLayout ? "w-full gap-1" : "flex-1 gap-1"}>
-                <View className="flex-row items-center gap-1.5">
-                  <ArthanaIcon name="incomeArrow" size={15} color={accentColor} />
-                  <Text className="text-[12px] font-medium text-muted">
+              <View className={summaryItemClassName}>
+                <View className={summaryLabelClassName}>
+                  <ArthanaIcon name="incomeArrow" size={summaryIconSize} color={accentColor} />
+                  <Text className={summaryLabelTextClassName}>
                     {t("transactions.summary.income")}
                   </Text>
                 </View>
                 <Text
+                  numberOfLines={isTabletLayout ? 1 : undefined}
+                  adjustsFontSizeToFit={isTabletLayout}
                   style={{ fontVariant: ["tabular-nums"] }}
-                  className="text-[16px] font-bold text-accent tablet:text-[18px]"
+                  className={`${summaryAmountClassName} text-accent`}
                 >
                   +{formatRupiahDisplay(totalIncome, currencyPrefix)}
                 </Text>
@@ -92,16 +101,18 @@ export function TransactionHeaderSummary({
                 className={isTabletLayout ? "h-px w-full bg-border/60" : "h-9 w-px bg-border/60"}
               />
 
-              <View className={isTabletLayout ? "w-full gap-1" : "flex-1 gap-1 pl-2"}>
-                <View className="flex-row items-center gap-1.5">
-                  <ArthanaIcon name="expenseArrow" size={15} color={warningColor} />
-                  <Text className="text-[12px] font-medium text-muted">
+              <View className={`${summaryItemClassName} ${isTabletLayout ? "" : "pl-2"}`}>
+                <View className={summaryLabelClassName}>
+                  <ArthanaIcon name="expenseArrow" size={summaryIconSize} color={warningColor} />
+                  <Text className={summaryLabelTextClassName}>
                     {t("transactions.summary.expense")}
                   </Text>
                 </View>
                 <Text
+                  numberOfLines={isTabletLayout ? 1 : undefined}
+                  adjustsFontSizeToFit={isTabletLayout}
                   style={{ fontVariant: ["tabular-nums"] }}
-                  className="text-[16px] font-bold text-foreground tablet:text-[18px]"
+                  className={`${summaryAmountClassName} text-foreground`}
                 >
                   -{formatRupiahDisplay(totalExpense, currencyPrefix)}
                 </Text>

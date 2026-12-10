@@ -23,6 +23,7 @@ export interface TransactionFilterBarProps {
   transactions: readonly TransactionListItem[];
   selectedFilter: TransactionFilters;
   onSelectFilter: (filter: TransactionFilters) => void;
+  layout?: "stacked" | "inline";
   includePockets?: boolean;
   query?: string;
 }
@@ -31,6 +32,7 @@ export function TransactionFilterBar({
   transactions,
   selectedFilter,
   onSelectFilter,
+  layout = "stacked",
   includePockets = false,
   query = "",
 }: TransactionFilterBarProps) {
@@ -81,21 +83,39 @@ export function TransactionFilterBar({
   const buttonLabel = chips.length
     ? t("transactions.filters.active_count", { count: chips.length })
     : t("transactions.filters.button");
+  const isInline = layout === "inline";
+  const typeTabs = (
+    <ArthanaTab
+      accessibilityLabel={t("transactions.filters.type")}
+      items={(["all", ...TRANSACTION_TYPES] as const).map((value) => ({
+        value,
+        label: t(`transactions.filters.${value}`),
+      }))}
+      value={selectedFilter.type}
+      onValueChange={(type) => onSelectFilter(selectTransactionKind(selectedFilter, type))}
+      triggerClassName={isInline ? "min-h-8 flex-auto" : undefined}
+    />
+  );
 
   return (
     <View className="w-full gap-2">
-      <View className="flex-row items-center justify-between gap-3">
-        <Text
-          accessibilityRole="header"
-          className="flex-1 text-lg font-bold tracking-tight text-foreground"
-        >
-          {t("dashboard.pocket_detail.history")}
-        </Text>
+      <View className="min-h-11 flex-row items-center gap-3">
+        {isInline ? (
+          <View className="min-w-0 flex-1">{typeTabs}</View>
+        ) : (
+          <Text
+            accessibilityRole="header"
+            className="flex-1 text-lg font-bold tracking-tight text-foreground"
+          >
+            {t("dashboard.pocket_detail.history")}
+          </Text>
+        )}
         <ArthanaButton
           isIconOnly
-          size="md"
+          size="sm"
           variant="secondary"
-          className="h-11 w-11"
+          className="h-9 w-9 shrink-0"
+          hitSlop={{ top: 4, bottom: 4, left: 8, right: 8 }}
           accessibilityLabel={buttonLabel}
           onPress={() => {
             Keyboard.dismiss();
@@ -104,20 +124,12 @@ export function TransactionFilterBar({
         >
           <ArthanaIcon
             name={chips.length ? "filter" : "filterOutline"}
-            size={20}
+            size={16}
             color={foreground}
           />
         </ArthanaButton>
       </View>
-      <ArthanaTab
-        accessibilityLabel={t("transactions.filters.type")}
-        items={(["all", ...TRANSACTION_TYPES] as const).map((value) => ({
-          value,
-          label: t(`transactions.filters.${value}`),
-        }))}
-        value={selectedFilter.type}
-        onValueChange={(type) => onSelectFilter(selectTransactionKind(selectedFilter, type))}
-      />
+      {!isInline && typeTabs}
       {chips.length > 0 && (
         <View className="flex-row flex-wrap gap-x-1.5 gap-y-3 py-1.5">
           {chips.map(({ key, label, clear }) => (
