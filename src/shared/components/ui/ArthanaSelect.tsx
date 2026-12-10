@@ -40,8 +40,9 @@ export function ArthanaSelect(props: ArthanaSelectProps) {
   const foreground = useThemeColor("foreground");
   const reduceMotion = useReducedMotion();
   const [optionsHeight, setOptionsHeight] = useState(0);
+  const duration = isOpen ? 170 : 120;
   const transition = {
-    transitionDuration: reduceMotion ? 0 : 150,
+    transitionDuration: reduceMotion ? 0 : duration,
     transitionTimingFunction: selectEasing,
   };
   const selection = props.multiple ? props.value : props.value === null ? [] : [props.value];
