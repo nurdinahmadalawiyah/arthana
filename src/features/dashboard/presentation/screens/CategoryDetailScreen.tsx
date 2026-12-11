@@ -344,12 +344,12 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
           >
             <View className="w-[48%] gap-5">
               {summarySection}
-              {subPocketsSection}
+              {expenseList || subPocketsSection}
             </View>
 
             <View className="flex-1 gap-5">
               {donutChartSection}
-              {expenseList}
+              {expenseList && subPocketsSection}
               <View className="items-center pt-2">
                 <ArthanaCatMascot
                   size={180}

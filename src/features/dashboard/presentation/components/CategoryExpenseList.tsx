@@ -7,6 +7,7 @@ import { formatRupiahDisplay } from "@/core/utils/currency";
 import {
   DEFAULT_TRANSACTION_FILTERS,
   getExpenseCategoryForSubcategory,
+  getExpenseSubcategoryNameKey,
   getExpenseSubcategories,
   getTransactionExpenseSubcategoryId,
   type ExpenseCategory,
@@ -20,7 +21,6 @@ import { usePreviewTransactions } from "@/features/transactions/presentation/hoo
 import {
   ArthanaBottomSheet,
   ArthanaSheetScrollView,
-  ArthanaIcon,
   ArthanaIconBox,
   ArthanaSectionHeader,
   formatCalendarDate,
@@ -41,6 +41,17 @@ type ExpenseSheet =
       isOpen: boolean;
     };
 
+const SUBCATEGORY_CARD_CLASS =
+  "min-h-14 flex-1 flex-row items-center gap-2 rounded-xl border border-border bg-surface px-2 py-1.5 active:opacity-80";
+
+const PREVIEW_SUBCATEGORIES = {
+  "essential-needs": [{ id: "Pendidikan", en: "Education" }],
+  "lifestyle-wants": [
+    { id: "Hobi", en: "Hobbies" },
+    { id: "Liburan", en: "Travel" },
+  ],
+} satisfies Record<ExpenseCategory, { id: string; en: string }[]>;
+
 export function CategoryExpenseList({
   categoryId,
   month,
@@ -56,13 +67,14 @@ export function CategoryExpenseList({
   const { isTabletLayout } = useResponsive();
   const { width, fontScale } = useWindowDimensions();
   const tileWidth = width < 320 || fontScale >= 1.6 ? "100%" : "50%";
-  const [overlayColor, mutedColor] = useThemeColor(["overlay", "muted"]);
+  const overlayColor = useThemeColor("overlay");
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const [sheet, setSheet] = useState<ExpenseSheet | null>(null);
   const history = sheet?.kind === "history" ? sheet : null;
   const finishClose = useCallback(() => setSheet(null), [setSheet]);
   const monthLabel = formatCalendarDate(month, language, true);
   const currencyPrefix = t("transactions.currency_prefix");
+  const addCategoryLabel = t("dashboard.create_expense_category.title");
 
   const expenseSummaries = useMemo(() => {
     const summaries = new Map<SelectableExpenseSubcategory, ExpenseSummary>();
@@ -95,6 +107,32 @@ export function CategoryExpenseList({
     return summaries;
   }, [categoryId, customSubcategories, month, transactions]);
 
+  const cards = subcategories.map((id) => ({
+    key: id,
+    label: getLabel(id),
+    total: expenseSummaries.get(id)?.total ?? 0,
+    icon: getExpenseSubcategoryIcon(id),
+    onPress: () => setSheet((current) => current ?? { kind: "history", id, isOpen: true }),
+  }));
+  const previewCards = __DEV__
+    ? PREVIEW_SUBCATEGORIES[categoryId]
+        .map((labels) => (language.startsWith("id") ? labels.id : labels.en))
+        .filter((label) =>
+          cards.every(
+            (card) =>
+              getExpenseSubcategoryNameKey(card.label) !== getExpenseSubcategoryNameKey(label)
+          )
+        )
+        .slice(0, Math.max(0, 7 - cards.length))
+        .map((label) => ({
+          key: `preview-${label}`,
+          label,
+          total: 0,
+          icon: "grid" as const,
+          onPress: undefined,
+        }))
+    : [];
+
   const selected = history && expenseSummaries.get(history.id);
   const historyContent = (
     <View className="gap-4 pb-1">
@@ -121,44 +159,45 @@ export function CategoryExpenseList({
   return (
     <View className="gap-3">
       <View className="gap-1">
-        <ArthanaSectionHeader
-          title={t("dashboard.category_detail.expense_categories")}
-          actionLabel={t("dashboard.create_expense_category.action")}
-          onPressAction={() => setSheet((current) => current ?? { kind: "create" })}
-        />
+        <ArthanaSectionHeader title={t("dashboard.category_detail.expense_categories")} />
         <Text className="text-xs text-muted">{monthLabel}</Text>
       </View>
       <View className="-mx-1 flex-row flex-wrap">
-        {subcategories.map((id) => {
-          const label = getLabel(id);
-          const total = formatRupiahDisplay(expenseSummaries.get(id)?.total ?? 0, currencyPrefix);
+        {[...cards, ...previewCards].map(({ key, label, total, icon, onPress }) => {
+          const amount = formatRupiahDisplay(total, currencyPrefix);
           return (
-            <View key={id} className="px-1 pb-2" style={{ width: tileWidth }}>
+            <View key={key} className="px-1 pb-1.5" style={{ width: tileWidth }}>
               <Pressable
-                accessibilityRole="button"
+                accessibilityRole={onPress ? "button" : undefined}
                 accessibilityLabel={label}
-                accessibilityValue={{ text: total }}
-                className="min-h-28 flex-1 justify-between gap-2 rounded-2xl border border-border bg-surface px-3 py-2.5 active:opacity-80"
-                onPress={() =>
-                  setSheet((current) => current ?? { kind: "history", id, isOpen: true })
-                }
+                accessibilityValue={{ text: amount }}
+                className={SUBCATEGORY_CARD_CLASS}
+                onPress={onPress}
               >
-                <View className="flex-row items-center justify-between gap-2">
-                  <ArthanaIconBox
-                    name={getExpenseSubcategoryIcon(id)}
-                    size={17}
-                    className="h-8 w-8 rounded-xl"
-                  />
-                  <ArthanaIcon name="chevronRight" size={16} color={mutedColor} />
-                </View>
-                <View className="gap-1">
-                  <Text className="text-sm font-medium text-foreground">{label}</Text>
-                  <Text className="text-base font-bold tabular-nums text-foreground">{total}</Text>
+                <ArthanaIconBox name={icon} size={13} className="h-6 w-6 shrink-0 rounded-lg" />
+                <View className="min-w-0 flex-1">
+                  <Text className="text-xs font-medium leading-4 text-foreground">{label}</Text>
+                  <Text className="text-sm font-bold leading-5 tabular-nums text-foreground">
+                    {amount}
+                  </Text>
                 </View>
               </Pressable>
             </View>
           );
         })}
+        <View className="px-1 pb-1.5" style={{ width: tileWidth }}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={addCategoryLabel}
+            className={`${SUBCATEGORY_CARD_CLASS} border-dashed`}
+            onPress={() => setSheet((current) => current ?? { kind: "create" })}
+          >
+            <ArthanaIconBox name="add" size={13} className="h-6 w-6 shrink-0 rounded-lg" />
+            <Text className="min-w-0 flex-1 text-xs font-medium leading-4 text-foreground">
+              {addCategoryLabel}
+            </Text>
+          </Pressable>
+        </View>
       </View>
       {sheet?.kind === "create" && (
         <CreateExpenseSubcategorySheet categoryId={categoryId} onDismissed={finishClose} />
