@@ -8,6 +8,11 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle, G } from "react-native-svg";
 import { log } from "@/core/logger/logger";
 import { formatRupiahDisplay } from "@/core/utils/currency";
+import { EXPENSE_CATEGORIES } from "@/features/transactions/domain/transactionConfig";
+import {
+  getLocalTransactionDate,
+  getPreviewSpending,
+} from "@/features/transactions/domain/transactionEntry";
 import { ArthanaIcon } from "@/shared/components/icons";
 import { AppBarWrapper, BodyWrapper } from "@/shared/components/layout";
 import {
@@ -24,9 +29,11 @@ import {
   type CategoryDetailData,
   type CategorySubPocket,
 } from "../../domain/categoryDetailConfig";
+import { CategoryExpenseList } from "../components/CategoryExpenseList";
 import { CategoryPocketList } from "../components/CategoryPocketList";
 import { CreatePocketSheet } from "../components/CreatePocketSheet";
 import { useOpenPocketDetail } from "../hooks/useOpenPocketDetail";
+import { usePocketPreviewStore } from "../store/pocketPreviewStore";
 
 export interface CategoryDetailScreenProps {
   categoryId?: string;
@@ -50,7 +57,14 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
   ]);
 
   const category = getCategoryDetailById(categoryId);
-  const [allocatedAmount, setAllocatedAmount] = useState(category.allocatedAmount);
+  const allocations = usePocketPreviewStore((state) => state.categoryAllocations);
+  const updateAllocation = usePocketPreviewStore((state) => state.updateCategoryAllocation);
+  const transactions = usePocketPreviewStore((state) => state.transactions);
+  const allocatedAmount = allocations[category.id] ?? category.allocatedAmount;
+  const spendingId = EXPENSE_CATEGORIES.find((id) => id === category.id);
+  const today = getLocalTransactionDate(new Date());
+  const spending = getPreviewSpending(transactions, allocations, today);
+  const spentAmount = spendingId ? spending.spentByCategory[spendingId] : category.spentAmount;
   const [isEditAllocationOpen, setIsEditAllocationOpen] = useState(false);
   const [isCreatePocketOpen, setIsCreatePocketOpen] = useState(false);
   const [savedPockets, setSavedPockets] = useState<CategorySubPocket[]>([]);
@@ -87,10 +101,10 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
     };
   }, [category.id, isFocused, pocketListVersion]);
 
-  const remainingAmount = Math.max(0, allocatedAmount - category.spentAmount);
+  const remainingAmount = Math.max(0, allocatedAmount - spentAmount);
   const progressPercent = Math.min(
     100,
-    Math.round((category.spentAmount / Math.max(1, allocatedAmount)) * 100)
+    Math.round((spentAmount / Math.max(1, allocatedAmount)) * 100)
   );
   const totalPocketSpent = Math.max(
     1,
@@ -132,7 +146,7 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
             <View className="flex-row items-center justify-between">
               <Text className="text-[12px] text-muted">
                 {t("dashboard.category_detail.spent_label", {
-                  amount: formatRupiahDisplay(category.spentAmount, "Rp"),
+                  amount: formatRupiahDisplay(spentAmount, "Rp"),
                 })}
               </Text>
               <Text className="text-[12px] font-semibold text-foreground">
@@ -286,7 +300,7 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
                 style={{ fontVariant: ["tabular-nums"] }}
                 className="text-[14px] font-extrabold text-foreground"
               >
-                {formatRupiahDisplay(category.spentAmount, "Rp")}
+                {formatRupiahDisplay(spentAmount, "Rp")}
               </Text>
             </View>
           </View>
@@ -311,6 +325,9 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
       </Card>
     </View>
   );
+  const expenseList = spendingId && (
+    <CategoryExpenseList categoryId={spendingId} month={today.slice(0, 7)} />
+  );
 
   return (
     <View className="flex-1">
@@ -332,6 +349,7 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
 
             <View className="flex-1 gap-5">
               {donutChartSection}
+              {expenseList}
               <View className="items-center pt-2">
                 <ArthanaCatMascot
                   size={180}
@@ -346,6 +364,7 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
             className="mx-auto w-full max-w-2xl gap-5 px-5 pt-3"
           >
             {summarySection}
+            {expenseList}
             {subPocketsSection}
             {donutChartSection}
           </View>
@@ -369,7 +388,7 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
                   variant={isSelected ? "primary" : "secondary"}
                   size="md"
                   onPress={() => {
-                    setAllocatedAmount(preset);
+                    updateAllocation(category.id, preset);
                     setIsEditAllocationOpen(false);
                   }}
                 >

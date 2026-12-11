@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { Keyboard, Modal, Platform, Pressable, ScrollView, View } from "react-native";
+import { Keyboard, Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useThemeColor } from "heroui-native/hooks";
@@ -9,10 +9,11 @@ import { ArthanaIcon } from "../icons/ArthanaIcon";
 
 interface ArthanaSearchProps {
   placeholder: string;
+  triggerLabel?: string;
   children: (query: string, close: (afterClose?: () => void) => void) => ReactNode;
 }
 
-export function ArthanaSearch({ placeholder, children }: ArthanaSearchProps) {
+export function ArthanaSearch({ placeholder, triggerLabel, children }: ArthanaSearchProps) {
   const { t } = useTranslation();
   const [foreground, background] = useThemeColor(["foreground", "background"]);
   const [phase, setPhase] = useState<"closed" | "opening" | "open">("closed");
@@ -34,13 +35,18 @@ export function ArthanaSearch({ placeholder, children }: ArthanaSearchProps) {
         accessibilityRole="button"
         accessibilityLabel={placeholder}
         hitSlop={4}
-        className="h-10 w-10 items-center justify-center rounded-full bg-surface-secondary active:opacity-70"
+        className={`flex-row items-center justify-center rounded-full bg-surface-secondary active:opacity-70 ${
+          triggerLabel ? "min-h-10 max-w-[50%] gap-2 px-3.5 py-2" : "h-10 w-10"
+        }`}
         onPress={() => {
           setQuery("");
           setPhase("opening");
         }}
       >
         <ArthanaIcon name="search" size={20} color={foreground} />
+        {triggerLabel && (
+          <Text className="shrink text-sm font-semibold text-foreground">{triggerLabel}</Text>
+        )}
       </Pressable>
 
       <Modal

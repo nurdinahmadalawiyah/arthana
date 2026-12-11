@@ -16,7 +16,7 @@ export function ArthanaSectionHeader({
 }: ArthanaSectionHeaderProps) {
   return (
     <View className={`flex-row items-center justify-between ${className}`}>
-      <Text className="text-[18px] font-bold tracking-tight text-foreground">{title}</Text>
+      <Text className="shrink text-[18px] font-bold tracking-tight text-foreground">{title}</Text>
 
       {actionLabel && onPressAction ? (
         <Pressable

@@ -23,6 +23,7 @@ export const ARTHANA_ICON_MAP = {
   add: "add",
   remove: "remove",
   edit: "pencil-outline",
+  calendar: "calendar-outline",
   search: "search-outline",
   close: "close",
   back: "arrow-back",
@@ -50,6 +51,7 @@ export const ARTHANA_ICON_MAP = {
   shieldOutline: "shield-checkmark-outline",
   incomeArrow: "arrow-down-circle",
   expenseArrow: "arrow-up-circle",
+  transfer: "swap-horizontal-outline",
 
   // Categories, Finance & Onboarding
   badge: "ribbon-outline",
@@ -59,6 +61,10 @@ export const ARTHANA_ICON_MAP = {
   shoppingBag: "bag-handle-outline",
   trendingUp: "trending-up-outline",
   coffee: "cafe-outline",
+  restaurant: "restaurant-outline",
+  bus: "bus-outline",
+  medkit: "medkit-outline",
+  headset: "headset-outline",
   cart: "cart-outline",
   wallet: "wallet-outline",
   cash: "cash-outline",

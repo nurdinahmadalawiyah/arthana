@@ -7,14 +7,17 @@ import { listDemoPockets, type CategorySubPocket } from "../../domain/categoryDe
 const DEMO_POCKETS = listDemoPockets();
 
 export function useAllPockets() {
-  const isFocused = useIsFocused();
+  return usePocketList(useIsFocused());
+}
+
+export function usePocketList(enabled: boolean) {
   const [savedPockets, setSavedPockets] = useState<CategorySubPocket[]>([]);
   const [hasLoadError, setHasLoadError] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    if (!isFocused) return;
+    if (!enabled) return;
     let active = true;
 
     listAllCategoryPockets()
@@ -35,7 +38,7 @@ export function useAllPockets() {
     return () => {
       active = false;
     };
-  }, [isFocused, attempt]);
+  }, [enabled, attempt]);
 
   return {
     pockets: [...savedPockets, ...DEMO_POCKETS],

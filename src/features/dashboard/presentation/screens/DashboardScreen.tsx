@@ -1,4 +1,9 @@
 import { usePersonaStore } from "@/features/quiz/presentation/usePersonaStore";
+import { EXPENSE_CATEGORIES } from "@/features/transactions/domain/transactionConfig";
+import {
+  getLocalTransactionDate,
+  getPreviewSpending,
+} from "@/features/transactions/domain/transactionEntry";
 import React, { useState } from "react";
 import { View } from "react-native";
 import { useRouter } from "expo-router";
@@ -24,6 +29,7 @@ import { DashboardTopBar } from "../components/DashboardTopBar";
 import { DashboardWalletCard } from "../components/DashboardWalletCard";
 import { useAllPockets } from "../hooks/useAllPockets";
 import { useOpenPocketDetail } from "../hooks/useOpenPocketDetail";
+import { usePocketPreviewStore } from "../store/pocketPreviewStore";
 
 export function DashboardScreen() {
   const router = useRouter();
@@ -37,6 +43,34 @@ export function DashboardScreen() {
     Math.max(insets.bottom, 14) + (isTabletLayout ? 0 : FLOATING_TAB_BAR_OFFSET);
 
   const summary = MOCK_DASHBOARD_SUMMARY;
+  const transactions = usePocketPreviewStore((state) => state.transactions);
+  const allocations = usePocketPreviewStore((state) => state.categoryAllocations);
+  const spending = getPreviewSpending(
+    transactions,
+    allocations,
+    getLocalTransactionDate(new Date())
+  );
+  const spent = EXPENSE_CATEGORIES.reduce((sum, id) => sum + spending.spentByCategory[id], 0);
+  const spendingBudget = spent + spending.remainingSpending;
+  const highlightBudget = {
+    ...summary.highlightBudget,
+    dailyLimitAmount: spending.dailyLimit,
+    weeklyLimitAmount: spending.weeklyLimit,
+    remainingAmount: spending.remainingSpending,
+    progressPercent:
+      spendingBudget > 0 ? Math.round((spending.remainingSpending / spendingBudget) * 100) : 0,
+  };
+  const categories = summary.activePockets.map((category) => {
+    const id = EXPENSE_CATEGORIES.find((id) => id === category.id);
+    if (!id) return category;
+    const spent = spending.spentByCategory[id];
+    const allocated = spent + spending.remainingByCategory[id];
+    return {
+      ...category,
+      amount: spent,
+      progressPercent: Math.min(100, Math.round((spent / Math.max(1, allocated)) * 100)),
+    };
+  });
   const { pockets } = useAllPockets();
   const openPocketDetail = useOpenPocketDetail();
   const personaId = usePersonaStore((state) => state.personaId);
@@ -133,7 +167,7 @@ export function DashboardScreen() {
               <View className="mx-auto w-full max-w-5xl flex-row items-start gap-6 px-8">
                 <View className="flex-1 gap-4">
                   <DashboardHighlightCard
-                    budget={summary.highlightBudget}
+                    budget={highlightBudget}
                     onPress={handleOpenTransactions}
                     className="w-full"
                   />
@@ -156,7 +190,7 @@ export function DashboardScreen() {
 
                 <View className="flex-[1.2] gap-4">
                   <DashboardCategoryList
-                    categories={summary.activePockets}
+                    categories={categories}
                     onPressCategory={handlePressCategory}
                     className="w-full gap-3"
                     showSectionHeader={false}
@@ -171,10 +205,7 @@ export function DashboardScreen() {
               </View>
             ) : (
               <>
-                <DashboardHighlightCard
-                  budget={summary.highlightBudget}
-                  onPress={handleOpenTransactions}
-                />
+                <DashboardHighlightCard budget={highlightBudget} onPress={handleOpenTransactions} />
 
                 <DashboardWalletCard
                   pockets={pockets}
@@ -183,7 +214,7 @@ export function DashboardScreen() {
                 />
 
                 <DashboardCategoryList
-                  categories={summary.activePockets}
+                  categories={categories}
                   onPressCategory={handlePressCategory}
                 />
 

@@ -8,6 +8,7 @@ export interface CategorySubPocket {
   fundingSource?: string | null;
   type?: PocketType | null;
   balance?: number | null;
+  reservedSavings?: number;
   iconName?: PocketIcon | null;
   iconColor?: PocketIconColor;
   categoryIds?: readonly string[];
@@ -22,7 +23,10 @@ export interface PocketDetailData {
 }
 
 export type PocketDetailEdits = Partial<
-  Pick<CategorySubPocket, "name" | "type" | "iconName" | "iconColor" | "balance"> & {
+  Pick<
+    CategorySubPocket,
+    "name" | "type" | "iconName" | "iconColor" | "balance" | "reservedSavings"
+  > & {
     categoryIds: readonly string[];
   }
 >;
@@ -236,6 +240,9 @@ export function getDemoPocketSummary(id: string): Omit<PocketDetailData, "transa
       ...pocket,
       type,
       balance: DEMO_POCKET_BALANCES[id] ?? pocket.balance,
+      reservedSavings: CATEGORY_DETAIL_MAP["saving-investing"].subPockets.find(
+        (item) => item.id === id
+      )?.spent,
       spent: memberships.reduce((total, { pocket }) => total + pocket.spent, 0),
     },
     categoryIds: memberships.map(({ categoryId }) => categoryId),

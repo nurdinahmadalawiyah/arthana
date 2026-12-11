@@ -1,5 +1,8 @@
 import React from "react";
-import { Pressable, Text, View } from "react-native";
+import { Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { useReducedMotion } from "react-native-reanimated";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { Dialog } from "heroui-native/dialog";
 import { ArthanaButton, type ArthanaButtonProps } from "./ArthanaButton";
 
@@ -11,16 +14,21 @@ export interface ArthanaDialogProps {
   children?: React.ReactNode;
   footer?: React.ReactNode;
   cancelLabel?: string;
+  cancelVariant?: ArthanaButtonProps["variant"];
+  cancelSize?: ArthanaButtonProps["size"];
   confirmLabel?: string;
   confirmVariant?: ArthanaButtonProps["variant"];
+  confirmSize?: ArthanaButtonProps["size"];
+  isConfirmDisabled?: boolean;
   onCancel?: () => void;
   onConfirm?: () => void;
   /**
    * - `"portal"` (default): renders via HeroUI Native `Dialog.Portal`.
    * - `"overlay"`: renders inline as an absolute-fill overlay, ideal for stacking
    *   above an already open `Modal` / `ArthanaBottomSheet` without closing it.
+   * - `"modal"`: presents in its own native window above the current sheet or screen.
    */
-  presentation?: "portal" | "overlay";
+  presentation?: "portal" | "overlay" | "modal";
 }
 
 export function ArthanaDialog({
@@ -31,28 +39,42 @@ export function ArthanaDialog({
   children,
   footer,
   cancelLabel,
+  cancelVariant = "secondary",
+  cancelSize,
   confirmLabel,
   confirmVariant = "primary",
+  confirmSize,
+  isConfirmDisabled = false,
   onCancel,
   onConfirm,
   presentation = "portal",
 }: ArthanaDialogProps) {
+  const reduceMotion = useReducedMotion();
   const handleCancel = () => {
     onOpenChange(false);
     onCancel?.();
   };
 
   const handleConfirm = () => {
+    if (isConfirmDisabled) return;
     onOpenChange(false);
     onConfirm?.();
   };
 
+  const isNativeModal = presentation === "modal";
+  const actionClassName = isNativeModal ? "h-auto min-h-12 min-w-0 flex-1 px-2 py-2" : "flex-1";
+  const sizedActionClassName = isNativeModal ? "min-w-0 flex-1 self-center px-2" : actionClassName;
   const actionFooter =
     footer ??
     ((cancelLabel || confirmLabel) && (
       <View className="flex-row gap-3">
         {cancelLabel && (
-          <ArthanaButton variant="secondary" size="md" className="flex-1" onPress={handleCancel}>
+          <ArthanaButton
+            variant={cancelVariant}
+            size={cancelSize ?? "md"}
+            className={cancelSize ? sizedActionClassName : actionClassName}
+            onPress={handleCancel}
+          >
             {cancelLabel}
           </ArthanaButton>
         )}
@@ -60,8 +82,9 @@ export function ArthanaDialog({
         {confirmLabel && (
           <ArthanaButton
             variant={confirmVariant}
-            size="md"
-            className="flex-1"
+            size={confirmSize ?? "md"}
+            className={confirmSize ? sizedActionClassName : actionClassName}
+            isDisabled={isConfirmDisabled}
             onPress={handleConfirm}
           >
             {confirmLabel}
@@ -70,15 +93,33 @@ export function ArthanaDialog({
       </View>
     ));
 
-  if (presentation === "overlay") {
-    if (!isOpen) {
+  if (presentation !== "portal") {
+    if (!isOpen && !isNativeModal) {
       return null;
     }
 
-    return (
+    const body = (
+      <>
+        <View className="gap-2">
+          <Text
+            accessibilityRole="header"
+            className="text-[20px] font-extrabold leading-7 tracking-tight text-foreground"
+          >
+            {title}
+          </Text>
+          {description && <Text className="text-[14px] leading-5 text-muted">{description}</Text>}
+        </View>
+
+        {children}
+      </>
+    );
+    const overlay = (
       <View
-        style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }}
-        className="items-center justify-center bg-black/60 px-6"
+        className={
+          isNativeModal
+            ? "flex-1 items-center justify-center p-3"
+            : "absolute inset-0 items-center justify-center bg-black/60 px-6"
+        }
       >
         <Pressable
           style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }}
@@ -87,18 +128,44 @@ export function ArthanaDialog({
           accessibilityLabel={cancelLabel ?? "Close dialog"}
         />
 
-        <View className="w-full max-w-90 gap-5 rounded-3xl bg-overlay p-6">
-          <View className="gap-2">
-            <Text className="text-[20px] font-extrabold leading-7 tracking-tight text-foreground">
-              {title}
-            </Text>
-            {description && <Text className="text-[14px] leading-5 text-muted">{description}</Text>}
+        {isNativeModal ? (
+          <View
+            accessibilityViewIsModal
+            onAccessibilityEscape={handleCancel}
+            className="max-h-full w-full max-w-sm rounded-3xl bg-overlay"
+          >
+            <ScrollView bounces={false} className="shrink" contentContainerClassName="gap-4 p-4">
+              {body}
+            </ScrollView>
+            {actionFooter && <View className="px-4 pb-4">{actionFooter}</View>}
           </View>
-
-          {children}
-          {actionFooter}
-        </View>
+        ) : (
+          <View className="w-full max-w-90 gap-5 rounded-3xl bg-overlay p-6">
+            {body}
+            {actionFooter}
+          </View>
+        )}
       </View>
+    );
+
+    return isNativeModal ? (
+      <Modal
+        visible={isOpen}
+        transparent
+        animationType={reduceMotion ? "none" : "fade"}
+        supportedOrientations={["portrait", "portrait-upside-down", "landscape"]}
+        statusBarTranslucent
+        navigationBarTranslucent
+        onRequestClose={handleCancel}
+      >
+        <GestureHandlerRootView style={{ flex: 1 }}>
+          <View className="flex-1 bg-black/60">
+            <SafeAreaView style={{ flex: 1 }}>{overlay}</SafeAreaView>
+          </View>
+        </GestureHandlerRootView>
+      </Modal>
+    ) : (
+      overlay
     );
   }
 

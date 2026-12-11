@@ -8,11 +8,11 @@ import { useResponsive } from "@/shared/hooks/useResponsive";
 import { TransactionHeaderSummary } from "../components/TransactionHeaderSummary";
 import {
   DEFAULT_TRANSACTION_FILTERS,
+  filterTransactions,
   type TransactionListItem,
 } from "../../domain/transactionConfig";
-import { listDemoPockets } from "@/features/dashboard/domain/categoryDetailConfig";
-import { usePocketPreviewStore } from "@/features/dashboard/presentation/store/pocketPreviewStore";
-import { getMockTransactions, MOCK_TRANSACTION_MONTHS } from "../../domain/transactionMocks";
+import { usePreviewTransactions } from "../hooks/usePreviewTransactions";
+import { getLocalTransactionDate } from "../../domain/transactionEntry";
 import { TransactionFilterBar } from "../components/TransactionFilterBar";
 import { TransactionHistoryList } from "../components/TransactionHistoryList";
 import { TransactionSearchButton } from "../components/TransactionSearchButton";
@@ -23,16 +23,11 @@ export function TransactionScreen() {
   const bottomContentInset =
     Math.max(insets.bottom, 14) + (isTabletLayout ? 0 : FLOATING_TAB_BAR_OFFSET);
   const [selectedFilter, setSelectedFilter] = useState(DEFAULT_TRANSACTION_FILTERS);
+  const [tabletMascotSize, setTabletMascotSize] = useState(0);
   const { i18n } = useTranslation();
   const language = i18n.resolvedLanguage ?? "id";
-  const edits = usePocketPreviewStore((state) => state.edits);
-  const transactions = useMemo(() => {
-    const pockets = listDemoPockets().map((pocket) => ({
-      id: pocket.id,
-      name: edits[pocket.id]?.name ?? pocket.name,
-    }));
-    return getMockTransactions(pockets, language);
-  }, [language, edits]);
+  const transactions = usePreviewTransactions(language);
+  const currentMonth = getLocalTransactionDate(new Date()).slice(0, 7);
 
   const { totalIncome, totalExpense, impulsiveCount } = useMemo(() => {
     let income = 0;
@@ -42,9 +37,9 @@ export function TransactionScreen() {
     for (const tx of transactions) {
       if (tx.type === "income") {
         income += tx.amount;
-      } else {
+      } else if (tx.type === "expense") {
         expense += tx.amount;
-        if (tx.isImpulsive && tx.date.startsWith(MOCK_TRANSACTION_MONTHS[0])) impulsive += 1;
+        if (tx.isImpulsive && tx.date.startsWith(currentMonth)) impulsive += 1;
       }
     }
 
@@ -53,7 +48,7 @@ export function TransactionScreen() {
       totalExpense: expense,
       impulsiveCount: impulsive,
     };
-  }, [transactions]);
+  }, [transactions, currentMonth]);
 
   const filterProps = {
     transactions,
@@ -61,17 +56,14 @@ export function TransactionScreen() {
     onSelectFilter: setSelectedFilter,
     includePockets: true,
   };
-  const searchButton = <TransactionSearchButton {...filterProps} />;
-
-  const handleOpenAddSheet = () => {
-    // TODO: Buka AddTransactionSheet (@lodev09/react-native-true-sheet)
-  };
+  const searchButton = <TransactionSearchButton {...filterProps} showLabel={isTabletLayout} />;
 
   const handleSelectTransaction = (_transaction: TransactionListItem) => {
     // TODO: Buka detail / edit transaksi
   };
 
   if (isTabletLayout) {
+    const hasVisibleTransactions = filterTransactions(transactions, selectedFilter).length > 0;
     return (
       <BodyWrapper
         scrollable={false}
@@ -81,34 +73,40 @@ export function TransactionScreen() {
             totalIncome={totalIncome}
             totalExpense={totalExpense}
             impulsiveCount={impulsiveCount}
-            onPressAdd={handleOpenAddSheet}
             showSummaryCard={false}
             headerAction={searchButton}
           />
         }
       >
         <View className="mx-auto w-full max-w-5xl flex-1 flex-row items-stretch gap-6 px-8 pt-2">
-          <View className="w-[38%] justify-between gap-4">
+          <View className="w-[38%] gap-6" style={{ paddingBottom: bottomContentInset }}>
             <TransactionHeaderSummary
               totalIncome={totalIncome}
               totalExpense={totalExpense}
               impulsiveCount={impulsiveCount}
-              onPressAdd={handleOpenAddSheet}
               showTitle={false}
               className="w-full gap-4"
             />
 
-            <View style={{ paddingBottom: bottomContentInset }} className="items-center">
-              <ArthanaCatMascot
-                size={260}
-                pose={impulsiveCount > 0 ? "pose_22_jeda_dulu" : "pose_02_catat_dulu"}
-              />
+            <View
+              className="mx-3 min-h-0 flex-1 items-center justify-center"
+              onLayout={({ nativeEvent }) => {
+                const { width, height } = nativeEvent.layout;
+                setTabletMascotSize(Math.floor(Math.min(width, height)));
+              }}
+            >
+              {tabletMascotSize > 0 && (
+                <ArthanaCatMascot
+                  size={tabletMascotSize}
+                  pose={impulsiveCount > 0 ? "pose_22_jeda_dulu" : "pose_02_catat_dulu"}
+                />
+              )}
             </View>
           </View>
 
           <View className="flex-1">
             <View className="bg-background pb-1">
-              <TransactionFilterBar {...filterProps} />
+              <TransactionFilterBar {...filterProps} layout="inline" />
             </View>
 
             <ScrollView
@@ -142,7 +140,6 @@ export function TransactionScreen() {
           totalIncome={totalIncome}
           totalExpense={totalExpense}
           impulsiveCount={impulsiveCount}
-          onPressAdd={handleOpenAddSheet}
           showSummaryCard={false}
           headerAction={searchButton}
         />
@@ -152,7 +149,6 @@ export function TransactionScreen() {
         totalIncome={totalIncome}
         totalExpense={totalExpense}
         impulsiveCount={impulsiveCount}
-        onPressAdd={handleOpenAddSheet}
         showTitle={false}
       />
 

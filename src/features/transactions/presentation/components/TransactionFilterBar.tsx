@@ -2,19 +2,29 @@ import { useState } from "react";
 import { Keyboard, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useThemeColor } from "heroui-native/hooks";
-import { ArthanaButton, ArthanaChip, ArthanaIcon, ArthanaTab, Chip } from "@/shared/components/ui";
 import {
+  formatCalendarDate,
+  ArthanaButton,
+  ArthanaChip,
+  ArthanaIcon,
+  ArthanaTab,
+  Chip,
+} from "@/shared/components/ui";
+import {
+  getTransactionPockets,
   selectTransactionKind,
+  TRANSACTION_TYPES,
   type TransactionFilters,
   type TransactionListItem,
 } from "../../domain/transactionConfig";
-import { formatFilterDate } from "./TransactionDateRange";
+import { useExpenseSubcategories } from "../hooks/useExpenseSubcategories";
 import { TransactionFilterSheet } from "./TransactionFilterSheet";
 
 export interface TransactionFilterBarProps {
   transactions: readonly TransactionListItem[];
   selectedFilter: TransactionFilters;
   onSelectFilter: (filter: TransactionFilters) => void;
+  layout?: "stacked" | "inline";
   includePockets?: boolean;
   query?: string;
 }
@@ -23,22 +33,24 @@ export function TransactionFilterBar({
   transactions,
   selectedFilter,
   onSelectFilter,
+  layout = "stacked",
   includePockets = false,
   query = "",
 }: TransactionFilterBarProps) {
   const { t, i18n } = useTranslation();
   const language = i18n.resolvedLanguage ?? "id";
+  const { getLabel } = useExpenseSubcategories();
   const [foreground, accentForeground] = useThemeColor(["foreground", "accent-foreground"]);
   const [sheet, setSheet] = useState({ open: false, key: 0 });
-  const { period, categoryIds, pocketIds, impulsiveOnly } = selectedFilter;
+  const { period, categoryIds, subcategoryIds, pocketIds, impulsiveOnly } = selectedFilter;
   const chips: { key: string; label: string; clear: () => void }[] = [];
   if (period.kind !== "all") {
     chips.push({
       key: "period",
       label:
         period.kind === "month"
-          ? formatFilterDate(period.month, language, true)
-          : `${formatFilterDate(period.from, language)} – ${formatFilterDate(period.to, language)}`,
+          ? formatCalendarDate(period.month, language, true)
+          : `${formatCalendarDate(period.from, language)} – ${formatCalendarDate(period.to, language)}`,
       clear: () => onSelectFilter({ ...selectedFilter, period: { kind: "all" } }),
     });
   }
@@ -49,16 +61,27 @@ export function TransactionFilterBar({
         categoryIds.length === 1
           ? t(`transactions.filters.categories.${categoryIds[0]}`)
           : t("transactions.filters.category_count", { count: categoryIds.length }),
-      clear: () => onSelectFilter({ ...selectedFilter, categoryIds: [] }),
+      clear: () => onSelectFilter({ ...selectedFilter, categoryIds: [], subcategoryIds: [] }),
+    });
+  }
+  if (categoryIds.length && subcategoryIds.length) {
+    chips.push({
+      key: "subcategory",
+      label:
+        subcategoryIds.length === 1
+          ? getLabel(subcategoryIds[0])
+          : t("transactions.filters.expense_detail_count", { count: subcategoryIds.length }),
+      clear: () => onSelectFilter({ ...selectedFilter, subcategoryIds: [] }),
     });
   }
   if (includePockets && pocketIds.length) {
     const pocket =
-      pocketIds.length === 1 ? transactions.find((tx) => tx.pocketId === pocketIds[0]) : undefined;
+      pocketIds.length === 1
+        ? transactions.flatMap(getTransactionPockets).find(([id]) => id === pocketIds[0])
+        : undefined;
     chips.push({
       key: "pocket",
-      label:
-        pocket?.pocketLabel ?? t("transactions.filters.pocket_count", { count: pocketIds.length }),
+      label: pocket?.[1] ?? t("transactions.filters.pocket_count", { count: pocketIds.length }),
       clear: () => onSelectFilter({ ...selectedFilter, pocketIds: [] }),
     });
   }
@@ -72,21 +95,39 @@ export function TransactionFilterBar({
   const buttonLabel = chips.length
     ? t("transactions.filters.active_count", { count: chips.length })
     : t("transactions.filters.button");
+  const isInline = layout === "inline";
+  const typeTabs = (
+    <ArthanaTab
+      accessibilityLabel={t("transactions.filters.type")}
+      items={(["all", ...TRANSACTION_TYPES] as const).map((value) => ({
+        value,
+        label: t(`transactions.filters.${value}`),
+      }))}
+      value={selectedFilter.type}
+      onValueChange={(type) => onSelectFilter(selectTransactionKind(selectedFilter, type))}
+      triggerClassName={isInline ? "min-h-8 flex-auto" : undefined}
+    />
+  );
 
   return (
     <View className="w-full gap-2">
-      <View className="flex-row items-center justify-between gap-3">
-        <Text
-          accessibilityRole="header"
-          className="flex-1 text-lg font-bold tracking-tight text-foreground"
-        >
-          {t("dashboard.pocket_detail.history")}
-        </Text>
+      <View className="min-h-11 flex-row items-center gap-3">
+        {isInline ? (
+          <View className="min-w-0 flex-1">{typeTabs}</View>
+        ) : (
+          <Text
+            accessibilityRole="header"
+            className="flex-1 text-lg font-bold tracking-tight text-foreground"
+          >
+            {t("dashboard.pocket_detail.history")}
+          </Text>
+        )}
         <ArthanaButton
           isIconOnly
-          size="md"
+          size="sm"
           variant="secondary"
-          className="h-11 w-11"
+          className="h-9 w-9 shrink-0"
+          hitSlop={{ top: 4, bottom: 4, left: 8, right: 8 }}
           accessibilityLabel={buttonLabel}
           onPress={() => {
             Keyboard.dismiss();
@@ -95,20 +136,12 @@ export function TransactionFilterBar({
         >
           <ArthanaIcon
             name={chips.length ? "filter" : "filterOutline"}
-            size={20}
+            size={16}
             color={foreground}
           />
         </ArthanaButton>
       </View>
-      <ArthanaTab
-        accessibilityLabel={t("transactions.filters.type")}
-        items={(["all", "expense", "income"] as const).map((value) => ({
-          value,
-          label: t(`transactions.filters.${value}`),
-        }))}
-        value={selectedFilter.type}
-        onValueChange={(type) => onSelectFilter(selectTransactionKind(selectedFilter, type))}
-      />
+      {!isInline && typeTabs}
       {chips.length > 0 && (
         <View className="flex-row flex-wrap gap-x-1.5 gap-y-3 py-1.5">
           {chips.map(({ key, label, clear }) => (

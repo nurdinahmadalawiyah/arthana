@@ -7,6 +7,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 import "../global.css";
 import { getDatabase } from "@/core/storage/database";
+import { TransactionEntryHost } from "@/features/transactions/presentation/components/AddTransactionSheet";
 
 export default function RootLayout() {
   useEffect(() => {
@@ -28,6 +29,7 @@ export default function RootLayout() {
             }}
           />
         </Stack>
+        <TransactionEntryHost />
       </HeroUINativeProvider>
     </GestureHandlerRootView>
   );
