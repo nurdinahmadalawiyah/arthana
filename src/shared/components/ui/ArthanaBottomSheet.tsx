@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import {
+  Keyboard,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -13,6 +14,8 @@ import { Gesture, GestureDetector, GestureHandlerRootView } from "react-native-g
 import Animated, {
   Easing,
   interpolate,
+  LinearTransition,
+  ReduceMotion,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
@@ -38,7 +41,7 @@ export interface ArthanaBottomSheetProps {
   description?: string;
   children: React.ReactNode;
   footer?: React.ReactNode;
-  /** Adjust the side sheet and fallback bottom sheet for the iOS keyboard. */
+  /** Adjust modal layouts and keep the native footer above the keyboard on scrollable forms. */
   avoidKeyboard?: boolean;
   scrollableRef?: React.RefObject<React.ComponentRef<typeof ScrollView> | null>;
   /**
@@ -69,6 +72,10 @@ const SHEET_SPRING = {
   mass: 0.9,
   overshootClamping: true,
 };
+
+const KEYBOARD_FOOTER_TRANSITION = LinearTransition.duration(180)
+  .easing(Easing.out(Easing.cubic))
+  .reduceMotion(ReduceMotion.System);
 
 function isNativeTrueSheetAvailable(): boolean {
   try {
@@ -141,6 +148,7 @@ function NativeArthanaBottomSheet({
   children,
   footer,
   scrollableRef,
+  avoidKeyboard = false,
   overlay,
   onDismiss,
   onDismissed,
@@ -149,6 +157,8 @@ function NativeArthanaBottomSheet({
   const hasOpenRequest = useRef(false);
   const programmaticCloseRef = useRef(false);
   const reduceMotion = useReducedMotion();
+  const overlayColor = useThemeColor("overlay");
+  const hasKeyboardAwareFooter = avoidKeyboard && !!scrollableRef && !!footer;
 
   const handleDidDismiss = () => {
     if (!hasOpenRequest.current && !programmaticCloseRef.current) return;
@@ -231,6 +241,8 @@ function NativeArthanaBottomSheet({
             <GestureHandlerRootView style={{ flexGrow: 1 }}>{footerContent}</GestureHandlerRootView>
           ) : undefined
         }
+        footerOptions={hasKeyboardAwareFooter ? { position: "absolute" } : undefined}
+        footerStyle={hasKeyboardAwareFooter ? { backgroundColor: overlayColor } : undefined}
         grabber
         dimmed
         cornerRadius={28}
@@ -279,6 +291,24 @@ function TabletSideSheet({
   const insets = useSafeAreaInsets();
   const { width: windowWidth } = useWindowDimensions();
   const [foregroundColor, overlayColor] = useThemeColor(["foreground", "overlay"]);
+  const trackAndroidKeyboard = avoidKeyboard && Platform.OS === "android";
+  const [keyboardTop, setKeyboardTop] = useState<number>();
+  const shouldPadForKeyboard = avoidKeyboard && Platform.OS === "ios";
+
+  useEffect(() => {
+    if (!trackAndroidKeyboard || !isOpen) return;
+    const updateBounds = () => {
+      const frame = Keyboard.metrics();
+      setKeyboardTop(frame && frame.height > 0 && frame.screenY > 0 ? frame.screenY : undefined);
+    };
+    const show = Keyboard.addListener("keyboardDidShow", updateBounds);
+    const hide = Keyboard.addListener("keyboardDidHide", updateBounds);
+    updateBounds();
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, [isOpen, trackAndroidKeyboard]);
 
   const panelWidth = Math.min(460, Math.max(380, Math.round(windowWidth * 0.44)));
 
@@ -378,7 +408,8 @@ function TabletSideSheet({
   const scrollView = (
     <ScrollView
       ref={scrollableRef}
-      className="flex-1"
+      style={{ flex: 1 }}
+      fadingEdgeLength={withSideSheetScrollShadow && Platform.OS === "android" ? 36 : undefined}
       showsVerticalScrollIndicator={false}
       bounces={false}
       keyboardShouldPersistTaps="handled"
@@ -403,9 +434,9 @@ function TabletSideSheet({
     >
       <GestureHandlerRootView style={{ flex: 1 }}>
         <KeyboardAvoidingView
-          style={{ flex: 1, flexDirection: "row", justifyContent: "flex-end" }}
+          style={{ flex: 1, alignItems: "flex-end" }}
           behavior="padding"
-          enabled={avoidKeyboard && Platform.OS === "ios"}
+          enabled={shouldPadForKeyboard}
         >
           <Animated.View
             style={[backdropStyle, { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }]}
@@ -424,14 +455,19 @@ function TabletSideSheet({
               style={[
                 panelStyle,
                 {
+                  flex: 1,
                   width: panelWidth,
+                  // The panel starts at the top of the modal. Cap its height even when
+                  // Android draws the dialog behind the IME, without subtracting an inset twice.
+                  maxHeight: trackAndroidKeyboard ? keyboardTop : undefined,
                   paddingTop: Math.max(insets.top, 24),
-                  paddingBottom: Math.max(insets.bottom, 24),
+                  paddingBottom:
+                    trackAndroidKeyboard && keyboardTop ? 24 : Math.max(insets.bottom, 24),
                   paddingRight: Math.max(insets.right, 28),
                   paddingLeft: 28,
                 },
               ]}
-              className="h-full rounded-l-[28px] bg-overlay"
+              className="rounded-l-[28px] bg-overlay"
             >
               <View className="mb-5 flex-row items-start justify-between gap-4">
                 <View className="flex-1 gap-1">
@@ -465,15 +501,22 @@ function TabletSideSheet({
                 )}
               </View>
 
-              {withSideSheetScrollShadow ? (
-                <ScrollShadow className="flex-1" color={overlayColor} size={36}>
+              {withSideSheetScrollShadow && Platform.OS !== "android" ? (
+                <ScrollShadow style={{ flex: 1 }} color={overlayColor} size={36}>
                   {scrollView}
                 </ScrollShadow>
               ) : (
                 scrollView
               )}
 
-              {footer && <View className="pt-4">{footer}</View>}
+              {footer && (
+                <Animated.View
+                  layout={trackAndroidKeyboard ? KEYBOARD_FOOTER_TRANSITION : undefined}
+                  className="bg-overlay pt-4"
+                >
+                  {footer}
+                </Animated.View>
+              )}
             </Animated.View>
           </GestureDetector>
 
@@ -648,11 +691,7 @@ function FallbackArthanaBottomSheet({
         handleUserDismiss();
       }}
     >
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior="padding"
-        enabled={avoidKeyboard && Platform.OS === "ios"}
-      >
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" enabled={avoidKeyboard}>
         <GestureHandlerRootView
           style={{ flex: 1, justifyContent: "flex-end", paddingTop: insets.top }}
         >
