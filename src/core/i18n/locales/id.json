@@ -203,14 +203,8 @@
       }
     },
     "loading": {
-      "completed_badge": "{{total}} jawaban lengkap",
-      "headline": "Meracik profil\nfinansialmu",
-      "subtitle": "Sebentar lagi, kamu bisa melihat metode budgeting dan badge profilmu.",
-      "stages": {
-        "analyzing": "Meninjau jawaban kuis",
-        "matching": "Mencocokkan metode budgeting",
-        "crafting": "Menyiapkan badge profil"
-      }
+      "headline": "Kuis selesai!",
+      "subtitle": "Setelah ini, lihat metode budgeting yang bisa kamu coba."
     },
     "reveal": {
       "chip": "Profil finansialmu",

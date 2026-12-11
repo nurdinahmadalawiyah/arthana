@@ -203,14 +203,8 @@
       }
     },
     "loading": {
-      "completed_badge": "{{total}} questions answered",
-      "headline": "Crafting your\nfinancial profile",
-      "subtitle": "Your budgeting method and profile badge are almost ready.",
-      "stages": {
-        "analyzing": "Reviewing quiz answers",
-        "matching": "Matching a budgeting method",
-        "crafting": "Preparing your badge"
-      }
+      "headline": "Quiz complete!",
+      "subtitle": "Up next, a budgeting method you can try."
     },
     "reveal": {
       "chip": "Your financial profile",
