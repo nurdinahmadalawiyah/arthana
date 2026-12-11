@@ -376,10 +376,10 @@
       "create": "Buat kantong Cash"
     },
     "setup_complete": {
-      "title": "Selamat, setup selesai!",
-      "description": "Lihat ringkasan keuangan dan kantongmu di dashboard.",
-      "cta_dashboard": "Masuk ke dashboard",
-      "cta_dashboard_a11y": "Masuk ke dashboard"
+      "title": "Selamat datang di Arthana!",
+      "description": "Yuk, lihat ringkasan budget dan kenali kantong-kantongmu.",
+      "cta_dashboard": "Buka dashboard",
+      "cta_dashboard_a11y": "Buka dashboard"
     },
     "preview": {
       "limits": "Limit per kategori",

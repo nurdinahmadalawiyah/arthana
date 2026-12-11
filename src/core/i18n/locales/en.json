@@ -376,8 +376,8 @@
       "create": "Create Cash pocket"
     },
     "setup_complete": {
-      "title": "You're all set!",
-      "description": "See your financial overview and pockets on the dashboard.",
+      "title": "Welcome to Arthana!",
+      "description": "Take a look at your budget overview and get to know your pockets.",
       "cta_dashboard": "Go to dashboard",
       "cta_dashboard_a11y": "Go to dashboard"
     },

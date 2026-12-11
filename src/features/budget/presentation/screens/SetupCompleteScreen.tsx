@@ -23,11 +23,10 @@ export function SetupCompleteScreen() {
     <BodyWrapper
       scrollable
       footer={
-        <FooterWrapper>
+        <FooterWrapper contentClassName="tablet:max-w-80">
           <ArthanaButton
             variant="primary"
             size="md"
-            className="tablet:w-80"
             accessibilityLabel={t("budget.setup_complete.cta_dashboard_a11y")}
             onPress={() => router.dismissTo("/(tabs)/dashboard")}
           >
