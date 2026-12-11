@@ -10,6 +10,7 @@ import { usePocketList } from "@/features/dashboard/presentation/hooks/useAllPoc
 import { usePocketPreviewStore } from "@/features/dashboard/presentation/store/pocketPreviewStore";
 import {
   ArthanaBottomSheet,
+  ArthanaSheetScrollView,
   ArthanaButton,
   ArthanaChip,
   ArthanaIcon,
@@ -285,15 +286,16 @@ export function TransactionFilterSheet({
         form
       ) : (
         <ScrollShadow className="shrink" color={overlayColor} size={36}>
-          <ScrollView
+          <ArthanaSheetScrollView
             ref={scrollRef}
             nestedScrollEnabled
+            showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
             className="shrink"
             contentContainerClassName="pb-1"
           >
             {form}
-          </ScrollView>
+          </ArthanaSheetScrollView>
         </ScrollShadow>
       )}
     </ArthanaBottomSheet>

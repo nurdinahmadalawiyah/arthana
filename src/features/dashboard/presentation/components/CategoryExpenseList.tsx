@@ -19,6 +19,7 @@ import { useExpenseSubcategories } from "@/features/transactions/presentation/ho
 import { usePreviewTransactions } from "@/features/transactions/presentation/hooks/usePreviewTransactions";
 import {
   ArthanaBottomSheet,
+  ArthanaSheetScrollView,
   ArthanaIcon,
   ArthanaIconBox,
   ArthanaSectionHeader,
@@ -185,9 +186,14 @@ export function CategoryExpenseList({
             historyContent
           ) : (
             <ScrollShadow className="shrink" color={overlayColor} size={36}>
-              <ScrollView ref={scrollRef} nestedScrollEnabled className="shrink">
+              <ArthanaSheetScrollView
+                ref={scrollRef}
+                nestedScrollEnabled
+                showsVerticalScrollIndicator={false}
+                className="shrink"
+              >
                 {historyContent}
-              </ScrollView>
+              </ArthanaSheetScrollView>
             </ScrollShadow>
           )}
         </ArthanaBottomSheet>

@@ -15,6 +15,7 @@ import { usePocketList } from "@/features/dashboard/presentation/hooks/useAllPoc
 import { usePocketPreviewStore } from "@/features/dashboard/presentation/store/pocketPreviewStore";
 import {
   ArthanaBottomSheet,
+  ArthanaSheetScrollView,
   ArthanaButton,
   ArthanaCalendar,
   ArthanaChoiceCarousel,
@@ -478,7 +479,12 @@ function AddTransactionSheet({ isOpen, onClose, initialPocketId }: AddTransactio
               </ArthanaButton>
             }
           >
-            <ScrollView ref={pickerScrollRef} nestedScrollEnabled className="shrink">
+            <ArthanaSheetScrollView
+              ref={pickerScrollRef}
+              nestedScrollEnabled
+              showsVerticalScrollIndicator={false}
+              className="shrink"
+            >
               <ExpenseSubcategoryPicker
                 value={subcategoryId}
                 onSelect={(id) => {
@@ -487,7 +493,7 @@ function AddTransactionSheet({ isOpen, onClose, initialPocketId }: AddTransactio
                   closeCategoryPicker();
                 }}
               />
-            </ScrollView>
+            </ArthanaSheetScrollView>
           </ArthanaBottomSheet>
         )
       }
@@ -516,14 +522,15 @@ function AddTransactionSheet({ isOpen, onClose, initialPocketId }: AddTransactio
         form
       ) : (
         <ScrollShadow className="shrink" color={overlayColor} size={36}>
-          <ScrollView
+          <ArthanaSheetScrollView
             ref={scrollRef}
             nestedScrollEnabled
+            showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
             className="shrink"
           >
             {form}
-          </ScrollView>
+          </ArthanaSheetScrollView>
         </ScrollShadow>
       )}
       <ArthanaCalendar
