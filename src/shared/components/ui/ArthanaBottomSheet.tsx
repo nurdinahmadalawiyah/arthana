@@ -1,4 +1,12 @@
-import React, { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   Keyboard,
   KeyboardAvoidingView,
@@ -50,6 +58,8 @@ export interface ArthanaBottomSheetProps {
    * with `presentation="overlay"`) so it stacks cleanly above the open sheet.
    */
   overlay?: React.ReactNode;
+  /** Return false to keep the sheet open when the user requests dismissal. */
+  onBeforeDismiss?: () => boolean;
   /** Called when the user dismisses via backdrop tap, swipe gesture, close button, or hardware back. */
   onDismiss?: () => void;
   /** Called after dismissal finishes, including when isOpen changes to false. */
@@ -284,6 +294,7 @@ function TabletSideSheet({
   scrollableRef,
   avoidKeyboard = false,
   overlay,
+  onBeforeDismiss,
   onDismiss,
   onDismissed,
   onBackPress,
@@ -336,9 +347,14 @@ function TabletSideSheet({
   }, [onDismissed]);
 
   const handleUserDismiss = useCallback(() => {
+    if (onBeforeDismiss?.() === false) {
+      translateX.set(withSpring(0, SHEET_SPRING));
+      backdropOpacity.set(withTiming(1, { duration: 180 }));
+      return;
+    }
     onDismiss?.();
     onOpenChange(false);
-  }, [onDismiss, onOpenChange]);
+  }, [onBeforeDismiss, onDismiss, onOpenChange, translateX, backdropOpacity]);
 
   useEffect(() => {
     if (isOpen) {
@@ -552,6 +568,7 @@ function ModalArthanaBottomSheet({
   scrollableRef,
   avoidKeyboard = false,
   overlay,
+  onBeforeDismiss,
   onDismiss,
   onDismissed,
   onBackPress,
@@ -578,9 +595,21 @@ function ModalArthanaBottomSheet({
   }, [onDismissed]);
 
   const handleUserDismiss = useCallback(() => {
+    if (onBeforeDismiss?.() === false) {
+      translateY.set(withSpring(0, SHEET_SPRING));
+      backdropOpacity.set(withTiming(1, { duration: 180 }));
+      return;
+    }
     onDismiss?.();
     onOpenChange(false);
-  }, [onDismiss, onOpenChange]);
+  }, [onBeforeDismiss, onDismiss, onOpenChange, translateY, backdropOpacity]);
+
+  // A gesture may finish with a UI callback from before the form changed.
+  const dismissOnRelease = useRef(handleUserDismiss);
+  useLayoutEffect(() => {
+    dismissOnRelease.current = handleUserDismiss;
+  }, [handleUserDismiss]);
+  const requestGestureDismiss = useCallback(() => dismissOnRelease.current(), []);
 
   useEffect(() => {
     if (isOpen) {
@@ -629,14 +658,14 @@ function ModalArthanaBottomSheet({
       release: (dismiss: boolean) => {
         "worklet";
         if (dismiss) {
-          scheduleOnRN(handleUserDismiss);
+          scheduleOnRN(requestGestureDismiss);
         } else {
           translateY.set(withSpring(0, SHEET_SPRING));
           backdropOpacity.set(withTiming(1, { duration: 180 }));
         }
       },
     }),
-    [backdropOpacity, handleUserDismiss, translateY, windowHeight]
+    [backdropOpacity, requestGestureDismiss, translateY, windowHeight]
   );
   const panGesture = useSheetPanGesture(drag);
 
@@ -739,8 +768,12 @@ export function ArthanaBottomSheet({
     return <TabletSideSheet {...props} />;
   }
 
-  // Android scrollable sheets coordinate the content pan with their ScrollView in JS.
-  if (!HAS_NATIVE_BOTTOM_SHEET || (Platform.OS === "android" && props.scrollableRef)) {
+  // The modal can intercept every close gesture, including taps on the backdrop.
+  if (
+    props.onBeforeDismiss ||
+    !HAS_NATIVE_BOTTOM_SHEET ||
+    (Platform.OS === "android" && props.scrollableRef)
+  ) {
     return <ModalArthanaBottomSheet {...props} />;
   }
 

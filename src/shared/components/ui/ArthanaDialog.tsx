@@ -115,6 +115,8 @@ export function ArthanaDialog({
     );
     const overlay = (
       <View
+        accessibilityViewIsModal={!isNativeModal}
+        onAccessibilityEscape={isNativeModal ? undefined : handleCancel}
         className={
           isNativeModal
             ? "flex-1 items-center justify-center p-3"

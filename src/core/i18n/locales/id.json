@@ -572,6 +572,12 @@
     "add": {
       "title": "Tambah transaksi",
       "close": "Tutup form transaksi",
+      "discard": {
+        "title": "Keluar tanpa menyimpan?",
+        "description": "Detail transaksi yang sudah kamu masukkan akan hilang.",
+        "keep": "Lanjut catat",
+        "confirm": "Tetap keluar"
+      },
       "amount": "Nominal",
       "source_pocket": "Kantong sumber",
       "destination_pocket": "Kantong tujuan",
