@@ -572,6 +572,12 @@
     "add": {
       "title": "Add transaction",
       "close": "Close transaction form",
+      "discard": {
+        "title": "Discard this transaction draft?",
+        "description": "This transaction hasn’t been saved. Closing the form will clear what you’ve entered.",
+        "keep": "Keep editing",
+        "confirm": "Discard"
+      },
       "amount": "Amount",
       "source_pocket": "Source pocket",
       "destination_pocket": "Destination pocket",

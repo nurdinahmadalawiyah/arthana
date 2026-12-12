@@ -111,6 +111,7 @@ export function ExpenseSubcategoryPicker(props: ExpenseSubcategoryPickerProps) {
         {horizontal ? (
           <ScrollView
             horizontal
+            showsHorizontalScrollIndicator={false}
             nestedScrollEnabled
             directionalLockEnabled
             keyboardShouldPersistTaps="handled"

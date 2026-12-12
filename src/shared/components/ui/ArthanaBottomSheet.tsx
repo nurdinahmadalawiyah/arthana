@@ -1,5 +1,14 @@
-import React, { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
+  Keyboard,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -13,6 +22,8 @@ import { Gesture, GestureDetector, GestureHandlerRootView } from "react-native-g
 import Animated, {
   Easing,
   interpolate,
+  LinearTransition,
+  ReduceMotion,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
@@ -28,6 +39,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { log } from "@/core/logger/logger";
 import { useResponsive } from "@/shared/hooks/useResponsive";
 import { ArthanaButton } from "./ArthanaButton";
+import { SheetDragContext, useSheetPanGesture } from "./ArthanaSheetScrollView";
 
 export interface ArthanaBottomSheetProps {
   isOpen: boolean;
@@ -38,7 +50,7 @@ export interface ArthanaBottomSheetProps {
   description?: string;
   children: React.ReactNode;
   footer?: React.ReactNode;
-  /** Adjust the side sheet and fallback bottom sheet for the iOS keyboard. */
+  /** Adjust modal layouts and keep the native footer above the keyboard on scrollable forms. */
   avoidKeyboard?: boolean;
   scrollableRef?: React.RefObject<React.ComponentRef<typeof ScrollView> | null>;
   /**
@@ -46,6 +58,8 @@ export interface ArthanaBottomSheetProps {
    * with `presentation="overlay"`) so it stacks cleanly above the open sheet.
    */
   overlay?: React.ReactNode;
+  /** Return false to keep the sheet open when the user requests dismissal. */
+  onBeforeDismiss?: () => boolean;
   /** Called when the user dismisses via backdrop tap, swipe gesture, close button, or hardware back. */
   onDismiss?: () => void;
   /** Called after dismissal finishes, including when isOpen changes to false. */
@@ -69,6 +83,10 @@ const SHEET_SPRING = {
   mass: 0.9,
   overshootClamping: true,
 };
+
+const KEYBOARD_FOOTER_TRANSITION = LinearTransition.duration(180)
+  .easing(Easing.out(Easing.cubic))
+  .reduceMotion(ReduceMotion.System);
 
 function isNativeTrueSheetAvailable(): boolean {
   try {
@@ -141,6 +159,7 @@ function NativeArthanaBottomSheet({
   children,
   footer,
   scrollableRef,
+  avoidKeyboard = false,
   overlay,
   onDismiss,
   onDismissed,
@@ -149,6 +168,8 @@ function NativeArthanaBottomSheet({
   const hasOpenRequest = useRef(false);
   const programmaticCloseRef = useRef(false);
   const reduceMotion = useReducedMotion();
+  const overlayColor = useThemeColor("overlay");
+  const hasKeyboardAwareFooter = avoidKeyboard && !!scrollableRef && !!footer;
 
   const handleDidDismiss = () => {
     if (!hasOpenRequest.current && !programmaticCloseRef.current) return;
@@ -231,6 +252,9 @@ function NativeArthanaBottomSheet({
             <GestureHandlerRootView style={{ flexGrow: 1 }}>{footerContent}</GestureHandlerRootView>
           ) : undefined
         }
+        footerOptions={hasKeyboardAwareFooter ? { position: "absolute" } : undefined}
+        footerStyle={hasKeyboardAwareFooter ? { backgroundColor: overlayColor } : undefined}
+        dismissThreshold="short"
         grabber
         dimmed
         cornerRadius={28}
@@ -270,6 +294,7 @@ function TabletSideSheet({
   scrollableRef,
   avoidKeyboard = false,
   overlay,
+  onBeforeDismiss,
   onDismiss,
   onDismissed,
   onBackPress,
@@ -279,6 +304,26 @@ function TabletSideSheet({
   const insets = useSafeAreaInsets();
   const { width: windowWidth } = useWindowDimensions();
   const [foregroundColor, overlayColor] = useThemeColor(["foreground", "overlay"]);
+  const withNativeScrollShadow = withSideSheetScrollShadow && Platform.OS === "android";
+  const [showTopScrollShadow, setShowTopScrollShadow] = useState(false);
+  const trackAndroidKeyboard = avoidKeyboard && Platform.OS === "android";
+  const [keyboardTop, setKeyboardTop] = useState<number>();
+  const shouldPadForKeyboard = avoidKeyboard && Platform.OS === "ios";
+
+  useEffect(() => {
+    if (!trackAndroidKeyboard || !isOpen) return;
+    const updateBounds = () => {
+      const frame = Keyboard.metrics();
+      setKeyboardTop(frame && frame.height > 0 && frame.screenY > 0 ? frame.screenY : undefined);
+    };
+    const show = Keyboard.addListener("keyboardDidShow", updateBounds);
+    const hide = Keyboard.addListener("keyboardDidHide", updateBounds);
+    updateBounds();
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, [isOpen, trackAndroidKeyboard]);
 
   const panelWidth = Math.min(460, Math.max(380, Math.round(windowWidth * 0.44)));
 
@@ -296,14 +341,20 @@ function TabletSideSheet({
   const backdropOpacity = useSharedValue(0);
 
   const finishClose = useCallback(() => {
+    setShowTopScrollShadow(false);
     setMounted(false);
     onDismissed?.();
   }, [onDismissed]);
 
   const handleUserDismiss = useCallback(() => {
+    if (onBeforeDismiss?.() === false) {
+      translateX.set(withSpring(0, SHEET_SPRING));
+      backdropOpacity.set(withTiming(1, { duration: 180 }));
+      return;
+    }
     onDismiss?.();
     onOpenChange(false);
-  }, [onDismiss, onOpenChange]);
+  }, [onBeforeDismiss, onDismiss, onOpenChange, translateX, backdropOpacity]);
 
   useEffect(() => {
     if (isOpen) {
@@ -378,7 +429,16 @@ function TabletSideSheet({
   const scrollView = (
     <ScrollView
       ref={scrollableRef}
-      className="flex-1"
+      style={{ flex: 1 }}
+      fadingEdgeLength={
+        withNativeScrollShadow ? { start: showTopScrollShadow ? 36 : 0, end: 36 } : undefined
+      }
+      onScroll={
+        withNativeScrollShadow
+          ? ({ nativeEvent }) => setShowTopScrollShadow(nativeEvent.contentOffset.y > 0)
+          : undefined
+      }
+      scrollEventThrottle={withNativeScrollShadow ? 32 : undefined}
       showsVerticalScrollIndicator={false}
       bounces={false}
       keyboardShouldPersistTaps="handled"
@@ -403,9 +463,9 @@ function TabletSideSheet({
     >
       <GestureHandlerRootView style={{ flex: 1 }}>
         <KeyboardAvoidingView
-          style={{ flex: 1, flexDirection: "row", justifyContent: "flex-end" }}
+          style={{ flex: 1, alignItems: "flex-end" }}
           behavior="padding"
-          enabled={avoidKeyboard && Platform.OS === "ios"}
+          enabled={shouldPadForKeyboard}
         >
           <Animated.View
             style={[backdropStyle, { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }]}
@@ -424,14 +484,19 @@ function TabletSideSheet({
               style={[
                 panelStyle,
                 {
+                  flex: 1,
                   width: panelWidth,
+                  // The panel starts at the top of the modal. Cap its height even when
+                  // Android draws the dialog behind the IME, without subtracting an inset twice.
+                  maxHeight: trackAndroidKeyboard ? keyboardTop : undefined,
                   paddingTop: Math.max(insets.top, 24),
-                  paddingBottom: Math.max(insets.bottom, 24),
+                  paddingBottom:
+                    trackAndroidKeyboard && keyboardTop ? 24 : Math.max(insets.bottom, 24),
                   paddingRight: Math.max(insets.right, 28),
                   paddingLeft: 28,
                 },
               ]}
-              className="h-full rounded-l-[28px] bg-overlay"
+              className="rounded-l-[28px] bg-overlay"
             >
               <View className="mb-5 flex-row items-start justify-between gap-4">
                 <View className="flex-1 gap-1">
@@ -465,15 +530,22 @@ function TabletSideSheet({
                 )}
               </View>
 
-              {withSideSheetScrollShadow ? (
-                <ScrollShadow className="flex-1" color={overlayColor} size={36}>
+              {withSideSheetScrollShadow && Platform.OS !== "android" ? (
+                <ScrollShadow style={{ flex: 1 }} color={overlayColor} size={36}>
                   {scrollView}
                 </ScrollShadow>
               ) : (
                 scrollView
               )}
 
-              {footer && <View className="pt-4">{footer}</View>}
+              {footer && (
+                <Animated.View
+                  layout={trackAndroidKeyboard ? KEYBOARD_FOOTER_TRANSITION : undefined}
+                  className="bg-overlay pt-4"
+                >
+                  {footer}
+                </Animated.View>
+              )}
             </Animated.View>
           </GestureDetector>
 
@@ -484,7 +556,7 @@ function TabletSideSheet({
   );
 }
 
-function FallbackArthanaBottomSheet({
+function ModalArthanaBottomSheet({
   isOpen,
   onOpenChange,
   title,
@@ -496,6 +568,7 @@ function FallbackArthanaBottomSheet({
   scrollableRef,
   avoidKeyboard = false,
   overlay,
+  onBeforeDismiss,
   onDismiss,
   onDismissed,
   onBackPress,
@@ -522,9 +595,21 @@ function FallbackArthanaBottomSheet({
   }, [onDismissed]);
 
   const handleUserDismiss = useCallback(() => {
+    if (onBeforeDismiss?.() === false) {
+      translateY.set(withSpring(0, SHEET_SPRING));
+      backdropOpacity.set(withTiming(1, { duration: 180 }));
+      return;
+    }
     onDismiss?.();
     onOpenChange(false);
-  }, [onDismiss, onOpenChange]);
+  }, [onBeforeDismiss, onDismiss, onOpenChange, translateY, backdropOpacity]);
+
+  // A gesture may finish with a UI callback from before the form changed.
+  const dismissOnRelease = useRef(handleUserDismiss);
+  useLayoutEffect(() => {
+    dismissOnRelease.current = handleUserDismiss;
+  }, [handleUserDismiss]);
+  const requestGestureDismiss = useCallback(() => dismissOnRelease.current(), []);
 
   useEffect(() => {
     if (isOpen) {
@@ -562,25 +647,27 @@ function FallbackArthanaBottomSheet({
     }
   }, [isOpen, mounted, windowHeight, translateY, backdropOpacity, finishClose]);
 
-  const panGesture = useMemo(
-    () =>
-      Gesture.Pan()
-        .onUpdate((event) => {
-          const clampedY = Math.max(0, event.translationY);
-          translateY.set(clampedY);
-          backdropOpacity.set(interpolate(clampedY, [0, windowHeight * 0.45], [1, 0], "clamp"));
-        })
-        .onEnd((event) => {
-          const currentY = translateY.get();
-          if (currentY > 90 || event.velocityY > 650) {
-            scheduleOnRN(handleUserDismiss);
-          } else {
-            translateY.set(withSpring(0, SHEET_SPRING));
-            backdropOpacity.set(withTiming(1, { duration: 180 }));
-          }
-        }),
-    [backdropOpacity, handleUserDismiss, translateY, windowHeight]
+  const drag = useMemo(
+    () => ({
+      move: (translation: number) => {
+        "worklet";
+        const y = Math.max(0, translation);
+        translateY.set(y);
+        backdropOpacity.set(interpolate(y, [0, windowHeight * 0.45], [1, 0], "clamp"));
+      },
+      release: (dismiss: boolean) => {
+        "worklet";
+        if (dismiss) {
+          scheduleOnRN(requestGestureDismiss);
+        } else {
+          translateY.set(withSpring(0, SHEET_SPRING));
+          backdropOpacity.set(withTiming(1, { duration: 180 }));
+        }
+      },
+    }),
+    [backdropOpacity, requestGestureDismiss, translateY, windowHeight]
   );
+  const panGesture = useSheetPanGesture(drag);
 
   const backdropStyle = useAnimatedStyle(() => ({
     opacity: backdropOpacity.get(),
@@ -594,9 +681,28 @@ function FallbackArthanaBottomSheet({
     return null;
   }
 
-  const grabber = (
-    <View className="-my-2 items-center py-2">
-      <View className="h-1 w-11 rounded-full bg-muted/50" />
+  const header = (
+    <View className="gap-4">
+      <View className="-my-2 items-center py-2">
+        <View className="h-1 w-11 rounded-full bg-muted/50" />
+      </View>
+
+      {(title || description) && (
+        <View className="gap-1">
+          {title && (
+            <SheetTitleRow
+              closeLabel={closeLabel}
+              onClose={handleUserDismiss}
+              compactCloseButton={compactCloseButton}
+            >
+              <Text className="text-[20px] font-extrabold leading-7 tracking-tight text-foreground tablet:text-[22px]">
+                {title}
+              </Text>
+            </SheetTitleRow>
+          )}
+          {description && <Text className="text-[13px] leading-5 text-muted">{description}</Text>}
+        </View>
+      )}
     </View>
   );
   const sheet = (
@@ -604,32 +710,11 @@ function FallbackArthanaBottomSheet({
       style={[sheetStyle, { paddingBottom: Math.max(insets.bottom, 20) }]}
       className="max-h-full w-full gap-5 rounded-t-[28px] bg-overlay px-6 pt-3 tablet:max-w-160 tablet:self-center tablet:px-8"
     >
-      <View className="gap-4">
-        {scrollableRef ? (
-          <GestureDetector gesture={panGesture}>{grabber}</GestureDetector>
-        ) : (
-          grabber
-        )}
+      {scrollableRef ? <GestureDetector gesture={panGesture}>{header}</GestureDetector> : header}
 
-        {(title || description) && (
-          <View className="gap-1">
-            {title && (
-              <SheetTitleRow
-                closeLabel={closeLabel}
-                onClose={handleUserDismiss}
-                compactCloseButton={compactCloseButton}
-              >
-                <Text className="text-[20px] font-extrabold leading-7 tracking-tight text-foreground tablet:text-[22px]">
-                  {title}
-                </Text>
-              </SheetTitleRow>
-            )}
-            {description && <Text className="text-[13px] leading-5 text-muted">{description}</Text>}
-          </View>
-        )}
-      </View>
-
-      {children}
+      <SheetDragContext.Provider value={scrollableRef ? drag : null}>
+        {children}
+      </SheetDragContext.Provider>
 
       {footer && <View className="gap-2 pt-1">{footer}</View>}
     </Animated.View>
@@ -648,11 +733,7 @@ function FallbackArthanaBottomSheet({
         handleUserDismiss();
       }}
     >
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior="padding"
-        enabled={avoidKeyboard && Platform.OS === "ios"}
-      >
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" enabled={avoidKeyboard}>
         <GestureHandlerRootView
           style={{ flex: 1, justifyContent: "flex-end", paddingTop: insets.top }}
         >
@@ -687,11 +768,16 @@ export function ArthanaBottomSheet({
     return <TabletSideSheet {...props} />;
   }
 
-  if (HAS_NATIVE_BOTTOM_SHEET) {
-    return <NativeArthanaBottomSheet {...props} />;
+  // The modal can intercept every close gesture, including taps on the backdrop.
+  if (
+    props.onBeforeDismiss ||
+    !HAS_NATIVE_BOTTOM_SHEET ||
+    (Platform.OS === "android" && props.scrollableRef)
+  ) {
+    return <ModalArthanaBottomSheet {...props} />;
   }
 
-  return <FallbackArthanaBottomSheet {...props} />;
+  return <NativeArthanaBottomSheet {...props} />;
 }
 
 export { BottomSheet, type BottomSheetRef };

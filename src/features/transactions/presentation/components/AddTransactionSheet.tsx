@@ -15,11 +15,13 @@ import { usePocketList } from "@/features/dashboard/presentation/hooks/useAllPoc
 import { usePocketPreviewStore } from "@/features/dashboard/presentation/store/pocketPreviewStore";
 import {
   ArthanaBottomSheet,
+  ArthanaSheetScrollView,
   ArthanaButton,
   ArthanaCalendar,
   ArthanaChoiceCarousel,
   ArthanaCurrencyField,
   ArthanaCurrencyKeypad,
+  ArthanaDialog,
   ArthanaIcon,
   ArthanaIconBox,
   ArthanaTab,
@@ -74,13 +76,15 @@ function AddTransactionSheet({ isOpen, onClose, initialPocketId }: AddTransactio
   const [pocketId, setPocketId] = useState(initialPocketId ?? null);
   const [destinationId, setDestinationId] = useState<string | null>(null);
   const [subcategoryId, setSubcategoryId] = useState<SelectableExpenseSubcategory | null>(null);
-  const [date, setDate] = useState(today);
+  const [initialDate] = useState(today);
+  const [date, setDate] = useState(initialDate);
   const [month, setMonth] = useState(today.slice(0, 7));
   const [note, setNote] = useState("");
   const [isDateOpen, setIsDateOpen] = useState(false);
   const [categoryPicker, setCategoryPicker] = useState<CategoryPickerState>("closed");
   const [impulsiveOverride, setImpulsiveOverride] = useState<boolean | null>(null);
   const [isConfirming, setIsConfirming] = useState(false);
+  const [showDiscardDialog, setShowDiscardDialog] = useState(false);
   const [hasTransferError, setHasTransferError] = useState(false);
   const { amount, field: amountField, close: closeKeypad, keypad } = useArthanaAmountKeypad();
 
@@ -112,6 +116,15 @@ function AddTransactionSheet({ isOpen, onClose, initialPocketId }: AddTransactio
     amount > 0 &&
     (amount > limits.dailyRemaining || (categoryLimit !== undefined && amount > categoryLimit));
   const isImpulsive = isExpense && (impulsiveOverride ?? overLimit);
+  const hasUnsavedChanges =
+    amount !== null ||
+    note !== "" ||
+    type !== "expense" ||
+    pocketId !== (initialPocketId ?? null) ||
+    destinationId !== null ||
+    subcategoryId !== null ||
+    date !== initialDate ||
+    isImpulsive !== overLimit;
   const savingsUsed =
     isExpense && amount !== null
       ? getSavingsUsed(amount, pocket?.balance, pocket?.reservedSavings)
@@ -188,6 +201,13 @@ function AddTransactionSheet({ isOpen, onClose, initialPocketId }: AddTransactio
   function close() {
     Keyboard.dismiss();
     onClose();
+  }
+
+  function allowDismiss() {
+    if (!hasUnsavedChanges) return true;
+    Keyboard.dismiss();
+    setShowDiscardDialog(true);
+    return false;
   }
 
   function save(confirmed: boolean) {
@@ -436,6 +456,7 @@ function AddTransactionSheet({ isOpen, onClose, initialPocketId }: AddTransactio
   return (
     <ArthanaBottomSheet
       isOpen={isOpen}
+      onBeforeDismiss={allowDismiss}
       onOpenChange={(open) => {
         if (!open) close();
       }}
@@ -447,49 +468,71 @@ function AddTransactionSheet({ isOpen, onClose, initialPocketId }: AddTransactio
       withSideSheetScrollShadow
       scrollableRef={scrollRef}
       onBackPress={() => {
+        if (showDiscardDialog) {
+          setShowDiscardDialog(false);
+          return true;
+        }
         if (categoryPicker !== "closed") {
           closeCategoryPicker();
           return true;
         }
-        if (!isConfirming && !keypad) return false;
-        setIsConfirming(false);
+        if (hasUnsavedChanges || !keypad) return false;
         closeKeypad();
         return true;
       }}
       overlay={
-        categoryPicker !== "closed" && (
-          <ArthanaBottomSheet
-            isOpen={isOpen && categoryPicker === "open"}
-            onOpenChange={(open) => {
-              if (!open) closeCategoryPicker();
-            }}
-            onDismissed={finishCategoryPicker}
-            title={t("transactions.add.expense_category_question")}
-            tabletPresentation="bottom-sheet"
-            scrollableRef={pickerScrollRef}
-            footer={
-              <ArthanaButton
-                variant="secondary"
-                size="md"
-                className="max-w-xl self-center"
-                onPress={closeCategoryPicker}
+        <>
+          {categoryPicker !== "closed" && (
+            <ArthanaBottomSheet
+              isOpen={isOpen && categoryPicker === "open"}
+              onOpenChange={(open) => {
+                if (!open) closeCategoryPicker();
+              }}
+              onDismissed={finishCategoryPicker}
+              title={t("transactions.add.expense_category_question")}
+              tabletPresentation="bottom-sheet"
+              scrollableRef={pickerScrollRef}
+              footer={
+                <ArthanaButton
+                  variant="secondary"
+                  size="md"
+                  className="max-w-xl self-center"
+                  onPress={closeCategoryPicker}
+                >
+                  {t("transactions.add.back_to_transaction")}
+                </ArthanaButton>
+              }
+            >
+              <ArthanaSheetScrollView
+                ref={pickerScrollRef}
+                nestedScrollEnabled
+                showsVerticalScrollIndicator={false}
+                className="shrink"
               >
-                {t("transactions.add.back_to_transaction")}
-              </ArthanaButton>
-            }
-          >
-            <ScrollView ref={pickerScrollRef} nestedScrollEnabled className="shrink">
-              <ExpenseSubcategoryPicker
-                value={subcategoryId}
-                onSelect={(id) => {
-                  if (categoryPicker !== "open" || pendingSubcategory.current) return;
-                  pendingSubcategory.current = id;
-                  closeCategoryPicker();
-                }}
-              />
-            </ScrollView>
-          </ArthanaBottomSheet>
-        )
+                <ExpenseSubcategoryPicker
+                  value={subcategoryId}
+                  onSelect={(id) => {
+                    if (categoryPicker !== "open" || pendingSubcategory.current) return;
+                    pendingSubcategory.current = id;
+                    closeCategoryPicker();
+                  }}
+                />
+              </ArthanaSheetScrollView>
+            </ArthanaBottomSheet>
+          )}
+          <ArthanaDialog
+            isOpen={isOpen && showDiscardDialog}
+            presentation="overlay"
+            onOpenChange={setShowDiscardDialog}
+            title={t("transactions.add.discard.title")}
+            description={t("transactions.add.discard.description")}
+            cancelLabel={t("transactions.add.discard.keep")}
+            cancelVariant="primary"
+            confirmLabel={t("transactions.add.discard.confirm")}
+            confirmVariant="danger-soft"
+            onConfirm={close}
+          />
+        </>
       }
       footer={
         <View className="w-full max-w-xl gap-2 self-center">
@@ -516,14 +559,15 @@ function AddTransactionSheet({ isOpen, onClose, initialPocketId }: AddTransactio
         form
       ) : (
         <ScrollShadow className="shrink" color={overlayColor} size={36}>
-          <ScrollView
+          <ArthanaSheetScrollView
             ref={scrollRef}
             nestedScrollEnabled
+            showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
             className="shrink"
           >
             {form}
-          </ScrollView>
+          </ArthanaSheetScrollView>
         </ScrollShadow>
       )}
       <ArthanaCalendar

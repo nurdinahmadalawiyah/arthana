@@ -12,6 +12,7 @@ import { useResponsive } from "@/shared/hooks/useResponsive";
 import { ArthanaIcon } from "@/shared/components/icons";
 import {
   ArthanaBottomSheet,
+  ArthanaSheetScrollView,
   ArthanaButton,
   ArthanaChip,
   ArthanaCurrencyField,
@@ -372,15 +373,16 @@ export function PocketFormSheet({
   );
 
   const scrollableForm = (
-    <ScrollView
+    <ArthanaSheetScrollView
       ref={scrollableRef}
       nestedScrollEnabled
+      showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
       className="shrink"
       contentContainerClassName="pb-1"
     >
       {form}
-    </ScrollView>
+    </ArthanaSheetScrollView>
   );
 
   return (

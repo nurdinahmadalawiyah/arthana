@@ -13,7 +13,7 @@ import {
 } from "@/features/transactions/domain/transactionConfig";
 import { useExpenseSubcategories } from "@/features/transactions/presentation/hooks/useExpenseSubcategories";
 import { addExpenseSubcategory } from "@/features/transactions/presentation/store/expenseSubcategoryStore";
-import { ArthanaBottomSheet, ArthanaButton } from "@/shared/components/ui";
+import { ArthanaBottomSheet, ArthanaButton, ArthanaSheetScrollView } from "@/shared/components/ui";
 import { useResponsive } from "@/shared/hooks/useResponsive";
 
 export function CreateExpenseSubcategorySheet({
@@ -122,9 +122,14 @@ export function CreateExpenseSubcategorySheet({
       {isTabletLayout ? (
         form
       ) : (
-        <ScrollView ref={scrollRef} keyboardShouldPersistTaps="handled" className="shrink">
+        <ArthanaSheetScrollView
+          ref={scrollRef}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          className="shrink"
+        >
           {form}
-        </ScrollView>
+        </ArthanaSheetScrollView>
       )}
     </ArthanaBottomSheet>
   );
