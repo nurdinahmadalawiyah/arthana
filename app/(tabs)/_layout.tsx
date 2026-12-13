@@ -3,7 +3,6 @@ import { useThemeColor } from "heroui-native/hooks";
 import type { JSX } from "react";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useTransactionEntryStore } from "@/features/transactions/presentation/store/transactionEntryStore";
 import { ArthanaIcon } from "@/shared/components/icons";
 import { FloatingTabBar, NAVIGATION_RAIL_WIDTH } from "@/shared/components/layout";
 import { useTabBarVariant } from "@/shared/components/layout/tabBarVariantStore";
@@ -15,7 +14,6 @@ export default function TabsLayout(): JSX.Element {
   const { isTabletLayout } = useResponsive();
   const { left } = useSafeAreaInsets();
   const backgroundColor = useThemeColor("background");
-  const openAddTransaction = useTransactionEntryStore((state) => state.open);
   const floatingRailInset =
     isTabletLayout && variant !== "docked" ? NAVIGATION_RAIL_WIDTH + left : 0;
 
@@ -28,13 +26,7 @@ export default function TabsLayout(): JSX.Element {
           ? { paddingLeft: floatingRailInset, backgroundColor }
           : undefined,
       }}
-      tabBar={(props) => (
-        <FloatingTabBar
-          {...props}
-          variant={variant}
-          onPressAddTransaction={() => openAddTransaction()}
-        />
-      )}
+      tabBar={(props) => <FloatingTabBar {...props} variant={variant} />}
     >
       <Tabs.Screen
         name="dashboard"

@@ -8,7 +8,6 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import "../global.css";
 import { getDatabase } from "@/core/storage/database";
 import { restoreThemePreferences } from "@/core/theme/themePreferences";
-import { TransactionEntryHost } from "@/features/transactions/presentation/components/AddTransactionSheet";
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -46,7 +45,6 @@ export default function RootLayout() {
             }}
           />
         </Stack>
-        <TransactionEntryHost />
       </HeroUINativeProvider>
     </GestureHandlerRootView>
   );

@@ -3,6 +3,7 @@ import { Pressable, Text, View } from "react-native";
 import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
 import { ArthanaIcon } from "@/shared/components/icons";
+import { ArthanaHeaderIconButton } from "@/shared/components/ui/ArthanaHeaderIconButton";
 
 export interface DashboardTopBarProps {
   userName: string;
@@ -53,23 +54,17 @@ export function DashboardTopBar({
         </View>
       </Pressable>
 
-      <Pressable
+      <ArthanaHeaderIconButton
+        icon="bell"
         onPress={onPressNotifications}
-        accessibilityRole="button"
         accessibilityLabel={t("dashboard.actions.notifications_a11y")}
-        className="h-10 w-10 items-center justify-center rounded-full border border-accent-foreground/20 bg-accent-foreground/15 active:opacity-75"
-      >
-        <ArthanaIcon name="bell" size={20} color={accentForeground} />
-      </Pressable>
+      />
 
-      <Pressable
+      <ArthanaHeaderIconButton
+        icon="settings"
         onPress={onPressSettings}
-        accessibilityRole="button"
         accessibilityLabel={t("dashboard.actions.settings_a11y")}
-        className="h-10 w-10 items-center justify-center rounded-full border border-accent-foreground/20 bg-accent-foreground/15 active:opacity-75"
-      >
-        <ArthanaIcon name="settings" size={20} color={accentForeground} />
-      </Pressable>
+      />
     </View>
   );
 }

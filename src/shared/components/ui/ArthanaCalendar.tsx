@@ -42,7 +42,7 @@ export function ArthanaCalendar({
   onOpenChange,
   title,
   header,
-  cancelVariant = "tertiary",
+  cancelVariant = "danger-soft",
   confirmation,
   month,
   onMonthChange,

@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState, type ComponentRef } from "react";
-import { Pressable, ScrollView, Text, View, useWindowDimensions } from "react-native";
+import { ScrollView, Text, View, useWindowDimensions } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useThemeColor } from "heroui-native/hooks";
 import { ScrollShadow } from "heroui-native/scroll-shadow";
@@ -12,12 +12,12 @@ import {
   type ExpenseCategory,
   type SelectableExpenseSubcategory,
 } from "@/features/transactions/domain/transactionConfig";
+import { ExpenseSubcategoryCard } from "@/features/transactions/presentation/components/ExpenseSubcategoryCard";
 import { TransactionHistoryList } from "@/features/transactions/presentation/components/TransactionHistoryList";
 import { getExpenseSubcategoryIcon } from "@/features/transactions/presentation/expenseSubcategoryIcons";
 import {
   ArthanaBottomSheet,
   ArthanaSheetScrollView,
-  ArthanaIconBox,
   ArthanaSectionHeader,
   formatCalendarDate,
 } from "@/shared/components/ui";
@@ -32,9 +32,6 @@ type ExpenseSheet =
       id: SelectableExpenseSubcategory;
       isOpen: boolean;
     };
-
-const SUBCATEGORY_CARD_CLASS =
-  "min-h-14 flex-1 flex-row items-center gap-2 rounded-xl border border-border bg-surface px-2 py-1.5 active:opacity-80";
 
 const PREVIEW_SUBCATEGORIES = {
   "essential-needs": [{ id: "Pendidikan", en: "Education" }],
@@ -132,36 +129,17 @@ export function CategoryExpenseList({
           const amount = formatRupiahDisplay(total, currencyPrefix);
           return (
             <View key={key} className="px-1 pb-1.5" style={{ width: tileWidth }}>
-              <Pressable
-                accessibilityRole={onPress ? "button" : undefined}
-                accessibilityLabel={label}
-                accessibilityValue={{ text: amount }}
-                className={SUBCATEGORY_CARD_CLASS}
-                onPress={onPress}
-              >
-                <ArthanaIconBox name={icon} size={13} className="h-6 w-6 shrink-0 rounded-lg" />
-                <View className="min-w-0 flex-1">
-                  <Text className="text-xs font-medium leading-4 text-foreground">{label}</Text>
-                  <Text className="text-sm font-bold leading-5 tabular-nums text-foreground">
-                    {amount}
-                  </Text>
-                </View>
-              </Pressable>
+              <ExpenseSubcategoryCard label={label} icon={icon} amount={amount} onPress={onPress} />
             </View>
           );
         })}
         <View className="px-1 pb-1.5" style={{ width: tileWidth }}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={addCategoryLabel}
-            className={`${SUBCATEGORY_CARD_CLASS} border-dashed`}
+          <ExpenseSubcategoryCard
+            label={addCategoryLabel}
+            icon="add"
+            dashed
             onPress={() => setSheet((current) => current ?? { kind: "create" })}
-          >
-            <ArthanaIconBox name="add" size={13} className="h-6 w-6 shrink-0 rounded-lg" />
-            <Text className="min-w-0 flex-1 text-xs font-medium leading-4 text-foreground">
-              {addCategoryLabel}
-            </Text>
-          </Pressable>
+          />
         </View>
       </View>
       {sheet?.kind === "create" && (

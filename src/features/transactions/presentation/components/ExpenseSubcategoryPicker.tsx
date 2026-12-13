@@ -1,14 +1,8 @@
 import { useState } from "react";
-import { Pressable, ScrollView, Text, View, useWindowDimensions } from "react-native";
+import { ScrollView, View, useWindowDimensions } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useThemeColor } from "heroui-native/hooks";
-import {
-  ArthanaChip,
-  ArthanaIcon,
-  ArthanaIconBox,
-  ArthanaSectionHeader,
-  Chip,
-} from "@/shared/components/ui";
+import { ArthanaChip, ArthanaIcon, ArthanaSectionHeader, Chip } from "@/shared/components/ui";
 import {
   EXPENSE_CATEGORIES,
   getExpenseSubcategories,
@@ -17,6 +11,7 @@ import {
 } from "../../domain/transactionConfig";
 import { getExpenseSubcategoryIcon } from "../expenseSubcategoryIcons";
 import { useExpenseSubcategories } from "../hooks/useExpenseSubcategories";
+import { ExpenseSubcategoryCard } from "./ExpenseSubcategoryCard";
 
 type ExpenseSubcategoryPickerProps = {
   categoryIds?: readonly ExpenseCategory[];
@@ -31,8 +26,7 @@ export function ExpenseSubcategoryPicker(props: ExpenseSubcategoryPickerProps) {
   const { categoryIds = EXPENSE_CATEGORIES, layout = "grid", onSelect, multiple } = props;
   const { t } = useTranslation();
   const { customSubcategories, getLabel } = useExpenseSubcategories();
-  const [foreground, accentForeground, defaultSoftForeground] = useThemeColor([
-    "foreground",
+  const [accentForeground, defaultSoftForeground] = useThemeColor([
     "accent-foreground",
     "default-soft-foreground",
   ]);
@@ -79,20 +73,13 @@ export function ExpenseSubcategoryPicker(props: ExpenseSubcategoryPickerProps) {
     }
 
     return (
-      <Pressable
-        key={id}
+      <ExpenseSubcategoryCard
+        label={label}
+        icon={icon}
+        selected={selected}
         accessibilityRole={accessibilityRole}
-        accessibilityLabel={label}
-        accessibilityState={{ checked: selected }}
         onPress={() => onSelect(id)}
-        className={`min-h-22 flex-1 justify-between gap-2 rounded-2xl border bg-surface px-3 py-2.5 active:opacity-80 ${selected ? "border-accent" : "border-border"}`}
-      >
-        <View className="flex-row items-start justify-between gap-2">
-          <ArthanaIconBox name={icon} size={18} className="h-9 w-9 rounded-xl" />
-          {selected && <ArthanaIcon name="checkCircle" size={20} color={foreground} />}
-        </View>
-        <Text className="text-sm font-semibold text-foreground">{label}</Text>
-      </Pressable>
+      />
     );
   }
 
@@ -123,7 +110,7 @@ export function ExpenseSubcategoryPicker(props: ExpenseSubcategoryPickerProps) {
         ) : (
           <View className="-mx-1 flex-row flex-wrap">
             {options.map((id) => (
-              <View key={id} className="px-1 pb-2" style={{ width: tileWidth }}>
+              <View key={id} className="px-1 pb-1.5" style={{ width: tileWidth }}>
                 {renderTile(id)}
               </View>
             ))}

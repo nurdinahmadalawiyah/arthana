@@ -17,7 +17,6 @@ export type TabBarDesignVariant = "split" | "monochrome" | "docked";
 
 type TabBarRenderFn = NonNullable<ComponentProps<typeof Tabs>["tabBar"]>;
 export type FloatingTabBarProps = Parameters<TabBarRenderFn>[0] & {
-  onPressAddTransaction?: () => void;
   variant?: TabBarDesignVariant;
   showVariantPreview?: boolean;
   inline?: boolean;
@@ -225,7 +224,6 @@ export function FloatingTabBar({
   emitter,
   navigateToTab,
   insets,
-  onPressAddTransaction,
   variant = "split",
   showVariantPreview = false,
   inline = false,
@@ -314,13 +312,7 @@ export function FloatingTabBar({
     });
   };
 
-  const handleCtaPress = () => {
-    if (onPressAddTransaction) {
-      onPressAddTransaction();
-      return;
-    }
-    router.push("/(tabs)/transactions");
-  };
+  const handleCtaPress = () => router.push("/add-transaction");
 
   const tabGroupClassName = `relative w-full items-center ${inSidebar ? "flex-col" : "flex-row"}`;
   const pillPositionClassName = inSidebar ? "left-0 right-0 top-0" : "bottom-0 left-0 top-0";

@@ -1,5 +1,5 @@
 import React from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, Text, View, type ColorValue } from "react-native";
 import { InputGroup } from "heroui-native/input-group";
 import { useThemeColor } from "heroui-native/hooks";
 import { twMerge } from "tailwind-merge";
@@ -21,6 +21,7 @@ interface ArthanaCurrencyFieldProps {
     onOpen: () => void;
     disabled?: boolean;
     appearance?: "field" | "prominent";
+    prominentForegroundColor?: ColorValue;
   };
 }
 
@@ -36,32 +37,36 @@ export function ArthanaCurrencyField({
   suffix,
   keypad,
 }: ArthanaCurrencyFieldProps) {
-  const foreground = useThemeColor("foreground");
+  const [accent, muted] = useThemeColor(["accent", "muted"]);
   const isKeypadActive = keypad?.isOpen && !keypad.disabled;
   const isProminent = keypad?.appearance === "prominent";
+  const prominentForegroundColor = keypad?.prominentForegroundColor;
   const value = formatRupiahInput(amount);
+  const showEnteredAmount = Boolean(value) || isKeypadActive;
   const field = isProminent ? (
-    <View className="gap-1">
-      <View className="flex-row items-center justify-between gap-2">
-        <Text className="flex-1 text-sm font-semibold text-foreground">{accessibilityLabel}</Text>
-        <View className="h-8 w-8 items-center justify-center rounded-full bg-accent/15">
-          <ArthanaIcon name="edit" size={17} color={foreground} />
-        </View>
-      </View>
-      <View className="flex-row items-baseline gap-2">
-        <Text maxFontSizeMultiplier={1.6} className="text-xl font-bold text-foreground">
-          {prefix}
-        </Text>
-        <Text
-          numberOfLines={1}
-          adjustsFontSizeToFit
-          minimumFontScale={0.35}
-          maxFontSizeMultiplier={1.6}
-          className="shrink text-[48px] font-extrabold tabular-nums tracking-tight text-foreground tablet:text-[52px]"
-        >
-          {value || placeholder}
-        </Text>
-      </View>
+    <View className="flex-row items-baseline justify-center gap-2.5">
+      <Text
+        maxFontSizeMultiplier={1.4}
+        className="text-xl font-semibold text-foreground"
+        style={prominentForegroundColor ? { color: prominentForegroundColor } : undefined}
+      >
+        {prefix}
+      </Text>
+      <Text
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.3}
+        maxFontSizeMultiplier={1.4}
+        className={`shrink text-[52px] font-bold tabular-nums tracking-tight ${showEnteredAmount ? "text-foreground" : "text-muted/60"}`}
+        style={prominentForegroundColor ? { color: prominentForegroundColor } : undefined}
+      >
+        {value || placeholder}
+      </Text>
+      <ArthanaIcon
+        name="edit"
+        size={18}
+        color={prominentForegroundColor ?? (isKeypadActive ? accent : muted)}
+      />
     </View>
   ) : (
     <InputGroup
@@ -108,9 +113,7 @@ export function ArthanaCurrencyField({
       disabled={keypad.disabled}
       onPress={keypad.onOpen}
       className={
-        isProminent
-          ? `rounded-3xl border bg-accent-soft px-4 py-3 active:opacity-80 ${isKeypadActive ? "border-accent" : "border-accent/25"}`
-          : undefined
+        isProminent ? "min-h-24 grow justify-center px-5 py-3 active:opacity-70" : undefined
       }
     >
       {field}

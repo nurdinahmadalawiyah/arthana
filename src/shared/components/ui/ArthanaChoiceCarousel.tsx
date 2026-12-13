@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
-import { useThemeColor } from "heroui-native/hooks";
 import { Label } from "heroui-native/label";
-import { ArthanaIcon } from "../icons/ArthanaIcon";
 
 interface CarouselChoice {
   value: string;
@@ -28,14 +26,13 @@ export function ArthanaChoiceCarousel({
   onValueChange,
   isRequired,
 }: ArthanaChoiceCarouselProps) {
-  const foreground = useThemeColor("foreground");
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const offset = useRef(0);
   const [width, setWidth] = useState(0);
-  const visibleCards = width >= 480 ? 3.25 : 2.25;
+  const visibleCards = width >= 480 ? 3.25 : 2.15;
   const cardWidth = width
-    ? Math.min(168, Math.max(112, (width - CARD_GAP * 2) / visibleCards))
-    : 136;
+    ? Math.min(180, Math.max(144, (width - CARD_GAP * 2) / visibleCards))
+    : 152;
   const selectedIndex = options.findIndex((option) => option.value === value);
 
   useEffect(() => {
@@ -82,14 +79,14 @@ export function ArthanaChoiceCarousel({
                 accessibilityState={{ checked: selected }}
                 onPress={() => onValueChange(option.value)}
                 style={{ width: cardWidth }}
-                className={`min-h-24 justify-between gap-2 rounded-2xl border bg-surface px-3 py-2.5 active:opacity-80 ${selected ? "border-accent" : "border-border"}`}
+                className={`min-h-13 flex-row items-center gap-2 rounded-full py-2 pl-2.5 pr-3 active:opacity-80 ${selected ? "bg-accent" : "bg-default/65"}`}
               >
-                <View className="flex-row items-start justify-between gap-2">
-                  {option.icon ?? <View />}
-                  {selected && <ArthanaIcon name="checkCircle" size={18} color={foreground} />}
-                </View>
-                <View className="gap-0.5">
-                  <Text numberOfLines={2} className="text-sm font-semibold text-foreground">
+                {option.icon}
+                <View className="min-w-0 flex-1">
+                  <Text
+                    numberOfLines={2}
+                    className={`text-sm font-bold ${selected ? "text-accent-foreground" : "text-foreground"}`}
+                  >
                     {option.label}
                   </Text>
                   {!!option.detail && (
@@ -97,7 +94,7 @@ export function ArthanaChoiceCarousel({
                       numberOfLines={1}
                       adjustsFontSizeToFit
                       minimumFontScale={0.7}
-                      className="text-xs tabular-nums text-muted"
+                      className={`text-xs tabular-nums ${selected ? "text-accent-foreground" : "text-muted"}`}
                     >
                       {option.detail}
                     </Text>

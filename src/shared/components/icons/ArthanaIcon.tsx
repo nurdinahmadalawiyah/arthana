@@ -30,6 +30,7 @@ export const ARTHANA_ICON_MAP = {
   backspace: "backspace-outline",
   trash: "trash-outline",
   chevronRight: "chevron-forward",
+  chevronLeft: "chevron-back",
   chevronDown: "chevron-down",
   bell: "notifications-outline",
   settings: "settings-outline",
