@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState, type ComponentRef } from "react";
+import { useCallback, useRef, useState, type ComponentRef } from "react";
 import { Pressable, ScrollView, Text, View, useWindowDimensions } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useThemeColor } from "heroui-native/hooks";
@@ -6,18 +6,14 @@ import { ScrollShadow } from "heroui-native/scroll-shadow";
 import { formatRupiahDisplay } from "@/core/utils/currency";
 import {
   DEFAULT_TRANSACTION_FILTERS,
-  getExpenseCategoryForSubcategory,
   getExpenseSubcategoryNameKey,
   getExpenseSubcategories,
-  getTransactionExpenseSubcategoryId,
+  type CustomExpenseSubcategories,
   type ExpenseCategory,
   type SelectableExpenseSubcategory,
-  type TransactionListItem,
 } from "@/features/transactions/domain/transactionConfig";
 import { TransactionHistoryList } from "@/features/transactions/presentation/components/TransactionHistoryList";
 import { getExpenseSubcategoryIcon } from "@/features/transactions/presentation/expenseSubcategoryIcons";
-import { useExpenseSubcategories } from "@/features/transactions/presentation/hooks/useExpenseSubcategories";
-import { usePreviewTransactions } from "@/features/transactions/presentation/hooks/usePreviewTransactions";
 import {
   ArthanaBottomSheet,
   ArthanaSheetScrollView,
@@ -26,12 +22,8 @@ import {
   formatCalendarDate,
 } from "@/shared/components/ui";
 import { useResponsive } from "@/shared/hooks/useResponsive";
+import type { ExpenseSummary } from "../../domain/categoryExpenseBreakdown";
 import { CreateExpenseSubcategorySheet } from "./CreateExpenseSubcategorySheet";
-
-interface ExpenseSummary {
-  total: number;
-  transactions: TransactionListItem[];
-}
 
 type ExpenseSheet =
   | { kind: "create" }
@@ -55,14 +47,18 @@ const PREVIEW_SUBCATEGORIES = {
 export function CategoryExpenseList({
   categoryId,
   month,
+  customSubcategories,
+  getLabel,
+  expenseSummaries,
 }: {
   categoryId: ExpenseCategory;
   month: string;
+  customSubcategories: CustomExpenseSubcategories;
+  getLabel: (id: SelectableExpenseSubcategory) => string;
+  expenseSummaries: ReadonlyMap<SelectableExpenseSubcategory, ExpenseSummary>;
 }) {
   const { t, i18n } = useTranslation();
   const language = i18n.resolvedLanguage ?? "id";
-  const transactions = usePreviewTransactions(language);
-  const { customSubcategories, getLabel } = useExpenseSubcategories();
   const subcategories = getExpenseSubcategories(categoryId, customSubcategories);
   const { isTabletLayout } = useResponsive();
   const { width, fontScale } = useWindowDimensions();
@@ -75,37 +71,6 @@ export function CategoryExpenseList({
   const monthLabel = formatCalendarDate(month, language, true);
   const currencyPrefix = t("transactions.currency_prefix");
   const addCategoryLabel = t("dashboard.create_expense_category.title");
-
-  const expenseSummaries = useMemo(() => {
-    const summaries = new Map<SelectableExpenseSubcategory, ExpenseSummary>();
-    for (const transaction of transactions) {
-      if (
-        transaction.type !== "expense" ||
-        transaction.categoryId !== categoryId ||
-        !transaction.date.startsWith(`${month}-`)
-      )
-        continue;
-
-      const subcategoryId = getTransactionExpenseSubcategoryId(transaction);
-      if (
-        !subcategoryId ||
-        getExpenseCategoryForSubcategory(subcategoryId, customSubcategories) !== categoryId
-      )
-        continue;
-
-      const existing = summaries.get(subcategoryId);
-      if (existing) {
-        existing.total += transaction.amount;
-        existing.transactions.push(transaction);
-      } else {
-        summaries.set(subcategoryId, {
-          total: transaction.amount,
-          transactions: [transaction],
-        });
-      }
-    }
-    return summaries;
-  }, [categoryId, customSubcategories, month, transactions]);
 
   const cards = subcategories.map((id) => ({
     key: id,

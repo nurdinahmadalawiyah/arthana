@@ -10,6 +10,7 @@ export interface ArthanaIconBoxProps {
   name: ArthanaIconName;
   tone?: ArthanaIconBoxTone;
   size?: number;
+  boxSize?: number;
   className?: string;
   iconColor?: ColorValue;
   backgroundColor?: ColorValue;
@@ -25,6 +26,7 @@ export function ArthanaIconBox({
   name,
   tone = "neutral",
   size = 20,
+  boxSize,
   className = "",
   iconColor,
   backgroundColor,
@@ -45,7 +47,10 @@ export function ArthanaIconBox({
         TONE_BG_CLASS[tone],
         className
       )}
-      style={backgroundColor ? { backgroundColor } : undefined}
+      style={[
+        boxSize !== undefined && { width: boxSize, height: boxSize },
+        backgroundColor ? { backgroundColor } : undefined,
+      ]}
     >
       <ArthanaIcon name={name} size={size} color={iconColor ?? toneColor} />
     </View>
