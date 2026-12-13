@@ -207,9 +207,11 @@ arthana/
 
 - [ ] Ekspor laporan keuangan bulanan ke PDF/CSV
 
-## 🚀 CI/CD & Rilis (EAS Workflows)
+## 🚀 CI/CD & Rilis
 
-Proyek ini menggunakan **EAS Workflows** (`.eas/workflows/`) untuk otomatisasi pengecekan kode, OTA update, serta build & submit produksi:
+**GitHub Actions** menjalankan typecheck, ESLint, dan Prettier pada pull request ke `main` lewat [PR Quality Check](.github/workflows/pr-check.yml).
+
+**EAS Workflows** (`.eas/workflows/`) menangani OTA update serta build & submit produksi.
 
 - **OTA Update (`check-and-ota.yml`)**: Otomatis berjalan saat `push` ke branch `main`. Menjalankan `npx tsc --noEmit`, `npm run lint`, dan `npm run format:check`, lalu mengirim OTA update ke branch `production`.
 - **Production Build & Submit (`release-build.yml`)**: Otomatis berjalan saat `push` tag `v*` (contoh: `v1.0.0`). Menjalankan build Android & iOS (`profile: production`) dengan `autoIncrement` build number dari EAS, lalu submit ke Play Store & App Store.
@@ -218,7 +220,7 @@ Proyek ini menggunakan **EAS Workflows** (`.eas/workflows/`) untuk otomatisasi p
 
 1. **Pengecekan lokal sebelum push:**
    ```bash
-   npx tsc --noEmit
+   npm run typecheck
    npm run lint
    npm run format:check
    ```
