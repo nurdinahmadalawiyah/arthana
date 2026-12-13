@@ -10,7 +10,6 @@ import { DEFAULT_TRANSACTION_FILTERS } from "@/features/transactions/domain/tran
 import { TransactionFilterBar } from "@/features/transactions/presentation/components/TransactionFilterBar";
 import { TransactionHistoryList } from "@/features/transactions/presentation/components/TransactionHistoryList";
 import { TransactionSearchButton } from "@/features/transactions/presentation/components/TransactionSearchButton";
-import { useTransactionEntryStore } from "@/features/transactions/presentation/store/transactionEntryStore";
 import { AppBarWrapper, BodyWrapper } from "@/shared/components/layout";
 import {
   ArthanaButton,
@@ -58,7 +57,6 @@ export function PocketDetailScreen({
   const edits = usePocketPreviewStore((state) => state.edits);
   const updatePocket = usePocketPreviewStore((state) => state.updatePocket);
   const transactions = usePocketPreviewStore((state) => state.transactions);
-  const openAddTransaction = useTransactionEntryStore((state) => state.open);
   const data = getPocketDetailMock(pocketId, language, preview, categoryId, edits, transactions);
   const pocket = data?.pocket;
   const formType = pocket?.type ?? "other";
@@ -268,7 +266,9 @@ export function PocketDetailScreen({
       {content}
       {pocket && (
         <Pressable
-          onPress={() => openAddTransaction(pocket.id)}
+          onPress={() =>
+            router.push({ pathname: "/add-transaction", params: { pocketId: pocket.id } })
+          }
           accessibilityRole="button"
           accessibilityLabel={t("transactions.add_a11y")}
           className="absolute items-center justify-center rounded-full bg-accent shadow-lg"

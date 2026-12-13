@@ -26,7 +26,7 @@ Menghilangkan _"blank state hell"_. Begitu kuis selesai, sistem secara otomatis 
 
 ### 3. 💸 Core Cashflow Tracker & Impulse Detector
 
-- Pencatatan pemasukan & pengeluaran super cepat menggunakan _Modal Bottom Sheets_.
+- Pencatatan pemasukan, pengeluaran, dan transfer di halaman Tambah Transaksi.
 
 - Dashboard visual untuk memantau sisa limit harian, mingguan, dan bulanan.
 
@@ -126,7 +126,7 @@ arthana/
 │       ├── transactions/               # Modul Core Cashflow Tracker & Impulse Detector
 │       │   ├── domain/                 # Entities (Transaction + isImpulsive), Repo Interfaces, UseCases
 │       │   ├── data/                   # DataSources (SQLite), Models, Repo Implementations
-│       │   └── presentation/           # Screens (TransactionsScreen), BottomSheets (AddTransactionSheet), Zustand Store
+│       │   └── presentation/           # Screens (TransactionScreen, AddTransactionScreen), pemilih kategori dan riwayat
 │       │
 │       ├── goals/                      # Modul Sinking Funds & Financial Targets
 │       │   ├── domain/                 # Entities (Goal), Repo Interfaces, UseCases (CalculateRoutineContribution)
