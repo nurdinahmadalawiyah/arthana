@@ -135,7 +135,7 @@ export const PERSONA_REVEAL_CONFIG: Record<BudgetingPersonaId, PersonaRevealConf
 
 export function resolveBudgetingPersonaId(value?: string | string[]): BudgetingPersonaId {
   const candidate = Array.isArray(value) ? value[0] : value;
-  if (candidate && candidate in PERSONA_REVEAL_CONFIG) {
+  if (candidate && Object.hasOwn(PERSONA_REVEAL_CONFIG, candidate)) {
     return candidate as BudgetingPersonaId;
   }
   return DEFAULT_REVEAL_PERSONA;

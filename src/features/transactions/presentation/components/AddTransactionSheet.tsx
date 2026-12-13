@@ -467,6 +467,7 @@ function AddTransactionSheet({ isOpen, onClose, initialPocketId }: AddTransactio
       sideSheetSwipeToDismiss={false}
       withSideSheetScrollShadow
       scrollableRef={scrollRef}
+      isOverlayModal={isOpen && showDiscardDialog}
       onBackPress={() => {
         if (showDiscardDialog) {
           setShowDiscardDialog(false);

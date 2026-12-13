@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { Uniwind, useUniwind } from "uniwind";
+import { useUniwind } from "uniwind";
 import { ArthanaIcon } from "@/shared/components/icons";
 import {
   AppBarWrapper,
@@ -13,7 +13,8 @@ import {
 } from "@/shared/components/layout";
 import { TAB_BAR_VARIANTS, useTabBarVariant } from "@/shared/components/layout/tabBarVariantStore";
 import { secureStorage } from "@/core/storage/secureStorage";
-import { applyPersonaAccentTheme } from "@/core/theme/personaTheme";
+import { setThemeMode, setThemePersona } from "@/core/theme/themePreferences";
+import { DEFAULT_REVEAL_PERSONA } from "@/features/quiz/domain/quizRevealConfig";
 import { usePersonaStore } from "@/features/quiz/presentation/usePersonaStore";
 import { QuizMethodPickerSheet } from "@/features/quiz/presentation/components/QuizMethodPickerSheet";
 import { SettingsContainer } from "../components/SettingsContainer";
@@ -27,7 +28,7 @@ export function SettingsScreen() {
   const { theme } = useUniwind();
 
   const [impulseAlertEnabled, setImpulseAlertEnabled] = useState(true);
-  const { personaId: selectedPersonaId, setPersonaId: setSelectedPersonaId } = usePersonaStore();
+  const selectedPersonaId = usePersonaStore((state) => state.personaId);
   const [isMethodPickerOpen, setIsMethodPickerOpen] = useState(false);
   const [isLanguageSheetOpen, setIsLanguageSheetOpen] = useState(false);
   const [initialLang, setInitialLang] = useState<"id" | "en">("id");
@@ -47,12 +48,14 @@ export function SettingsScreen() {
   const currentLang = i18n.language?.startsWith("en") ? "en" : "id";
 
   const handleToggleTheme = (enabled: boolean) => {
-    Uniwind.setTheme(enabled ? "dark" : "light");
+    void setThemeMode(enabled ? "dark" : "light");
   };
 
   const handleResetSession = async () => {
-    await secureStorage.removeItem("has_onboarded");
-    setSelectedPersonaId("rule_50_30_20");
+    await Promise.all([
+      secureStorage.removeItem("has_onboarded"),
+      setThemePersona(DEFAULT_REVEAL_PERSONA),
+    ]);
     router.replace("/welcome");
   };
 
@@ -173,10 +176,7 @@ export function SettingsScreen() {
         onOpenChange={setIsMethodPickerOpen}
         selectedPersonaId={selectedPersonaId}
         recommendedPersonaId="rule_50_30_20"
-        onApply={(nextPersonaId) => {
-          setSelectedPersonaId(nextPersonaId);
-          applyPersonaAccentTheme(nextPersonaId);
-        }}
+        onApply={setThemePersona}
         onRetakeQuiz={() => router.push("/quiz-intro")}
       />
 
