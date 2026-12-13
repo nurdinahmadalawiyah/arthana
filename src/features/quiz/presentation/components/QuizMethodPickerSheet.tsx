@@ -75,7 +75,7 @@ export function QuizMethodPickerSheet({
   };
 
   const handleConfirmRetake = () => {
-    onPreviewChange?.(null);
+    handleDismiss();
     setIsRetakeConfirmOpen(false);
     onOpenChange(false);
     onRetakeQuiz();
@@ -88,6 +88,7 @@ export function QuizMethodPickerSheet({
       title={t("quiz.reveal.method_picker.title")}
       description={t("quiz.reveal.method_picker.subtitle")}
       onDismiss={handleDismiss}
+      isOverlayModal={isOpen && isRetakeConfirmOpen}
       onBackPress={() => {
         if (isRetakeConfirmOpen) {
           setIsRetakeConfirmOpen(false);
@@ -120,7 +121,7 @@ export function QuizMethodPickerSheet({
       }
       overlay={
         <QuizRetakeConfirmDialog
-          isOpen={isRetakeConfirmOpen}
+          isOpen={isOpen && isRetakeConfirmOpen}
           onOpenChange={setIsRetakeConfirmOpen}
           onConfirm={handleConfirmRetake}
           presentation={HAS_NATIVE_BOTTOM_SHEET && !isTabletLayout ? "portal" : "overlay"}

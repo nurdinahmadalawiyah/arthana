@@ -2,7 +2,6 @@ import React from "react";
 import { ScrollView, View, type ViewProps } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { ScrollShadow } from "heroui-native/scroll-shadow";
-import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useUniwind } from "uniwind";
 
@@ -58,7 +57,7 @@ export function BodyWrapper({
 
       {scrollable ? (
         withScrollShadow ? (
-          <ScrollShadow LinearGradientComponent={LinearGradient} size={36} className="flex-1">
+          <ScrollShadow size={36} className="flex-1">
             {scrollViewElement}
           </ScrollShadow>
         ) : (

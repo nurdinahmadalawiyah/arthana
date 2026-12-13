@@ -58,6 +58,8 @@ export interface ArthanaBottomSheetProps {
    * with `presentation="overlay"`) so it stacks cleanly above the open sheet.
    */
   overlay?: React.ReactNode;
+  /** Hide the sheet from assistive technology while a modal overlay is active. */
+  isOverlayModal?: boolean;
   /** Return false to keep the sheet open when the user requests dismissal. */
   onBeforeDismiss?: () => boolean;
   /** Called when the user dismisses via backdrop tap, swipe gesture, close button, or hardware back. */
@@ -161,8 +163,10 @@ function NativeArthanaBottomSheet({
   scrollableRef,
   avoidKeyboard = false,
   overlay,
+  isOverlayModal = false,
   onDismiss,
   onDismissed,
+  onBackPress,
 }: ArthanaBottomSheetProps) {
   const sheetRef = useRef<BottomSheetRef>(null);
   const hasOpenRequest = useRef(false);
@@ -214,7 +218,7 @@ function NativeArthanaBottomSheet({
   }, [isOpen, reduceMotion]);
 
   const header = (title || description) && (
-    <BottomSheet.Header isSticky={!!scrollableRef} className="gap-1">
+    <BottomSheet.Header isSticky={!!scrollableRef} aria-hidden={isOverlayModal} className="gap-1">
       {title && (
         <SheetTitleRow
           closeLabel={closeLabel}
@@ -234,7 +238,11 @@ function NativeArthanaBottomSheet({
     </BottomSheet.Header>
   );
   const footerContent = footer && (
-    <BottomSheet.Footer isSticky={!!scrollableRef} className="gap-2 pt-1">
+    <BottomSheet.Footer
+      isSticky={!!scrollableRef}
+      aria-hidden={isOverlayModal}
+      className="gap-2 pt-1"
+    >
       {footer}
     </BottomSheet.Footer>
   );
@@ -258,18 +266,34 @@ function NativeArthanaBottomSheet({
         grabber
         dimmed
         cornerRadius={28}
+        // TrueSheet handles Back by dismissing first whenever dismissible is true.
+        dismissible={!isOverlayModal}
+        onBackPress={
+          isOverlayModal
+            ? () => {
+                onBackPress?.();
+                return true;
+              }
+            : undefined
+        }
         onDidDismiss={handleDidDismiss}
       >
         {scrollableRef ? (
           <GestureHandlerRootView
             role="dialog"
             accessibilityLabel={title}
+            aria-hidden={isOverlayModal}
+            pointerEvents={isOverlayModal ? "none" : "auto"}
             style={{ flexGrow: 1, flexShrink: 1 }}
           >
             <BottomSheet.Body className="shrink px-6 py-3 tablet:px-8">{children}</BottomSheet.Body>
           </GestureHandlerRootView>
         ) : (
-          <BottomSheet.Content className="gap-5 px-6 pb-8 pt-3 tablet:px-8">
+          <BottomSheet.Content
+            aria-hidden={isOverlayModal}
+            pointerEvents={isOverlayModal ? "none" : "auto"}
+            className="gap-5 px-6 pb-8 pt-3 tablet:px-8"
+          >
             {header}
             <BottomSheet.Body>{children}</BottomSheet.Body>
             {footerContent}
@@ -294,6 +318,7 @@ function TabletSideSheet({
   scrollableRef,
   avoidKeyboard = false,
   overlay,
+  isOverlayModal = false,
   onBeforeDismiss,
   onDismiss,
   onDismissed,
@@ -455,7 +480,7 @@ function TabletSideSheet({
       statusBarTranslucent
       animationType="none"
       onRequestClose={() => {
-        if (onBackPress?.()) {
+        if (onBackPress?.() || isOverlayModal) {
           return;
         }
         handleUserDismiss();
@@ -468,6 +493,8 @@ function TabletSideSheet({
           enabled={shouldPadForKeyboard}
         >
           <Animated.View
+            aria-hidden={isOverlayModal}
+            pointerEvents={isOverlayModal ? "none" : "auto"}
             style={[backdropStyle, { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }]}
             className="bg-black/55"
           >
@@ -481,6 +508,8 @@ function TabletSideSheet({
 
           <GestureDetector gesture={panGesture}>
             <Animated.View
+              aria-hidden={isOverlayModal}
+              pointerEvents={isOverlayModal ? "none" : "auto"}
               style={[
                 panelStyle,
                 {
@@ -568,6 +597,7 @@ function ModalArthanaBottomSheet({
   scrollableRef,
   avoidKeyboard = false,
   overlay,
+  isOverlayModal = false,
   onBeforeDismiss,
   onDismiss,
   onDismissed,
@@ -707,6 +737,8 @@ function ModalArthanaBottomSheet({
   );
   const sheet = (
     <Animated.View
+      aria-hidden={isOverlayModal}
+      pointerEvents={isOverlayModal ? "none" : "auto"}
       style={[sheetStyle, { paddingBottom: Math.max(insets.bottom, 20) }]}
       className="max-h-full w-full gap-5 rounded-t-[28px] bg-overlay px-6 pt-3 tablet:max-w-160 tablet:self-center tablet:px-8"
     >
@@ -727,7 +759,7 @@ function ModalArthanaBottomSheet({
       statusBarTranslucent
       animationType="none"
       onRequestClose={() => {
-        if (onBackPress?.()) {
+        if (onBackPress?.() || isOverlayModal) {
           return;
         }
         handleUserDismiss();
@@ -738,6 +770,8 @@ function ModalArthanaBottomSheet({
           style={{ flex: 1, justifyContent: "flex-end", paddingTop: insets.top }}
         >
           <Animated.View
+            aria-hidden={isOverlayModal}
+            pointerEvents={isOverlayModal ? "none" : "auto"}
             style={[backdropStyle, { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }]}
             className="bg-black/60"
           >

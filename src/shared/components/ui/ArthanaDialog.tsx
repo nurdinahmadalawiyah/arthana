@@ -1,5 +1,5 @@
-import React from "react";
-import { Modal, Pressable, ScrollView, Text, View } from "react-native";
+import React, { useEffect, useRef } from "react";
+import { AccessibilityInfo, Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useReducedMotion } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -50,6 +50,17 @@ export function ArthanaDialog({
   presentation = "portal",
 }: ArthanaDialogProps) {
   const reduceMotion = useReducedMotion();
+  const titleRef = useRef<React.ComponentRef<typeof Text>>(null);
+
+  useEffect(() => {
+    if (!isOpen || presentation !== "overlay") return;
+
+    const frame = requestAnimationFrame(() => {
+      if (titleRef.current) AccessibilityInfo.sendAccessibilityEvent(titleRef.current, "focus");
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [isOpen, presentation]);
+
   const handleCancel = () => {
     onOpenChange(false);
     onCancel?.();
@@ -102,6 +113,8 @@ export function ArthanaDialog({
       <>
         <View className="gap-2">
           <Text
+            ref={titleRef}
+            accessible
             accessibilityRole="header"
             className="text-[20px] font-extrabold leading-7 tracking-tight text-foreground"
           >
@@ -115,6 +128,7 @@ export function ArthanaDialog({
     );
     const overlay = (
       <View
+        role={isNativeModal ? undefined : "dialog"}
         accessibilityViewIsModal={!isNativeModal}
         onAccessibilityEscape={isNativeModal ? undefined : handleCancel}
         className={

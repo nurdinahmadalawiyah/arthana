@@ -8,7 +8,6 @@ import { useResponsive } from "@/shared/hooks/useResponsive";
 import { TransactionHeaderSummary } from "../components/TransactionHeaderSummary";
 import {
   DEFAULT_TRANSACTION_FILTERS,
-  filterTransactions,
   type TransactionListItem,
 } from "../../domain/transactionConfig";
 import { usePreviewTransactions } from "../hooks/usePreviewTransactions";
@@ -63,7 +62,6 @@ export function TransactionScreen() {
   };
 
   if (isTabletLayout) {
-    const hasVisibleTransactions = filterTransactions(transactions, selectedFilter).length > 0;
     return (
       <BodyWrapper
         scrollable={false}
