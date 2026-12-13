@@ -209,7 +209,7 @@ arthana/
 
 ## 🚀 CI/CD & Rilis
 
-**GitHub Actions** menjalankan typecheck, ESLint, dan Prettier pada pull request ke `main` lewat [PR Quality Check](.github/workflows/pr-check.yml).
+**GitHub Actions** menjalankan typecheck, ESLint, dan Prettier pada pull request ke `development` dan `main` lewat [PR Quality Check](.github/workflows/pr-check.yml).
 
 **EAS Workflows** (`.eas/workflows/`) menangani OTA update serta build & submit produksi.
 
