@@ -456,6 +456,7 @@
     },
     "create_pocket": {
       "title": "Buat Kantong",
+      "action": "Tambah kantong",
       "type": "Tipe kantong",
       "types": {
         "cash": "Cash",
@@ -537,6 +538,8 @@
       "impulsive_safe": "Aman (0x)",
       "pockets_title": "Kantong Kategori",
       "pocket_proportion": "Proporsi Kantong",
+      "spending_breakdown": "Rincian pengeluaran",
+      "uncategorized_expenses": "Tanpa subkategori",
       "total_spent": "Total Terpakai",
       "edit_allocation_title": "Ubah Alokasi Budget",
       "edit_allocation_desc": "Pilih target alokasi bulanan untuk kategori ini."

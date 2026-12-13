@@ -15,7 +15,7 @@ const POCKET_COLOR_CLASSES: Record<PocketIconPreset, string> = {
 export function PocketIconBox({
   color = "default",
   ...props
-}: Pick<ArthanaIconBoxProps, "name" | "tone" | "size" | "className"> & {
+}: Pick<ArthanaIconBoxProps, "name" | "tone" | "size" | "boxSize" | "className"> & {
   color?: PocketIconColor;
 }) {
   const { theme } = useUniwind();

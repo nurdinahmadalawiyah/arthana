@@ -456,6 +456,7 @@
     },
     "create_pocket": {
       "title": "Create Pocket",
+      "action": "Add pocket",
       "type": "Pocket type",
       "types": {
         "cash": "Cash",
@@ -537,6 +538,8 @@
       "impulsive_safe": "Safe (0x)",
       "pockets_title": "Category Pockets",
       "pocket_proportion": "Pocket Proportion",
+      "spending_breakdown": "Spending breakdown",
+      "uncategorized_expenses": "Uncategorized",
       "total_spent": "Total Spent",
       "edit_allocation_title": "Edit Budget Allocation",
       "edit_allocation_desc": "Choose a monthly allocation target for this category."
