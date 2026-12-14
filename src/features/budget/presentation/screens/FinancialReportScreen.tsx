@@ -217,9 +217,21 @@ export function FinancialReportScreen({
       <ReportPocketBalances>
         <ReportSummaryCard
           title={t("financial_report.budget_summary")}
+          icon={<ArthanaIcon name="wallet" size={18} color={foreground} />}
           rows={[
-            { label: t("financial_report.total_budget"), amount: budget.totalAllocated },
-            { label: t("financial_report.actual"), amount: budgetedExpense },
+            {
+              label: t("financial_report.total_budget"),
+              amount: budget.totalAllocated,
+              amountClassName: "text-accent",
+              icon: <ArthanaIcon name="incomeArrow" size={16} color={accent} />,
+            },
+            {
+              label: t("financial_report.actual"),
+              amount: budgetedExpense,
+              prefix: "-",
+              amountClassName: "text-warning",
+              icon: <ArthanaIcon name="expenseArrow" size={16} color={warning} />,
+            },
           ]}
           total={{ label: t("financial_report.remaining"), amount: budget.remainingSpending }}
           note={

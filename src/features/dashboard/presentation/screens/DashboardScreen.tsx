@@ -27,7 +27,6 @@ import { DashboardHighlightCard } from "../components/DashboardHighlightCard";
 import { DashboardInsightCard } from "../components/DashboardInsightCard";
 import { DashboardTopBar } from "../components/DashboardTopBar";
 import { DashboardWalletCard } from "../components/DashboardWalletCard";
-import { PulseInsightCard } from "@/features/insight/presentation/components/PulseInsightCard";
 import { useAllPockets } from "../hooks/useAllPockets";
 import { useOpenPocketDetail } from "../hooks/useOpenPocketDetail";
 import { usePocketPreviewStore } from "../store/pocketPreviewStore";
@@ -195,13 +194,8 @@ export function DashboardScreen() {
                   />
 
                   <DashboardInsightCard
-                    title="Guardrail Artha"
+                    title="Arthana Pulse"
                     message="Pengeluaran impulsif minggu ini masih terkendali. Pertahankan ritme belanja kamu!"
-                    className="w-full"
-                  />
-
-                  <PulseInsightCard
-                    message="Bestie... jajan kamu minggu ini udah kayak cicilan motor 😭 Pelan-pelan yuk biar akhir bulan tetap aman!"
                     className="w-full"
                   />
                 </View>
@@ -229,11 +223,9 @@ export function DashboardScreen() {
                 />
 
                 <DashboardInsightCard
-                  title="Guardrail Artha"
+                  title="Arthana Pulse"
                   message="Pengeluaran impulsif minggu ini masih terkendali. Pertahankan ritme belanja kamu!"
                 />
-
-                <PulseInsightCard message="Bestie... jajan kamu minggu ini udah kayak cicilan motor 😭 Pelan-pelan yuk biar akhir bulan tetap aman!" />
               </>
             )}
           </View>
