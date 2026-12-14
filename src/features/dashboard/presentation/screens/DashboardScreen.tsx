@@ -45,33 +45,30 @@ export function DashboardScreen() {
   const summary = MOCK_DASHBOARD_SUMMARY;
   const transactions = usePocketPreviewStore((state) => state.transactions);
   const allocations = usePocketPreviewStore((state) => state.categoryAllocations);
-  const spending = getPreviewSpending(
-    transactions,
-    allocations,
-    getLocalTransactionDate(new Date())
-  );
-  const spent = EXPENSE_CATEGORIES.reduce((sum, id) => sum + spending.spentByCategory[id], 0);
-  const spendingBudget = spent + spending.remainingSpending;
+  const today = getLocalTransactionDate(new Date());
+  const spending = getPreviewSpending(transactions, allocations, today);
   const highlightBudget = {
     ...summary.highlightBudget,
     dailyLimitAmount: spending.dailyLimit,
     weeklyLimitAmount: spending.weeklyLimit,
     remainingAmount: spending.remainingSpending,
     progressPercent:
-      spendingBudget > 0 ? Math.round((spending.remainingSpending / spendingBudget) * 100) : 0,
+      spending.totalAllocated > 0
+        ? Math.round((spending.remainingSpending / spending.totalAllocated) * 100)
+        : 0,
   };
   const categories = summary.activePockets.map((category) => {
     const id = EXPENSE_CATEGORIES.find((id) => id === category.id);
     if (!id) return category;
     const spent = spending.spentByCategory[id];
-    const allocated = spent + spending.remainingByCategory[id];
+    const allocated = spending.allocatedByCategory[id];
     return {
       ...category,
       amount: spent,
       progressPercent: Math.min(100, Math.round((spent / Math.max(1, allocated)) * 100)),
     };
   });
-  const { pockets } = useAllPockets();
+  const { pockets, totalBalance } = useAllPockets();
   const openPocketDetail = useOpenPocketDetail();
   const personaId = usePersonaStore((state) => state.personaId);
   const [isStickyVisible, setIsStickyVisible] = useState(false);
@@ -101,8 +98,8 @@ export function DashboardScreen() {
     };
   });
 
-  const handleOpenTransactions = () => {
-    router.push("/(tabs)/transactions");
+  const handleOpenReport = () => {
+    router.push({ pathname: "/financial-report", params: { month: today.slice(0, 7) } });
   };
 
   const handleOpenSettings = () => {
@@ -155,8 +152,8 @@ export function DashboardScreen() {
               userName={summary.userName}
               userInitial={summary.userInitial}
               personaBadgeKey={`quiz.reveal.personas.${personaId}.name`}
-              monthlyRemainingBudget={summary.monthlyRemainingBudget}
-              monthlySpentAmount={summary.monthlySpentAmount}
+              totalBalance={totalBalance}
+              monthlySpentAmount={spending.totalExpense}
               contentInsetLeft={floatingRailInset}
               onPressSettings={handleOpenSettings}
             />
@@ -168,7 +165,7 @@ export function DashboardScreen() {
                 <View className="flex-1 gap-4">
                   <DashboardHighlightCard
                     budget={highlightBudget}
-                    onPress={handleOpenTransactions}
+                    onPress={handleOpenReport}
                     className="w-full"
                   />
 
@@ -197,7 +194,7 @@ export function DashboardScreen() {
                   />
 
                   <DashboardInsightCard
-                    title="Guardrail Artha"
+                    title="Arthana Pulse"
                     message="Pengeluaran impulsif minggu ini masih terkendali. Pertahankan ritme belanja kamu!"
                     className="w-full"
                   />
@@ -205,7 +202,7 @@ export function DashboardScreen() {
               </View>
             ) : (
               <>
-                <DashboardHighlightCard budget={highlightBudget} onPress={handleOpenTransactions} />
+                <DashboardHighlightCard budget={highlightBudget} onPress={handleOpenReport} />
 
                 <DashboardWalletCard
                   pockets={pockets}
@@ -226,7 +223,7 @@ export function DashboardScreen() {
                 />
 
                 <DashboardInsightCard
-                  title="Guardrail Artha"
+                  title="Arthana Pulse"
                   message="Pengeluaran impulsif minggu ini masih terkendali. Pertahankan ritme belanja kamu!"
                 />
               </>
