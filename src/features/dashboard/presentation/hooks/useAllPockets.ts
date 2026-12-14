@@ -2,21 +2,12 @@ import { useEffect, useState } from "react";
 import { useIsFocused } from "expo-router";
 import { log } from "@/core/logger/logger";
 import { listAllCategoryPockets } from "../../data/categoryPocketRepository";
-import {
-  getTotalPocketBalance,
-  listDemoPockets,
-  type CategorySubPocket,
-} from "../../domain/categoryDetailConfig";
-import { usePocketPreviewStore } from "../store/pocketPreviewStore";
+import { listDemoPockets, type CategorySubPocket } from "../../domain/categoryDetailConfig";
 
 const DEMO_POCKETS = listDemoPockets();
 
 export function useAllPockets() {
-  const list = usePocketList(useIsFocused());
-  const totalBalance = usePocketPreviewStore((state) =>
-    getTotalPocketBalance(list.pockets, state.edits)
-  );
-  return { ...list, totalBalance: list.isLoading || list.hasLoadError ? null : totalBalance };
+  return usePocketList(useIsFocused());
 }
 
 export function usePocketList(enabled: boolean) {

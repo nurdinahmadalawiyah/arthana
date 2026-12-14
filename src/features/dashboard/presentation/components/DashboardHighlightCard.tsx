@@ -10,7 +10,7 @@ import { CircularProgressRing } from "./CircularProgressRing";
 
 export interface DashboardHighlightCardProps {
   budget: DashboardHighlightBudget;
-  onPress: () => void;
+  onPress?: () => void;
   className?: string;
 }
 
@@ -22,15 +22,13 @@ export function DashboardHighlightCard({
   const { t } = useTranslation();
   const [accentColor, warningColor] = useThemeColor(["accent", "warning"]);
   const currencyPrefix = t("dashboard.currency_prefix");
-  const amount = formatRupiahDisplay(budget.remainingAmount, currencyPrefix);
-  const reportLabel = t("financial_report.open");
 
   return (
     <Animated.View
       entering={FadeInDown.duration(300).delay(60)}
       className={className ?? "mx-auto -mt-14 w-full max-w-2xl px-5"}
     >
-      <Pressable accessibilityRole="button" onPress={onPress} className="active:opacity-95">
+      <Pressable onPress={onPress} className="active:opacity-95">
         <Card
           variant="default"
           className="w-full rounded-3xl border border-border bg-surface p-4 shadow-md tablet:p-5"
@@ -69,12 +67,8 @@ export function DashboardHighlightCard({
                   style={{ fontVariant: ["tabular-nums"] }}
                   className="text-[26px] font-extrabold tracking-tight text-foreground"
                 >
-                  {amount}
+                  {formatRupiahDisplay(budget.remainingAmount, currencyPrefix)}
                 </Text>
-                <View className="flex-row items-center gap-1">
-                  <Text className="text-xs font-bold text-accent">{reportLabel}</Text>
-                  <ArthanaIcon name="chevronRight" size={14} color={accentColor} />
-                </View>
               </View>
 
               <CircularProgressRing

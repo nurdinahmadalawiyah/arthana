@@ -34,19 +34,16 @@ export function CategoryPocketList({
   const columns = compactGrid ? 4 : singleColumn ? 1 : 2;
   const tileWidth = `${100 / columns}%` as const;
   const cardWidth = gridWidth > 0 ? gridWidth / columns - 8 : compactGrid ? 80 : 136;
-  const compactCardMinHeight = 92;
-  // Reserve space for both text lines, padding, the icon gap, and borders.
-  const compactIconLimit = Math.max(cardWidth, compactCardMinHeight) - 33 - 28 * fontScale;
+  // Reserve space for both text lines, padding, and the divider in the smallest square cards.
+  const compactIconLimit = cardWidth - 23 - 28 * Math.max(1, fontScale);
   const iconBoxSize = Math.round(
     Math.max(20, Math.min(cardWidth * 0.38, compactGrid ? compactIconLimit : 48, 48))
   );
   const iconSize = Math.round(iconBoxSize * 0.6);
-  const cardSize = squareCards
-    ? { aspectRatio: 1, minHeight: compactGrid ? compactCardMinHeight : undefined }
-    : undefined;
+  const cardSize = squareCards ? { aspectRatio: 1 } : undefined;
   const cardClassName = `w-full overflow-hidden rounded-xl border border-border bg-surface active:bg-default/40 ${squareCards ? "" : "min-h-20 flex-1"}`;
-  const iconClassName = "shrink-0 rounded-full";
-  const iconGapClassName = compactGrid ? "gap-1.5" : "gap-3";
+  const iconClassName = `shrink-0 ${compactGrid ? "rounded-md" : "rounded-lg"}`;
+  const iconGapClassName = compactGrid ? "gap-1" : "gap-2";
   const titleClassName = `text-center font-semibold text-foreground ${compactGrid ? "text-[11px] leading-[14px]" : "text-sm"}`;
   const mutedColor = useThemeColor("muted");
   const currencyPrefix = t("dashboard.currency_prefix");
@@ -109,7 +106,7 @@ export function CategoryPocketList({
             onPress={openPocket}
           >
             <View
-              className={`items-center justify-center ${iconGapClassName} ${squareCards ? "flex-1" : "grow"} ${compactGrid ? "px-1 py-1.5" : "p-3"}`}
+              className={`items-center justify-center ${iconGapClassName} ${squareCards ? "flex-1" : "grow"} ${compactGrid ? "px-1 py-0.5" : "p-2"}`}
             >
               {icon}
               <Text
@@ -160,7 +157,7 @@ export function CategoryPocketList({
             accessibilityRole="button"
             accessibilityLabel={addLabel}
             style={cardSize}
-            className={`${cardClassName} items-center justify-center ${iconGapClassName} border-dashed px-2 py-3`}
+            className={`${cardClassName} items-center justify-center ${iconGapClassName} border-dashed px-1 py-2`}
             onPress={onAddPocket}
           >
             <PocketIconBox

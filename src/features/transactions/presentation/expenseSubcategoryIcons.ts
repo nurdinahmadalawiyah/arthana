@@ -1,9 +1,7 @@
 import type { ArthanaIconName } from "@/shared/components/icons";
 import {
-  DEFAULT_EXPENSE_SUBCATEGORY_ICON,
   isBuiltinExpenseSubcategory,
   type BuiltinExpenseSubcategory,
-  type CustomExpenseSubcategories,
   type SelectableExpenseSubcategory,
 } from "../domain/transactionConfig";
 
@@ -21,11 +19,6 @@ const EXPENSE_SUBCATEGORY_ICONS = {
   "other-lifestyle": "grid",
 } as const satisfies Record<BuiltinExpenseSubcategory, ArthanaIconName>;
 
-export function getExpenseSubcategoryIcon(
-  id: SelectableExpenseSubcategory,
-  customSubcategories: CustomExpenseSubcategories
-): ArthanaIconName {
-  return isBuiltinExpenseSubcategory(id)
-    ? EXPENSE_SUBCATEGORY_ICONS[id]
-    : (customSubcategories[id]?.iconName ?? DEFAULT_EXPENSE_SUBCATEGORY_ICON);
+export function getExpenseSubcategoryIcon(id: SelectableExpenseSubcategory): ArthanaIconName {
+  return isBuiltinExpenseSubcategory(id) ? EXPENSE_SUBCATEGORY_ICONS[id] : "grid";
 }
