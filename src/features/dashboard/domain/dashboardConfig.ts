@@ -33,8 +33,6 @@ export interface DashboardSummary {
   userName: string;
   userInitial: string;
   personaBadgeKey: string;
-  monthlyRemainingBudget: number;
-  monthlySpentAmount: number;
   highlightBudget: DashboardHighlightBudget;
   weeklyInsight: DashboardWeeklyInsight;
   activePockets: readonly DashboardActivePocket[];
@@ -44,8 +42,6 @@ export const MOCK_DASHBOARD_SUMMARY: DashboardSummary = {
   userName: "Raka",
   userInitial: "R",
   personaBadgeKey: "quiz.reveal.personas.rule_50_30_20.name",
-  monthlyRemainingBudget: 5_650_000,
-  monthlySpentAmount: 2_350_000,
   highlightBudget: {
     id: "monthly-budget",
     pocketNameKey: "dashboard.highlight.monthly_budget_left",
