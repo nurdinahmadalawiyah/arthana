@@ -6,7 +6,9 @@
 
 ## ✨ Fitur Utama
 
-### 1. 🧠 Budgeting Method Recommendation Engine (_Arthana Quiz_)
+### Phase 1 — Core Personal Finance
+
+#### 1. 🧠 Budgeting Method Recommendation Engine (_Arthana Quiz_)
 
 Kuis interaktif saat _onboarding_ untuk menganalisis gaya _spending_, tingkat impulsivitas, tujuan finansial pengguna guna merekomendasikan metode _budgeting_ paling tepat lengkap dengan **Financial Profile Badge**:
 
@@ -20,11 +22,11 @@ Kuis interaktif saat _onboarding_ untuk menganalisis gaya _spending_, tingkat im
 
 - **FIRE Mode (Advanced)** — _The Freedom Fighter_
 
-### 2. ⚡ Auto-Budget Setup (_Smart Templates_)
+#### 2. ⚡ Auto-Budget Setup (_Arthana Smart Templates_)
 
 Menghilangkan _"blank state hell"_. Begitu kuis selesai, sistem secara otomatis membuatkan kategori dan proporsi limit pengeluaran berdasarkan metode terpilih dan pemasukan bulanan pengguna.
 
-### 3. 💸 Core Cashflow Tracker & Impulse Detector
+#### 3. 💸 Core Cashflow Tracker & Impulse Detector (_Arthana Flow_)
 
 - Pencatatan pemasukan, pengeluaran, dan transfer di halaman Tambah Transaksi.
 
@@ -32,11 +34,17 @@ Menghilangkan _"blank state hell"_. Begitu kuis selesai, sistem secara otomatis 
 
 - **Toggle "Pengeluaran Impulsif"**: Menandai transaksi impulsif untuk bahan evaluasi perilaku finansial.
 
-### 4. 🎯 Goals & Sinking Funds
+#### 4. 🎯 Goals & Sinking Funds (_Arthana Goals_)
 
 Pelacakan tabungan berbasis tujuan spesifik (Dana Darurat, Liburan, Nikah, dll.) lengkap dengan _progress tracker_ visual dan perhitungan kontribusi rutin otomatis.
 
-### 5. 🧈 Gold Tracker (_Arthana Vault_)
+#### 5. 💬 Weekly Financial Insight (_Arthana Pulse_)
+
+Ringkasan evaluasi mingguan dengan _copywriting_ bergaya Gen Z yang santai dan tidak menghakimi (contoh: _"Bestie... jajan kamu minggu ini udah kayak cicilan motor 😭"_).
+
+### Phase 2 — Asset & Wealth Expansion
+
+#### 6. 🧈 Gold Tracker (_Arthana Vault_)
 
 Fitur lokalisasi unik untuk mencatat kepemilikan aset emas fisik maupun digital (Antam, UBS, Perhiasan):
 
@@ -45,10 +53,6 @@ Fitur lokalisasi unik untuk mencatat kepemilikan aset emas fisik maupun digital 
 - **Gold Goals Integration**: Menghubungkan target gram emas dengan tujuan spesifik (misal: _Target 20g untuk Nikah, sisa 13g_).
 
 - Grafik tren harga emas harian & notifikasi _alert_.
-
-### 6. 💬 Weekly Financial Insight (_Arthana Pulse_)
-
-Ringkasan evaluasi mingguan dengan _copywriting_ bergaya Gen Z yang santai dan tidak menghakimi (contoh: _"Bestie... jajan kamu minggu ini udah kayak cicilan motor 😭"_).
 
 ## 🛠️ Tech Stack
 
