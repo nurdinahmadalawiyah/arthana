@@ -1,9 +1,9 @@
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
 import { formatRupiahDisplay } from "@/core/utils/currency";
 import { CATEGORY_DETAIL_MAP } from "@/features/dashboard/domain/categoryDetailConfig";
-import { ArthanaIcon, ArthanaIconBox } from "@/shared/components/ui";
+import { ArthanaGroupedCard, ArthanaIcon, ArthanaIconBox } from "@/shared/components/ui";
 import type { CategoryPriority } from "../../domain/monthlyBudget";
 
 export function ReportPriorityCard({
@@ -19,22 +19,23 @@ export function ReportPriorityCard({
   const isOver = remaining < 0;
   const isNear = usage >= 0.8;
   const surface = isOver
-    ? "border-danger/25 bg-danger/10"
+    ? "bg-danger/10"
     : isNear
-      ? "border-warning/25 bg-warning/10"
-      : "border-border bg-surface";
+      ? "bg-warning/10"
+      : "";
   const status = remaining === 0 && spent > 0 ? "limit_reached" : "near_limit";
   const amounts = { spent: formatRupiahDisplay(spent), budget: formatRupiahDisplay(allocated) };
+  const progressPercent =
+    allocated > 0 ? Math.min(100, Math.max(0, Math.round((spent * 100) / allocated))) : spent > 0 ? 100 : 0;
+  const progressWidth = `${progressPercent}%` as const;
+  const progressColor = isOver ? "bg-danger" : isNear ? "bg-warning" : "bg-accent";
 
   return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={onPress}
-      className={`w-full gap-2 rounded-2xl border p-4 active:opacity-75 ${surface}`}
-    >
+    <ArthanaGroupedCard.Row onPress={onPress} className={`p-4 ${surface}`}>
+      <View className="w-full gap-2">
       <View className="flex-row items-center justify-between gap-2">
         <View aria-hidden className="shrink-0">
-          <ArthanaIconBox name={CATEGORY_DETAIL_MAP[id].iconName} boxSize={36} size={18} />
+          <ArthanaIconBox name={CATEGORY_DETAIL_MAP[id].iconName} tone="neutral" />
         </View>
         <Text className="flex-1 text-lg font-bold tracking-tight text-foreground">
           {t(`transactions.filters.categories.${id}`)}
@@ -51,6 +52,9 @@ export function ReportPriorityCard({
           {t(isOver ? "financial_report.over_limit" : "financial_report.left")}
         </Text>
       </View>
+      <View className="h-1.5 w-full overflow-hidden rounded-full bg-default">
+        <View style={{ width: progressWidth }} className={`h-full rounded-full ${progressColor}`} />
+      </View>
       <Text className="text-sm text-muted">
         {allocated > 0
           ? t("financial_report.usage", {
@@ -64,6 +68,7 @@ export function ReportPriorityCard({
           {t(`financial_report.${status}`)}
         </Text>
       )}
-    </Pressable>
+      </View>
+    </ArthanaGroupedCard.Row>
   );
 }

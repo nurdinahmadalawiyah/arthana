@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import Svg, { Circle, G, Line, Polyline, Text as SvgText } from "react-native-svg";
 import { formatRupiahDisplay } from "@/core/utils/currency";
 import type { RecordedTransaction } from "@/features/transactions/domain/transactionConfig";
-import { ArthanaGroupedCard, formatCalendarDate } from "@/shared/components/ui";
+import { ArthanaGroupedCard, ArthanaIcon, formatCalendarDate } from "@/shared/components/ui";
 import { getDailyCashflow } from "../../domain/dailyCashflow";
 
 const TOP = 9;
@@ -74,6 +74,7 @@ export function ReportCashflowChart({
     { key: "expense", label: t("transactions.summary.expense"), color: expenseColor, dash: "5 4" },
   ] as const;
   const title = t("financial_report.daily_cashflow");
+  const foreground = useThemeColor("foreground");
   const dateLabel = selected
     ? formatCalendarDate(`${month}-${String(activeDay).padStart(2, "0")}`, language)
     : "";
@@ -81,9 +82,12 @@ export function ReportCashflowChart({
   return (
     <ArthanaGroupedCard>
       <View className="gap-3 p-4">
-        <Text accessibilityRole="header" className="text-base font-bold text-foreground">
-          {title}
-        </Text>
+        <View className="flex-row items-center gap-2">
+          <ArthanaIcon name="trendingUp" size={18} color={foreground} />
+          <Text accessibilityRole="header" className="text-base font-bold text-foreground">
+            {title}
+          </Text>
+        </View>
         {selected && lastTransactionDay > 0 ? (
           <>
             <Pressable

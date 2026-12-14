@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Text, View } from "react-native";
 import { formatRupiahDisplay } from "@/core/utils/currency";
 import { ArthanaGroupedCard } from "@/shared/components/ui";
@@ -7,22 +8,39 @@ export function ReportSummaryCard({
   rows,
   total,
   note,
+  icon,
+  className = "",
 }: {
   title: string;
-  rows: readonly { label: string; amount: number }[];
+  rows: readonly {
+    label: string;
+    amount: number;
+    icon?: ReactNode;
+    prefix?: string;
+    amountClassName?: string;
+  }[];
   total: { label: string; amount: number };
   note?: string;
+  icon?: ReactNode;
+  className?: string;
 }) {
   return (
-    <ArthanaGroupedCard>
+    <ArthanaGroupedCard className={className}>
       <View className="gap-3 p-4">
-        <Text accessibilityRole="header" className="text-base font-bold text-foreground">
-          {title}
-        </Text>
-        {rows.map(({ label, amount }) => (
+        <View className="flex-row items-center gap-2">
+          {icon}
+          <Text accessibilityRole="header" className="text-base font-bold text-foreground">
+            {title}
+          </Text>
+        </View>
+        {rows.map(({ label, amount, icon: rowIcon, prefix = "", amountClassName = "text-foreground" }) => (
           <View key={label} className="flex-row flex-wrap items-baseline justify-between gap-x-3">
-            <Text className="text-sm text-muted">{label}</Text>
-            <Text className="text-sm font-semibold text-foreground tabular-nums">
+            <View className="flex-row items-center gap-2">
+              {rowIcon}
+              <Text className="text-sm text-muted">{label}</Text>
+            </View>
+            <Text className={`text-sm font-semibold tabular-nums ${amountClassName}`}>
+              {prefix}
               {formatRupiahDisplay(amount)}
             </Text>
           </View>
