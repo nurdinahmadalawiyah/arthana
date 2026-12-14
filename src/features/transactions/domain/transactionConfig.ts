@@ -23,10 +23,30 @@ export type CustomExpenseSubcategoryId = `custom-expense-${number}`;
 export type SelectableExpenseSubcategory = BuiltinExpenseSubcategory | CustomExpenseSubcategoryId;
 export type ExpenseSubcategory = SelectableExpenseSubcategory | "other";
 
+export const DEFAULT_EXPENSE_SUBCATEGORY_ICON = "grid";
+export const CUSTOM_EXPENSE_SUBCATEGORY_ICONS = [
+  DEFAULT_EXPENSE_SUBCATEGORY_ICON,
+  "restaurant",
+  "coffee",
+  "cart",
+  "shoppingBag",
+  "bus",
+  "medkit",
+  "documentText",
+  "bolt",
+  "headset",
+  "gift",
+  "homeOutline",
+  "globe",
+  "refresh",
+] as const satisfies readonly ArthanaIconName[];
+export type CustomExpenseSubcategoryIcon = (typeof CUSTOM_EXPENSE_SUBCATEGORY_ICONS)[number];
+
 export interface CustomExpenseSubcategory {
   id: CustomExpenseSubcategoryId;
   categoryId: ExpenseCategory;
   name: string;
+  iconName: CustomExpenseSubcategoryIcon;
 }
 
 export type CustomExpenseSubcategories = Partial<
@@ -34,6 +54,12 @@ export type CustomExpenseSubcategories = Partial<
 >;
 
 export const EXPENSE_SUBCATEGORY_NAME_LIMIT = 40;
+
+export function isCustomExpenseSubcategoryIcon(
+  value: string | null
+): value is CustomExpenseSubcategoryIcon {
+  return CUSTOM_EXPENSE_SUBCATEGORY_ICONS.some((icon) => icon === value);
+}
 
 export function getExpenseSubcategoryNameKey(name: string) {
   return name.normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();

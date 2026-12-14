@@ -1,11 +1,9 @@
 import { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { Input } from "heroui-native/input";
-import { Label } from "heroui-native/label";
 import { Slider } from "heroui-native/slider";
-import { TextField } from "heroui-native/text-field";
 import { useTranslation } from "react-i18next";
+import { ArthanaTextField } from "@/shared/components/ui";
 import type { PocketIcon, PocketIconHex } from "../../domain/categoryPocket";
 import {
   getPocketIconHue,
@@ -74,30 +72,19 @@ export function PocketIconColorPicker({
           <Slider.Thumb accessibilityLabel={t("dashboard.pocket_detail.color_picker.hue")} />
         </Slider.Track>
       </Slider>
-      <TextField className="gap-2" isDisabled={isDisabled} isInvalid={isInvalid}>
-        <Label>{hexLabel}</Label>
-        <View className="flex-row items-center gap-2">
-          <View className="flex-1">
-            <Input
-              variant="secondary"
-              value={draft}
-              onChangeText={handleHexChange}
-              accessibilityLabel={hexLabel}
-              autoCapitalize="characters"
-              autoCorrect={false}
-              maxLength={7}
-              returnKeyType="done"
-              placeholder="#F97316"
-            />
-          </View>
-          <PocketIconBox name={icon} color={color} />
-        </View>
-        {isInvalid && (
-          <Text accessibilityRole="alert" className="text-[13px] text-danger">
-            {t("dashboard.pocket_detail.color_picker.invalid_hex")}
-          </Text>
-        )}
-      </TextField>
+      <ArthanaTextField
+        label={hexLabel}
+        isDisabled={isDisabled}
+        errorMessage={isInvalid ? t("dashboard.pocket_detail.color_picker.invalid_hex") : undefined}
+        trailingContent={<PocketIconBox name={icon} color={color} />}
+        value={draft}
+        onChangeText={handleHexChange}
+        autoCapitalize="characters"
+        autoCorrect={false}
+        maxLength={7}
+        returnKeyType="done"
+        placeholder="#F97316"
+      />
     </View>
   );
 }

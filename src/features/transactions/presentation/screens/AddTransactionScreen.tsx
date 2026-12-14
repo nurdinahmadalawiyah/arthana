@@ -6,7 +6,6 @@ import {
   Pressable,
   ScrollView,
   Text,
-  TextInput,
   useWindowDimensions,
   View,
 } from "react-native";
@@ -30,6 +29,7 @@ import {
   ArthanaCurrencyKeypad,
   ArthanaDialog,
   ArthanaIcon,
+  ArthanaTextField,
 } from "@/shared/components/ui";
 import { useArthanaAmountKeypad } from "@/shared/hooks/useArthanaAmountKeypad";
 import {
@@ -71,7 +71,7 @@ export function AddTransactionScreen({ initialPocketId }: { initialPocketId?: st
   const lightStatusBarContent = colorKit.contrastRatio(statusBarBackground, "#FFFFFF") >= 4.5;
   const horizontalInsets = { paddingLeft: insets.left, paddingRight: insets.right };
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
-  const noteRef = useRef<ComponentRef<typeof TextInput>>(null);
+  const noteRef = useRef<ComponentRef<typeof ArthanaTextField>>(null);
   const didSave = useRef(false);
   const { pockets, isLoading, hasLoadError, retry } = useAllPockets();
   const { customSubcategories, getLabel } = useExpenseSubcategories();
@@ -324,47 +324,54 @@ export function AddTransactionScreen({ initialPocketId }: { initialPocketId?: st
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t("transactions.add.expense_category")}
+            accessibilityState={{ expanded: isCategorySheetOpen }}
             accessibilityValue={{
               text: categorySummary ? `${subcategoryLabel}, ${categorySummary}` : subcategoryLabel,
             }}
-            className="min-h-13 flex-row items-center gap-3 rounded-2xl border border-border px-4 py-2 active:bg-default/40"
+            className="min-h-12 flex-row items-center gap-2 rounded-field bg-default px-3 py-3 active:opacity-80 android:border-[1.5px] android:border-transparent"
             onPress={() => {
               dismissInputs();
               setIsCategorySheetOpen(true);
             }}
           >
             <ArthanaIcon
-              name={subcategoryId ? getExpenseSubcategoryIcon(subcategoryId) : "grid"}
+              name={
+                subcategoryId
+                  ? getExpenseSubcategoryIcon(subcategoryId, customSubcategories)
+                  : "grid"
+              }
               size={20}
               color={subcategoryId ? accent : muted}
             />
             <View className="min-w-0 flex-1 gap-0.5">
-              <Text className="text-[15px] font-medium text-foreground">{subcategoryLabel}</Text>
+              <Text
+                className={`text-base ${subcategoryId ? "text-foreground" : "text-field-placeholder"}`}
+              >
+                {subcategoryLabel}
+              </Text>
               {categorySummary && <Text className="text-xs text-muted">{categorySummary}</Text>}
             </View>
             <ArthanaIcon name="chevronDown" size={18} color={muted} />
           </Pressable>
         )}
 
-        <View className="min-h-13 flex-row items-center gap-3 rounded-2xl border border-border px-4">
-          <ArthanaIcon name="documentText" size={20} color={muted} />
-          <TextInput
-            ref={noteRef}
-            className="min-h-12 min-w-0 flex-1 py-3 text-[15px] text-foreground"
-            accessibilityLabel={t("transactions.add.note")}
-            placeholder={t("transactions.add.note_placeholder")}
-            placeholderTextColor={muted}
-            value={note}
-            onChangeText={setNote}
-            onFocus={() => {
-              closeKeypad();
-              scrollRef.current?.scrollToEnd();
-            }}
-            maxLength={80}
-            multiline
-            submitBehavior="newline"
-          />
-        </View>
+        <ArthanaTextField
+          ref={noteRef}
+          accessibilityLabel={t("transactions.add.note")}
+          prefixIcon="documentText"
+          className="py-3 text-base"
+          placeholder={t("transactions.add.note_placeholder")}
+          value={note}
+          onChangeText={setNote}
+          onFocus={() => {
+            closeKeypad();
+            scrollRef.current?.scrollToEnd();
+          }}
+          maxLength={80}
+          multiline
+          textAlignVertical="center"
+          submitBehavior="newline"
+        />
 
         {isExpense && (
           <View className="gap-2 px-1">
