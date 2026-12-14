@@ -29,11 +29,7 @@ import { ReportSummaryCard } from "../components/ReportSummaryCard";
 
 type ReportTab = "cashflow" | "balances";
 
-export function FinancialReportScreen({
-  initialMonth,
-}: {
-  initialMonth?: string;
-}) {
+export function FinancialReportScreen({ initialMonth }: { initialMonth?: string }) {
   const router = useRouter();
   const foreground = useThemeColor("foreground");
   const warning = useThemeColor("warning");

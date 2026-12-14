@@ -33,9 +33,7 @@ export function ReportPocketBalances({ children }: { children: ReactNode }) {
               </View>
               {!isLoading && !hasLoadError && (
                 <View className="rounded-full bg-surface/80 px-2.5 py-0.5">
-                  <Text className="text-xs font-semibold text-foreground">
-                    {pockets.length}
-                  </Text>
+                  <Text className="text-xs font-semibold text-foreground">{pockets.length}</Text>
                 </View>
               )}
             </View>

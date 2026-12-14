@@ -33,18 +33,20 @@ export function ReportSummaryCard({
             {title}
           </Text>
         </View>
-        {rows.map(({ label, amount, icon: rowIcon, prefix = "", amountClassName = "text-foreground" }) => (
-          <View key={label} className="flex-row flex-wrap items-baseline justify-between gap-x-3">
-            <View className="flex-row items-center gap-2">
-              {rowIcon}
-              <Text className="text-sm text-muted">{label}</Text>
+        {rows.map(
+          ({ label, amount, icon: rowIcon, prefix = "", amountClassName = "text-foreground" }) => (
+            <View key={label} className="flex-row flex-wrap items-baseline justify-between gap-x-3">
+              <View className="flex-row items-center gap-2">
+                {rowIcon}
+                <Text className="text-sm text-muted">{label}</Text>
+              </View>
+              <Text className={`text-sm font-semibold tabular-nums ${amountClassName}`}>
+                {prefix}
+                {formatRupiahDisplay(amount)}
+              </Text>
             </View>
-            <Text className={`text-sm font-semibold tabular-nums ${amountClassName}`}>
-              {prefix}
-              {formatRupiahDisplay(amount)}
-            </Text>
-          </View>
-        ))}
+          )
+        )}
         <View className="flex-row flex-wrap items-baseline justify-between gap-x-3 border-t border-border pt-3">
           <Text className="text-base font-bold text-foreground">{total.label}</Text>
           <Text className="text-base font-bold text-foreground tabular-nums">
