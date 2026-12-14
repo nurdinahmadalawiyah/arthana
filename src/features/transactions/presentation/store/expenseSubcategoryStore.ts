@@ -3,7 +3,11 @@ import {
   createCustomExpenseSubcategory,
   listCustomExpenseSubcategories,
 } from "../../data/expenseSubcategoryRepository";
-import type { CustomExpenseSubcategories, ExpenseCategory } from "../../domain/transactionConfig";
+import type {
+  CustomExpenseSubcategories,
+  CustomExpenseSubcategoryIcon,
+  ExpenseCategory,
+} from "../../domain/transactionConfig";
 
 export const useExpenseSubcategoryStore = create<{
   customSubcategories: CustomExpenseSubcategories;
@@ -25,9 +29,13 @@ export function loadExpenseSubcategories() {
   return loadPromise;
 }
 
-export async function addExpenseSubcategory(categoryId: ExpenseCategory, name: string) {
+export async function addExpenseSubcategory(
+  categoryId: ExpenseCategory,
+  name: string,
+  iconName: CustomExpenseSubcategoryIcon
+) {
   await loadExpenseSubcategories();
-  const subcategory = await createCustomExpenseSubcategory(categoryId, name);
+  const subcategory = await createCustomExpenseSubcategory(categoryId, name, iconName);
   if (subcategory) {
     useExpenseSubcategoryStore.setState(({ customSubcategories }) => ({
       customSubcategories: { ...customSubcategories, [subcategory.id]: subcategory },

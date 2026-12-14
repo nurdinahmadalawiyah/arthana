@@ -102,7 +102,21 @@ Aplikasi akan mengadopsi prinsip desain _Mobile-first_, _Clean_, _Aesthetic_, da
 - **Data Entry (Modal Bottom Sheets):** Input transaksi, tambah emas, dan buat _goal_ baru menggunakan _bottom sheet_ agar _frictionless_.
 - **Profile & Insights:** Ruang penyimpanan _Badge_ profil, evaluasi mingguan, dan pengaturan.
 
-## 6. Future Enhancements (V2)
+## 6. Release Roadmap
+
+### Phase 1 — Core Personal Finance
+
+- **Budgeting Method Recommendation Engine (_Arthana Quiz_):** Kuis interaktif saat _onboarding_ untuk menentukan persona finansial dan metode _budgeting_ yang paling sesuai.
+- **Auto-Budget Setup (_Arthana Smart Templates_):** Pembuatan kategori dan proporsi limit otomatis berdasarkan hasil kuis dan pemasukan bulanan.
+- **Core Cashflow Tracker & Impulse Detector (_Arthana Flow_):** Pencatatan pemasukan, pengeluaran, transfer, serta penanda transaksi impulsif.
+- **Goals & Sinking Funds (_Arthana Goals_):** Pelacakan tabungan berbasis tujuan spesifik lengkap dengan _progress tracker_.
+- **Weekly Financial Insight (_Arthana Pulse_):** Ringkasan evaluasi mingguan dengan _copywriting_ Gen Z yang santai dan relevan.
+
+### Phase 2 — Asset & Wealth Expansion
+
+- **Gold Tracker (_Arthana Vault_):** Pelacak kepemilikan emas fisik/digital, kalkulasi total gram & _average cost_, grafik harga emas harian, serta integrasi ke **Gold Goals**.
+
+## 7. Future Enhancements (V2)
 
 - Integrasi baca mutasi rekening otomatis (Open Banking API).
 - Fitur _gamification_ tingkat lanjut (mendapatkan _points/rewards_ jika berhasil menahan pengeluaran impulsif).
