@@ -1,6 +1,6 @@
 import { getMonthlyBudget } from "@/features/budget/domain/monthlyBudget";
 import type { RecordedTransaction } from "./transactionConfig";
-import { DEMO_TRANSACTION_RECORDS } from "./transactionMocks";
+import { getPreviewSampleRecords, type SampleTransactionChanges } from "./transactionMocks";
 
 export function getLocalTransactionDate(date: Date) {
   const year = date.getFullYear();
@@ -12,10 +12,15 @@ export function getLocalTransactionDate(date: Date) {
 export function getPreviewSpending(
   records: readonly RecordedTransaction[],
   allocations: Partial<Record<string, number>>,
-  date: string
+  date: string,
+  sampleChanges: SampleTransactionChanges = {}
 ) {
   const month = date.slice(0, 7);
-  const budget = getMonthlyBudget([...records, ...DEMO_TRANSACTION_RECORDS], allocations, month);
+  const budget = getMonthlyBudget(
+    [...records, ...getPreviewSampleRecords(sampleChanges)],
+    allocations,
+    month
+  );
   const { budgetBalance, remainingSpending } = budget;
   let spentThatDay = 0;
   for (const record of records) {

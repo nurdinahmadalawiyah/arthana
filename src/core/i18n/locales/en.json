@@ -618,8 +618,131 @@
     "current_allocations": "The comparison uses your current budget allocations.",
     "unbudgeted_expense": "Includes {{amount}} in unbudgeted expenses."
   },
+  "goals": {
+    "title": "Arthana Goals",
+    "subtitle": "Save for the things you’re working toward.",
+    "create": "New goal",
+    "edit": "Edit goal",
+    "actions": "Goal options",
+    "detail": "Goal details",
+    "back": "Back to Arthana Goals",
+    "close": "Close",
+    "save_changes": "Save changes",
+    "total_saved": "Total saved toward goals",
+    "active_goals": "Active goals",
+    "completed": "Reached",
+    "remaining": "Left to save",
+    "overdue": "Past deadline",
+    "no_deadline": "No deadline",
+    "of_target": "Of your {{amount}} target",
+    "open_goal": "{{name}}, {{saved}} of {{target}}, {{percent}} percent, {{status}}",
+    "filter_label": "Goal status",
+    "search": {
+      "label": "Search goals",
+      "empty": "No matching goals"
+    },
+    "not_found": "This goal is no longer available",
+    "dashboard": {
+      "title": "Goal Savings",
+      "see_all": "See all",
+      "progress_amount": "{{saved}} of {{target}}",
+      "milestone": "You reached your {{name}} goal this week!"
+    },
+    "pocket": {
+      "title": "Goals in this pocket",
+      "reserved": "Set aside",
+      "available": "Available balance",
+      "action": "Set aside",
+      "empty": "No money in this pocket has been set aside for a goal yet."
+    },
+    "monthly": {
+      "total": "Total contributions",
+      "empty": "No goal contributions for this period."
+    },
+    "filters": {
+      "all": "All",
+      "active": "Active",
+      "completed": "Reached"
+    },
+    "empty": {
+      "all": "No savings goals yet",
+      "active": "No active goals yet",
+      "completed": "No goals reached yet",
+      "description": "Saving for a trip or an emergency fund? Start with one goal."
+    },
+    "samples": {
+      "emergency": "Emergency fund",
+      "holiday": "Bali trip",
+      "wedding": "Wedding fund",
+      "laptop": "New laptop"
+    },
+    "icons": {
+      "goalsOutline": "General goal",
+      "shieldOutline": "Emergency fund",
+      "airplane": "Travel",
+      "heart": "Wedding",
+      "laptop": "Gadgets"
+    },
+    "form": {
+      "name": "Goal name",
+      "name_placeholder": "Example: Bali trip",
+      "amount": "Target amount",
+      "deadline": "Deadline (optional)",
+      "choose_deadline": "Pick a deadline",
+      "deadline_value": "{{dayMonth}}, {{year}}",
+      "clear_deadline": "Clear deadline",
+      "icon": "Goal icon",
+      "save": "Create goal"
+    },
+    "plan": {
+      "title": "Suggested contribution",
+      "frequency": "Contribution frequency",
+      "periods": {
+        "daily": "Daily",
+        "weekly": "Weekly",
+        "monthly": "Monthly"
+      },
+      "daily_amount": "{{amount}} / day",
+      "weekly_amount": "{{amount}} / week",
+      "monthly_amount": "{{amount}} / month",
+      "daily_description": "Includes today through your deadline.",
+      "weekly_description": "Uses 7-day periods from today through your deadline.",
+      "monthly_description": "Includes this month through your deadline month.",
+      "no_date_hint": "Add a deadline in Edit goal to see an estimated monthly contribution.",
+      "overdue_hint": "Your deadline has passed. Set a new date in Edit goal.",
+      "celebrate": "You reached your savings goal!"
+    },
+    "contribution": {
+      "add": "Log contribution",
+      "subtitle": "Contribution toward {{name}}.",
+      "amount": "Contribution amount",
+      "save": "Save contribution",
+      "history": "Contribution history",
+      "empty_title": "No contributions yet",
+      "empty_description": "Log your first contribution to start tracking progress.",
+      "goal_label": "Choose a savings goal",
+      "no_active": "Create an active goal in Arthana Goals to start setting money aside.",
+      "available": "{{amount}} available to set aside",
+      "insufficient": "The contribution exceeds the available balance by {{amount}}.",
+      "balance_unknown": "Add a pocket balance to log a contribution.",
+      "save_error": "Couldn't save the contribution. Check the goal and pocket balance.",
+      "released": "Goal savings reduced",
+      "spending_warning": "This will reduce your goal savings by {{amount}}."
+    },
+    "delete": {
+      "title": "Delete this goal?",
+      "description": "{{name}} and its contribution history will be deleted.",
+      "action": "Delete goal"
+    }
+  },
   "calendar": {
     "choose_date": "Choose a date",
+    "choose_month": "Choose a month",
+    "choose_year": "Choose a year",
+    "previous_year": "Previous year",
+    "next_year": "Next year",
+    "previous_years": "Previous years",
+    "next_years": "Next years",
     "choose_start_date": "Choose the start date",
     "choose_end_date": "Choose the end date",
     "apply_range": "Use date range",
@@ -632,6 +755,25 @@
     "subtitle": "Your cashflow log & impulse spending tracker.",
     "add_a11y": "Add new transaction",
     "currency_prefix": "Rp",
+    "detail": {
+      "title": "Transaction details",
+      "back": "Go back",
+      "actions": "Transaction options",
+      "not_found": "This transaction couldn’t be found",
+      "goal": "Savings goal"
+    },
+    "edit": {
+      "action": "Edit",
+      "title": "Edit transaction",
+      "save": "Save changes",
+      "error": "Changes couldn’t be saved. Check the pocket balance and any linked savings."
+    },
+    "delete": {
+      "action": "Delete",
+      "title": "Delete transaction?",
+      "description": "This transaction will be removed from your history.",
+      "error": "This transaction couldn’t be deleted because its balance or linked savings have already been used."
+    },
     "add": {
       "title": "Add transaction",
       "close": "Go back from Add transaction",
@@ -661,6 +803,7 @@
       "impulsive": "Impulsive expense",
       "over_limit": "This amount exceeds the remaining daily or category limit.",
       "save": "Save transaction",
+      "save_error": "The transaction couldn’t be saved. Try again.",
       "save_transfer": "Save transfer",
       "done": "Done",
       "transfer_missing_balance": "Set a balance for the source pocket before transferring.",
@@ -690,6 +833,7 @@
       "income": "Income",
       "expense": "Expenses",
       "transfer": "Transfer",
+      "goal": "Goal contribution",
       "impulsive_alert": "{{count}} impulsive transactions this month"
     },
     "filters": {
@@ -697,6 +841,7 @@
       "expense": "Expenses",
       "income": "Income",
       "transfer": "Transfers",
+      "goal": "Goals",
       "impulsive": "Impulsive",
       "button": "Filter",
       "active_count": "Filter ({{count}})",

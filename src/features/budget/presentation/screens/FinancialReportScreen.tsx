@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { formatRupiahDisplay } from "@/core/utils/currency";
 import { usePocketPreviewStore } from "@/features/dashboard/presentation/store/pocketPreviewStore";
+import { GoalMonthlySummary } from "@/features/goals/presentation/components/goal-monthly-summary";
 import { getLocalTransactionDate } from "@/features/transactions/domain/transactionEntry";
 import { usePreviewTransactions } from "@/features/transactions/presentation/hooks/usePreviewTransactions";
 import { AppBarWrapper, BodyWrapper } from "@/shared/components/layout";
@@ -16,7 +17,6 @@ import {
   ArthanaSectionHeader,
   ArthanaTab,
   Button,
-  formatCalendarDate,
 } from "@/shared/components/ui";
 import { useResponsive } from "@/shared/hooks/useResponsive";
 import { getCategoryPriorities, getMonthlyBudget } from "../../domain/monthlyBudget";
@@ -54,6 +54,7 @@ export function FinancialReportScreen({ initialMonth }: { initialMonth?: string 
   const columnClass = sideBySide ? "w-0 min-w-0 flex-1" : "w-full";
   const transactions = usePreviewTransactions(language);
   const allocations = usePocketPreviewStore((state) => state.categoryAllocations);
+  const goals = usePocketPreviewStore((state) => state.goals);
   const budget = useMemo(
     () => getMonthlyBudget(transactions, allocations, month),
     [transactions, allocations, month]
@@ -62,8 +63,11 @@ export function FinancialReportScreen({ initialMonth }: { initialMonth?: string 
   const months = useMemo(() => {
     const values = new Set([currentMonth, month]);
     for (const transaction of transactions) values.add(transaction.date.slice(0, 7));
+    for (const goal of goals) {
+      for (const entry of goal.contributions) values.add(entry.date.slice(0, 7));
+    }
     return [...values].sort();
-  }, [transactions, currentMonth, month]);
+  }, [transactions, goals, currentMonth, month]);
   const historicalNote =
     month !== currentMonth ? t("financial_report.current_allocations") : undefined;
   const budgetedExpense = budget.totalAllocated - budget.budgetBalance;
@@ -205,6 +209,7 @@ export function FinancialReportScreen({ initialMonth }: { initialMonth?: string 
               : undefined
           }
         />
+        <GoalMonthlySummary month={month} />
         {!sideBySide && impulsiveCard}
       </View>
     );

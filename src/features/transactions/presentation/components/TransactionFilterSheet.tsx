@@ -26,6 +26,8 @@ import {
   filterTransactions,
   getExpenseCategoryForSubcategory,
   getTransactionPockets,
+  selectTransactionKind,
+  TRANSACTION_SHEET_TYPES,
   type ExpenseCategory,
   type TransactionFilters,
   type TransactionListItem,
@@ -43,6 +45,27 @@ function FilterSection({ label, children }: { label: string; children: ReactNode
         {label}
       </Text>
       {children}
+    </View>
+  );
+}
+
+function FilterToggle({
+  label,
+  selected,
+  onSelectedChange,
+}: {
+  label: string;
+  selected: boolean;
+  onSelectedChange: (selected: boolean) => void;
+}) {
+  return (
+    <View className="flex-row items-center justify-between gap-3 py-1">
+      <Text className="flex-1 text-[15px] font-semibold text-foreground">{label}</Text>
+      <Switch
+        accessibilityLabel={label}
+        isSelected={selected}
+        onSelectedChange={onSelectedChange}
+      />
     </View>
   );
 }
@@ -225,17 +248,25 @@ export function TransactionFilterSheet({
         </FilterSection>
       )}
       {showsExpenseFilters && (
-        <View className="flex-row items-center justify-between gap-3 py-1">
-          <Text className="flex-1 text-[15px] font-semibold text-foreground">
-            {t("transactions.filters.impulsive_only")}
-          </Text>
-          <Switch
-            accessibilityLabel={t("transactions.filters.impulsive_only")}
-            isSelected={draft.impulsiveOnly}
-            onSelectedChange={(impulsiveOnly) => setDraft({ ...draft, impulsiveOnly })}
-          />
-        </View>
+        <FilterToggle
+          label={t("transactions.filters.impulsive_only")}
+          selected={draft.impulsiveOnly}
+          onSelectedChange={(impulsiveOnly) => setDraft({ ...draft, impulsiveOnly })}
+        />
       )}
+      <FilterSection label={t("transactions.filters.type")}>
+        {TRANSACTION_SHEET_TYPES.map((type) => (
+          <FilterToggle
+            key={type}
+            label={t(`transactions.summary.${type}`)}
+            selected={draft.type === type}
+            onSelectedChange={(selected) => {
+              setPeriodMenuOpen(false);
+              setDraft((current) => selectTransactionKind(current, selected ? type : "all"));
+            }}
+          />
+        ))}
+      </FilterSection>
     </View>
   );
   return (
@@ -255,7 +286,11 @@ export function TransactionFilterSheet({
             className="h-auto min-h-11 min-w-0 px-2 py-2"
             accessibilityLabel={t("transactions.filters.reset_a11y")}
             onPress={() => {
-              setDraft({ ...DEFAULT_TRANSACTION_FILTERS, type: draft.type });
+              setDraft((current) =>
+                TRANSACTION_SHEET_TYPES.some((type) => type === current.type)
+                  ? DEFAULT_TRANSACTION_FILTERS
+                  : { ...DEFAULT_TRANSACTION_FILTERS, type: current.type }
+              );
               setPeriodMenuOpen(false);
             }}
           >

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Card } from "heroui-native/card";
@@ -6,16 +6,20 @@ import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { formatRupiahDisplay } from "@/core/utils/currency";
+import { getGoalPocketAmount, getPocketSavings } from "@/features/goals/domain/goal";
 import { DEFAULT_TRANSACTION_FILTERS } from "@/features/transactions/domain/transactionConfig";
 import { TransactionFilterBar } from "@/features/transactions/presentation/components/TransactionFilterBar";
 import { TransactionHistoryList } from "@/features/transactions/presentation/components/TransactionHistoryList";
 import { TransactionSearchButton } from "@/features/transactions/presentation/components/TransactionSearchButton";
+import { usePreviewTransactionRecords } from "@/features/transactions/presentation/hooks/usePreviewTransactions";
 import { AppBarWrapper, BodyWrapper } from "@/shared/components/layout";
 import {
   ArthanaButton,
   ArthanaCatMascot,
   ArthanaChip,
+  ArthanaGroupedCard,
   ArthanaIcon,
+  ArthanaIconBox,
   ArthanaSectionHeader,
   Button,
   Chip,
@@ -44,10 +48,11 @@ export function PocketDetailScreen({
   const insets = useSafeAreaInsets();
   const fabBottom = Math.max(insets.bottom, 20);
   const { isTabletLayout } = useResponsive();
-  const [accentColor, accentForeground, secondaryForeground] = useThemeColor([
+  const [accentColor, accentForeground, secondaryForeground, mutedColor] = useThemeColor([
     "accent",
     "accent-foreground",
     "accent-soft-foreground",
+    "muted",
   ]);
   const [selectedFilter, setSelectedFilter] = useState(DEFAULT_TRANSACTION_FILTERS);
   const [action, setAction] = useState<{ mode: PocketActionMode; isOpen: boolean; key: number }>();
@@ -56,9 +61,26 @@ export function PocketDetailScreen({
   );
   const edits = usePocketPreviewStore((state) => state.edits);
   const updatePocket = usePocketPreviewStore((state) => state.updatePocket);
-  const transactions = usePocketPreviewStore((state) => state.transactions);
-  const data = getPocketDetailMock(pocketId, language, preview, categoryId, edits, transactions);
+  const transactions = usePreviewTransactionRecords();
+  const sampleChanges = usePocketPreviewStore((state) => state.sampleChanges);
+  const goals = usePocketPreviewStore((state) => state.goals);
+  const data = getPocketDetailMock(
+    pocketId,
+    language,
+    preview,
+    categoryId,
+    edits,
+    transactions,
+    sampleChanges
+  );
   const pocket = data?.pocket;
+  const savings = pocket ? getPocketSavings(pocket, goals) : undefined;
+  const linkedGoals = pocket
+    ? goals
+        .map((goal) => ({ goal, amount: getGoalPocketAmount(goal, pocket.id) }))
+        .filter(({ amount }) => amount > 0)
+    : [];
+  const prefix = t("dashboard.currency_prefix");
   const formType = pocket?.type ?? "other";
   const formIcon = pocket?.iconName ?? POCKET_TYPE_ICONS[formType];
   const updateBalanceLabel = t("dashboard.pocket_detail.update_balance");
@@ -145,6 +167,24 @@ export function PocketDetailScreen({
                       </Text>
                     )
                   )}
+                  {savings?.available != null && (
+                    <View className="gap-2 border-t border-border pt-3">
+                      {[
+                        { label: t("goals.pocket.reserved"), amount: savings.reserved },
+                        { label: t("goals.pocket.available"), amount: savings.available },
+                      ].map(({ label, amount }) => (
+                        <View
+                          key={label}
+                          className="flex-row flex-wrap items-baseline justify-between gap-x-3"
+                        >
+                          <Text className="text-sm text-muted">{label}</Text>
+                          <Text className="text-sm font-semibold tabular-nums text-foreground">
+                            {formatRupiahDisplay(amount, prefix)}
+                          </Text>
+                        </View>
+                      ))}
+                    </View>
+                  )}
                   <View className="w-full flex-row flex-wrap gap-2 py-1">
                     <View className="min-w-36 flex-1">
                       <ArthanaButton
@@ -172,6 +212,50 @@ export function PocketDetailScreen({
                   </View>
                 </Card.Body>
               </Card>
+
+              {(linkedGoals.length > 0 || savings?.available != null) && (
+                <View className="gap-3">
+                  <ArthanaSectionHeader
+                    title={t("goals.pocket.title")}
+                    actionLabel={savings?.available ? t("goals.pocket.action") : undefined}
+                    onPressAction={() =>
+                      router.push({
+                        pathname: "/add-transaction",
+                        params: { pocketId: pocket.id, mode: "goal" },
+                      })
+                    }
+                  />
+                  <ArthanaGroupedCard>
+                    {linkedGoals.length === 0 && (
+                      <Text className="px-4 py-3 text-sm text-muted">
+                        {t("goals.pocket.empty")}
+                      </Text>
+                    )}
+                    {linkedGoals.map(({ goal, amount }, index) => (
+                      <Fragment key={goal.id}>
+                        {index > 0 && <ArthanaGroupedCard.Divider />}
+                        <ArthanaGroupedCard.Row
+                          className="gap-2.5 py-3"
+                          onPress={() =>
+                            router.push({ pathname: "/goal/[id]", params: { id: goal.id } })
+                          }
+                        >
+                          <ArthanaIconBox name={goal.icon} tone="accent" boxSize={32} size={16} />
+                          <View className="min-w-0 flex-1 flex-row flex-wrap items-baseline justify-between gap-x-2">
+                            <Text className="shrink text-sm font-semibold text-foreground">
+                              {goal.name || t(`goals.samples.${goal.id}`)}
+                            </Text>
+                            <Text className="text-sm font-semibold tabular-nums text-foreground">
+                              {formatRupiahDisplay(amount, prefix)}
+                            </Text>
+                          </View>
+                          <ArthanaIcon name="chevronRight" size={15} color={mutedColor} />
+                        </ArthanaGroupedCard.Row>
+                      </Fragment>
+                    ))}
+                  </ArthanaGroupedCard>
+                </View>
+              )}
 
               {categories.length > 0 && (
                 <View className="gap-3">

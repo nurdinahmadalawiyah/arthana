@@ -16,7 +16,7 @@ export function getDailyCashflow(
   let lastTransactionDay = 0;
 
   for (const tx of transactions) {
-    if (tx.type === "transfer" || !tx.date.startsWith(prefix)) continue;
+    if ((tx.type !== "income" && tx.type !== "expense") || !tx.date.startsWith(prefix)) continue;
     const point = days[Number(tx.date.slice(8)) - 1];
     if (!point) continue;
     point[tx.type] += tx.amount;

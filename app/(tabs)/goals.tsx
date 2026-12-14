@@ -1,16 +1,1 @@
-import type { JSX } from "react";
-import { useTranslation } from "react-i18next";
-import { ArthanaCatMascot } from "@/shared/components/ui";
-import { Text, View } from "react-native";
-
-export default function GoalsTab(): JSX.Element {
-  const { t } = useTranslation();
-  return (
-    <View className="flex-1 items-center justify-center bg-background">
-      <ArthanaCatMascot pose="pose_19_kejar_target" size={160} />
-      <Text accessibilityRole="header" className="text-xl font-bold text-foreground">
-        {t("dashboard.tabs.goals")}
-      </Text>
-    </View>
-  );
-}
+export { GoalsScreen as default } from "@/features/goals/presentation/screens/goals-screen";

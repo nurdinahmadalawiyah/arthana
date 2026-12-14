@@ -1,8 +1,12 @@
 import type { ArthanaIconName } from "@/shared/components/icons";
 
-export const TRANSACTION_TYPES = ["expense", "income", "transfer"] as const;
+export const TRANSACTION_TYPES = ["expense", "income", "transfer", "goal"] as const;
 export type TransactionType = (typeof TRANSACTION_TYPES)[number];
 export type TransactionKind = "all" | TransactionType;
+export const TRANSACTION_SHEET_TYPES = [
+  "transfer",
+  "goal",
+] as const satisfies readonly TransactionType[];
 export const EXPENSE_CATEGORIES = ["essential-needs", "lifestyle-wants"] as const;
 export type ExpenseCategory = (typeof EXPENSE_CATEGORIES)[number];
 export const EXPENSE_SUBCATEGORIES = {
@@ -118,13 +122,14 @@ export function selectTransactionKind(
   filters: TransactionFilters,
   type: TransactionKind
 ): TransactionFilters {
-  return type === "income" || type === "transfer"
+  return type !== "expense" && type !== "all"
     ? { ...filters, type, categoryIds: [], subcategoryIds: [], impulsiveOnly: false }
     : { ...filters, type };
 }
 
 interface TransactionFields {
   title: string;
+  note?: string;
   amount: number;
   pocketId: string;
   pocketLabel: string;
@@ -154,7 +159,16 @@ export type TransferTransaction = TransactionFields & {
   destinationPocketLabel: string;
 };
 
-export type RecordedTransaction = CashflowTransaction | TransferTransaction;
+export type GoalContributionTransaction = TransactionFields & {
+  type: "goal";
+  goalId: string;
+  goalName: string;
+  categoryId: null;
+  isImpulsive: false;
+};
+
+export type RecordedTransaction =
+  CashflowTransaction | TransferTransaction | GoalContributionTransaction;
 export type TransactionRecord = RecordedTransaction & { id: string };
 export type TransactionListItem = TransactionRecord & { dateGroupLabel: string };
 
@@ -239,6 +253,7 @@ export function filterTransactions(
       (!impulsiveOnly || (tx.type === "expense" && tx.isImpulsive)) &&
       (!term ||
         tx.title.toLowerCase().includes(term) ||
+        (tx.type === "goal" && tx.goalName.toLowerCase().includes(term)) ||
         (tx.type === "expense" &&
           tx.subcategoryId &&
           getSubcategoryLabel?.(tx.subcategoryId).toLowerCase().includes(term)) ||
