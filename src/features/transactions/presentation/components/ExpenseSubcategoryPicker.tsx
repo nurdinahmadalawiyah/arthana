@@ -17,14 +17,22 @@ type ExpenseSubcategoryPickerProps = {
   categoryIds?: readonly ExpenseCategory[];
   layout?: "grid" | "horizontal";
   onSelect: (id: SelectableExpenseSubcategory) => void;
+  onAddSubcategory?: (categoryId: ExpenseCategory) => void;
 } & (
   | { multiple?: false; value: SelectableExpenseSubcategory | null }
   | { multiple: true; value: readonly SelectableExpenseSubcategory[] }
 );
 
 export function ExpenseSubcategoryPicker(props: ExpenseSubcategoryPickerProps) {
-  const { categoryIds = EXPENSE_CATEGORIES, layout = "grid", onSelect, multiple } = props;
+  const {
+    categoryIds = EXPENSE_CATEGORIES,
+    layout = "grid",
+    onSelect,
+    onAddSubcategory,
+    multiple,
+  } = props;
   const { t } = useTranslation();
+  const addCategoryLabel = t("dashboard.create_expense_category.title");
   const { customSubcategories, getLabel } = useExpenseSubcategories();
   const [accentForeground, defaultSoftForeground] = useThemeColor([
     "accent-foreground",
@@ -43,7 +51,7 @@ export function ExpenseSubcategoryPicker(props: ExpenseSubcategoryPickerProps) {
   function renderTile(id: SelectableExpenseSubcategory) {
     const label = getLabel(id);
     const selected = props.multiple ? props.value.includes(id) : props.value === id;
-    const icon = getExpenseSubcategoryIcon(id);
+    const icon = getExpenseSubcategoryIcon(id, customSubcategories);
     const accessibilityRole = multiple ? "checkbox" : "radio";
 
     if (horizontal) {
@@ -76,6 +84,7 @@ export function ExpenseSubcategoryPicker(props: ExpenseSubcategoryPickerProps) {
       <ExpenseSubcategoryCard
         label={label}
         icon={icon}
+        variant="detail"
         selected={selected}
         accessibilityRole={accessibilityRole}
         onPress={() => onSelect(id)}
@@ -114,6 +123,18 @@ export function ExpenseSubcategoryPicker(props: ExpenseSubcategoryPickerProps) {
                 {renderTile(id)}
               </View>
             ))}
+            {onAddSubcategory && (
+              <View className="px-1 pb-1.5" style={{ width: tileWidth }}>
+                <ExpenseSubcategoryCard
+                  label={addCategoryLabel}
+                  accessibilityLabel={`${addCategoryLabel}, ${title}`}
+                  icon="add"
+                  dashed
+                  variant="detail"
+                  onPress={() => onAddSubcategory(categoryId)}
+                />
+              </View>
+            )}
           </View>
         )}
       </View>

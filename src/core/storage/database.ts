@@ -38,6 +38,7 @@ async function initializeDatabase(): Promise<SQLite.SQLiteDatabase> {
         category_id TEXT NOT NULL,
         name TEXT NOT NULL CHECK (length(trim(name)) > 0),
         name_key TEXT NOT NULL,
+        icon_name TEXT,
         UNIQUE (category_id, name_key)
       );
     `);
@@ -55,6 +56,13 @@ async function initializeDatabase(): Promise<SQLite.SQLiteDatabase> {
       if (!existingColumns.has(name)) {
         await database.execAsync(`ALTER TABLE category_pockets ADD COLUMN ${name} ${type}`);
       }
+    }
+
+    const subcategoryColumns = await database.getAllAsync<{ name: string }>(
+      "PRAGMA table_info(expense_subcategories)"
+    );
+    if (!subcategoryColumns.some(({ name }) => name === "icon_name")) {
+      await database.execAsync("ALTER TABLE expense_subcategories ADD COLUMN icon_name TEXT");
     }
 
     log.info(

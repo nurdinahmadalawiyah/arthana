@@ -73,7 +73,7 @@ export function CategoryExpenseList({
     key: id,
     label: getLabel(id),
     total: expenseSummaries.get(id)?.total ?? 0,
-    icon: getExpenseSubcategoryIcon(id),
+    icon: getExpenseSubcategoryIcon(id, customSubcategories),
     onPress: () => setSheet((current) => current ?? { kind: "history", id, isOpen: true }),
   }));
   const previewCards = __DEV__
