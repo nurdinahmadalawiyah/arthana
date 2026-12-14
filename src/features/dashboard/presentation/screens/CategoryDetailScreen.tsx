@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { log } from "@/core/logger/logger";
 import { formatRupiahDisplay } from "@/core/utils/currency";
+import { GoalMonthlySummary } from "@/features/goals/presentation/components/goal-monthly-summary";
 import { EXPENSE_CATEGORIES } from "@/features/transactions/domain/transactionConfig";
 import {
   getLocalTransactionDate,
@@ -60,6 +61,7 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
   const allocations = usePocketPreviewStore((state) => state.categoryAllocations);
   const updateAllocation = usePocketPreviewStore((state) => state.updateCategoryAllocation);
   const transactions = usePocketPreviewStore((state) => state.transactions);
+  const sampleChanges = usePocketPreviewStore((state) => state.sampleChanges);
   const allocatedAmount = allocations[category.id] ?? category.allocatedAmount;
   const spendingId = EXPENSE_CATEGORIES.find((id) => id === category.id);
   const today = getLocalTransactionDate(new Date());
@@ -69,7 +71,7 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
   const expenseBreakdown = spendingId
     ? getCategoryExpenseBreakdown(previewTransactions, spendingId, month, customSubcategories)
     : undefined;
-  const spending = getPreviewSpending(transactions, allocations, today);
+  const spending = getPreviewSpending(transactions, allocations, today, sampleChanges);
   const spentAmount = spendingId ? spending.spentByCategory[spendingId] : category.spentAmount;
   const [isEditAllocationOpen, setIsEditAllocationOpen] = useState(false);
   const [isCreatePocketOpen, setIsCreatePocketOpen] = useState(false);
@@ -278,6 +280,9 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
       expenseSummaries={expenseBreakdown.bySubcategory}
     />
   );
+  const goalSummary = category.id === "saving-investing" && (
+    <GoalMonthlySummary month={month} includeActive totalAtBottom />
+  );
 
   return (
     <View className="flex-1">
@@ -294,7 +299,8 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
           >
             <View className="w-[48%] gap-5">
               {summarySection}
-              {expenseList || donutChartSection}
+              {goalSummary}
+              {expenseList}
               <View
                 className="mx-3 min-h-44 flex-1"
                 onLayout={({ nativeEvent }) => {
@@ -320,7 +326,7 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
 
             <View className="flex-1 gap-5">
               {subPocketsSection}
-              {expenseList && donutChartSection}
+              {donutChartSection}
             </View>
           </View>
         ) : (
@@ -329,6 +335,7 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
             className="mx-auto w-full max-w-2xl gap-5 px-5 pt-3"
           >
             {summarySection}
+            {goalSummary}
             {expenseList}
             {subPocketsSection}
             {donutChartSection}

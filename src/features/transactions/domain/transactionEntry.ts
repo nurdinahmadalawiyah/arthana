@@ -1,10 +1,6 @@
-import { CATEGORY_DETAIL_MAP } from "@/features/dashboard/domain/categoryDetailConfig";
-import {
-  EXPENSE_CATEGORIES,
-  type ExpenseCategory,
-  type RecordedTransaction,
-} from "./transactionConfig";
-import { MOCK_TRANSACTION_MONTHS } from "./transactionMocks";
+import { getMonthlyBudget } from "@/features/budget/domain/monthlyBudget";
+import type { RecordedTransaction } from "./transactionConfig";
+import { getPreviewSampleRecords, type SampleTransactionChanges } from "./transactionMocks";
 
 export function getLocalTransactionDate(date: Date) {
   const year = date.getFullYear();
@@ -16,17 +12,16 @@ export function getLocalTransactionDate(date: Date) {
 export function getPreviewSpending(
   records: readonly RecordedTransaction[],
   allocations: Partial<Record<string, number>>,
-  date: string
+  date: string,
+  sampleChanges: SampleTransactionChanges = {}
 ) {
   const month = date.slice(0, 7);
-  const isDemoMonth = month === MOCK_TRANSACTION_MONTHS[0];
-  const spentByCategory: Record<ExpenseCategory, number> = {
-    "essential-needs": 0,
-    "lifestyle-wants": 0,
-  };
-  for (const categoryId of EXPENSE_CATEGORIES) {
-    spentByCategory[categoryId] = isDemoMonth ? CATEGORY_DETAIL_MAP[categoryId].spentAmount : 0;
-  }
+  const budget = getMonthlyBudget(
+    [...records, ...getPreviewSampleRecords(sampleChanges)],
+    allocations,
+    month
+  );
+  const { budgetBalance, remainingSpending } = budget;
   let spentThatDay = 0;
   for (const record of records) {
     if (record.type === "expense" && record.categoryId && record.date.startsWith(month)) {

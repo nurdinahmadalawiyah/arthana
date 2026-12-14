@@ -6,10 +6,7 @@ import { BodyWrapper, FLOATING_TAB_BAR_OFFSET } from "@/shared/components/layout
 import { ArthanaCatMascot } from "@/shared/components/ui";
 import { useResponsive } from "@/shared/hooks/useResponsive";
 import { TransactionHeaderSummary } from "../components/TransactionHeaderSummary";
-import {
-  DEFAULT_TRANSACTION_FILTERS,
-  type TransactionListItem,
-} from "../../domain/transactionConfig";
+import { DEFAULT_TRANSACTION_FILTERS } from "../../domain/transactionConfig";
 import { usePreviewTransactions } from "../hooks/usePreviewTransactions";
 import { getLocalTransactionDate } from "../../domain/transactionEntry";
 import { TransactionFilterBar } from "../components/TransactionFilterBar";
@@ -56,10 +53,6 @@ export function TransactionScreen() {
     includePockets: true,
   };
   const searchButton = <TransactionSearchButton {...filterProps} showLabel={isTabletLayout} />;
-
-  const handleSelectTransaction = (_transaction: TransactionListItem) => {
-    // TODO: Buka detail / edit transaksi
-  };
 
   if (isTabletLayout) {
     return (
@@ -118,7 +111,6 @@ export function TransactionScreen() {
               <TransactionHistoryList
                 transactions={transactions}
                 filter={selectedFilter}
-                onPressTransaction={handleSelectTransaction}
                 className="mt-3 w-full gap-4"
               />
             </ScrollView>
@@ -156,11 +148,7 @@ export function TransactionScreen() {
         </View>
       </View>
 
-      <TransactionHistoryList
-        transactions={transactions}
-        filter={selectedFilter}
-        onPressTransaction={handleSelectTransaction}
-      />
+      <TransactionHistoryList transactions={transactions} filter={selectedFilter} />
 
       <View style={{ height: bottomContentInset }} />
     </BodyWrapper>

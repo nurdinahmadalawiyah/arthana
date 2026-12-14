@@ -558,8 +558,174 @@
       "gold_vault": "Emas"
     }
   },
+  "financial_report": {
+    "title": "Laporan Keuangan",
+    "open": "Lihat laporan",
+    "back": "Kembali",
+    "remaining": "Sisa budget",
+    "total_budget": "Total budget",
+    "over_total": "Melebihi total budget sebesar {{amount}}",
+    "categories": "Pemakaian per kategori",
+    "cashflow": "Arus uang",
+    "cashflow_summary": "Ringkasan arus uang",
+    "export": {
+      "open": "Ekspor laporan bulan terpilih",
+      "preview": "Pratinjau ekspor",
+      "format": "Format file",
+      "summary": "Ringkasan bulanan",
+      "transactions": "Rincian transaksi",
+      "sample": "Menampilkan {{shown}} dari {{total}} transaksi.",
+      "empty": "Belum ada transaksi pada bulan ini.",
+      "close": "Tutup pratinjau"
+    },
+    "daily_cashflow": "Arus uang harian",
+    "chart_hint": "Pilih tanggal untuk melihat pemasukan dan pengeluaran hari itu.",
+    "no_cashflow": "Belum ada pemasukan atau pengeluaran pada bulan ini.",
+    "net_cashflow": "Arus uang bersih",
+    "budget_summary": "Ringkasan budget",
+    "period": "Periode laporan",
+    "category_detail": "Detail kategori",
+    "left": "tersisa",
+    "usage": "{{percent}}% terpakai · {{spent}} dari {{budget}}",
+    "spent_of_budget": "{{spent}} terpakai dari {{budget}}",
+    "current_balance": "Total saldo kantong saat ini",
+    "pocket_balances": "Saldo per kantong",
+    "missing_balance": "Lengkapi saldo setiap kantong untuk melihat total.",
+    "budget": "Budget",
+    "actual": "Realisasi",
+    "over_limit": "Lewat limit",
+    "near_limit": "Mendekati limit",
+    "limit_reached": "Limit habis",
+    "category_transactions": "Transaksi kategori",
+    "no_category_transactions": "Belum ada pengeluaran di kategori ini untuk periode yang dipilih.",
+    "current_allocations": "Perbandingan memakai alokasi budget saat ini.",
+    "unbudgeted_expense": "Termasuk {{amount}} pengeluaran di luar budget."
+  },
+  "goals": {
+    "title": "Arthana Goals",
+    "subtitle": "Nabung buat hal yang kamu tuju.",
+    "create": "Target baru",
+    "edit": "Edit target",
+    "actions": "Opsi target",
+    "detail": "Detail target",
+    "back": "Kembali ke Arthana Goals",
+    "close": "Tutup",
+    "save_changes": "Simpan perubahan",
+    "total_saved": "Total tabungan target",
+    "active_goals": "Target aktif",
+    "completed": "Tercapai",
+    "remaining": "Sisa target",
+    "overdue": "Lewat tenggat",
+    "no_deadline": "Tanpa tenggat",
+    "of_target": "Dari target {{amount}}",
+    "open_goal": "{{name}}, {{saved}} dari {{target}}, {{percent}} persen, {{status}}",
+    "filter_label": "Status target",
+    "search": {
+      "label": "Cari target",
+      "empty": "Target tidak ditemukan"
+    },
+    "not_found": "Target ini sudah tidak tersedia",
+    "dashboard": {
+      "title": "Tabungan Target",
+      "see_all": "Lihat semua",
+      "progress_amount": "{{saved}} dari {{target}}",
+      "milestone": "Target {{name}} tercapai minggu ini!"
+    },
+    "pocket": {
+      "title": "Target di kantong ini",
+      "reserved": "Dana disisihkan",
+      "available": "Saldo tersedia",
+      "action": "Sisihkan",
+      "empty": "Belum ada dana yang disisihkan untuk target dari kantong ini."
+    },
+    "monthly": {
+      "total": "Total setoran",
+      "empty": "Belum ada setoran target untuk periode ini."
+    },
+    "filters": {
+      "all": "Semua",
+      "active": "Aktif",
+      "completed": "Tercapai"
+    },
+    "empty": {
+      "all": "Belum ada target tabungan",
+      "active": "Belum ada target aktif",
+      "completed": "Belum ada target yang tercapai",
+      "description": "Punya rencana buat liburan atau dana darurat? Mulai dari satu target."
+    },
+    "samples": {
+      "emergency": "Dana darurat",
+      "holiday": "Liburan ke Bali",
+      "wedding": "Dana nikah",
+      "laptop": "Laptop baru"
+    },
+    "icons": {
+      "goalsOutline": "Target umum",
+      "shieldOutline": "Dana darurat",
+      "airplane": "Liburan",
+      "heart": "Pernikahan",
+      "laptop": "Gadget"
+    },
+    "form": {
+      "name": "Nama target",
+      "name_placeholder": "Contoh: Liburan ke Bali",
+      "amount": "Nominal target",
+      "deadline": "Tenggat (opsional)",
+      "choose_deadline": "Pilih tenggat",
+      "deadline_value": "{{dayMonth}} {{year}}",
+      "clear_deadline": "Hapus tenggat",
+      "icon": "Ikon target",
+      "save": "Buat target"
+    },
+    "plan": {
+      "title": "Estimasi setoran rutin",
+      "frequency": "Frekuensi setoran",
+      "periods": {
+        "daily": "Harian",
+        "weekly": "Mingguan",
+        "monthly": "Bulanan"
+      },
+      "daily_amount": "{{amount}} / hari",
+      "weekly_amount": "{{amount}} / minggu",
+      "monthly_amount": "{{amount}} / bulan",
+      "daily_description": "Dihitung setiap hari mulai hari ini sampai tenggat.",
+      "weekly_description": "Dihitung per 7 hari mulai hari ini sampai tenggat.",
+      "monthly_description": "Dihitung dari bulan ini sampai bulan target.",
+      "no_date_hint": "Tambahkan tenggat lewat Edit target untuk melihat estimasi setoran bulanan.",
+      "overdue_hint": "Tenggatnya sudah lewat. Kamu bisa atur tanggal baru lewat Edit target.",
+      "celebrate": "Yay, tabunganmu sudah mencapai target!"
+    },
+    "contribution": {
+      "add": "Catat setoran",
+      "subtitle": "Setoran untuk {{name}}.",
+      "amount": "Nominal setoran",
+      "save": "Simpan setoran",
+      "history": "Riwayat setoran",
+      "empty_title": "Belum ada setoran",
+      "empty_description": "Catat setoran pertamamu untuk mulai melacak progres.",
+      "goal_label": "Pilih target tabungan",
+      "no_active": "Buat target aktif di Arthana Goals untuk mulai menyisihkan dana.",
+      "available": "{{amount}} tersedia untuk disisihkan",
+      "insufficient": "Setoran melebihi saldo tersedia sebesar {{amount}}.",
+      "balance_unknown": "Lengkapi saldo kantong untuk mencatat setoran.",
+      "save_error": "Setoran belum tersimpan. Cek kembali target dan saldo kantong.",
+      "released": "Dana target berkurang",
+      "spending_warning": "Sebanyak {{amount}} akan mengurangi progres target tabunganmu."
+    },
+    "delete": {
+      "title": "Hapus target ini?",
+      "description": "Target {{name}} dan riwayat setorannya akan dihapus.",
+      "action": "Hapus target"
+    }
+  },
   "calendar": {
     "choose_date": "Pilih tanggal",
+    "choose_month": "Pilih bulan",
+    "choose_year": "Pilih tahun",
+    "previous_year": "Tahun sebelumnya",
+    "next_year": "Tahun berikutnya",
+    "previous_years": "Tahun-tahun sebelumnya",
+    "next_years": "Tahun-tahun berikutnya",
     "choose_start_date": "Pilih tanggal mulai",
     "choose_end_date": "Pilih tanggal akhir",
     "apply_range": "Pakai rentang",
@@ -572,6 +738,25 @@
     "subtitle": "Catatan cashflow & pantauan jajanmu.",
     "add_a11y": "Tambah transaksi baru",
     "currency_prefix": "Rp",
+    "detail": {
+      "title": "Detail transaksi",
+      "back": "Kembali",
+      "actions": "Opsi transaksi",
+      "not_found": "Transaksi ini tidak ditemukan",
+      "goal": "Target tabungan"
+    },
+    "edit": {
+      "action": "Edit",
+      "title": "Edit transaksi",
+      "save": "Simpan perubahan",
+      "error": "Perubahan belum bisa disimpan. Periksa saldo kantong dan dana target yang terkait."
+    },
+    "delete": {
+      "action": "Hapus",
+      "title": "Hapus transaksi?",
+      "description": "Transaksi ini akan dihapus dari riwayat.",
+      "error": "Transaksi belum bisa dihapus karena berkaitan dengan saldo atau dana target yang sudah digunakan."
+    },
     "add": {
       "title": "Tambah transaksi",
       "close": "Kembali dari halaman tambah transaksi",
@@ -601,6 +786,7 @@
       "impulsive": "Pengeluaran impulsif",
       "over_limit": "Nominal ini melewati sisa limit harian atau kategori.",
       "save": "Simpan transaksi",
+      "save_error": "Transaksi belum bisa disimpan. Coba lagi.",
       "save_transfer": "Simpan transfer",
       "done": "Selesai",
       "transfer_missing_balance": "Isi saldo kantong sumber sebelum transfer.",
@@ -630,6 +816,7 @@
       "income": "Pemasukan",
       "expense": "Pengeluaran",
       "transfer": "Transfer",
+      "goal": "Setoran target",
       "impulsive_alert": "{{count}} transaksi impulsif bulan ini"
     },
     "filters": {
@@ -637,6 +824,7 @@
       "expense": "Pengeluaran",
       "income": "Pemasukan",
       "transfer": "Transfer",
+      "goal": "Target",
       "impulsive": "Impulsif",
       "button": "Filter",
       "active_count": "Filter ({{count}})",

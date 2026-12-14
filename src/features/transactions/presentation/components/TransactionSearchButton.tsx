@@ -14,7 +14,7 @@ export function TransactionSearchButton({
       placeholder={t(props.includePockets ? "search.transactions" : "search.pocket_transactions")}
       triggerLabel={showLabel ? t("search.transactions_label") : undefined}
     >
-      {(query) => (
+      {(query, close) => (
         <>
           <TransactionFilterBar {...props} query={query} />
           <TransactionHistoryList
@@ -23,6 +23,7 @@ export function TransactionSearchButton({
             query={query}
             searchPocketNames={props.includePockets}
             pocketId={pocketId}
+            beforeOpenTransaction={close}
             className="w-full gap-4"
           />
         </>

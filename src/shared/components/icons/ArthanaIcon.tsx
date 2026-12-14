@@ -22,6 +22,7 @@ export const ARTHANA_ICON_MAP = {
   // Common Actions & UI
   add: "add",
   remove: "remove",
+  moreVertical: "ellipsis-vertical",
   edit: "pencil-outline",
   calendar: "calendar-outline",
   search: "search-outline",
@@ -56,6 +57,7 @@ export const ARTHANA_ICON_MAP = {
 
   // Categories, Finance & Onboarding
   badge: "ribbon-outline",
+  trophy: "trophy-outline",
   clock: "time-outline",
   pieChart: "pie-chart-outline",
   chat: "chatbubble-ellipses",
@@ -73,6 +75,12 @@ export const ARTHANA_ICON_MAP = {
   card: "card-outline",
   gift: "gift-outline",
   bolt: "flash-outline",
+  airplane: "airplane-outline",
+  airplaneFilled: "airplane",
+  heart: "heart-outline",
+  heartFilled: "heart",
+  laptop: "laptop-outline",
+  laptopFilled: "laptop",
 } as const satisfies Record<string, IoniconName>;
 
 export type ArthanaIconName = keyof typeof ARTHANA_ICON_MAP;
