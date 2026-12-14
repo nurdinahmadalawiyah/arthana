@@ -1,26 +1,19 @@
-import { useCallback, useRef, useState, type ComponentRef } from "react";
-import { Keyboard, ScrollView, View } from "react-native";
+import { useRef, useState, type ComponentRef } from "react";
+import { Keyboard, ScrollView, Text } from "react-native";
 import { useTranslation } from "react-i18next";
+import { Input } from "heroui-native/input";
+import { Label } from "heroui-native/label";
+import { TextField } from "heroui-native/text-field";
 import { log } from "@/core/logger/logger";
 import {
-  CUSTOM_EXPENSE_SUBCATEGORY_ICONS,
-  DEFAULT_EXPENSE_SUBCATEGORY_ICON,
   EXPENSE_SUBCATEGORY_NAME_LIMIT,
   getExpenseSubcategories,
   getExpenseSubcategoryNameKey,
-  type CustomExpenseSubcategoryIcon,
-  type CustomExpenseSubcategoryId,
   type ExpenseCategory,
 } from "@/features/transactions/domain/transactionConfig";
 import { useExpenseSubcategories } from "@/features/transactions/presentation/hooks/useExpenseSubcategories";
 import { addExpenseSubcategory } from "@/features/transactions/presentation/store/expenseSubcategoryStore";
-import {
-  ArthanaBottomSheet,
-  ArthanaButton,
-  ArthanaIconPicker,
-  ArthanaSheetScrollView,
-  ArthanaTextField,
-} from "@/shared/components/ui";
+import { ArthanaBottomSheet, ArthanaButton, ArthanaSheetScrollView } from "@/shared/components/ui";
 import { useResponsive } from "@/shared/hooks/useResponsive";
 
 export function CreateExpenseSubcategorySheet({
@@ -28,24 +21,19 @@ export function CreateExpenseSubcategorySheet({
   onDismissed,
 }: {
   categoryId: ExpenseCategory;
-  onDismissed: (createdId: CustomExpenseSubcategoryId | null) => void;
+  onDismissed: () => void;
 }) {
   const { t } = useTranslation();
   const { isTabletLayout } = useResponsive();
   const { customSubcategories, getLabel } = useExpenseSubcategories();
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const savingRef = useRef(false);
-  const createdId = useRef<CustomExpenseSubcategoryId | null>(null);
   const [isOpen, setIsOpen] = useState(true);
   const [name, setName] = useState("");
-  const [iconName, setIconName] = useState<CustomExpenseSubcategoryIcon>(
-    DEFAULT_EXPENSE_SUBCATEGORY_ICON
-  );
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<"duplicate_name" | "save_error" | null>(null);
   const nameLabel = t("dashboard.create_expense_category.name");
   const nameKey = getExpenseSubcategoryNameKey(name);
-  const finishDismissal = useCallback(() => onDismissed(createdId.current), [onDismissed]);
 
   function close() {
     Keyboard.dismiss();
@@ -67,13 +55,9 @@ export function CreateExpenseSubcategorySheet({
     setIsSaving(true);
     setError(null);
     try {
-      const created = await addExpenseSubcategory(categoryId, name, iconName);
-      if (created) {
-        createdId.current = created.id;
-        setIsOpen(false);
-      } else {
-        setError("duplicate_name");
-      }
+      const created = await addExpenseSubcategory(categoryId, name);
+      if (created) setIsOpen(false);
+      else setError("duplicate_name");
     } catch (error) {
       log.error("Failed to create expense category:", error);
       setError("save_error");
@@ -84,13 +68,16 @@ export function CreateExpenseSubcategorySheet({
   }
 
   const form = (
-    <View className="gap-4">
-      <ArthanaTextField
-        label={nameLabel}
-        isRequired
-        isDisabled={isSaving}
-        isInvalid={error === "duplicate_name"}
-        errorMessage={error ? t(`dashboard.create_expense_category.${error}`) : undefined}
+    <TextField
+      className="gap-2"
+      isRequired
+      isDisabled={isSaving}
+      isInvalid={error === "duplicate_name"}
+    >
+      <Label>{nameLabel}</Label>
+      <Input
+        variant="secondary"
+        accessibilityLabel={nameLabel}
         autoCapitalize="sentences"
         maxLength={EXPENSE_SUBCATEGORY_NAME_LIMIT}
         value={name}
@@ -101,15 +88,16 @@ export function CreateExpenseSubcategorySheet({
         returnKeyType="done"
         onSubmitEditing={save}
       />
-      <ArthanaIconPicker
-        label={t("dashboard.create_expense_category.icon")}
-        icons={CUSTOM_EXPENSE_SUBCATEGORY_ICONS}
-        value={iconName}
-        isDisabled={isSaving}
-        getIconLabel={(icon) => t(`dashboard.create_expense_category.icons.${icon}`)}
-        onValueChange={setIconName}
-      />
-    </View>
+      {error && (
+        <Text
+          accessibilityRole="alert"
+          accessibilityLiveRegion="polite"
+          className="text-sm text-danger"
+        >
+          {t(`dashboard.create_expense_category.${error}`)}
+        </Text>
+      )}
+    </TextField>
   );
 
   return (
@@ -118,7 +106,7 @@ export function CreateExpenseSubcategorySheet({
       onOpenChange={(open) => {
         if (!open) close();
       }}
-      onDismissed={finishDismissal}
+      onDismissed={onDismissed}
       title={t("dashboard.create_expense_category.title")}
       description={t(`transactions.filters.categories.${categoryId}`)}
       closeLabel={t("dashboard.create_expense_category.close")}

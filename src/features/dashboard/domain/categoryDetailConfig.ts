@@ -36,19 +36,6 @@ export interface CategoryWeeklyBar {
   amount: number;
 }
 
-export function getTotalPocketBalance(
-  pockets: readonly CategorySubPocket[],
-  edits: Readonly<Record<string, PocketDetailEdits>>
-): number | null {
-  let total = 0;
-  for (const pocket of pockets) {
-    const balance = edits[pocket.id]?.balance ?? pocket.balance;
-    if (balance == null) return null;
-    total += balance;
-  }
-  return total;
-}
-
 export interface CategoryDetailData {
   id: string;
   titleKey: string;

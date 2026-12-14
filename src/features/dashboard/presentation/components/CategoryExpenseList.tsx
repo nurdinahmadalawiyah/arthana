@@ -73,7 +73,7 @@ export function CategoryExpenseList({
     key: id,
     label: getLabel(id),
     total: expenseSummaries.get(id)?.total ?? 0,
-    icon: getExpenseSubcategoryIcon(id, customSubcategories),
+    icon: getExpenseSubcategoryIcon(id),
     onPress: () => setSheet((current) => current ?? { kind: "history", id, isOpen: true }),
   }));
   const previewCards = __DEV__
@@ -129,13 +129,7 @@ export function CategoryExpenseList({
           const amount = formatRupiahDisplay(total, currencyPrefix);
           return (
             <View key={key} className="px-1 pb-1.5" style={{ width: tileWidth }}>
-              <ExpenseSubcategoryCard
-                label={label}
-                icon={icon}
-                amount={amount}
-                variant="detail"
-                onPress={onPress}
-              />
+              <ExpenseSubcategoryCard label={label} icon={icon} amount={amount} onPress={onPress} />
             </View>
           );
         })}
@@ -144,7 +138,6 @@ export function CategoryExpenseList({
             label={addCategoryLabel}
             icon="add"
             dashed
-            variant="detail"
             onPress={() => setSheet((current) => current ?? { kind: "create" })}
           />
         </View>

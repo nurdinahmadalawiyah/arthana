@@ -11,7 +11,7 @@ export interface DashboardHeroHeaderProps {
   userName: string;
   userInitial: string;
   personaBadgeKey: string;
-  totalBalance: number | null;
+  monthlyRemainingBudget: number;
   monthlySpentAmount: number;
   contentInsetLeft?: number;
   onPressProfileBadge?: () => void;
@@ -23,7 +23,7 @@ export function DashboardHeroHeader({
   userName,
   userInitial,
   personaBadgeKey,
-  totalBalance,
+  monthlyRemainingBudget,
   monthlySpentAmount,
   contentInsetLeft,
   onPressProfileBadge,
@@ -65,7 +65,7 @@ export function DashboardHeroHeader({
                 style={{ fontVariant: ["tabular-nums"] }}
                 className="text-[32px] font-extrabold tracking-tight text-accent-foreground tablet:text-[36px]"
               >
-                {totalBalance === null ? "—" : formatRupiahDisplay(totalBalance, currencyPrefix)}
+                {formatRupiahDisplay(monthlyRemainingBudget, currencyPrefix)}
               </Text>
             </View>
 

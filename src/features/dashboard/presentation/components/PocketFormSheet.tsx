@@ -1,6 +1,7 @@
 import { useRef, useState, type ComponentRef } from "react";
 import { Keyboard, Pressable, ScrollView, Text, View, processColor } from "react-native";
 import { useThemeColor } from "heroui-native/hooks";
+import { Input } from "heroui-native/input";
 import { Label } from "heroui-native/label";
 import { ScrollShadow } from "heroui-native/scroll-shadow";
 import { TextField } from "heroui-native/text-field";
@@ -8,6 +9,7 @@ import { useTranslation } from "react-i18next";
 import { log } from "@/core/logger/logger";
 import { useArthanaAmountKeypad } from "@/shared/hooks/useArthanaAmountKeypad";
 import { useResponsive } from "@/shared/hooks/useResponsive";
+import { ArthanaIcon } from "@/shared/components/icons";
 import {
   ArthanaBottomSheet,
   ArthanaSheetScrollView,
@@ -15,9 +17,7 @@ import {
   ArthanaChip,
   ArthanaCurrencyField,
   ArthanaCurrencyKeypad,
-  ArthanaIconPicker,
   ArthanaSelect,
-  ArthanaTextField,
   Chip,
 } from "@/shared/components/ui";
 import { CATEGORY_DETAIL_MAP } from "../../domain/categoryDetailConfig";
@@ -69,7 +69,11 @@ export function PocketFormSheet({
 }: PocketFormSheetProps) {
   const { t } = useTranslation();
   const { isTabletLayout } = useResponsive();
-  const [accentColor, overlayColor] = useThemeColor(["accent", "overlay"]);
+  const [accentColor, foregroundColor, overlayColor] = useThemeColor([
+    "accent",
+    "foreground",
+    "overlay",
+  ]);
   const accentRgb = processColor(accentColor);
   const accentHex =
     normalizePocketIconHex(accentColor) ??
@@ -207,17 +211,19 @@ export function PocketFormSheet({
               ))}
             </View>
           </View>
-          <ArthanaTextField
-            label={nameLabel}
-            isRequired
-            isDisabled={isSaving}
-            placeholder={t("dashboard.create_pocket.name_placeholder")}
-            value={name}
-            onChangeText={setName}
-            onFocus={closeBalanceKeypad}
-            maxLength={60}
-            autoCapitalize="sentences"
-          />
+          <TextField className="gap-2" isRequired isDisabled={isSaving}>
+            <Label>{nameLabel}</Label>
+            <Input
+              variant="secondary"
+              accessibilityLabel={nameLabel}
+              placeholder={t("dashboard.create_pocket.name_placeholder")}
+              value={name}
+              onChangeText={setName}
+              onFocus={closeBalanceKeypad}
+              maxLength={60}
+              autoCapitalize="sentences"
+            />
+          </TextField>
         </>
       )}
       {showBalance && (
@@ -244,17 +250,36 @@ export function PocketFormSheet({
 
       {showSettings && (
         <>
-          <ArthanaIconPicker
-            label={t("dashboard.create_pocket.icon")}
-            icons={POCKET_ICONS}
-            value={iconName}
-            isDisabled={isSaving}
-            getIconLabel={(icon) => t(`dashboard.create_pocket.icons.${icon}`)}
-            onValueChange={(icon) => {
-              setIconName(icon);
-              closeBalanceKeypad();
-            }}
-          />
+          <View className="gap-2">
+            <Label>{t("dashboard.create_pocket.icon")}</Label>
+            <View className="flex-row flex-wrap gap-2">
+              {POCKET_ICONS.map((icon) => {
+                const isSelected = icon === iconName;
+                return (
+                  <Pressable
+                    key={icon}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: isSelected, disabled: isSaving }}
+                    accessibilityLabel={t(`dashboard.create_pocket.icons.${icon}`)}
+                    disabled={isSaving}
+                    onPress={() => {
+                      setIconName(icon);
+                      closeBalanceKeypad();
+                    }}
+                    className={`h-11 w-11 items-center justify-center rounded-2xl border ${
+                      isSelected ? "border-accent bg-accent-soft" : "border-border bg-default"
+                    }`}
+                  >
+                    <ArthanaIcon
+                      name={icon}
+                      size={21}
+                      color={isSelected ? accentColor : foregroundColor}
+                    />
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
 
           <View className="gap-2">
             <View className="flex-row flex-wrap items-center justify-between gap-2">
@@ -288,14 +313,19 @@ export function PocketFormSheet({
                       setIsIconColorValid(true);
                       setIconColor(color);
                     }}
-                    className="active:opacity-80 disabled:opacity-disabled"
+                    className="relative h-11 w-11 rounded-2xl active:opacity-80"
                   >
                     <PocketIconBox
                       name={isCustom ? "sliders" : iconName}
                       color={isCustom ? (customIconColor ?? "default") : color}
                       tone="accent"
-                      className={`rounded-xl border ${isSelected ? "border-accent" : "border-border"}`}
                     />
+                    {isSelected && (
+                      <View
+                        pointerEvents="none"
+                        className="absolute inset-0 rounded-2xl border border-accent"
+                      />
+                    )}
                   </Pressable>
                 );
               })}
