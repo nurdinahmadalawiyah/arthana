@@ -24,30 +24,17 @@ export function getPreviewSpending(
   const { budgetBalance, remainingSpending } = budget;
   let spentThatDay = 0;
   for (const record of records) {
-    if (record.type === "expense" && record.categoryId && record.date.startsWith(month)) {
-      spentByCategory[record.categoryId] += record.amount;
-      if (record.date === date) spentThatDay += record.amount;
+    if (record.type === "expense" && record.categoryId && record.date === date) {
+      spentThatDay += record.amount;
     }
   }
 
-  const remainingByCategory = { ...spentByCategory };
-  for (const categoryId of EXPENSE_CATEGORIES) {
-    const limit = allocations[categoryId] ?? CATEGORY_DETAIL_MAP[categoryId].allocatedAmount;
-    remainingByCategory[categoryId] = limit - spentByCategory[categoryId];
-  }
-  const budgetBalance = EXPENSE_CATEGORIES.reduce(
-    (total, id) => total + remainingByCategory[id],
-    0
-  );
-  const remainingSpending = Math.max(0, budgetBalance);
   const [year, monthNumber, day] = date.split("-").map(Number);
   const daysRemaining = new Date(year, monthNumber, 0).getDate() - day + 1;
   const openingDailyLimit = Math.floor((budgetBalance + spentThatDay) / daysRemaining);
 
   return {
-    spentByCategory,
-    remainingByCategory,
-    remainingSpending,
+    ...budget,
     dailyLimit: Math.floor(remainingSpending / daysRemaining),
     dailyRemaining: Math.max(0, openingDailyLimit - spentThatDay),
     weeklyLimit: Math.floor((remainingSpending * Math.min(7, daysRemaining)) / daysRemaining),

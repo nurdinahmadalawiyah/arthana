@@ -69,13 +69,15 @@ export function DashboardScreen() {
     weeklyLimitAmount: spending.weeklyLimit,
     remainingAmount: spending.remainingSpending,
     progressPercent:
-      spendingBudget > 0 ? Math.round((spending.remainingSpending / spendingBudget) * 100) : 0,
+      spending.totalAllocated > 0
+        ? Math.round((spending.remainingSpending / spending.totalAllocated) * 100)
+        : 0,
   };
   const categories = summary.activePockets.map((category) => {
     const id = EXPENSE_CATEGORIES.find((id) => id === category.id);
     if (!id) return category;
     const spent = spending.spentByCategory[id];
-    const allocated = spent + spending.remainingByCategory[id];
+    const allocated = spending.allocatedByCategory[id];
     return {
       ...category,
       amount: spent,

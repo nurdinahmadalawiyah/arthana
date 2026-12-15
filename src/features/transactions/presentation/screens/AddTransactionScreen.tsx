@@ -6,7 +6,6 @@ import {
   Pressable,
   ScrollView,
   Text,
-  TextInput,
   useWindowDimensions,
   View,
 } from "react-native";
@@ -117,7 +116,7 @@ export function AddTransactionScreen({
   const lightStatusBarContent = colorKit.contrastRatio(statusBarBackground, "#FFFFFF") >= 4.5;
   const horizontalInsets = { paddingLeft: insets.left, paddingRight: insets.right };
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
-  const noteRef = useRef<ComponentRef<typeof TextInput>>(null);
+  const noteRef = useRef<ComponentRef<typeof ArthanaTextField>>(null);
   const didSave = useRef(false);
   const { pockets, isLoading, hasLoadError, retry } = useAllPockets();
   const { customSubcategories, getLabel } = useExpenseSubcategories();
@@ -394,7 +393,7 @@ export function AddTransactionScreen({
             isImpulsive,
             iconName:
               subcategoryId && subcategoryId !== initialSubcategoryId
-                ? getExpenseSubcategoryIcon(subcategoryId, customSubcategories)
+                ? getExpenseSubcategoryIcon(subcategoryId)
                 : updated.iconName,
           },
           source

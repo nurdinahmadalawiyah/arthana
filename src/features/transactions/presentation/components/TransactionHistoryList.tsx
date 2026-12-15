@@ -10,6 +10,7 @@ import {
   ArthanaGroupedCard,
   ArthanaIcon,
   ArthanaIconBox,
+  type ArthanaEmptyStateProps,
 } from "@/shared/components/ui";
 import {
   filterTransactions,
@@ -65,7 +66,7 @@ export function TransactionHistoryList({
         entering={FadeInDown.duration(300).delay(100)}
         className={className ?? "mx-auto mt-4 w-full max-w-2xl px-5"}
       >
-        <ArthanaEmptyState {...message} />
+        <ArthanaEmptyState {...(emptyState ?? message)} />
       </Animated.View>
     );
   }
