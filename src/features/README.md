@@ -13,6 +13,7 @@ Fitur yang disiapkan:
 
 - `welcome`
 - `auth`
+- `security`
 - `quiz`
 - `budget`
 - `transactions`

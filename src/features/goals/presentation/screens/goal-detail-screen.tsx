@@ -167,7 +167,7 @@ export function GoalDetailScreen({ goalId }: { goalId?: string }) {
           <View className="gap-3 tablet:w-[42%]">
             <GoalProgressCard goal={goal} today={today} />
             {isComplete ? (
-              <View className="flex-row items-center gap-3 rounded-2xl border border-accent/20 bg-accent-soft px-3.5 py-2">
+              <View className="flex-row items-center gap-3 rounded-2xl border border-accent-soft-hover bg-accent-soft px-3.5 py-2">
                 <ArthanaCatMascot pose="pose_06_target_tercapai" size={60} />
                 <Text className="flex-1 text-sm font-semibold leading-5 text-foreground">
                   {t("goals.plan.celebrate")}

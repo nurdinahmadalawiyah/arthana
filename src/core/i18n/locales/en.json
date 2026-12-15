@@ -867,6 +867,20 @@
       "subtitle": "Log your first income or expense to keep your cashflow in check."
     }
   },
+  "security": {
+    "app_lock": {
+      "title": "App Lock",
+      "preview_description": "Preview the PIN and fingerprint screen",
+      "back_to_settings": "Back to settings",
+      "back_to_welcome": "Back to welcome",
+      "forgot_pin": "Forgot your PIN?",
+      "pin_title": "Enter your PIN",
+      "pin_hint": "Use your {{count}}-digit PIN to unlock Arthana.",
+      "pin_progress": "{{filled}} of {{total}} digits entered",
+      "fingerprint": "Unlock with fingerprint",
+      "backspace": "Delete last digit"
+    }
+  },
   "settings": {
     "title": "Settings",
     "back_a11y": "Back to home",

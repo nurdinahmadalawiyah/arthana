@@ -863,6 +863,20 @@
       "subtitle": "Catat pemasukan atau pengeluaran pertamamu biar cashflow tetap terkontrol."
     }
   },
+  "security": {
+    "app_lock": {
+      "title": "Kunci Aplikasi",
+      "preview_description": "Pratinjau layar PIN dan sidik jari",
+      "back_to_settings": "Kembali ke pengaturan",
+      "back_to_welcome": "Kembali ke halaman sambutan",
+      "forgot_pin": "Lupa PIN?",
+      "pin_title": "Masukkan PIN",
+      "pin_hint": "Gunakan PIN {{count}} digit untuk membuka Arthana.",
+      "pin_progress": "{{filled}} dari {{total}} digit terisi",
+      "fingerprint": "Buka dengan sidik jari",
+      "backspace": "Hapus digit terakhir"
+    }
+  },
   "settings": {
     "title": "Pengaturan",
     "back_a11y": "Kembali ke beranda",

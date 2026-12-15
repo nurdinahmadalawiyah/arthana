@@ -25,7 +25,7 @@ export function WelcomeScreen() {
         variant="primary"
         size="md"
         accessibilityLabel={t("welcome.cta_a11y")}
-        onPress={() => router.push("/quiz-intro")}
+        onPress={() => router.push({ pathname: "/app-lock-preview", params: { from: "welcome" } })}
       >
         {t("welcome.cta_start")}
       </ArthanaButton>

@@ -51,6 +51,8 @@ export const ARTHANA_ICON_MAP = {
   alertCircle: "alert-circle",
   shield: "shield-checkmark",
   shieldOutline: "shield-checkmark-outline",
+  lockClosed: "lock-closed-outline",
+  fingerprint: "finger-print-outline",
   incomeArrow: "arrow-down-circle",
   expenseArrow: "arrow-up-circle",
   transfer: "swap-horizontal-outline",

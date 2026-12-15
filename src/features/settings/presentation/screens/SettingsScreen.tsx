@@ -140,6 +140,13 @@ export function SettingsScreen() {
 
         <SettingsSection title={t("settings.sections.about")}>
           <SettingsRow
+            icon="lockClosed"
+            title={t("security.app_lock.title")}
+            subtitle={t("security.app_lock.preview_description")}
+            showChevron
+            onPress={() => router.push("/app-lock-preview")}
+          />
+          <SettingsRow
             icon="shieldOutline"
             title={t("settings.items.privacy_policy")}
             showChevron
