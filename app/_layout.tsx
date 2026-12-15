@@ -37,7 +37,7 @@ export default function RootLayout() {
       <HeroUINativeProvider>
         <Stack screenOptions={{ headerShown: false }}>
           <Stack.Screen
-            name="(onboarding)/reveal"
+            name="(onboarding)/reveal/index"
             options={{
               animation: "fade",
               animationDuration: 320,
