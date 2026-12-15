@@ -1,6 +1,6 @@
 # ERD Arthana
 
-Rancangan Fase 1 mencakup 14 tabel logis untuk akun, kuis, anggaran, transaksi, dan Goals. Dashboard serta Arthana Pulse menghitung ringkasan dari data tersebut. Fase 2 menambahkan Gold Vault dan target emas. Aplikasi saat ini menyimpan kantong, hubungan kantong–kategori, dan subkategori pengeluaran di SQLite. [README](../README.md) · [PRD](prd_gen_z_financial_planner_app.md) · [Skema SQLite saat ini](../src/core/storage/database.ts)
+Rancangan Fase 1 mencakup 14 tabel logis untuk akun, kuis, anggaran, transaksi, dan Goals. Dashboard serta Arthana Pulse menghitung ringkasan dari data tersebut. Fase 2 menambahkan Gold Vault dan target emas. Aplikasi saat ini menyimpan kantong, hubungan kantong–kategori, dan subkategori pengeluaran di SQLite. [README](../README.md) · [PRD](arthana-prd.md) · [Skema SQLite saat ini](../src/core/storage/database.ts)
 
 ## Sumber data Fase 1
 
