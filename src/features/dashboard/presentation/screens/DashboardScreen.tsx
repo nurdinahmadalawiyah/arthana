@@ -1,4 +1,5 @@
 import { usePersonaStore } from "@/features/quiz/presentation/usePersonaStore";
+import { getGoalDate, getGoalReachedDate } from "@/features/goals/domain/goal";
 import { EXPENSE_CATEGORIES } from "@/features/transactions/domain/transactionConfig";
 import {
   getLocalTransactionDate,
@@ -8,6 +9,7 @@ import React, { useState } from "react";
 import { View } from "react-native";
 import { useRouter } from "expo-router";
 import { ScrollShadow } from "heroui-native/scroll-shadow";
+import { useTranslation } from "react-i18next";
 import Animated, {
   runOnJS,
   useAnimatedScrollHandler,
@@ -22,6 +24,7 @@ import { useResponsive } from "@/shared/hooks/useResponsive";
 import { MOCK_DASHBOARD_SUMMARY, type DashboardActivePocket } from "../../domain/dashboardConfig";
 import { DashboardCategoryList } from "../components/DashboardCategoryList";
 import { DashboardGoldVaultCard } from "../components/DashboardGoldVaultCard";
+import { DashboardGoalsCard } from "../components/DashboardGoalsCard";
 import { DashboardHeroHeader } from "../components/DashboardHeroHeader";
 import { DashboardHighlightCard } from "../components/DashboardHighlightCard";
 import { DashboardInsightCard } from "../components/DashboardInsightCard";
@@ -33,6 +36,7 @@ import { usePocketPreviewStore } from "../store/pocketPreviewStore";
 
 export function DashboardScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { isTabletLayout } = useResponsive();
   const { variant } = useTabBarVariant();
@@ -44,27 +48,36 @@ export function DashboardScreen() {
 
   const summary = MOCK_DASHBOARD_SUMMARY;
   const transactions = usePocketPreviewStore((state) => state.transactions);
+  const sampleChanges = usePocketPreviewStore((state) => state.sampleChanges);
+  const goals = usePocketPreviewStore((state) => state.goals);
   const allocations = usePocketPreviewStore((state) => state.categoryAllocations);
-  const spending = getPreviewSpending(
-    transactions,
-    allocations,
-    getLocalTransactionDate(new Date())
-  );
-  const spent = EXPENSE_CATEGORIES.reduce((sum, id) => sum + spending.spentByCategory[id], 0);
-  const spendingBudget = spent + spending.remainingSpending;
+  const today = getLocalTransactionDate(new Date());
+  const recent = new Date();
+  recent.setDate(recent.getDate() - 6);
+  const weekStart = getGoalDate(recent);
+  const milestone = goals
+    .map((goal) => ({ goal, date: getGoalReachedDate(goal) }))
+    .filter(({ date }) => date !== null && weekStart <= date && date <= today)
+    .sort((first, second) => (second.date ?? "").localeCompare(first.date ?? ""))[0]?.goal;
+  const insightMessage = milestone
+    ? t("goals.dashboard.milestone", { name: milestone.name || t(`goals.samples.${milestone.id}`) })
+    : "Pengeluaran impulsif minggu ini masih terkendali. Pertahankan ritme belanja kamu!";
+  const spending = getPreviewSpending(transactions, allocations, today, sampleChanges);
   const highlightBudget = {
     ...summary.highlightBudget,
     dailyLimitAmount: spending.dailyLimit,
     weeklyLimitAmount: spending.weeklyLimit,
     remainingAmount: spending.remainingSpending,
     progressPercent:
-      spendingBudget > 0 ? Math.round((spending.remainingSpending / spendingBudget) * 100) : 0,
+      spending.totalAllocated > 0
+        ? Math.round((spending.remainingSpending / spending.totalAllocated) * 100)
+        : 0,
   };
   const categories = summary.activePockets.map((category) => {
     const id = EXPENSE_CATEGORIES.find((id) => id === category.id);
     if (!id) return category;
     const spent = spending.spentByCategory[id];
-    const allocated = spent + spending.remainingByCategory[id];
+    const allocated = spending.allocatedByCategory[id];
     return {
       ...category,
       amount: spent,
@@ -196,9 +209,11 @@ export function DashboardScreen() {
                     showSectionHeader={false}
                   />
 
+                  <DashboardGoalsCard className="w-full" />
+
                   <DashboardInsightCard
-                    title="Guardrail Artha"
-                    message="Pengeluaran impulsif minggu ini masih terkendali. Pertahankan ritme belanja kamu!"
+                    title="Arthana Pulse"
+                    message={insightMessage}
                     className="w-full"
                   />
                 </View>
@@ -218,6 +233,8 @@ export function DashboardScreen() {
                   onPressCategory={handlePressCategory}
                 />
 
+                <DashboardGoalsCard />
+
                 <DashboardGoldVaultCard
                   grams={1.45}
                   estimatedValue={1850000}
@@ -225,10 +242,7 @@ export function DashboardScreen() {
                   onPress={() => router.push("/(tabs)/gold-vault")}
                 />
 
-                <DashboardInsightCard
-                  title="Guardrail Artha"
-                  message="Pengeluaran impulsif minggu ini masih terkendali. Pertahankan ritme belanja kamu!"
-                />
+                <DashboardInsightCard title="Arthana Pulse" message={insightMessage} />
               </>
             )}
           </View>

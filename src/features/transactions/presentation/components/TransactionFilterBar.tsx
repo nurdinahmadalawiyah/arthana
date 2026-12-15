@@ -13,7 +13,7 @@ import {
 import {
   getTransactionPockets,
   selectTransactionKind,
-  TRANSACTION_TYPES,
+  TRANSACTION_SHEET_TYPES,
   type TransactionFilters,
   type TransactionListItem,
 } from "../../domain/transactionConfig";
@@ -42,8 +42,15 @@ export function TransactionFilterBar({
   const { getLabel } = useExpenseSubcategories();
   const [foreground, accentForeground] = useThemeColor(["foreground", "accent-foreground"]);
   const [sheet, setSheet] = useState({ open: false, key: 0 });
-  const { period, categoryIds, subcategoryIds, pocketIds, impulsiveOnly } = selectedFilter;
+  const { type, period, categoryIds, subcategoryIds, pocketIds, impulsiveOnly } = selectedFilter;
   const chips: { key: string; label: string; clear: () => void }[] = [];
+  if (TRANSACTION_SHEET_TYPES.some((value) => value === type)) {
+    chips.push({
+      key: "type",
+      label: t(`transactions.summary.${type}`),
+      clear: () => onSelectFilter(selectTransactionKind(selectedFilter, "all")),
+    });
+  }
   if (period.kind !== "all") {
     chips.push({
       key: "period",
@@ -99,11 +106,11 @@ export function TransactionFilterBar({
   const typeTabs = (
     <ArthanaTab
       accessibilityLabel={t("transactions.filters.type")}
-      items={(["all", ...TRANSACTION_TYPES] as const).map((value) => ({
+      items={(["all", "expense", "income"] as const).map((value) => ({
         value,
         label: t(`transactions.filters.${value}`),
       }))}
-      value={selectedFilter.type}
+      value={type}
       onValueChange={(type) => onSelectFilter(selectTransactionKind(selectedFilter, type))}
       triggerClassName={isInline ? "min-h-8 flex-auto" : undefined}
     />

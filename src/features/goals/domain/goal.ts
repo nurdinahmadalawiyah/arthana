@@ -1,0 +1,153 @@
+export const GOAL_ICONS = ["goalsOutline", "shieldOutline", "airplane", "heart", "laptop"] as const;
+
+export type GoalIcon = (typeof GOAL_ICONS)[number];
+
+export const GOAL_CONTRIBUTION_PERIODS = ["daily", "weekly", "monthly"] as const;
+
+export type GoalContributionPeriod = (typeof GOAL_CONTRIBUTION_PERIODS)[number];
+
+export interface GoalSettings {
+  name: string;
+  icon: GoalIcon;
+  targetAmount: number;
+  deadline: string | null;
+}
+
+export interface GoalContribution {
+  id: string;
+  amount: number;
+  date: string;
+  pocket?: { id: string; name: string };
+  timeLabel?: string;
+  note?: string;
+}
+
+export interface GoalFundMovement {
+  id: string;
+  date: string;
+  amount: number;
+  fromPocketId: string;
+  toPocketId?: string;
+}
+
+export interface Goal extends GoalSettings {
+  id: string;
+  contributions: readonly GoalContribution[];
+  movements?: readonly GoalFundMovement[];
+}
+
+export function getGoalDate(date = new Date()) {
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
+export function getSavedAmount(goal: Goal) {
+  const contributed = goal.contributions.reduce((sum, entry) => sum + entry.amount, 0);
+  const spent = (goal.movements ?? []).reduce(
+    (sum, movement) => sum + (movement.toPocketId ? 0 : movement.amount),
+    0
+  );
+  return contributed - spent;
+}
+
+export function getGoalPocketAmount(goal: Goal, pocketId: string) {
+  const contributed = goal.contributions.reduce(
+    (sum, entry) => sum + (entry.pocket?.id === pocketId ? entry.amount : 0),
+    0
+  );
+  return (goal.movements ?? []).reduce(
+    (sum, movement) =>
+      sum +
+      (movement.toPocketId === pocketId ? movement.amount : 0) -
+      (movement.fromPocketId === pocketId ? movement.amount : 0),
+    contributed
+  );
+}
+
+export function getGoalContributionTotal(goal: Goal, month: string) {
+  return goal.contributions.reduce(
+    (sum, entry) => sum + (entry.date.startsWith(month) ? entry.amount : 0),
+    0
+  );
+}
+
+export function getGoalReachedDate(goal: Goal) {
+  const changes = [
+    ...goal.contributions,
+    ...(goal.movements ?? [])
+      .filter((movement) => !movement.toPocketId)
+      .map(({ date, amount }) => ({ date, amount: -amount })),
+  ].sort((first, second) => first.date.localeCompare(second.date));
+  let saved = 0;
+  let reached: string | null = null;
+  for (const change of changes) {
+    saved += change.amount;
+    reached = saved >= goal.targetAmount ? (reached ?? change.date) : null;
+  }
+  return reached;
+}
+
+export function getPocketSavings(
+  pocket: { id: string; balance?: number | null; reservedSavings?: number },
+  goals: readonly Goal[]
+) {
+  const linked = goals.reduce((sum, goal) => sum + getGoalPocketAmount(goal, pocket.id), 0);
+  const reserved = (pocket.reservedSavings ?? 0) + linked;
+  const available = pocket.balance == null ? null : Math.max(0, pocket.balance - reserved);
+  return { reserved, linked, available };
+}
+
+export function applyGoalFundMovement(
+  goals: readonly Goal[],
+  movement: GoalFundMovement
+): readonly Goal[] {
+  if (movement.amount <= 0) return goals;
+
+  let remaining = movement.amount;
+  return goals.map((goal) => {
+    const amount = Math.min(remaining, getGoalPocketAmount(goal, movement.fromPocketId));
+    if (amount <= 0) return goal;
+
+    remaining -= amount;
+    return { ...goal, movements: [{ ...movement, amount }, ...(goal.movements ?? [])] };
+  });
+}
+
+export function getGoalContributionAmount(
+  remaining: number,
+  deadline: string | null,
+  today: string,
+  period: GoalContributionPeriod
+) {
+  if (remaining <= 0 || !deadline || deadline < today) return null;
+
+  if (period === "monthly") {
+    const [currentYear, currentMonth] = today.split("-").map(Number);
+    const [targetYear, targetMonth] = deadline.split("-").map(Number);
+    // The current month and the deadline month are both available for a contribution.
+    const months = (targetYear - currentYear) * 12 + targetMonth - currentMonth + 1;
+    return Math.ceil(remaining / months);
+  }
+
+  const start = Date.parse(`${today}T00:00:00Z`);
+  const end = Date.parse(`${deadline}T00:00:00Z`);
+  const days = (end - start) / 86_400_000 + 1;
+  const periods = period === "weekly" ? Math.ceil(days / 7) : days;
+  return Math.ceil(remaining / periods);
+}
+
+export function getGoalProgress(
+  targetAmount: number,
+  savedAmount: number,
+  deadline: string | null,
+  today: string
+) {
+  const remaining = Math.max(0, targetAmount - savedAmount);
+  const isComplete = remaining === 0;
+  const overdue = !isComplete && deadline !== null && deadline < today;
+  const percent = Math.min(100, Math.floor((savedAmount / targetAmount) * 100));
+  const monthlyAmount = getGoalContributionAmount(remaining, deadline, today, "monthly");
+
+  return { remaining, isComplete, overdue, percent, monthlyAmount };
+}

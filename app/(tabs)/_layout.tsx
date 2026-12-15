@@ -29,7 +29,7 @@ export default function TabsLayout(): JSX.Element {
       tabBar={(props) => <FloatingTabBar {...props} variant={variant} />}
     >
       <Tabs.Screen
-        name="dashboard"
+        name="dashboard/index"
         options={{
           title: t("dashboard.tabs.dashboard"),
           sceneStyle: undefined,
@@ -39,7 +39,7 @@ export default function TabsLayout(): JSX.Element {
         }}
       />
       <Tabs.Screen
-        name="transactions"
+        name="transactions/index"
         options={{
           title: t("dashboard.tabs.transactions"),
           tabBarIcon: ({ color, focused }) => (
@@ -52,7 +52,7 @@ export default function TabsLayout(): JSX.Element {
         }}
       />
       <Tabs.Screen
-        name="goals"
+        name="goals/index"
         options={{
           title: t("dashboard.tabs.goals"),
           tabBarIcon: ({ color, focused }) => (
@@ -61,7 +61,7 @@ export default function TabsLayout(): JSX.Element {
         }}
       />
       <Tabs.Screen
-        name="gold-vault"
+        name="gold-vault/index"
         options={{
           title: t("dashboard.tabs.gold_vault"),
           tabBarIcon: ({ color, focused }) => (

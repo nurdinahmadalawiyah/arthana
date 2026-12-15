@@ -62,9 +62,21 @@ export function CategoryExpenseList({
   const tileWidth = width < 320 || fontScale >= 1.6 ? "100%" : "50%";
   const overlayColor = useThemeColor("overlay");
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const afterHistoryDismiss = useRef<() => void>(undefined);
   const [sheet, setSheet] = useState<ExpenseSheet | null>(null);
   const history = sheet?.kind === "history" ? sheet : null;
   const finishClose = useCallback(() => setSheet(null), [setSheet]);
+  const closeHistory = () => {
+    setSheet((current) =>
+      current?.kind === "history" && current.isOpen ? { ...current, isOpen: false } : current
+    );
+  };
+  const finishHistoryClose = useCallback(() => {
+    finishClose();
+    const open = afterHistoryDismiss.current;
+    afterHistoryDismiss.current = undefined;
+    open?.();
+  }, [finishClose]);
   const monthLabel = formatCalendarDate(month, language, true);
   const currencyPrefix = t("transactions.currency_prefix");
   const addCategoryLabel = t("dashboard.create_expense_category.title");
@@ -108,6 +120,11 @@ export function CategoryExpenseList({
         <TransactionHistoryList
           transactions={selected.transactions}
           filter={DEFAULT_TRANSACTION_FILTERS}
+          beforeOpenTransaction={(open) => {
+            if (afterHistoryDismiss.current) return;
+            afterHistoryDismiss.current = open;
+            closeHistory();
+          }}
           className="w-full gap-4"
         />
       ) : (
@@ -149,14 +166,9 @@ export function CategoryExpenseList({
         <ArthanaBottomSheet
           isOpen={history.isOpen}
           onOpenChange={(open) => {
-            if (!open)
-              setSheet((current) =>
-                current?.kind === "history" && current.isOpen
-                  ? { ...current, isOpen: false }
-                  : current
-              );
+            if (!open) closeHistory();
           }}
-          onDismissed={finishClose}
+          onDismissed={finishHistoryClose}
           title={getLabel(history.id)}
           description={monthLabel}
           closeLabel={t("dashboard.category_detail.close_expenses")}

@@ -6,7 +6,17 @@
 
 ## ✨ Fitur Utama
 
-### 1. 🧠 Budgeting Method Recommendation Engine (_Arthana Quiz_)
+### Phase 1 — Core Personal Finance
+
+#### 🔐 Login Google dan mode tamu
+
+Arthana akan menggunakan **Firebase Authentication** untuk login dengan akun Google. Pengguna juga bisa langsung mengikuti kuis dan mencatat keuangan sebagai tamu dengan profil lokal di perangkat.
+
+Saat tamu menautkan akun Google yang belum terdaftar di Arthana, aplikasi mempertahankan profil, anggaran, transaksi, dan target tabungannya. Jika akun Google sudah terhubung ke profil lain, data tamu tetap tersimpan terpisah di perangkat. [Detail alur akun di ERD](docs/arthana-erd.md#akun-google-dan-profil-tamu)
+
+**Status saat ini** — Layar login masih berupa pratinjau navigasi. Integrasi Firebase Authentication direncanakan untuk Fase 1.
+
+#### 1. 🧠 Budgeting Method Recommendation Engine (_Arthana Quiz_)
 
 Kuis interaktif saat _onboarding_ untuk menganalisis gaya _spending_, tingkat impulsivitas, tujuan finansial pengguna guna merekomendasikan metode _budgeting_ paling tepat lengkap dengan **Financial Profile Badge**:
 
@@ -36,7 +46,19 @@ Menghilangkan _"blank state hell"_. Begitu kuis selesai, sistem secara otomatis 
 
 Pelacakan tabungan berbasis tujuan spesifik (Dana Darurat, Liburan, Nikah, dll.) lengkap dengan _progress tracker_ visual dan perhitungan kontribusi rutin otomatis.
 
-### 5. 🧈 Gold Tracker (_Arthana Vault_)
+#### 5. 💬 Weekly Financial Insight (_Arthana Pulse_)
+
+Ringkasan evaluasi mingguan dengan _copywriting_ bergaya Gen Z yang santai dan tidak menghakimi (contoh: _"Bestie... jajan kamu minggu ini udah kayak cicilan motor 😭"_).
+
+#### 📊 Analytics dan stabilitas aplikasi
+
+Untuk Fase 1, Arthana akan memakai **Firebase Analytics (GA4)** untuk mengukur berapa banyak pengguna yang menyelesaikan kuis, menerapkan budget, kembali mencatat transaksi, dan mencapai target tabungan. **Firebase Crashlytics** akan membantu tim menelusuri crash dan error per versi aplikasi.
+
+Data keuangan tetap di SQLite. Misalnya, setelah pengguna menyimpan pengeluaran, Arthana cukup mengirim event `transaction_created` dengan `transaction_type=expense`. Nominal, saldo, dan catatan transaksi tetap di perangkat. [Definisi KPI, event, dan batas data di PRD](docs/arthana-prd.md#47-analytics-dan-stabilitas-aplikasi)
+
+### Phase 2 — Asset & Wealth Expansion
+
+#### 6. 🧈 Gold Tracker (_Arthana Vault_)
 
 Fitur lokalisasi unik untuk mencatat kepemilikan aset emas fisik maupun digital (Antam, UBS, Perhiasan):
 
@@ -61,6 +83,12 @@ Ringkasan evaluasi mingguan dengan _copywriting_ bergaya Gen Z yang santai dan t
 - **Styling:** Tailwind CSS via [Uniwind](https://docs.uniwind.dev/) (Dark Mode First)
 
 - **State Management & DI:** [Zustand](https://zustand-demo.pmnd.rs/)
+
+- **Authentication** — [Firebase Authentication](https://firebase.google.com/docs/auth) dengan penyedia Google (rencana Fase 1)
+
+- **Product Analytics** — [Firebase Analytics](https://rnfirebase.io/analytics/usage) (`@react-native-firebase/analytics`, rencana Fase 1)
+
+- **Crash Reporting** — [Firebase Crashlytics](https://rnfirebase.io/crashlytics/usage) (`@react-native-firebase/crashlytics`, rencana Fase 1)
 
 - **Local Database:** [Expo SQLite](https://docs.expo.dev/versions/latest/sdk/sqlite/) (`expo-sqlite`)
 
@@ -90,6 +118,7 @@ arthana/
 │
 ├── src/
 │   ├── core/                           # Shared infrastructure lintas fitur
+│   │   ├── analytics/                  # Rencana layanan event dan validasi parameter lintas fitur
 │   │   ├── di/                         # Manual Dependency Injection container
 │   │   ├── errors/                     # Custom Failure & Exception classes
 │   │   ├── logger/                     # Konfigurasi react-native-logs
@@ -162,6 +191,8 @@ arthana/
 - Node.js (v18 atau lebih baru)
 
 - Aplikasi **Expo Go** di perangkat iOS/Android atau Android Studio / Xcode Simulator
+
+> Modul native Firebase memerlukan build khusus. Setelah integrasi, gunakan profil EAS `development` untuk memeriksa event di [Analytics DebugView](https://firebase.google.com/docs/analytics/debugview). Uji laporan crash dengan profil `preview` tanpa debugger terhubung. [Panduan React Native Firebase untuk Expo](https://rnfirebase.io/)
 
 ### Langkah Instalasi
 

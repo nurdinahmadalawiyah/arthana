@@ -1,11 +1,10 @@
+import { listDemoPockets } from "@/features/dashboard/domain/categoryDetailConfig";
 import {
-  compareTransactionDates,
   EXPENSE_SUBCATEGORIES,
-  getRecordedTransactionItems,
   isBuiltinExpenseSubcategory,
   type BuiltinExpenseSubcategory,
   type ExpenseCategory,
-  type TransactionListItem,
+  type TransactionRecord,
 } from "./transactionConfig";
 
 type SampleTransaction = readonly [
@@ -14,7 +13,7 @@ type SampleTransaction = readonly [
   classification: "income" | ExpenseCategory | BuiltinExpenseSubcategory,
   amount: number,
   occurredAt: string,
-  iconName: TransactionListItem["iconName"],
+  iconName: TransactionRecord["iconName"],
   isImpulsive?: boolean,
 ];
 
@@ -98,11 +97,10 @@ export const MOCK_TRANSACTION_MONTHS = [
   .sort()
   .reverse();
 
-export function getMockTransactions(
-  pockets: readonly { id: string; name: string }[],
-  language: string
-): TransactionListItem[] {
-  const records = pockets.flatMap((pocket) => {
+function getMockTransactionRecords(
+  pockets: readonly { id: string; name: string }[]
+): TransactionRecord[] {
+  return pockets.flatMap((pocket) => {
     const sampleId = pocket.id.startsWith("custom-") ? "custom" : pocket.id;
     return SAMPLE_TRANSACTIONS.filter(([id]) => id === sampleId).map(
       ([, title, classification, amount, occurredAt, iconName, isImpulsive = false]) => {
@@ -126,5 +124,21 @@ export function getMockTransactions(
       }
     );
   });
-  return getRecordedTransactionItems(records, language).sort(compareTransactionDates);
+}
+
+export const DEMO_TRANSACTION_RECORDS = getMockTransactionRecords(listDemoPockets());
+
+export type SampleTransactionChanges = Readonly<Record<string, TransactionRecord | null>>;
+
+export function getPreviewSampleRecords(
+  changes: SampleTransactionChanges,
+  pockets: readonly { id: string; name: string }[] = []
+): TransactionRecord[] {
+  return [
+    ...[
+      ...DEMO_TRANSACTION_RECORDS,
+      ...getMockTransactionRecords(pockets.filter(({ id }) => id.startsWith("custom-"))),
+    ].filter(({ id }) => !Object.hasOwn(changes, id)),
+    ...Object.values(changes).filter((record) => record !== null),
+  ];
 }

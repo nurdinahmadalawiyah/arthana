@@ -11,13 +11,11 @@ import {
 } from "@/shared/components/ui";
 import { TRANSACTION_TYPES, type TransactionType } from "../../domain/transactionConfig";
 
-// Reserve room for the app bar padding, back button, and gap on short screens.
-const COMPACT_APP_BAR_GUTTER = 84;
-
 const TRANSACTION_TYPE_ICONS = {
   expense: "expenseArrow",
   income: "incomeArrow",
   transfer: "transfer",
+  goal: "goalsOutline",
 } as const;
 
 interface TransactionTypeTabsProps {
@@ -31,20 +29,28 @@ export function TransactionTypeTabs({
   fullWidth = false,
 }: TransactionTypeTabsProps & { fullWidth?: boolean }) {
   const { t } = useTranslation();
+  const { width } = useWindowDimensions();
+  const { left, right } = useSafeAreaInsets();
+  const showTabIcons = width - left - right >= 380;
 
   return (
-    <ArthanaTab
-      trackVariant="surface"
-      preferredTabWidth={fullWidth ? "fill" : 100}
-      items={TRANSACTION_TYPES.map((value) => ({
-        value,
-        label: t(`transactions.summary.${value}`),
-        iconName: TRANSACTION_TYPE_ICONS[value],
-      }))}
-      value={type}
-      onValueChange={onTypeChange}
-      accessibilityLabel={t("transactions.filters.type")}
-    />
+    <View className={fullWidth ? "w-full" : "w-full max-w-120"}>
+      <ArthanaTab
+        trackVariant="surface"
+        preferredTabWidth="fill"
+        triggerClassName="min-h-9"
+        items={TRANSACTION_TYPES.map((value) => ({
+          value,
+          label: t(
+            value === "goal" ? "transactions.filters.goal" : `transactions.summary.${value}`
+          ),
+          iconName: showTabIcons ? TRANSACTION_TYPE_ICONS[value] : undefined,
+        }))}
+        value={type}
+        onValueChange={onTypeChange}
+        accessibilityLabel={t("transactions.filters.type")}
+      />
+    </View>
   );
 }
 
@@ -53,46 +59,31 @@ export function TransactionEntryHeader({
   onTypeChange,
   onBack,
   tabletLayout,
-}: TransactionTypeTabsProps & { onBack: () => void; tabletLayout: boolean }) {
+  editing = false,
+}: TransactionTypeTabsProps & { onBack: () => void; tabletLayout: boolean; editing?: boolean }) {
   const { t } = useTranslation();
-  const { width, height } = useWindowDimensions();
   const { top, left, right } = useSafeAreaInsets();
-  const compact = !tabletLayout && height < 500;
-  const horizontalInsets = { paddingLeft: left, paddingRight: right };
-  const typeTabs = <TransactionTypeTabs type={type} onTypeChange={onTypeChange} />;
 
   return (
-    <>
-      <View
-        className={tabletLayout ? undefined : "bg-accent"}
-        style={{ ...horizontalInsets, paddingTop: top }}
-      >
-        <AppBarWrapper
-          title={compact ? undefined : t("transactions.add.title")}
-          titleColor={tabletLayout ? undefined : "#FFFFFF"}
-          showLogo={false}
-          onBackPress={onBack}
-          backButtonVariant={tabletLayout ? undefined : "on-accent"}
-          backAccessibilityLabel={t("transactions.add.close")}
-          className={tabletLayout ? "px-8" : "px-5"}
-          rightElement={
-            compact ? (
-              <View
-                className="max-w-80"
-                style={{ width: Math.max(0, width - left - right - COMPACT_APP_BAR_GUTTER) }}
-              >
-                {typeTabs}
-              </View>
-            ) : undefined
-          }
-        />
-      </View>
-      {!tabletLayout && !compact && (
-        <View style={horizontalInsets}>
-          <View className="px-5 py-2">{typeTabs}</View>
+    <View
+      className={tabletLayout ? undefined : "bg-accent"}
+      style={{ paddingTop: top, paddingLeft: left, paddingRight: right }}
+    >
+      <AppBarWrapper
+        title={t(editing ? "transactions.edit.title" : "transactions.add.title")}
+        titleColor={tabletLayout ? undefined : "#FFFFFF"}
+        showLogo={false}
+        onBackPress={onBack}
+        backButtonVariant={tabletLayout ? undefined : "on-accent"}
+        backAccessibilityLabel={t(editing ? "transactions.detail.back" : "transactions.add.close")}
+        className={tabletLayout ? "px-8" : "px-5"}
+      />
+      {!tabletLayout && !editing && (
+        <View className="mx-auto w-full max-w-5xl items-start px-5 py-2">
+          <TransactionTypeTabs type={type} onTypeChange={onTypeChange} />
         </View>
       )}
-    </>
+    </View>
   );
 }
 

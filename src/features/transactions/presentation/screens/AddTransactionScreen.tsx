@@ -1,4 +1,4 @@
-import { useRef, useState, type ComponentRef } from "react";
+import { useEffect, useRef, useState, type ComponentRef } from "react";
 import {
   Dimensions,
   Keyboard,
@@ -6,7 +6,6 @@ import {
   Pressable,
   ScrollView,
   Text,
-  TextInput,
   useWindowDimensions,
   View,
 } from "react-native";
@@ -22,7 +21,11 @@ import { CATEGORY_DETAIL_MAP } from "@/features/dashboard/domain/categoryDetailC
 import { getPocketIcon } from "@/features/dashboard/domain/categoryPocket";
 import { PocketIconBox } from "@/features/dashboard/presentation/components/PocketIconBox";
 import { useAllPockets } from "@/features/dashboard/presentation/hooks/useAllPockets";
-import { usePocketPreviewStore } from "@/features/dashboard/presentation/store/pocketPreviewStore";
+import {
+  getTransactionEditBase,
+  usePocketPreviewStore,
+} from "@/features/dashboard/presentation/store/pocketPreviewStore";
+import { getPocketSavings, getSavedAmount, type GoalIcon } from "@/features/goals/domain/goal";
 import {
   ArthanaButton,
   ArthanaChoiceCarousel,
@@ -30,11 +33,17 @@ import {
   ArthanaCurrencyKeypad,
   ArthanaDialog,
   ArthanaIcon,
+  ArthanaIconBox,
+  ArthanaLinkButton,
+  ArthanaTextField,
+  type ArthanaIconName,
 } from "@/shared/components/ui";
 import { useArthanaAmountKeypad } from "@/shared/hooks/useArthanaAmountKeypad";
 import {
   getExpenseCategoryForSubcategory,
+  getTransactionExpenseSubcategoryId,
   type SelectableExpenseSubcategory,
+  type TransactionRecord,
   type TransactionType,
 } from "../../domain/transactionConfig";
 import {
@@ -52,7 +61,23 @@ import {
   TransactionTypeTabs,
 } from "../components/TransactionEntryHeader";
 
-export function AddTransactionScreen({ initialPocketId }: { initialPocketId?: string }) {
+const SELECTED_GOAL_ICONS = {
+  goalsOutline: "goals",
+  shieldOutline: "shield",
+  airplane: "airplaneFilled",
+  heart: "heartFilled",
+  laptop: "laptopFilled",
+} satisfies Record<GoalIcon, ArthanaIconName>;
+
+export function AddTransactionScreen({
+  initialPocketId,
+  initialType = "expense",
+  transaction,
+}: {
+  initialPocketId?: string;
+  initialType?: TransactionType;
+  transaction?: TransactionRecord;
+}) {
   const { t } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -60,6 +85,26 @@ export function AddTransactionScreen({ initialPocketId }: { initialPocketId?: st
   const screen = Dimensions.get("screen");
   // The width limit accounts for split screen, while the screen size excludes short landscape phones.
   const useTabletColumns = width >= 768 && Math.min(screen.width, screen.height) >= 600;
+  const useAndroidTabletInsets = useTabletColumns && process.env.EXPO_OS === "android";
+  const [keyboardTop, setKeyboardTop] = useState<number>();
+  const [formTop, setFormTop] = useState(0);
+
+  useEffect(() => {
+    if (!useAndroidTabletInsets) return;
+
+    const updateKeyboardTop = () => {
+      const frame = Keyboard.metrics();
+      setKeyboardTop(frame && frame.height > 0 && frame.screenY > 0 ? frame.screenY : undefined);
+    };
+    const show = Keyboard.addListener("keyboardDidShow", updateKeyboardTop);
+    const hide = Keyboard.addListener("keyboardDidHide", updateKeyboardTop);
+    updateKeyboardTop();
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, [useAndroidTabletInsets]);
+
   const [foreground, muted, accent, warning, background] = useThemeColor([
     "foreground",
     "muted",
@@ -71,43 +116,102 @@ export function AddTransactionScreen({ initialPocketId }: { initialPocketId?: st
   const lightStatusBarContent = colorKit.contrastRatio(statusBarBackground, "#FFFFFF") >= 4.5;
   const horizontalInsets = { paddingLeft: insets.left, paddingRight: insets.right };
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
-  const noteRef = useRef<ComponentRef<typeof TextInput>>(null);
+  const noteRef = useRef<ComponentRef<typeof ArthanaTextField>>(null);
   const didSave = useRef(false);
   const { pockets, isLoading, hasLoadError, retry } = useAllPockets();
   const { customSubcategories, getLabel } = useExpenseSubcategories();
   const edits = usePocketPreviewStore((state) => state.edits);
   const transactions = usePocketPreviewStore((state) => state.transactions);
+  const sampleChanges = usePocketPreviewStore((state) => state.sampleChanges);
+  const knownPockets = usePocketPreviewStore((state) => state.pockets);
+  const transactionAdjustments = usePocketPreviewStore((state) => state.transactionAdjustments);
   const allocations = usePocketPreviewStore((state) => state.categoryAllocations);
   const recordTransaction = usePocketPreviewStore((state) => state.recordTransaction);
   const recordTransfer = usePocketPreviewStore((state) => state.recordTransfer);
+  const goals = usePocketPreviewStore((state) => state.goals);
+  const recordContribution = usePocketPreviewStore((state) => state.recordContribution);
+  const editTransaction = usePocketPreviewStore((state) => state.editTransaction);
 
   const today = getLocalTransactionDate(new Date());
-  const [initialDate] = useState(today);
-  const [type, setType] = useState<TransactionType>("expense");
+  const [initialDate] = useState(transaction?.date ?? today);
+  const initialDestinationId =
+    transaction?.type === "transfer" ? transaction.destinationPocketId : null;
+  const initialGoalId = transaction?.type === "goal" ? transaction.goalId : null;
+  const initialSubcategoryId = transaction
+    ? (getTransactionExpenseSubcategoryId(transaction) ?? null)
+    : null;
+  const [initialNote] = useState(() => {
+    if (!transaction) return "";
+    if (transaction.note !== undefined) return transaction.note;
+    const defaultTitle = initialSubcategoryId
+      ? getLabel(initialSubcategoryId)
+      : transaction.type === "goal"
+        ? transaction.goalName
+        : t(`transactions.summary.${transaction.type}`);
+    return transaction.title === defaultTitle ? "" : transaction.title;
+  });
+  const [type, setType] = useState(initialType);
   const [pocketId, setPocketId] = useState<string | null>(initialPocketId ?? null);
-  const [destinationId, setDestinationId] = useState<string | null>(null);
+  const [destinationId, setDestinationId] = useState(initialDestinationId);
+  const [goalId, setGoalId] = useState(initialGoalId);
   const [date, setDate] = useState(initialDate);
-  const [subcategoryId, setSubcategoryId] = useState<SelectableExpenseSubcategory | null>(null);
-  const [note, setNote] = useState("");
+  const [subcategoryId, setSubcategoryId] = useState<SelectableExpenseSubcategory | null>(
+    initialSubcategoryId
+  );
+  const [note, setNote] = useState(initialNote);
   const [isCategorySheetOpen, setIsCategorySheetOpen] = useState(false);
-  const [impulsiveOverride, setImpulsiveOverride] = useState<boolean | null>(null);
+  const [impulsiveOverride, setImpulsiveOverride] = useState<boolean | null>(
+    transaction?.isImpulsive ?? null
+  );
   const [isConfirmingSavings, setIsConfirmingSavings] = useState(false);
   const [discardAction, setDiscardAction] = useState<() => void>();
   const [leaving, setLeaving] = useState(false);
-  const [hasTransferError, setHasTransferError] = useState(false);
-  const { amount, field: amountField, close: closeKeypad, keypad } = useArthanaAmountKeypad();
+  const [hasSaveError, setHasSaveError] = useState(false);
+  const {
+    amount,
+    field: amountField,
+    close: closeKeypad,
+    keypad,
+  } = useArthanaAmountKeypad(transaction?.amount);
 
   const isExpense = type === "expense";
   const isTransfer = type === "transfer";
+  const isGoal = type === "goal";
   const currencyPrefix = t("transactions.currency_prefix");
-  const availablePockets = pockets.map((pocket) => ({ ...pocket, ...edits[pocket.id] }));
+  const editingSample =
+    transaction && !isGoal && !transactions.some(({ id }) => id === transaction.id);
+  const base = transaction
+    ? getTransactionEditBase(
+        { edits, pockets: knownPockets, goals, transactions, transactionAdjustments },
+        transaction
+      )
+    : { edits, goals };
+  const formPockets = [...pockets];
+  for (const id of [initialPocketId, initialDestinationId]) {
+    if (id && knownPockets[id] && !pockets.some((pocket) => pocket.id === id))
+      formPockets.push(knownPockets[id]);
+  }
+  const availablePockets = formPockets.map((pocket) => ({ ...pocket, ...base.edits[pocket.id] }));
   const pocket = availablePockets.find(({ id }) => id === pocketId);
   const destination = availablePockets.find(({ id }) => id === destinationId && id !== pocketId);
-  const categoryId =
-    isExpense && subcategoryId
-      ? getExpenseCategoryForSubcategory(subcategoryId, customSubcategories)
-      : null;
-  const limits = getPreviewSpending(transactions, allocations, date);
+  const activeGoals = goals.filter((goal) => getSavedAmount(goal) < goal.targetAmount);
+  const selectedGoal = (transaction ? goals : activeGoals).find((goal) => goal.id === goalId);
+  const pocketSavings = pocket ? getPocketSavings(pocket, base.goals) : undefined;
+  const goalExcess =
+    pocketSavings?.available == null ? 0 : Math.max(0, (amount ?? 0) - pocketSavings.available);
+  const categoryId = isExpense
+    ? ((subcategoryId
+        ? getExpenseCategoryForSubcategory(subcategoryId, customSubcategories)
+        : null) ??
+      transaction?.categoryId ??
+      null)
+    : null;
+  const limits = getPreviewSpending(
+    transaction ? transactions.filter(({ id }) => id !== transaction.id) : transactions,
+    allocations,
+    date,
+    transaction ? { ...sampleChanges, [transaction.id]: null } : sampleChanges
+  );
   const categoryLimit = categoryId ? limits.remainingByCategory[categoryId] : undefined;
   const subcategoryLabel = subcategoryId
     ? getLabel(subcategoryId)
@@ -126,56 +230,96 @@ export function AddTransactionScreen({ initialPocketId }: { initialPocketId?: st
     (amount > limits.dailyRemaining || (categoryLimit !== undefined && amount > categoryLimit));
   const isImpulsive = isExpense && (impulsiveOverride ?? overLimit);
   const hasUnsavedChanges =
-    amount !== null ||
-    note !== "" ||
-    type !== "expense" ||
+    amount !== (transaction?.amount ?? null) ||
+    note !== initialNote ||
+    type !== initialType ||
     pocketId !== (initialPocketId ?? null) ||
-    destinationId !== null ||
-    subcategoryId !== null ||
+    destinationId !== initialDestinationId ||
+    goalId !== initialGoalId ||
+    subcategoryId !== initialSubcategoryId ||
     date !== initialDate ||
-    isImpulsive !== overLimit;
+    isImpulsive !== (transaction?.isImpulsive ?? overLimit);
+  const sameFunding =
+    transaction &&
+    amount === transaction.amount &&
+    pocketId === transaction.pocketId &&
+    destinationId === initialDestinationId;
   const savingsUsed =
-    isExpense && amount !== null
-      ? getSavingsUsed(amount, pocket?.balance, pocket?.reservedSavings)
+    isExpense && !editingSample && !sameFunding && amount !== null
+      ? getSavingsUsed(amount, pocket?.balance, pocketSavings?.reserved)
       : 0;
-  const hasTransferBalance = amount !== null && canTransferFromBalance(amount, pocket?.balance);
+  const goalSavingsUsed = Math.max(0, savingsUsed - (pocket?.reservedSavings ?? 0));
+  const hasTransferBalance =
+    sameFunding || (amount !== null && canTransferFromBalance(amount, pocket?.balance));
   const transferSavings =
-    isTransfer && hasTransferBalance && amount !== null
-      ? getSavingsUsed(amount, pocket?.balance, pocket?.reservedSavings)
+    isTransfer && !sameFunding && hasTransferBalance && amount !== null
+      ? getSavingsUsed(amount, pocket?.balance, pocketSavings?.reserved)
       : 0;
   const canSave = Boolean(
     pocket &&
     amount !== null &&
     amount > 0 &&
-    (isTransfer ? destination && hasTransferBalance : !isExpense || categoryId)
+    (isGoal
+      ? selectedGoal && (sameFunding || canTransferFromBalance(amount, pocketSavings?.available))
+      : isTransfer
+        ? destination && hasTransferBalance
+        : !isExpense || categoryId || transaction)
   );
   const amountLabel = t("transactions.add.amount");
   const pocketLabel = t(
     type === "income" ? "transactions.add.destination_pocket" : "transactions.add.source_pocket"
   );
-  const pocketOptions = availablePockets.map(({ id, name, balance, iconName, iconColor }) => ({
-    value: id,
-    label: name,
-    detail: balance == null ? undefined : formatRupiahDisplay(balance, currencyPrefix),
-    icon: (
-      <PocketIconBox
-        name={getPocketIcon(id, iconName)}
-        color={iconColor}
-        size={17}
-        className="h-8 w-8 rounded-full bg-overlay"
-      />
-    ),
-  }));
+  const pocketOptions = availablePockets.map((option) => {
+    const { id, name, iconName, iconColor } = option;
+    const balance = isGoal ? getPocketSavings(option, base.goals).available : option.balance;
+    return {
+      value: id,
+      label: name,
+      detail: balance == null ? undefined : formatRupiahDisplay(balance, currencyPrefix),
+      icon: (
+        <PocketIconBox
+          name={getPocketIcon(id, iconName)}
+          color={iconColor}
+          size={17}
+          className="h-8 w-8 rounded-full bg-overlay"
+        />
+      ),
+    };
+  });
 
   function dismissInputs() {
     Keyboard.dismiss();
     closeKeypad();
-    setHasTransferError(false);
+    setHasSaveError(false);
   }
 
   function changeType(value: TransactionType) {
     dismissInputs();
     setType(value);
+  }
+
+  function revealTabletNote() {
+    const note = noteRef.current;
+    const scrollView = scrollRef.current;
+    const viewport = scrollView?.getNativeScrollRef();
+    const content = scrollView?.getInnerViewRef();
+    if (!note?.isFocused() || !scrollView || !viewport || !content) return;
+
+    const field = note.getBoundingClientRect();
+    const visible = viewport.getBoundingClientRect();
+    if (visible.height <= 0 || field.height <= 0) return;
+
+    const margin = 8;
+    const above = field.top < visible.top + margin;
+    const below = field.bottom > visible.bottom - margin;
+    if (!above && !below) return;
+
+    const contentTop = content.getBoundingClientRect().top;
+    const offset =
+      above || field.height + margin * 2 > visible.height
+        ? field.top - contentTop - margin
+        : field.bottom - contentTop - visible.height + margin;
+    scrollView.scrollTo({ y: Math.max(0, offset), animated: false });
   }
 
   const disablePrevention = usePreventRemove(
@@ -193,14 +337,18 @@ export function AddTransactionScreen({ initialPocketId }: { initialPocketId?: st
   function goBack() {
     Keyboard.dismiss();
     if (router.canGoBack()) router.back();
+    else if (transaction)
+      router.replace({ pathname: "/transaction/[id]", params: { id: transaction.id } });
     else router.replace("/(tabs)/transactions");
   }
 
   function save(confirmed = false) {
     if (didSave.current || !canSave || !pocket || amount === null) return;
+    const source = formPockets.find(({ id }) => id === pocket.id);
+    const target = formPockets.find(({ id }) => id === destination?.id);
+    if (!source) return;
     const expense =
       type === "expense" && subcategoryId ? { type, subcategoryId, isImpulsive } : null;
-    if (type === "expense" && !expense) return;
     Keyboard.dismiss();
     if (savingsUsed > 0 && !confirmed) {
       setIsConfirmingSavings(true);
@@ -211,20 +359,63 @@ export function AddTransactionScreen({ initialPocketId }: { initialPocketId?: st
     const now = new Date();
     const draft = {
       amount,
+      note: note.trim(),
       title:
         note.trim() ||
-        (expense ? getLabel(expense.subcategoryId) : t(`transactions.summary.${type}`)),
+        (expense && getLabel(expense.subcategoryId)) ||
+        t(`transactions.summary.${type}`),
       date,
-      timeLabel: `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`,
+      timeLabel:
+        transaction?.timeLabel ??
+        `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`,
     };
-    if (type === "transfer") {
-      if (!destination || !recordTransfer(draft, pocket, destination)) {
-        didSave.current = false;
-        setHasTransferError(true);
-        return;
+    let saved = false;
+    if (transaction) {
+      const updated = { ...transaction, ...draft, pocketId: pocket.id, pocketLabel: pocket.name };
+      if (updated.type === "transfer" && destination && target) {
+        saved = editTransaction(
+          {
+            ...updated,
+            destinationPocketId: destination.id,
+            destinationPocketLabel: destination.name,
+          },
+          source,
+          target
+        );
+      } else if (updated.type === "goal") {
+        saved = editTransaction({ ...updated, title: draft.note || updated.goalName }, source);
+      } else if (updated.type === "income" || updated.type === "expense") {
+        saved = editTransaction(
+          {
+            ...updated,
+            categoryId,
+            subcategoryId: subcategoryId ?? undefined,
+            isImpulsive,
+            iconName:
+              subcategoryId && subcategoryId !== initialSubcategoryId
+                ? getExpenseSubcategoryIcon(subcategoryId)
+                : updated.iconName,
+          },
+          source
+        );
       }
-    } else {
-      recordTransaction(
+    } else if (type === "goal") {
+      saved =
+        !!selectedGoal &&
+        recordContribution(
+          selectedGoal.id,
+          {
+            amount,
+            date,
+            note: draft.note,
+            timeLabel: draft.timeLabel,
+          },
+          source
+        );
+    } else if (type === "transfer") {
+      saved = !!target && recordTransfer(draft, source, target);
+    } else if (type === "income" || expense) {
+      saved = recordTransaction(
         {
           ...draft,
           ...(expense ?? { type: "income", isImpulsive: false }),
@@ -232,8 +423,13 @@ export function AddTransactionScreen({ initialPocketId }: { initialPocketId?: st
           pocketLabel: pocket.name,
           iconName: categoryId ? CATEGORY_DETAIL_MAP[categoryId].iconName : "wallet",
         },
-        pocket
+        source
       );
+    }
+    if (!saved) {
+      didSave.current = false;
+      setHasSaveError(true);
+      return;
     }
     setLeaving(true);
     disablePrevention();
@@ -271,6 +467,7 @@ export function AddTransactionScreen({ initialPocketId }: { initialPocketId?: st
             />
           )}
           {isTransfer &&
+          !sameFunding &&
           pocket &&
           (pocket.balance == null || (amount && amount > pocket.balance)) ? (
             <Text accessibilityRole="alert" className="text-sm text-danger">
@@ -281,6 +478,26 @@ export function AddTransactionScreen({ initialPocketId }: { initialPocketId?: st
               )}
             </Text>
           ) : null}
+          {isGoal && pocket && !sameFunding && (
+            <Text
+              accessibilityLiveRegion="polite"
+              className={goalExcess > 0 ? "text-sm text-danger" : "text-sm text-muted"}
+            >
+              {pocketSavings?.available == null
+                ? t("goals.contribution.balance_unknown")
+                : t(
+                    goalExcess > 0
+                      ? "goals.contribution.insufficient"
+                      : "goals.contribution.available",
+                    {
+                      amount: formatRupiahDisplay(
+                        goalExcess > 0 ? goalExcess : pocketSavings.available,
+                        currencyPrefix
+                      ),
+                    }
+                  )}
+            </Text>
+          )}
           {hasLoadError && (
             <View className="gap-2">
               <Text accessibilityRole="alert" className="text-sm text-danger">
@@ -312,9 +529,64 @@ export function AddTransactionScreen({ initialPocketId }: { initialPocketId?: st
                 })}
               </Text>
             )}
-            {hasTransferError && (
+            {!transaction && hasSaveError && (
               <Text accessibilityRole="alert" className="text-sm text-danger">
                 {t("transactions.add.transfer_save_error")}
+              </Text>
+            )}
+          </View>
+        )}
+
+        {transaction?.type === "goal" && (
+          <View className="flex-row items-center gap-3 rounded-2xl bg-surface-secondary px-3 py-2">
+            <ArthanaIconBox name={transaction.iconName} tone="accent" boxSize={36} size={18} />
+            <View className="min-w-0 flex-1">
+              <Text className="text-xs text-muted">{t("goals.contribution.goal_label")}</Text>
+              <Text className="text-base font-semibold text-foreground">
+                {transaction.goalName}
+              </Text>
+            </View>
+          </View>
+        )}
+        {isGoal && !transaction && (
+          <View className="gap-2">
+            {activeGoals.length > 0 ? (
+              <ArthanaChoiceCarousel
+                isRequired
+                label={t("goals.contribution.goal_label")}
+                options={activeGoals.map((goal) => {
+                  const isSelected = goal.id === selectedGoal?.id;
+                  return {
+                    value: goal.id,
+                    label: goal.name || t(`goals.samples.${goal.id}`),
+                    icon: (
+                      <ArthanaIconBox
+                        name={isSelected ? SELECTED_GOAL_ICONS[goal.icon] : goal.icon}
+                        tone={isSelected ? "neutral" : "accent"}
+                        className={isSelected ? "bg-overlay" : undefined}
+                        boxSize={32}
+                        size={17}
+                      />
+                    ),
+                  };
+                })}
+                value={selectedGoal?.id ?? null}
+                onValueChange={(value) => {
+                  dismissInputs();
+                  setGoalId(value);
+                }}
+              />
+            ) : (
+              <View className="items-start gap-1 rounded-2xl bg-surface-secondary p-3">
+                <Text className="text-sm text-muted">{t("goals.contribution.no_active")}</Text>
+                <ArthanaLinkButton onPress={() => router.push("/(tabs)/goals")}>
+                  {t("goals.title")}
+                </ArthanaLinkButton>
+              </View>
+            )}
+            {hasSaveError && (
+              <Text accessibilityRole="alert" className="text-sm text-danger">
+                {t("goals.contribution.save_error")}
               </Text>
             )}
           </View>
@@ -346,25 +618,36 @@ export function AddTransactionScreen({ initialPocketId }: { initialPocketId?: st
           </Pressable>
         )}
 
-        <View className="min-h-13 flex-row items-center gap-3 rounded-2xl border border-border px-4">
-          <ArthanaIcon name="documentText" size={20} color={muted} />
-          <TextInput
-            ref={noteRef}
-            className="min-h-12 min-w-0 flex-1 py-3 text-[15px] text-foreground"
-            accessibilityLabel={t("transactions.add.note")}
-            placeholder={t("transactions.add.note_placeholder")}
-            placeholderTextColor={muted}
-            value={note}
-            onChangeText={setNote}
-            onFocus={() => {
-              closeKeypad();
+        <ArthanaTextField
+          ref={noteRef}
+          accessibilityLabel={t("transactions.add.note")}
+          prefixIcon="documentText"
+          className="py-3 text-base"
+          placeholder={t("transactions.add.note_placeholder")}
+          value={note}
+          onChangeText={(value) => {
+            setHasSaveError(false);
+            setNote(value);
+          }}
+          onFocus={() => {
+            closeKeypad();
+            if (useTabletColumns) {
+              revealTabletNote();
+            } else {
               scrollRef.current?.scrollToEnd();
-            }}
-            maxLength={80}
-            multiline
-            submitBehavior="newline"
-          />
-        </View>
+            }
+          }}
+          maxLength={80}
+          multiline
+          textAlignVertical="center"
+          submitBehavior="newline"
+        />
+
+        {hasSaveError && (transaction || (!isGoal && !isTransfer)) && (
+          <Text accessibilityRole="alert" className="text-sm text-danger">
+            {t(transaction ? "transactions.edit.error" : "transactions.add.save_error")}
+          </Text>
+        )}
 
         {isExpense && (
           <View className="gap-2 px-1">
@@ -404,7 +687,7 @@ export function AddTransactionScreen({ initialPocketId }: { initialPocketId?: st
         prominentForegroundColor: "#FFFFFF",
         onOpen: () => {
           Keyboard.dismiss();
-          setHasTransferError(false);
+          setHasSaveError(false);
           amountField.onOpen();
           if (!useTabletColumns) scrollRef.current?.scrollTo({ y: 0, animated: false });
         },
@@ -415,12 +698,24 @@ export function AddTransactionScreen({ initialPocketId }: { initialPocketId?: st
     <ArthanaButton
       size="md"
       accessibilityLabel={t(
-        isTransfer ? "transactions.add.save_transfer" : "transactions.add.save"
+        transaction
+          ? "transactions.edit.save"
+          : isGoal
+            ? "goals.contribution.save"
+            : isTransfer
+              ? "transactions.add.save_transfer"
+              : "transactions.add.save"
       )}
-      isDisabled={!canSave || leaving}
+      isDisabled={!canSave || leaving || (!!transaction && !hasUnsavedChanges)}
       onPress={() => save()}
     >
-      {t("transactions.add.done")}
+      {t(
+        transaction
+          ? "transactions.edit.save"
+          : isGoal
+            ? "goals.contribution.add"
+            : "transactions.add.done"
+      )}
     </ArthanaButton>
   );
   const amountKeypad = keypad && <ArthanaCurrencyKeypad {...keypad} showDivider={false} />;
@@ -434,60 +729,78 @@ export function AddTransactionScreen({ initialPocketId }: { initialPocketId?: st
           onTypeChange={changeType}
           onBack={goBack}
           tabletLayout={useTabletColumns}
+          editing={!!transaction}
         />
-        <KeyboardAvoidingView behavior="padding" className="flex-1">
+        <KeyboardAvoidingView
+          behavior="padding"
+          enabled={!useAndroidTabletInsets}
+          className="min-h-0 flex-1"
+          onLayout={
+            useAndroidTabletInsets
+              ? ({ nativeEvent }) => setFormTop(nativeEvent.layout.y)
+              : undefined
+          }
+          // adjustResize can already shrink this view. A height cap handles edge-to-edge
+          // overlap without applying the keyboard inset a second time.
+          style={
+            useAndroidTabletInsets && keyboardTop !== undefined
+              ? { maxHeight: Math.max(0, keyboardTop - formTop) }
+              : undefined
+          }
+        >
           {useTabletColumns ? (
             <View className="min-h-0 flex-1" style={horizontalInsets}>
               <View
                 className="min-h-0 w-full max-w-5xl flex-1 flex-row items-stretch gap-6 self-center px-8 pt-3"
                 style={{ paddingBottom: Math.max(insets.bottom, 20) }}
               >
-                <View className="min-h-0 w-[38%] gap-3">
-                  <TransactionTypeTabs type={type} onTypeChange={changeType} fullWidth />
-                  <View className="min-h-0 flex-1 overflow-hidden rounded-[28px] bg-accent">
-                    <ScrollView
-                      className="flex-1"
-                      contentContainerClassName="grow gap-2 py-4"
-                      bounces={false}
-                      keyboardShouldPersistTaps="handled"
-                      showsVerticalScrollIndicator={false}
-                    >
-                      <View className="min-h-28 grow justify-center">
-                        <Text
-                          aria-hidden
-                          className="px-4 text-center text-sm font-semibold text-white"
-                        >
-                          {amountLabel}
-                        </Text>
-                        <View>{amountInput}</View>
-                      </View>
-                      {amountKeypad && (
-                        <View className="mx-3 rounded-2xl bg-overlay px-3 pb-3 pt-1">
-                          {amountKeypad}
-                        </View>
-                      )}
-                    </ScrollView>
-                  </View>
-                </View>
-
-                <View className="min-h-0 min-w-0 flex-1 overflow-hidden rounded-[28px] border border-border bg-overlay">
+                <View className="min-h-0 w-[38%] overflow-hidden rounded-[28px] bg-accent">
                   <ScrollView
-                    ref={scrollRef}
                     className="flex-1"
+                    contentContainerClassName="grow gap-2 py-4"
                     bounces={false}
                     keyboardShouldPersistTaps="handled"
                     showsVerticalScrollIndicator={false}
-                    onLayout={() => {
-                      if (noteRef.current?.isFocused()) scrollRef.current?.scrollToEnd();
-                    }}
                   >
-                    {details}
-                  </ScrollView>
-                  {!keypad && (
-                    <View className="items-end px-5 py-4">
-                      <View className="w-full max-w-44">{submitButton}</View>
+                    <View className="min-h-28 grow justify-center">
+                      <Text
+                        aria-hidden
+                        className="px-4 text-center text-sm font-semibold text-white"
+                      >
+                        {amountLabel}
+                      </Text>
+                      <View>{amountInput}</View>
                     </View>
+                    {amountKeypad && (
+                      <View className="mx-3 rounded-2xl bg-overlay px-3 pb-3 pt-1">
+                        {amountKeypad}
+                      </View>
+                    )}
+                  </ScrollView>
+                </View>
+
+                <View className="min-h-0 min-w-0 flex-1 gap-3">
+                  {!transaction && (
+                    <TransactionTypeTabs type={type} onTypeChange={changeType} fullWidth />
                   )}
+                  <View className="min-h-0 flex-1 overflow-hidden rounded-[28px] border border-border bg-overlay">
+                    <ScrollView
+                      ref={scrollRef}
+                      className="min-h-0 flex-1"
+                      bounces={false}
+                      keyboardShouldPersistTaps="handled"
+                      showsVerticalScrollIndicator={false}
+                      onLayout={revealTabletNote}
+                      onContentSizeChange={revealTabletNote}
+                    >
+                      {details}
+                    </ScrollView>
+                    {!keypad && (
+                      <View className="items-end px-5 py-4">
+                        <View className="w-full max-w-44">{submitButton}</View>
+                      </View>
+                    )}
+                  </View>
                 </View>
               </View>
             </View>
@@ -540,10 +853,18 @@ export function AddTransactionScreen({ initialPocketId }: { initialPocketId?: st
         presentation="modal"
         onOpenChange={setIsConfirmingSavings}
         title={t("transactions.add.savings_title")}
-        description={t("transactions.add.savings_warning", {
-          amount: formatRupiahDisplay(savingsUsed, currencyPrefix),
-          pocket: pocket?.name,
-        })}
+        description={[
+          t("transactions.add.savings_warning", {
+            amount: formatRupiahDisplay(savingsUsed, currencyPrefix),
+            pocket: pocket?.name,
+          }),
+          goalSavingsUsed > 0 &&
+            t("goals.contribution.spending_warning", {
+              amount: formatRupiahDisplay(goalSavingsUsed, currencyPrefix),
+            }),
+        ]
+          .filter(Boolean)
+          .join(" ")}
         cancelLabel={t("transactions.add.edit_draft")}
         confirmLabel={t("transactions.add.save_anyway")}
         onConfirm={() => save(true)}

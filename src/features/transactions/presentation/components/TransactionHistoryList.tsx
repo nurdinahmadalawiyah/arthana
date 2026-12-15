@@ -1,4 +1,5 @@
 import React, { useMemo } from "react";
+import { useRouter } from "expo-router";
 import { Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { useThemeColor } from "heroui-native/hooks";
@@ -9,6 +10,7 @@ import {
   ArthanaGroupedCard,
   ArthanaIcon,
   ArthanaIconBox,
+  type ArthanaEmptyStateProps,
 } from "@/shared/components/ui";
 import {
   filterTransactions,
@@ -24,7 +26,8 @@ export interface TransactionHistoryListProps {
   query?: string;
   searchPocketNames?: boolean;
   pocketId?: string;
-  onPressTransaction?: (transaction: TransactionListItem) => void;
+  beforeOpenTransaction?: (open: () => void) => void;
+  emptyState?: ArthanaEmptyStateProps;
   className?: string;
 }
 
@@ -34,12 +37,14 @@ export function TransactionHistoryList({
   query = "",
   searchPocketNames = false,
   pocketId,
-  onPressTransaction,
+  beforeOpenTransaction,
+  emptyState,
   className,
 }: TransactionHistoryListProps) {
   const { t } = useTranslation();
+  const router = useRouter();
   const { getLabel } = useExpenseSubcategories();
-  const warningColor = useThemeColor("warning");
+  const [warningColor, mutedColor] = useThemeColor(["warning", "muted"]);
   const currencyPrefix = t("transactions.currency_prefix");
 
   const dateGroups = useMemo(
@@ -61,7 +66,7 @@ export function TransactionHistoryList({
         entering={FadeInDown.duration(300).delay(100)}
         className={className ?? "mx-auto mt-4 w-full max-w-2xl px-5"}
       >
-        <ArthanaEmptyState {...message} />
+        <ArthanaEmptyState {...(emptyState ?? message)} />
       </Animated.View>
     );
   }
@@ -82,9 +87,11 @@ export function TransactionHistoryList({
             {group.items.map((item, index) => {
               const isLast = index === group.items.length - 1;
               const isTransfer = item.type === "transfer";
+              const isGoal = item.type === "goal";
               const isIncoming =
                 item.type === "income" || (isTransfer && item.destinationPocketId === pocketId);
-              const amountPrefix = isIncoming ? "+" : isTransfer && !pocketId ? "" : "-";
+              const amountPrefix =
+                isGoal || (isTransfer && !pocketId) ? "" : isIncoming ? "+" : "-";
               const pocketLabel = isTransfer
                 ? `${item.pocketLabel} → ${item.destinationPocketLabel}`
                 : item.pocketLabel;
@@ -92,18 +99,23 @@ export function TransactionHistoryList({
                 item.type === "expense" && item.subcategoryId
                   ? getLabel(item.subcategoryId)
                   : undefined;
-              const subtitle =
-                subcategory && subcategory !== item.title
-                  ? `${subcategory} · ${pocketLabel} · ${item.timeLabel}`
-                  : `${pocketLabel} · ${item.timeLabel}`;
+              const kindLabel = isGoal
+                ? t("transactions.summary.goal")
+                : subcategory !== item.title
+                  ? subcategory
+                  : undefined;
+              const subtitle = [kindLabel, pocketLabel, item.timeLabel].filter(Boolean).join(" · ");
+              const openTransaction = () => {
+                const open = () =>
+                  router.push({ pathname: "/transaction/[id]", params: { id: item.id } });
+                if (beforeOpenTransaction) beforeOpenTransaction(open);
+                else open();
+              };
 
               return (
                 <React.Fragment key={item.id}>
-                  <ArthanaGroupedCard.Row
-                    accessibilityRole={onPressTransaction ? "button" : undefined}
-                    onPress={onPressTransaction && (() => onPressTransaction(item))}
-                  >
-                    <ArthanaIconBox name={item.iconName} tone="neutral" />
+                  <ArthanaGroupedCard.Row onPress={openTransaction}>
+                    <ArthanaIconBox name={item.iconName} tone={isGoal ? "accent" : "neutral"} />
 
                     <View className="flex-1 gap-1">
                       <Text numberOfLines={1} className="text-[15px] font-semibold text-foreground">
@@ -111,7 +123,7 @@ export function TransactionHistoryList({
                       </Text>
 
                       <Text
-                        numberOfLines={isTransfer || subcategory ? 2 : 1}
+                        numberOfLines={isTransfer || isGoal || subcategory ? 2 : 1}
                         className="text-[12px] font-medium text-muted"
                       >
                         {subtitle}
@@ -134,6 +146,7 @@ export function TransactionHistoryList({
                           <ArthanaIcon name="alertCircle" size={15} color={warningColor} />
                         </View>
                       )}
+                      <ArthanaIcon name="chevronRight" size={14} color={mutedColor} />
                     </View>
                   </ArthanaGroupedCard.Row>
 
