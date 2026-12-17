@@ -1,16 +1,21 @@
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { Surface } from "heroui-native/surface";
-import { useThemeColor } from "heroui-native/hooks";
 import { AppBarWrapper, BodyWrapper, SettingsContainer } from "@/shared/components/layout";
-import { ArthanaIcon, ArthanaIconBox, SettingsSection } from "@/shared/components/ui";
+import { ArthanaIconBox } from "@/shared/components/ui";
+import { useResponsive } from "@/shared/hooks/useResponsive";
 import { ACHIEVEMENT_PREVIEW, ACHIEVEMENT_PREVIEW_SUMMARY } from "../achievement-preview";
+import { AchievementBadge } from "../components/achievement-badge";
 
 export function AchievementScreen() {
   const { t } = useTranslation();
-  const [accent, muted] = useThemeColor(["accent", "muted"]);
+  const { width } = useResponsive();
   const { count, total } = ACHIEVEMENT_PREVIEW_SUMMARY;
   const collectedLabel = t("achievements.collected", { count, total });
+  const columns = width >= 768 ? 3 : width >= 320 ? 2 : 1;
+  const rows = Array.from({ length: Math.ceil(total / columns) }, (_, index) =>
+    ACHIEVEMENT_PREVIEW.slice(index * columns, (index + 1) * columns)
+  );
 
   return (
     <BodyWrapper
@@ -44,46 +49,44 @@ export function AchievementScreen() {
           </View>
         </Surface>
 
-        {([true, false] as const).map((earned) => {
-          const items = ACHIEVEMENT_PREVIEW.filter((item) => item.earned === earned);
-          const status = t(earned ? "achievements.earned" : "achievements.locked");
-
-          return (
-            <SettingsSection key={String(earned)} title={status}>
-              {items.map((item, index) => {
+        <View className="gap-3">
+          {rows.map((row) => (
+            <View key={row[0]?.id} className="flex-row items-stretch gap-3">
+              {row.map((item) => {
                 const title = t(`achievements.badges.${item.id}.title`);
                 const description = t(`achievements.badges.${item.id}.description`);
+                const status = t(item.earned ? "achievements.earned" : "achievements.locked");
 
                 return (
-                  <View
+                  <Surface
                     key={item.id}
                     accessible
                     accessibilityLabel={`${title}. ${description} ${status}.`}
-                    className={`flex-row items-center gap-3.5 px-4 py-3.5 ${index < items.length - 1 ? "border-b border-border" : ""}`}
+                    className="min-w-0 flex-1 items-center gap-2.5 rounded-3xl border border-border bg-surface px-3 py-4"
                   >
-                    <ArthanaIconBox
-                      name={item.icon}
-                      tone={earned ? "accent" : "neutral"}
-                      iconColor={earned ? accent : muted}
-                      boxSize={44}
-                      size={22}
-                      className="rounded-full"
-                    />
-                    <View className="flex-1 gap-1">
-                      <Text className="text-[15px] font-semibold text-foreground">{title}</Text>
-                      <Text className="text-[12px] leading-4 text-muted">{description}</Text>
+                    <AchievementBadge id={item.id} earned={item.earned} />
+                    <View className="w-full min-w-0 flex-1 items-center gap-1.5">
+                      <Text className="text-center text-[15px] font-bold leading-5 text-foreground">
+                        {title}
+                      </Text>
+                      <Text className="text-center text-[12px] leading-4 text-muted">
+                        {description}
+                      </Text>
                     </View>
-                    <ArthanaIcon
-                      name={earned ? "checkCircle" : "lockClosed"}
-                      color={earned ? accent : muted}
-                      size={18}
-                    />
-                  </View>
+                    <Text
+                      className={`text-center text-[11px] font-medium ${item.earned ? "text-foreground" : "text-muted"}`}
+                    >
+                      {status}
+                    </Text>
+                  </Surface>
                 );
               })}
-            </SettingsSection>
-          );
-        })}
+              {Array.from({ length: columns - row.length }, (_, index) => (
+                <View key={`spacer-${index}`} className="flex-1" />
+              ))}
+            </View>
+          ))}
+        </View>
       </SettingsContainer>
     </BodyWrapper>
   );

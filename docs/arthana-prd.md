@@ -173,7 +173,7 @@ Fase 1 menggunakan Firebase Analytics (GA4) untuk mengukur penggunaan fitur dan 
 ### 4.9. Pencapaian (_Achievements_)
 
 - **Deskripsi:** Koleksi badge untuk merayakan kebiasaan keuangan pengguna, dapat diakses dari halaman Profil baik dalam mode tamu maupun akun Google.
-- **Requirement:** Tampilkan jumlah badge yang diperoleh, badge yang sudah didapat dan yang belum, serta syarat setiap pencapaian. Badge diberikan berdasarkan aktivitas profil dan tidak membutuhkan login.
+- **Requirement:** Tampilkan jumlah badge yang diperoleh, badge yang sudah didapat dan yang belum, serta syarat setiap pencapaian. Badge diberikan berdasarkan aktivitas profil dan tidak membutuhkan login. Koleksi ditampilkan dalam grid responsif dengan ilustrasi badge 3D clay yang senada dengan maskot Arthana. Badge terkunci ditampilkan redup dengan indikator gembok.
 - **Contoh milestone:** Menyelesaikan budget pertama, mencatat transaksi pertama, membuat target tabungan pertama, mencatat transaksi di tujuh hari berbeda, mencapai satu target tabungan, dan menyiapkan budget bulan berikutnya. Katalog dan ambang pencapaian masih dapat disesuaikan.
 - **Status implementasi:** UI slicing menggunakan data contoh. Evaluasi pencapaian, penyimpanan badge per profil, dan fase rilis masih akan ditentukan. Pencapaian ini tidak memberikan poin atau hadiah finansial.
 
