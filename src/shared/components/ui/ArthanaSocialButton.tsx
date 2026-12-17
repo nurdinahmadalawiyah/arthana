@@ -15,12 +15,14 @@ const PROVIDER_CONFIG: Record<
   {
     containerClass: string;
     textClass: string;
+    loadingColor: string;
     renderIcon: () => React.ReactNode;
   }
 > = {
   google: {
     containerClass: "bg-white active:opacity-90",
     textClass: "text-[#111214]",
+    loadingColor: "#111214",
     renderIcon: () => <GoogleIcon size={20} />,
   },
 };
@@ -38,6 +40,8 @@ export function ArthanaSocialButton({
       variant="secondary"
       size="md"
       className={`${config.containerClass} ${className}`}
+      accessibilityLabel={label}
+      loadingColor={config.loadingColor}
       {...props}
     >
       <View className="flex-row items-center justify-center gap-3">

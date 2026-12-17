@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { formatRupiahDisplay } from "@/core/utils/currency";
-import { usePocketPreviewStore } from "@/features/dashboard/presentation/store/pocketPreviewStore";
+import { useFinanceStore } from "@/features/dashboard/presentation/store/finance-store";
 import { type ArthanaIconName } from "@/shared/components/icons";
 import { AppBarWrapper, BodyWrapper } from "@/shared/components/layout";
 import {
@@ -41,7 +41,7 @@ export function TransactionDetailScreen({ transactionId }: { transactionId?: str
   ]);
   const { getLabel } = useExpenseSubcategories();
   const transaction = usePreviewTransaction(transactionId, i18n.resolvedLanguage ?? "id");
-  const deleteTransaction = usePocketPreviewStore((state) => state.deleteTransaction);
+  const deleteTransaction = useFinanceStore((state) => state.deleteTransaction);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleteFailed, setDeleteFailed] = useState(false);
 

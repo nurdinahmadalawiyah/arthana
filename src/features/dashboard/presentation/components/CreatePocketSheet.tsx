@@ -1,7 +1,6 @@
-import { createCategoryPocket } from "../../data/categoryPocketRepository";
+import { pocketUseCases } from "@/core/di/finance";
 import { CATEGORY_DETAIL_MAP, type CategoryDetailData } from "../../domain/categoryDetailConfig";
 import { POCKET_TYPE_ICONS } from "../../domain/categoryPocket";
-import { usePocketPreviewStore } from "../store/pocketPreviewStore";
 import { PocketFormSheet } from "./PocketFormSheet";
 
 interface CreatePocketSheetProps {
@@ -29,12 +28,9 @@ export function CreatePocketSheet({
       }}
       isOpen={isOpen}
       onOpenChange={onOpenChange}
-      onSave={async ({ balance, iconColor, ...values }) => {
+      onSave={async ({ balance, ...values }) => {
         if (balance === null) return;
-        const pocketId = await createCategoryPocket({ ...values, balance });
-        if (iconColor && iconColor !== "default") {
-          usePocketPreviewStore.getState().updatePocket(pocketId, { iconColor });
-        }
+        await pocketUseCases.createCategoryPocket({ ...values, balance });
       }}
       onSaved={(ids) => onCreated(ids.map((id) => CATEGORY_DETAIL_MAP[id]))}
     />

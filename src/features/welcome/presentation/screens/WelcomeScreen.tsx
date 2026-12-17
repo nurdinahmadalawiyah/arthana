@@ -1,3 +1,4 @@
+import { useAuthErrorToast } from "@/features/auth/presentation/hooks/useAuthErrorToast";
 import { BodyWrapper, FooterWrapper, HeroSplitLayout } from "@/shared/components/layout";
 import {
   ArthanaButton,
@@ -6,10 +7,14 @@ import {
 } from "@/shared/components/ui";
 import { useResponsive } from "@/shared/hooks/useResponsive";
 import { useRouter } from "expo-router";
+import { useSessionStore } from "@/features/auth/presentation/store/session-store";
+import { continueAsGuest } from "@/features/auth/presentation/controllers/session-controller";
 import { useTranslation } from "react-i18next";
 
 export function WelcomeScreen() {
   const router = useRouter();
+  const busy = useSessionStore((state) => state.busy);
+  const showAuthError = useAuthErrorToast();
   const { t } = useTranslation();
   const { isTabletLayout } = useResponsive();
   const mascotIllustration = {
@@ -25,7 +30,8 @@ export function WelcomeScreen() {
         variant="primary"
         size="md"
         accessibilityLabel={t("welcome.cta_a11y")}
-        onPress={() => router.push({ pathname: "/app-lock-preview", params: { from: "welcome" } })}
+        isDisabled={busy}
+        onPress={() => void continueAsGuest().catch(showAuthError)}
       >
         {t("welcome.cta_start")}
       </ArthanaButton>

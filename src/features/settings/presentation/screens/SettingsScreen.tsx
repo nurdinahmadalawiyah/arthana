@@ -15,9 +15,9 @@ import {
 import { SettingsRow, SettingsSection } from "@/shared/components/ui";
 import { TAB_BAR_VARIANTS, useTabBarVariant } from "@/shared/components/layout/tabBarVariantStore";
 import { secureStorage } from "@/core/storage/secureStorage";
-import { useAuthPreviewStore } from "@/features/auth/presentation/store/auth-preview-store";
-import { setThemeMode, setThemePersona } from "@/core/theme/themePreferences";
-import { DEFAULT_REVEAL_PERSONA } from "@/features/quiz/domain/quizRevealConfig";
+import { useSessionStore } from "@/features/auth/presentation/store/session-store";
+import { logout } from "@/features/auth/presentation/controllers/session-controller";
+import { setThemeMode } from "@/core/theme/themePreferences";
 import { usePersonaStore } from "@/features/quiz/presentation/usePersonaStore";
 import { SettingsOptionPickerSheet } from "../components/SettingsOptionPickerSheet";
 import { SettingsProfileCard } from "../components/SettingsProfileCard";
@@ -26,8 +26,11 @@ export function SettingsScreen() {
   const router = useRouter();
   const { t, i18n } = useTranslation();
   const { theme } = useUniwind();
-  const isGoogleConnected = useAuthPreviewStore((state) => state.account === "google");
-  const setAccount = useAuthPreviewStore((state) => state.setAccount);
+  const photoUrl = useSessionStore((state) =>
+    state.session.status === "google" ? state.session.identity.photoUrl : null
+  );
+  const profileName = useSessionStore((state) => state.session.profile?.displayName);
+  const isGoogleConnected = useSessionStore((state) => state.session.status === "google");
   const openLogin = () => router.push({ pathname: "/auth", params: { from: "settings" } });
 
   const [impulseAlertEnabled, setImpulseAlertEnabled] = useState(true);
@@ -53,13 +56,8 @@ export function SettingsScreen() {
     void setThemeMode(enabled ? "dark" : "light");
   };
 
-  const handleResetSession = async () => {
-    setAccount("guest");
-    await Promise.all([
-      secureStorage.removeItem("has_onboarded"),
-      setThemePersona(DEFAULT_REVEAL_PERSONA),
-    ]);
-    router.replace("/welcome");
+  const handleLogout = () => {
+    void logout().catch(() => undefined);
   };
 
   return (
@@ -74,8 +72,11 @@ export function SettingsScreen() {
     >
       <SettingsContainer>
         <SettingsProfileCard
-          userName={t(isGoogleConnected ? "dashboard.google_name" : "dashboard.guest_name")}
+          userName={
+            profileName || t(isGoogleConnected ? "dashboard.google_name" : "dashboard.guest_name")
+          }
           personaId={selectedPersonaId}
+          photoUrl={photoUrl}
           subtitle={t("settings.profile.view_profile")}
           accessibilityLabel={t("settings.profile.view_profile")}
           onPress={() => router.push("/profile")}
@@ -183,7 +184,7 @@ export function SettingsScreen() {
             accessibilityLabel={t("settings.items.logout_a11y")}
             isDanger
             isLast
-            onPress={handleResetSession}
+            onPress={handleLogout}
           />
         </SettingsSection>
       </SettingsContainer>

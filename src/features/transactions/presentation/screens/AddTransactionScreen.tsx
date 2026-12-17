@@ -21,10 +21,8 @@ import { CATEGORY_DETAIL_MAP } from "@/features/dashboard/domain/categoryDetailC
 import { getPocketIcon } from "@/features/dashboard/domain/categoryPocket";
 import { PocketIconBox } from "@/features/dashboard/presentation/components/PocketIconBox";
 import { useAllPockets } from "@/features/dashboard/presentation/hooks/useAllPockets";
-import {
-  getTransactionEditBase,
-  usePocketPreviewStore,
-} from "@/features/dashboard/presentation/store/pocketPreviewStore";
+import { useFinanceStore } from "@/features/dashboard/presentation/store/finance-store";
+import { getTransactionEditBase } from "@/features/dashboard/domain/usecases/finance-actions";
 import { getPocketSavings, getSavedAmount, type GoalIcon } from "@/features/goals/domain/goal";
 import {
   ArthanaButton,
@@ -120,17 +118,16 @@ export function AddTransactionScreen({
   const didSave = useRef(false);
   const { pockets, isLoading, hasLoadError, retry } = useAllPockets();
   const { customSubcategories, getLabel } = useExpenseSubcategories();
-  const edits = usePocketPreviewStore((state) => state.edits);
-  const transactions = usePocketPreviewStore((state) => state.transactions);
-  const sampleChanges = usePocketPreviewStore((state) => state.sampleChanges);
-  const knownPockets = usePocketPreviewStore((state) => state.pockets);
-  const transactionAdjustments = usePocketPreviewStore((state) => state.transactionAdjustments);
-  const allocations = usePocketPreviewStore((state) => state.categoryAllocations);
-  const recordTransaction = usePocketPreviewStore((state) => state.recordTransaction);
-  const recordTransfer = usePocketPreviewStore((state) => state.recordTransfer);
-  const goals = usePocketPreviewStore((state) => state.goals);
-  const recordContribution = usePocketPreviewStore((state) => state.recordContribution);
-  const editTransaction = usePocketPreviewStore((state) => state.editTransaction);
+  const edits = useFinanceStore((state) => state.edits);
+  const transactions = useFinanceStore((state) => state.transactions);
+  const knownPockets = useFinanceStore((state) => state.pockets);
+  const transactionAdjustments = useFinanceStore((state) => state.transactionAdjustments);
+  const allocations = useFinanceStore((state) => state.categoryAllocations);
+  const recordTransaction = useFinanceStore((state) => state.recordTransaction);
+  const recordTransfer = useFinanceStore((state) => state.recordTransfer);
+  const goals = useFinanceStore((state) => state.goals);
+  const recordContribution = useFinanceStore((state) => state.recordContribution);
+  const editTransaction = useFinanceStore((state) => state.editTransaction);
 
   const today = getLocalTransactionDate(new Date());
   const [initialDate] = useState(transaction?.date ?? today);
@@ -209,8 +206,7 @@ export function AddTransactionScreen({
   const limits = getPreviewSpending(
     transaction ? transactions.filter(({ id }) => id !== transaction.id) : transactions,
     allocations,
-    date,
-    transaction ? { ...sampleChanges, [transaction.id]: null } : sampleChanges
+    date
   );
   const categoryLimit = categoryId ? limits.remainingByCategory[categoryId] : undefined;
   const subcategoryLabel = subcategoryId

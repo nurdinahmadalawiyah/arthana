@@ -1,4 +1,4 @@
-import type { ArthanaIconName } from "@/shared/components/icons";
+import type { ArthanaIconName } from "@/shared/types/icon-name";
 import type { TransactionListItem } from "@/features/transactions/domain/transactionConfig";
 import type { PocketIcon, PocketIconColor, PocketType } from "./categoryPocket";
 

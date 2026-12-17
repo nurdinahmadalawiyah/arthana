@@ -1,74 +1,107 @@
+import {
+  AuthenticationException,
+  ConflictException,
+  DatabaseException,
+  normalizeException,
+  toFailure,
+} from "@/core/errors";
 import * as SQLite from "expo-sqlite";
 import { log } from "@core/logger/logger";
+import { DATABASE_SCHEMA_VERSION, migrateDatabase } from "./migrations";
+import { immediateTransaction } from "./transaction";
 
+const DATABASE_NAME = "arthana.db";
 let databasePromise: Promise<SQLite.SQLiteDatabase> | null = null;
+let pendingWrites = Promise.resolve();
+
+async function configureConnection(database: SQLite.SQLiteDatabase) {
+  await database.execAsync("PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;");
+  const row = await database.getFirstAsync<{ foreign_keys: number }>("PRAGMA foreign_keys");
+  if (row?.foreign_keys !== 1)
+    throw new DatabaseException("foreign-keys-disabled", "Could not enable SQLite foreign keys.");
+}
 
 async function initializeDatabase(): Promise<SQLite.SQLiteDatabase> {
+  const database = await SQLite.openDatabaseAsync(DATABASE_NAME);
   try {
-    const database = await SQLite.openDatabaseAsync("arthana.db");
-
-    await database.execAsync(`
-      PRAGMA journal_mode = WAL;
-      PRAGMA foreign_keys = ON;
-
-      CREATE TABLE IF NOT EXISTS category_pockets (
-        id INTEGER PRIMARY KEY,
-        category_id TEXT NOT NULL,
-        name TEXT NOT NULL CHECK (length(trim(name)) > 0),
-        funding_source TEXT
-      );
-
-      CREATE INDEX IF NOT EXISTS category_pockets_category_id
-        ON category_pockets (category_id, id);
-
-      CREATE TABLE IF NOT EXISTS pocket_categories (
-        pocket_id INTEGER NOT NULL REFERENCES category_pockets (id) ON DELETE CASCADE,
-        category_id TEXT NOT NULL,
-        PRIMARY KEY (pocket_id, category_id)
-      );
-
-      CREATE INDEX IF NOT EXISTS pocket_categories_category_id
-        ON pocket_categories (category_id, pocket_id);
-
-      INSERT OR IGNORE INTO pocket_categories (pocket_id, category_id)
-        SELECT id, category_id FROM category_pockets;
-
-      CREATE TABLE IF NOT EXISTS expense_subcategories (
-        id INTEGER PRIMARY KEY,
-        category_id TEXT NOT NULL,
-        name TEXT NOT NULL CHECK (length(trim(name)) > 0),
-        name_key TEXT NOT NULL,
-        UNIQUE (category_id, name_key)
-      );
-    `);
-
-    const columns = await database.getAllAsync<{ name: string }>(
-      "PRAGMA table_info(category_pockets)"
-    );
-    const existingColumns = new Set(columns.map(({ name }) => name));
-    const pocketColumns = [
-      ["pocket_type", "TEXT"],
-      ["balance", "INTEGER CHECK (balance >= 0)"],
-      ["icon_name", "TEXT"],
-    ] as const;
-    for (const [name, type] of pocketColumns) {
-      if (!existingColumns.has(name)) {
-        await database.execAsync(`ALTER TABLE category_pockets ADD COLUMN ${name} ${type}`);
-      }
-    }
-
-    log.info(
-      "SQLite database (arthana.db) successfully initialized with WAL mode and Foreign Keys enabled."
-    );
+    await configureConnection(database);
+    await database.execAsync("PRAGMA journal_mode = WAL");
+    await migrateDatabase(database);
+    log.info(`SQLite database initialized at schema version ${DATABASE_SCHEMA_VERSION}.`);
     return database;
   } catch (error) {
-    databasePromise = null;
-    log.error("Failed to initialize SQLite database:", error);
+    await database.closeAsync().catch(() => undefined);
     throw error;
   }
 }
 
 export function getDatabase(): Promise<SQLite.SQLiteDatabase> {
-  databasePromise ??= initializeDatabase();
+  databasePromise ??= initializeDatabase().catch((error) => {
+    databasePromise = null;
+    const exception = normalizeException(
+      error,
+      (cause) => new DatabaseException("database-initialization-failed", undefined, cause)
+    );
+    log.error("Failed to initialize SQLite database:", toFailure(exception));
+    throw exception;
+  });
   return databasePromise;
+}
+
+async function requireActiveUserId(database: SQLite.SQLiteDatabase): Promise<string> {
+  const session = await database.getFirstAsync<{ user_id: string }>(
+    `SELECT session.user_id FROM local_session AS session
+     JOIN users ON users.id = session.user_id WHERE session.id = 1`
+  );
+  if (!session)
+    throw new AuthenticationException(
+      "active-profile-required",
+      "An active local profile is required."
+    );
+  return session.user_id;
+}
+
+export interface ProfileDatabase {
+  database: SQLite.SQLiteDatabase;
+  userId: string;
+}
+
+export async function getProfileDatabase(): Promise<ProfileDatabase> {
+  const database = await getDatabase();
+  return { database, userId: await requireActiveUserId(database) };
+}
+
+export async function withDatabaseTransaction<T>(
+  task: (database: SQLite.SQLiteDatabase) => Promise<T>
+): Promise<T> {
+  await getDatabase();
+  const write = pendingWrites.then(async () => {
+    const database = await SQLite.openDatabaseAsync(DATABASE_NAME, { useNewConnection: true });
+    try {
+      await configureConnection(database);
+      return await immediateTransaction(database, () => task(database));
+    } finally {
+      await database.closeAsync();
+    }
+  });
+  pendingWrites = write.then(
+    () => undefined,
+    () => undefined
+  );
+  return write;
+}
+
+export async function withProfileTransaction<T>(
+  task: (context: ProfileDatabase) => Promise<T>
+): Promise<T> {
+  const { userId } = await getProfileDatabase();
+  return withDatabaseTransaction(async (database) => {
+    if ((await requireActiveUserId(database)) !== userId) {
+      throw new ConflictException(
+        "active-profile-changed",
+        "The active profile changed before the write."
+      );
+    }
+    return task({ database, userId });
+  });
 }

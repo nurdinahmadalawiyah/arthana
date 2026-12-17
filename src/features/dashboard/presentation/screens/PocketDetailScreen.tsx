@@ -1,11 +1,12 @@
-import { Fragment, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Fragment, useEffect, useState } from "react";
+import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Card } from "heroui-native/card";
 import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { formatRupiahDisplay } from "@/core/utils/currency";
+import { log } from "@/core/logger/logger";
 import { getGoalPocketAmount, getPocketSavings } from "@/features/goals/domain/goal";
 import { DEFAULT_TRANSACTION_FILTERS } from "@/features/transactions/domain/transactionConfig";
 import { TransactionFilterBar } from "@/features/transactions/presentation/components/TransactionFilterBar";
@@ -25,12 +26,17 @@ import {
   Chip,
 } from "@/shared/components/ui";
 import { useResponsive } from "@/shared/hooks/useResponsive";
-import { CATEGORY_DETAIL_MAP } from "../../domain/categoryDetailConfig";
+import { pocketUseCases } from "@/core/di/finance";
+import {
+  CATEGORY_DETAIL_MAP,
+  type CategorySubPocket,
+  type PocketDetailEdits,
+} from "../../domain/categoryDetailConfig";
 import { getPocketIcon, POCKET_TYPE_ICONS } from "../../domain/categoryPocket";
 import { getPocketDetailMock } from "../../domain/pocketDetailMocks";
 import { PocketFormSheet } from "../components/PocketFormSheet";
 import { PocketIconBox } from "../components/PocketIconBox";
-import { usePocketPreviewStore } from "../store/pocketPreviewStore";
+import { useFinanceStore } from "../store/finance-store";
 
 type PocketActionMode = "balance" | "edit";
 const TRANSACTION_FAB_SIZE = 56;
@@ -56,23 +62,47 @@ export function PocketDetailScreen({
   ]);
   const [selectedFilter, setSelectedFilter] = useState(DEFAULT_TRANSACTION_FILTERS);
   const [action, setAction] = useState<{ mode: PocketActionMode; isOpen: boolean; key: number }>();
-  const preview = usePocketPreviewStore((state) =>
-    pocketId?.startsWith("custom-") ? state.pockets[pocketId] : undefined
-  );
-  const edits = usePocketPreviewStore((state) => state.edits);
-  const updatePocket = usePocketPreviewStore((state) => state.updatePocket);
+  const isCustomPocket = pocketId?.startsWith("custom-") ?? false;
+  const [savedPocket, setSavedPocket] = useState<CategorySubPocket | null>();
+  const [hasLoadError, setHasLoadError] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
+
+  useEffect(() => {
+    if (!pocketId || !isCustomPocket) return;
+    let active = true;
+    pocketUseCases
+      .getCategoryPocket(pocketId)
+      .then((result) => {
+        if (!active) return;
+        setSavedPocket(result);
+        if (result) useFinanceStore.getState().showPocket(result);
+      })
+      .catch((error) => {
+        log.error("Failed to load pocket:", error);
+        if (active) {
+          setHasLoadError(true);
+          setSavedPocket(null);
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [pocketId, isCustomPocket, loadAttempt]);
+  const edits = useFinanceStore((state) => state.edits);
+  const updatePocket = useFinanceStore((state) => state.updatePocket);
   const transactions = usePreviewTransactionRecords();
-  const sampleChanges = usePocketPreviewStore((state) => state.sampleChanges);
-  const goals = usePocketPreviewStore((state) => state.goals);
-  const data = getPocketDetailMock(
-    pocketId,
-    language,
-    preview,
-    categoryId,
-    edits,
-    transactions,
-    sampleChanges
-  );
+  const goals = useFinanceStore((state) => state.goals);
+  const data =
+    isCustomPocket && !savedPocket
+      ? null
+      : getPocketDetailMock(
+          pocketId,
+          language,
+          savedPocket ?? undefined,
+          categoryId,
+          edits,
+          transactions
+        );
   const pocket = data?.pocket;
   const savings = pocket ? getPocketSavings(pocket, goals) : undefined;
   const linkedGoals = pocket
@@ -305,9 +335,28 @@ export function PocketDetailScreen({
         ) : (
           <Card variant="default" className="rounded-3xl border border-border bg-surface p-6">
             <Card.Body className="items-center gap-3">
-              <Text className="text-center text-[14px] font-medium text-muted">
-                {t("dashboard.pocket_detail.not_found")}
-              </Text>
+              {isCustomPocket && savedPocket === undefined ? (
+                <ActivityIndicator color={accentColor} />
+              ) : (
+                <Text className="text-center text-[14px] font-medium text-muted">
+                  {t(
+                    hasLoadError
+                      ? "dashboard.create_pocket.load_error"
+                      : "dashboard.pocket_detail.not_found"
+                  )}
+                </Text>
+              )}
+              {hasLoadError && (
+                <ArthanaButton
+                  onPress={() => {
+                    setHasLoadError(false);
+                    setSavedPocket(undefined);
+                    setLoadAttempt((attempt) => attempt + 1);
+                  }}
+                >
+                  {t("dashboard.pocket_list.retry")}
+                </ArthanaButton>
+              )}
             </Card.Body>
           </Card>
         )}
@@ -328,17 +377,17 @@ export function PocketDetailScreen({
           onOpenChange={(isOpen) =>
             setAction((current) => (current?.key === action.key ? { ...current, isOpen } : current))
           }
-          onSave={({ balance, type, iconName, ...values }) => {
-            updatePocket(
-              pocket.id,
+          onSave={async ({ balance, type, iconName, ...values }) => {
+            const changes: PocketDetailEdits =
               action.mode === "balance"
                 ? { balance }
                 : {
                     ...values,
                     type: type === formType ? pocket.type : type,
                     iconName: iconName === formIcon ? pocket.iconName : iconName,
-                  }
-            );
+                  };
+            if (isCustomPocket) await pocketUseCases.updateCategoryPocket(pocket.id, changes);
+            if (!updatePocket(pocket.id, changes)) throw new Error("Unable to save pocket.");
           }}
         />
       )}

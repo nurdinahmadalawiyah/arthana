@@ -1,5 +1,5 @@
-import React from "react";
-import { Text, View } from "react-native";
+import React, { useRef, useState } from "react";
+import { Alert, Text, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { useThemeColor } from "heroui-native/hooks";
@@ -23,15 +23,45 @@ import { PERSONA_BUDGET_BUCKETS } from "../../domain/autoBudgetConfig";
 import { BudgetSetupFooter } from "../components/BudgetSetupFooter";
 import { useSetupAmountKeypad } from "../hooks/useSetupAmountKeypad";
 import { BUDGET_CATEGORY_ICONS } from "../budgetCategoryIcons";
+import { budgetUseCases } from "@/core/di/finance";
+import { validSetup } from "../../domain/usecases/budget-setup";
+import { completeOnboardingSession } from "@/features/auth/presentation/controllers/session-controller";
 
 export function CashSetupScreen() {
   const router = useRouter();
   const { t } = useTranslation();
   const { isTabletLayout } = useResponsive();
   const accentColor = useThemeColor("accent");
-  const { persona } = useLocalSearchParams<{ persona?: string }>();
+  const { persona, income, allocation } = useLocalSearchParams<{
+    persona?: string;
+    income?: string;
+    allocation?: string;
+  }>();
   const personaId = resolveBudgetingPersonaId(persona);
   const { amount: cashBalance, field, keypad } = useSetupAmountKeypad();
+  const savingRef = useRef(false);
+  const [saving, setSaving] = useState(false);
+  const handleSave = async () => {
+    if (savingRef.current || cashBalance === null) return;
+    const incomeAmount = Number(income);
+    const amounts = (allocation ?? "").split(",").map(Number);
+    if (!validSetup(incomeAmount, amounts, cashBalance)) {
+      Alert.alert(t("login.setup_invalid"));
+      return;
+    }
+    savingRef.current = true;
+    setSaving(true);
+    try {
+      await budgetUseCases.saveInitialSetup(personaId, incomeAmount, amounts, cashBalance);
+      await completeOnboardingSession();
+      router.replace({ pathname: "/setup-complete", params: { persona: personaId } });
+    } catch {
+      Alert.alert(t("login.setup_error"));
+    } finally {
+      savingRef.current = false;
+      setSaving(false);
+    }
+  };
   const balanceLabel = t("budget.cash_setup.balance_label");
   const currencyPrefix = t("budget.income.currency_prefix");
 
@@ -42,10 +72,8 @@ export function CashSetupScreen() {
       header={<AppBarWrapper backAccessibilityLabel={t("budget.cash_setup.back")} />}
       footer={
         <BudgetSetupFooter
-          isDisabled={cashBalance === null}
-          onPress={() =>
-            router.replace({ pathname: "/setup-complete", params: { persona: personaId } })
-          }
+          isDisabled={cashBalance === null || saving}
+          onPress={() => void handleSave()}
           label={t("budget.cash_setup.create")}
           keypad={keypad}
         />

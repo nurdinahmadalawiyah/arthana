@@ -3,26 +3,31 @@ import { Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Surface } from "heroui-native/surface";
-import { setThemePersona } from "@/core/theme/themePreferences";
+import { setThemePersona } from "@/features/quiz/presentation/store/profile-persona";
 import { ACHIEVEMENT_PREVIEW_SUMMARY } from "@/features/achievements/presentation/achievement-preview";
-import { useAuthPreviewStore } from "@/features/auth/presentation/store/auth-preview-store";
+import { useSessionStore } from "@/features/auth/presentation/store/session-store";
+import { logout } from "@/features/auth/presentation/controllers/session-controller";
 import { DEFAULT_REVEAL_PERSONA } from "@/features/quiz/domain/quizRevealConfig";
 import { QuizMethodPickerSheet } from "@/features/quiz/presentation/components/QuizMethodPickerSheet";
 import { QuizRetakeConfirmDialog } from "@/features/quiz/presentation/components/QuizRetakeConfirmDialog";
 import { usePersonaStore } from "@/features/quiz/presentation/usePersonaStore";
 import { AppBarWrapper, BodyWrapper, SettingsContainer } from "@/shared/components/layout";
-import { SettingsRow, SettingsSection } from "@/shared/components/ui";
+import { ArthanaAvatar, SettingsRow, SettingsSection } from "@/shared/components/ui";
 import { ArthanaCatMascot, profilePose } from "@/shared/components/ui/ArthanaCatMascot";
 
 export function ProfileScreen() {
   const router = useRouter();
   const { t } = useTranslation();
   const personaId = usePersonaStore((state) => state.personaId);
-  const isGoogleConnected = useAuthPreviewStore((state) => state.account === "google");
-  const setAccount = useAuthPreviewStore((state) => state.setAccount);
+  const isGoogleConnected = useSessionStore((state) => state.session.status === "google");
   const [isMethodPickerOpen, setIsMethodPickerOpen] = useState(false);
   const [isRetakeConfirmOpen, setIsRetakeConfirmOpen] = useState(false);
-  const userName = t(isGoogleConnected ? "dashboard.google_name" : "dashboard.guest_name");
+  const photoUrl = useSessionStore((state) =>
+    state.session.status === "google" ? state.session.identity.photoUrl : null
+  );
+  const profileName = useSessionStore((state) => state.session.profile?.displayName);
+  const userName =
+    profileName || t(isGoogleConnected ? "dashboard.google_name" : "dashboard.guest_name");
   const personaKey = `quiz.reveal.personas.${personaId}`;
   const openLogin = () => router.push({ pathname: "/auth", params: { from: "profile" } });
   const retakeQuiz = () => router.push("/quiz-intro");
@@ -37,9 +42,9 @@ export function ProfileScreen() {
       <SettingsContainer>
         <Surface className="rounded-3xl border border-border bg-surface p-4">
           <View className="flex-row items-center gap-3.5">
-            <View className="size-14 items-center justify-center rounded-full border border-accent/30 bg-accent-soft">
+            <ArthanaAvatar photoUrl={photoUrl}>
               <Text className="text-[21px] font-bold text-accent">{userName.charAt(0)}</Text>
-            </View>
+            </ArthanaAvatar>
             <View className="flex-1 gap-0.5">
               <Text className="text-[17px] font-bold text-foreground">{userName}</Text>
               <Text className="text-[13px] leading-4 text-muted">
@@ -99,7 +104,7 @@ export function ProfileScreen() {
               title={t("profile.account.sign_out")}
               isDanger
               isLast
-              onPress={() => setAccount("guest")}
+              onPress={() => void logout().catch(() => undefined)}
             />
           ) : (
             <SettingsRow

@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { applyPersonaAccentTheme, resetDefaultAccentTheme } from "@/core/theme/personaTheme";
-import { setThemePersona } from "@/core/theme/themePreferences";
 import { BodyWrapper, FooterWrapper } from "@/shared/components/layout";
 import { ArthanaButton } from "@/shared/components/ui";
 import type { BudgetingPersonaId } from "../../domain/quizConfig";
@@ -46,7 +45,7 @@ export function QuizRevealScreen() {
   };
 
   const handleContinueBudgetSetup = () => {
-    void setThemePersona(selectedPersonaId);
+    applyPersonaAccentTheme(selectedPersonaId);
     router.push({
       pathname: "/income-setup",
       params: { persona: selectedPersonaId },

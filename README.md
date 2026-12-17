@@ -14,6 +14,8 @@ Arthana akan menggunakan **Firebase Authentication** untuk login dengan akun Goo
 
 Saat tamu menautkan akun Google yang belum terdaftar di Arthana, aplikasi mempertahankan profil, anggaran, transaksi, dan target tabungannya. Jika akun Google sudah terhubung ke profil lain, data tamu tetap tersimpan terpisah di perangkat. [Detail alur akun di ERD](docs/arthana-erd.md#akun-google-dan-profil-tamu)
 
+SQLite versi 2 menyimpan profil lokal, setup budget, kantong, subkategori, transaksi, dan Goals per profil. Mode tamu, pemulihan sesi, dan proteksi route sudah terintegrasi dalam kode aplikasi. [Verifikasi manual autentikasi](docs/arthana-auth-verification.md)
+
 #### 🔒 Keamanan aplikasi dan backup Google Drive
 
 - **Kunci aplikasi:** Pengguna yang telah menautkan akun Google dapat memilih untuk mengaktifkan PIN dan autentikasi biometrik pada perangkat yang mendukungnya.
@@ -23,7 +25,7 @@ Saat tamu menautkan akun Google yang belum terdaftar di Arthana, aplikasi memper
 - **Pencapaian (_Achievements_):** Grid responsif dengan ilustrasi badge 3D clay yang senada dengan maskot Arthana untuk aktivitas budgeting seperti transaksi pertama dan target tabungan tercapai. Bisa diakses tanpa login. Saat ini halaman menggunakan data contoh; aturan unlock dan penyimpanan badge belum diimplementasikan. Fase rilis belum ditetapkan.
 - **Pengaturan:** Dibuka melalui ikon gear di Dashboard. Menu Keamanan & backup mengarahkan tamu ke layar login dan menampilkan akses PIN serta halaman backup untuk akun yang terhubung. Pengaturan juga memuat budget, preferensi dan informasi aplikasi.
 
-**Status saat ini:** Login, status akun, PIN, dan halaman backup masih berupa UI slicing/simulasi navigasi. Firebase Auth, verifikasi PIN/biometrik, izin Google Drive, upload, backup otomatis, dan pemulihan data direncanakan untuk Fase 1. [Spesifikasi di PRD](docs/arthana-prd.md#48-akun-keamanan-dan-backup-data)
+**Status saat ini:** Mode tamu menggunakan SQLite sungguhan. Integrasi Google/Firebase Auth, SDK native, dan pemetaan UID ke profil lokal di SQLite sudah tersedia tanpa Cloud Functions atau Firestore. Konfigurasi OAuth dan pengujian perangkat masih diperlukan. PIN/biometrik serta backup/restore Drive belum fungsional. [Spesifikasi di PRD](docs/arthana-prd.md#48-akun-keamanan-dan-backup-data)
 
 #### 1. 🧠 Budgeting Method Recommendation Engine (_Arthana Quiz_)
 
@@ -93,7 +95,7 @@ Ringkasan evaluasi mingguan dengan _copywriting_ bergaya Gen Z yang santai dan t
 
 - **State Management & DI:** [Zustand](https://zustand-demo.pmnd.rs/)
 
-- **Authentication** — [Firebase Authentication](https://firebase.google.com/docs/auth) dengan penyedia Google (rencana Fase 1)
+- **Authentication** — [Firebase Authentication](https://firebase.google.com/docs/auth) dengan penyedia Google (kode tersedia; pemetaan profil di SQLite, verifikasi native diperlukan)
 
 - **Cloud backup & restore:** [Google Drive API](https://developers.google.com/workspace/drive/api/guides/appdata) menggunakan penyimpanan khusus aplikasi (`appDataFolder`) dengan izin akses terbatas (`drive.appdata`), rencana Fase 1
 
@@ -150,8 +152,8 @@ arthana/
 │       │
 │       ├── auth/                       # Modul autentikasi pengguna
 │       │   ├── domain/                 # User/session entities, repo interfaces, use cases
-│       │   ├── data/                   # SecureStore, datasource, models, repo implementations
-│       │   └── presentation/           # AuthScreen, components, Zustand store
+│       │   ├── data/                   # Datasources, model/mapper, repository implementations
+│       │   └── presentation/           # Screen, controller, lifecycle service, Zustand store
 │       │
 │       ├── quiz/                       # Modul kuis rekomendasi metode budgeting
 │       │   ├── domain/                 # QuizAnswer, persona entities, dan use cases
@@ -187,13 +189,39 @@ arthana/
 └── tsconfig.json                       # Konfigurasi Path Aliases (@core, @shared, @features)
 ```
 
+Pedoman lengkap untuk pengembangan dan code review tersedia di [Arthana Coding Rules](docs/arthana-coding-rules.md). Gunakan modul Auth sebagai acuan struktur dan penamaan fitur baru.
+
 ### Aturan Ketergantungan (_Dependency Rule_)
 
 1. **`domain`** tidak boleh mengimpor apa pun dari `data`, `presentation`, `react-native`, atau `heroui-native`.
 
 2. **`data`** hanya bergantung pada `domain` untuk mengimplementasikan kontrak _repository_ menggunakan `expo-sqlite`, `expo-secure-store`, dan `axios`.
 
-3. **`presentation`** berinteraksi dengan `domain` melalui _Use Cases_ yang di-inject menggunakan **Zustand**.
+3. **`presentation`** menggunakan use case yang dirangkai di `core/di`. Zustand mengelola state UI, status proses dan hidrasi; akses SQLite, Firebase, dan SecureStore berada di layer data.
+
+Dependensi auth dirangkai di [core/di/auth.ts](src/core/di/auth.ts), dan dependensi budget, kantong, transaksi, serta Goals di [core/di/finance.ts](src/core/di/finance.ts). Jalankan `npm run test:architecture` untuk memeriksa batas layer pada seluruh fitur. Tes ini juga berjalan di PR CI. [Contoh struktur autentikasi](src/features/auth/).
+
+### Penanganan Exception dan Failure
+
+Foundation lintas fitur tersedia di `@/core/errors`, tanpa dependensi React Native atau SDK:
+
+- `AppException` menyimpan `kind`, `code`, pesan teknis dan `cause`. Gunakan subclass yang sesuai: `AuthenticationException`, `ConfigurationException`, `ConflictException`, `DatabaseException`, `NetworkException`, `NotFoundException`, `ServerException`, `StorageException`, `ValidationException`, atau `UnexpectedException`.
+- **Data:** normalisasi kegagalan SDK, SQLite, SecureStore, dan API menggunakan `withException`. Exception yang sudah bertipe tidak dibungkus ulang.
+- **Domain:** lempar exception bertipe untuk pelanggaran aturan bisnis, tanpa mengenal SDK atau pesan UI.
+- **Presentation:** konversi exception dengan `toFailure(error)` menjadi `{ kind, code }`, kemudian gunakan mapper pesan i18n. Jangan tampilkan `cause`, pesan SDK, token, atau SQL mentah kepada pengguna.
+
+Contoh penggunaan pada repository:
+
+```ts
+import { DatabaseException, withException } from "@/core/errors";
+
+return withException(
+  () => dataSource.load(),
+  (cause) => new DatabaseException("load-failed", undefined, cause)
+);
+```
+
+Modul auth sudah memakai pola ini untuk login Google, guest, pemetaan akun, onboarding, dan pemulihan sesi. Pembatalan Google Sign-In bukan kegagalan, sedangkan penulisan hint SecureStore bersifat best effort karena sesi SQLite tetap menjadi sumber kebenaran. Fitur lain dapat mengadopsi foundation yang sama tanpa membuat kelas error masing-masing.
 
 ## 🚀 Cara Menjalankan Proyek
 
@@ -205,7 +233,7 @@ arthana/
 
 > Modul native Firebase memerlukan build khusus. Setelah integrasi, gunakan profil EAS `development` untuk memeriksa event di [Analytics DebugView](https://firebase.google.com/docs/analytics/debugview). Uji laporan crash dengan profil `preview` tanpa debugger terhubung. [Panduan React Native Firebase untuk Expo](https://rnfirebase.io/)
 
-Arthana menggunakan project Firebase yang sudah dibuat: [`arthana-f0a25`](https://console.firebase.google.com/project/arthana-f0a25/overview). Ikuti [panduan setup Firebase Arthana](docs/firebase-setup.md) untuk registrasi aplikasi Android/iOS, SDK inti, dan konfigurasi build. Google Sign-In, pengiriman event analytics, dan crash reporting akan diintegrasikan pada tahap berikutnya. Setup ini tidak mengubah alur login atau penyimpanan lokal selama UI slicing.
+Arthana menggunakan project Firebase yang sudah dibuat: [`arthana-f0a25`](https://console.firebase.google.com/project/arthana-f0a25/overview). Ikuti [panduan verifikasi autentikasi](docs/arthana-auth-verification.md) untuk konfigurasi Google Sign-In, pemasangan SDK native dan pemetaan akun. Analytics dan Crashlytics dikerjakan terpisah.
 
 ### Langkah Instalasi
 

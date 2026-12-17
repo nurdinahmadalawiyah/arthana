@@ -1,8 +1,5 @@
 import { create } from "zustand";
-import {
-  createCustomExpenseSubcategory,
-  listCustomExpenseSubcategories,
-} from "../../data/expenseSubcategoryRepository";
+import { expenseSubcategoryUseCases } from "@/core/di/finance";
 import type { CustomExpenseSubcategories, ExpenseCategory } from "../../domain/transactionConfig";
 
 export const useExpenseSubcategoryStore = create<{
@@ -10,25 +7,40 @@ export const useExpenseSubcategoryStore = create<{
 }>(() => ({ customSubcategories: {} }));
 
 let loadPromise: Promise<void> | undefined;
+let generation = 0;
+
+export function clearExpenseSubcategories() {
+  generation++;
+  loadPromise = undefined;
+  useExpenseSubcategoryStore.setState({ customSubcategories: {} });
+}
 
 export function loadExpenseSubcategories() {
-  loadPromise ??= listCustomExpenseSubcategories()
+  const current = generation;
+  loadPromise ??= expenseSubcategoryUseCases
+    .listCustomExpenseSubcategories()
     .then((subcategories) => {
+      if (current !== generation) return;
       useExpenseSubcategoryStore.setState({
         customSubcategories: Object.fromEntries(subcategories.map((item) => [item.id, item])),
       });
     })
     .catch((error) => {
-      loadPromise = undefined;
+      if (current === generation) loadPromise = undefined;
       throw error;
     });
   return loadPromise;
 }
 
 export async function addExpenseSubcategory(categoryId: ExpenseCategory, name: string) {
+  const current = generation;
   await loadExpenseSubcategories();
-  const subcategory = await createCustomExpenseSubcategory(categoryId, name);
-  if (subcategory) {
+  if (current !== generation) throw new Error("Profile changed.");
+  const subcategory = await expenseSubcategoryUseCases.createCustomExpenseSubcategory(
+    categoryId,
+    name
+  );
+  if (subcategory && current === generation) {
     useExpenseSubcategoryStore.setState(({ customSubcategories }) => ({
       customSubcategories: { ...customSubcategories, [subcategory.id]: subcategory },
     }));

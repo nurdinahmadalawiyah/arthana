@@ -6,7 +6,7 @@ import { formatRupiahDisplay } from "@/core/utils/currency";
 import { ArthanaGroupedCard, ArthanaIcon } from "@/shared/components/ui";
 import type { CategorySubPocket } from "../../domain/categoryDetailConfig";
 import { getPocketIcon } from "../../domain/categoryPocket";
-import { usePocketPreviewStore } from "../store/pocketPreviewStore";
+import { useFinanceStore } from "../store/finance-store";
 import { PocketIconBox } from "./PocketIconBox";
 
 export function CategoryPocketList({
@@ -47,7 +47,7 @@ export function CategoryPocketList({
   const titleClassName = `text-center font-semibold text-foreground ${compactGrid ? "text-[11px] leading-[14px]" : "text-sm"}`;
   const mutedColor = useThemeColor("muted");
   const currencyPrefix = t("dashboard.currency_prefix");
-  const edits = usePocketPreviewStore((state) => state.edits);
+  const edits = useFinanceStore((state) => state.edits);
   const term = query.trim().toLowerCase();
   const visiblePockets = term
     ? pockets.filter((pocket) =>

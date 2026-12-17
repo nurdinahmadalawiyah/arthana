@@ -2,6 +2,10 @@ import React, { type ComponentProps } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import type { ColorValue } from "react-native";
 
+import type { ArthanaIconName } from "@/shared/types/icon-name";
+
+export type { ArthanaIconName } from "@/shared/types/icon-name";
+
 type IoniconName = ComponentProps<typeof Ionicons>["name"];
 
 /**
@@ -86,9 +90,7 @@ export const ARTHANA_ICON_MAP = {
   heartFilled: "heart",
   laptop: "laptop-outline",
   laptopFilled: "laptop",
-} as const satisfies Record<string, IoniconName>;
-
-export type ArthanaIconName = keyof typeof ARTHANA_ICON_MAP;
+} as const satisfies Record<ArthanaIconName, IoniconName>;
 
 export interface ArthanaIconProps {
   name: ArthanaIconName;

@@ -6,7 +6,7 @@ import { formatRupiahDisplay } from "@/core/utils/currency";
 import { ArthanaIcon, ArthanaSectionHeader } from "@/shared/components/ui";
 import type { CategorySubPocket } from "../../domain/categoryDetailConfig";
 import { getPocketIcon } from "../../domain/categoryPocket";
-import { usePocketPreviewStore } from "../store/pocketPreviewStore";
+import { useFinanceStore } from "../store/finance-store";
 import { PocketIconBox } from "./PocketIconBox";
 
 const DEMO_PREVIEW_ORDER = ["bank-seabank", "bank-bri", "ewallet-gopay"];
@@ -33,7 +33,7 @@ export function DashboardWalletCard({
 }: DashboardWalletCardProps) {
   const { t } = useTranslation();
   const mutedColor = useThemeColor("muted");
-  const edits = usePocketPreviewStore((state) => state.edits);
+  const edits = useFinanceStore((state) => state.edits);
   const [primaryPocket, ...secondaryPockets] = [...pockets]
     .sort((first, second) => getPreviewPriority(first) - getPreviewPriority(second))
     .slice(0, 3);

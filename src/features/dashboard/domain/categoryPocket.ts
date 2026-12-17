@@ -1,4 +1,4 @@
-import type { ArthanaIconName } from "@/shared/components/icons";
+import type { ArthanaIconName } from "@/shared/types/icon-name";
 
 export const POCKET_TYPE_ICONS = {
   cash: "cash",
@@ -42,4 +42,5 @@ export interface NewCategoryPocket {
   type: PocketType;
   balance: number;
   iconName: PocketIcon;
+  iconColor?: PocketIconColor;
 }

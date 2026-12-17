@@ -32,7 +32,32 @@
     ],
     "mascot_a11y": "Maskot Arthana, ketuk untuk tips berikutnya"
   },
+  "toast": {
+    "dismiss": "Tutup notifikasi"
+  },
   "login": {
+    "session_error": "Sesi belum bisa dibuka. Coba lagi.",
+    "retry": "Coba lagi",
+    "google_unavailable": "Google Sign-In belum siap di build ini. Kamu tetap bisa lanjut tanpa akun.",
+    "google_error": "Belum bisa masuk dengan Google. Periksa koneksi lalu coba lagi.",
+    "google_play_services": "Layanan Google Play belum tersedia. Periksa atau perbarui dulu, ya.",
+    "request_timeout": "Koneksi terlalu lama merespons. Coba lagi sebentar.",
+    "rate_limited": "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.",
+    "operation_in_progress": "Masih memproses sesi kamu. Tunggu sebentar, ya.",
+    "network_error": "Koneksi lagi bermasalah. Periksa internetmu lalu coba lagi.",
+    "local_data_error": "Data di perangkat belum bisa diakses. Coba lagi.",
+    "account_conflict": "Akun atau profil lokal tidak cocok. Coba masuk lagi dengan akun yang sesuai.",
+    "account_service_error": "Layanan akun sedang bermasalah. Coba lagi nanti.",
+    "loading": "Sedang memproses akun…",
+    "confirm_link_title": "Hubungkan akun Google?",
+    "confirm_link_body": "Data tamu kamu akan tetap utuh dan terhubung ke {{account}}.",
+    "confirm_switch_title": "Buka profil Google?",
+    "confirm_switch_body": "{{account}} sudah punya profil. Data tamu tetap tersimpan terpisah.",
+    "cancel": "Batal",
+    "confirm": "Lanjut",
+    "setup_invalid": "Pembagian budget belum lengkap. Kembali ke pratinjau budget.",
+    "setup_error": "Budget belum tersimpan. Coba lagi.",
+    "finance_save_error": "Catatan belum tersimpan. Coba lagi.",
     "back_a11y": "Kembali ke halaman sebelumnya",
     "headline": "Masuk, atau\nlangsung mulai.",
     "subtitle": "Mau pakai PIN atau backup data ke Google Drive? Masuk dengan Google. Kamu juga bisa lanjut tanpa akun.",
@@ -1055,8 +1080,8 @@
       "privacy_policy": "Kebijakan privasi",
       "terms_service": "Syarat layanan",
       "app_version": "Versi aplikasi",
-      "logout": "Ulangi pengaturan awal",
-      "logout_a11y": "Ulangi pengaturan awal tanpa menghapus data keuangan",
+      "logout": "Keluar",
+      "logout_a11y": "Keluar tanpa menghapus data keuangan",
       "apply": "Terapkan"
     }
   }

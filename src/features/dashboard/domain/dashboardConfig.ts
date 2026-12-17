@@ -1,4 +1,4 @@
-import type { ArthanaIconName } from "@/shared/components/icons";
+import type { ArthanaIconName } from "@/shared/types/icon-name";
 
 export type DashboardPocketIconName = ArthanaIconName;
 

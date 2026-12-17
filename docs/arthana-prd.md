@@ -168,7 +168,7 @@ Fase 1 menggunakan Firebase Analytics (GA4) untuk mengukur penggunaan fitur dan 
 - Backup berhasil hanya ditandai setelah salinan selesai disimpan; jika offline atau izin ditolak, data SQLite tetap utuh.
 - Pemulihan dengan akun yang tepat, validasi skema, dan persetujuan pengguna mengembalikan data tanpa duplikasi. Jika cadangan tidak ada atau rusak, data lokal tidak berubah.
 
-**Status implementasi:** Tahap UI slicing. Pemilihan akun dan switch backup otomatis hanya simulasi state UI; autentikasi, PIN/biometrik, dan operasi Drive belum terintegrasi.
+**Status implementasi:** Mode tamu, setup SQLite per profil, pemulihan sesi, dan proteksi route telah diimplementasikan. Kode Google Sign-In, pemetaan Firebase UID ke profil melalui SQLite, dan SDK native tersedia. Cloud Functions dan Firestore tidak diperlukan; konfigurasi OAuth dan validasi perangkat masih diperlukan. PIN/biometrik serta operasi Drive masih tahap UI slicing. [Verifikasi manual autentikasi](arthana-auth-verification.md).
 
 ### 4.9. Pencapaian (_Achievements_)
 

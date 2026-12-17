@@ -1,10 +1,8 @@
 import { useEffect, useState } from "react";
 import { useIsFocused } from "expo-router";
 import { log } from "@/core/logger/logger";
-import { listAllCategoryPockets } from "../../data/categoryPocketRepository";
-import { listDemoPockets, type CategorySubPocket } from "../../domain/categoryDetailConfig";
-
-const DEMO_POCKETS = listDemoPockets();
+import { pocketUseCases } from "@/core/di/finance";
+import { type CategorySubPocket } from "../../domain/categoryDetailConfig";
 
 export function useAllPockets() {
   return usePocketList(useIsFocused());
@@ -20,7 +18,8 @@ export function usePocketList(enabled: boolean) {
     if (!enabled) return;
     let active = true;
 
-    listAllCategoryPockets()
+    pocketUseCases
+      .listAllCategoryPockets()
       .then((pockets) => {
         if (active) {
           setSavedPockets(pockets);
@@ -41,7 +40,7 @@ export function usePocketList(enabled: boolean) {
   }, [enabled, attempt]);
 
   return {
-    pockets: [...savedPockets, ...DEMO_POCKETS],
+    pockets: savedPockets,
     hasLoadError,
     isLoading,
     retry: () => {

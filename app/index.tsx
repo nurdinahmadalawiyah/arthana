@@ -1,6 +1,11 @@
 import { Redirect } from "expo-router";
-import type { JSX } from "react";
+import { useSessionStore } from "@/features/auth/presentation/store/session-store";
 
-export default function IndexRoute(): JSX.Element {
-  return <Redirect href="/welcome" />;
+export default function IndexRoute() {
+  const { profile } = useSessionStore((state) => state.session);
+  return (
+    <Redirect
+      href={profile ? (profile.onboarded ? "/(tabs)/dashboard" : "/quiz-intro") : "/welcome"}
+    />
+  );
 }

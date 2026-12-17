@@ -4,47 +4,110 @@ import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { HeroUINativeProvider } from "heroui-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ActivityIndicator, View, useWindowDimensions } from "react-native";
 import "../global.css";
-import { getDatabase } from "@/core/storage/database";
 import { restoreThemePreferences } from "@/core/theme/themePreferences";
+import { SessionErrorScreen } from "@/features/auth/presentation/screens/SessionErrorScreen";
+import { useSessionStore } from "@/features/auth/presentation/store/session-store";
+import { initializeSession } from "@/features/auth/presentation/controllers/session-controller";
 
 void SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const [isThemeReady, setIsThemeReady] = useState(false);
+  const [isBooted, setIsBooted] = useState(false);
+  const session = useSessionStore((state) => state.session);
+  const { width } = useWindowDimensions();
+  const safeArea = useSafeAreaInsets();
+  const safeWidth = width - safeArea.left - safeArea.right;
+  const toastSidePadding = Math.max(16, (safeWidth - 480) / 2);
 
   useEffect(() => {
     let active = true;
-    void restoreThemePreferences().then(() => {
-      if (active) setIsThemeReady(true);
+    void Promise.all([restoreThemePreferences(), initializeSession()]).then(() => {
+      if (active) {
+        setIsThemeReady(true);
+        setIsBooted(true);
+      }
     });
-    // Initialization logs its own errors and is retried when storage is used.
-    void getDatabase().catch(() => undefined);
     return () => {
       active = false;
     };
   }, []);
 
   useEffect(() => {
-    if (isThemeReady) SplashScreen.hide();
-  }, [isThemeReady]);
+    if (isThemeReady && isBooted) SplashScreen.hide();
+  }, [isThemeReady, isBooted]);
 
-  if (!isThemeReady) return null;
+  if (!isThemeReady || !isBooted) return null;
+  const hasProfile = !!session.profile;
+  const ready = !!session.profile?.onboarded;
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <HeroUINativeProvider>
-        <Stack screenOptions={{ headerShown: false }}>
-          <Stack.Screen
-            name="(onboarding)/reveal/index"
-            options={{
-              animation: "fade",
-              animationDuration: 320,
-              gestureEnabled: false,
-            }}
-          />
-        </Stack>
+      <HeroUINativeProvider
+        config={{
+          toast: {
+            // Custom HeroUI toast insets replace its automatic safe-area padding.
+            insets: {
+              top: safeArea.top + 12,
+              bottom: safeArea.bottom + 12,
+              left: safeArea.left + toastSidePadding,
+              right: safeArea.right + toastSidePadding,
+            },
+            maxVisibleToasts: 2,
+            maxToasts: 3,
+          },
+        }}
+      >
+        {session.status === "error" ? (
+          <SessionErrorScreen failure={session.failure} />
+        ) : session.status === "loading" ? (
+          <View className="flex-1 items-center justify-center bg-background">
+            <ActivityIndicator />
+          </View>
+        ) : (
+          <Stack key={session.profile?.id ?? "signed-out"} screenOptions={{ headerShown: false }}>
+            <Stack.Screen name="index" />
+            <Stack.Protected guard={!hasProfile}>
+              <Stack.Screen name="(onboarding)/welcome/index" />
+            </Stack.Protected>
+            <Stack.Protected guard={session.status !== "google"}>
+              <Stack.Screen name="(onboarding)/auth/index" />
+            </Stack.Protected>
+            <Stack.Protected guard={hasProfile}>
+              <Stack.Screen name="(onboarding)/quiz-intro/index" />
+              <Stack.Screen name="(onboarding)/quiz/index" />
+              <Stack.Screen name="(onboarding)/quiz-loading/index" />
+              <Stack.Screen
+                name="(onboarding)/reveal/index"
+                options={{ animation: "fade", animationDuration: 320, gestureEnabled: false }}
+              />
+              <Stack.Screen name="(onboarding)/income-setup/index" />
+              <Stack.Screen name="(onboarding)/budget-preview/index" />
+              <Stack.Screen name="(onboarding)/cash-setup/index" />
+              <Stack.Protected guard={ready}>
+                <Stack.Screen name="(onboarding)/setup-complete/index" />
+                <Stack.Screen name="(tabs)" />
+                <Stack.Screen name="profile/index" />
+                <Stack.Screen name="settings/index" />
+                <Stack.Screen name="notifications/index" />
+                <Stack.Screen name="achievements/index" />
+                <Stack.Screen name="pockets/index" />
+                <Stack.Screen name="pocket/[id]/index" />
+                <Stack.Screen name="category/[id]/index" />
+                <Stack.Screen name="transaction/[id]/index" />
+                <Stack.Screen name="add-transaction/index" />
+                <Stack.Screen name="goal/[id]/index" />
+                <Stack.Protected guard={session.status === "google"}>
+                  <Stack.Screen name="backup/index" />
+                  <Stack.Screen name="app-lock-preview/index" />
+                </Stack.Protected>
+              </Stack.Protected>
+            </Stack.Protected>
+          </Stack>
+        )}
       </HeroUINativeProvider>
     </GestureHandlerRootView>
   );

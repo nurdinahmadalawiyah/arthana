@@ -19,7 +19,7 @@ import { getGoalDate, getSavedAmount } from "../../domain/goal";
 import { GoalProgressCard } from "../components/goal-progress-card";
 import { GoalFormSheet } from "../components/goal-form-sheet";
 import { GoalSearchButton } from "../components/goal-search-button";
-import { useGoalPreviewStore } from "../store/goal-preview-store";
+import { useGoalStore } from "../store/goal-store";
 
 const GOAL_FILTERS = ["all", "active", "completed"] as const;
 type GoalFilter = (typeof GOAL_FILTERS)[number];
@@ -31,8 +31,8 @@ export function GoalsScreen() {
   const { isTabletLayout } = useResponsive();
   const insets = useSafeAreaInsets();
   const [accentForeground, accent] = useThemeColor(["accent-foreground", "accent"]);
-  const goals = useGoalPreviewStore((state) => state.goals);
-  const createGoal = useGoalPreviewStore((state) => state.createGoal);
+  const goals = useGoalStore((state) => state.goals);
+  const createGoal = useGoalStore((state) => state.createGoal);
   const [filter, setFilter] = useState<GoalFilter>("all");
   const [isCreating, setIsCreating] = useState(false);
   const [formSession, setFormSession] = useState(0);
@@ -198,8 +198,9 @@ export function GoalsScreen() {
           isOpen={isCreating}
           onOpenChange={setIsCreating}
           onSave={(settings) => {
-            createGoal(settings);
+            if (!createGoal(settings)) return false;
             if (filter === "completed") setFilter("active");
+            return true;
           }}
         />
       )}

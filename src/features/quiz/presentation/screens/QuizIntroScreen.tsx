@@ -8,12 +8,21 @@ import {
   HeroSplitLayout,
 } from "@/shared/components/layout";
 import { ArthanaButton, ArthanaMascotIllustration } from "@/shared/components/ui";
+import { useSessionStore } from "@/features/auth/presentation/store/session-store";
+import { logout } from "@/features/auth/presentation/controllers/session-controller";
 import { useResponsive } from "@/shared/hooks/useResponsive";
 import { QuizIntroHighlights, type QuizHighlightItem } from "../components/QuizIntroHighlights";
 
 export function QuizIntroScreen() {
   const router = useRouter();
   const { t } = useTranslation();
+  const onboarded = useSessionStore((state) => state.session.profile?.onboarded);
+  const handleBack = () => {
+    if (!onboarded) {
+      void logout().catch(() => undefined);
+    } else if (router.canGoBack()) router.back();
+    else router.replace("/(tabs)/dashboard");
+  };
   const { isTabletLayout } = useResponsive();
   const mascotIllustration = {
     pose: "pose_03_mikir_dulu",
@@ -54,7 +63,12 @@ export function QuizIntroScreen() {
 
   return (
     <BodyWrapper noPadding={isTabletLayout} scrollable={!isTabletLayout}>
-      {!isTabletLayout && <AppBarWrapper backAccessibilityLabel={t("quiz.intro.back_a11y")} />}
+      {!isTabletLayout && (
+        <AppBarWrapper
+          backAccessibilityLabel={t("quiz.intro.back_a11y")}
+          onBackPress={handleBack}
+        />
+      )}
 
       <HeroSplitLayout
         showLogo={false}
@@ -63,7 +77,12 @@ export function QuizIntroScreen() {
         subtitle={t("quiz.intro.subtitle")}
         extraContent={<QuizIntroHighlights items={highlights} />}
         fullBleedIllustration
-        tabletHeader={<AppBarWrapper backAccessibilityLabel={t("quiz.intro.back_a11y")} />}
+        tabletHeader={
+          <AppBarWrapper
+            backAccessibilityLabel={t("quiz.intro.back_a11y")}
+            onBackPress={handleBack}
+          />
+        }
         tabletActions={actions}
         illustration={
           <ArthanaMascotIllustration {...mascotIllustration} fullBleed={isTabletLayout} />

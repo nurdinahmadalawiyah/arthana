@@ -12,11 +12,7 @@ import {
   canTransferFromBalance,
   getSavingsUsed,
 } from "@/features/transactions/domain/transactionEntry";
-import {
-  getDemoPocketSummary,
-  type CategorySubPocket,
-  type PocketDetailEdits,
-} from "./categoryDetailConfig";
+import { type CategorySubPocket, type PocketDetailEdits } from "./categoryDetailConfig";
 
 export type PostedTransaction = Exclude<TransactionRecord, { type: "goal" }>;
 
@@ -137,7 +133,7 @@ function adjustPockets(
 }
 
 function getLedgerPocket(state: TransactionBalanceState, id: string) {
-  return { ...getDemoPocketSummary(id)?.pocket, ...state.pockets[id], ...state.edits[id], id };
+  return { ...state.pockets[id], ...state.edits[id], id };
 }
 
 export function hasValidTransactionFunding(

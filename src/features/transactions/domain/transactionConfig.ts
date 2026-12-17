@@ -1,4 +1,4 @@
-import type { ArthanaIconName } from "@/shared/components/icons";
+import type { ArthanaIconName } from "@/shared/types/icon-name";
 
 export const TRANSACTION_TYPES = ["expense", "income", "transfer", "goal"] as const;
 export type TransactionType = (typeof TRANSACTION_TYPES)[number];

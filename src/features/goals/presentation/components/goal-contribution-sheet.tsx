@@ -8,7 +8,7 @@ import type { CategorySubPocket } from "@/features/dashboard/domain/categoryDeta
 import { getPocketIcon } from "@/features/dashboard/domain/categoryPocket";
 import { PocketIconBox } from "@/features/dashboard/presentation/components/PocketIconBox";
 import { usePocketList } from "@/features/dashboard/presentation/hooks/useAllPockets";
-import { usePocketPreviewStore } from "@/features/dashboard/presentation/store/pocketPreviewStore";
+import { useFinanceStore } from "@/features/dashboard/presentation/store/finance-store";
 import { canTransferFromBalance } from "@/features/transactions/domain/transactionEntry";
 import {
   ArthanaBottomSheet,
@@ -44,8 +44,8 @@ export function GoalContributionSheet({
   const [pocketId, setPocketId] = useState<string | null>(null);
   const [hasSaveError, setHasSaveError] = useState(false);
   const { pockets, hasLoadError, retry } = usePocketList(isOpen);
-  const goals = usePocketPreviewStore((state) => state.goals);
-  const edits = usePocketPreviewStore((state) => state.edits);
+  const goals = useFinanceStore((state) => state.goals);
+  const edits = useFinanceStore((state) => state.edits);
   const fundingPockets = pockets.map((pocket) => {
     const current = { ...pocket, ...edits[pocket.id] };
     return { pocket: current, available: getPocketSavings(current, goals).available };

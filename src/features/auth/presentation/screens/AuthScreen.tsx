@@ -13,13 +13,21 @@ import {
 import { useResponsive } from "@/shared/hooks/useResponsive";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { useAuthPreviewStore } from "../store/auth-preview-store";
+import { Alert } from "react-native";
+import { useState } from "react";
+import { useSessionStore } from "../store/session-store";
+import { useAuthErrorToast } from "../hooks/useAuthErrorToast";
+import { continueAsGuest, loginWithGoogle } from "../controllers/session-controller";
+import type { GoogleIdentityEntity } from "../../domain/entities/google-identity-entity";
 
 export function AuthScreen() {
   const router = useRouter();
   const { from } = useLocalSearchParams<{ from?: string }>();
   const returnTo = from === "settings" ? "/settings" : from === "profile" ? "/profile" : null;
-  const setAccount = useAuthPreviewStore((state) => state.setAccount);
+  const busy = useSessionStore((state) => state.busy);
+  const showAuthError = useAuthErrorToast();
+  const [loadingAction, setLoadingAction] = useState<"google" | "guest" | null>(null);
+  const isBusy = busy || loadingAction !== null;
   const { t } = useTranslation();
   const { isTabletLayout } = useResponsive();
   const mascotIllustration = {
@@ -29,30 +37,67 @@ export function AuthScreen() {
     accessibilityLabel: t("login.mascot_a11y"),
   } as const;
 
+  const confirm = (kind: "link" | "switch", identity: GoogleIdentityEntity) =>
+    new Promise<boolean>((resolve) => {
+      Alert.alert(
+        t(`login.confirm_${kind}_title`),
+        t(`login.confirm_${kind}_body`, {
+          account: identity.email ?? identity.displayName ?? "Google",
+        }),
+        [
+          { text: t("login.cancel"), style: "cancel", onPress: () => resolve(false) },
+          { text: t("login.confirm"), onPress: () => resolve(true) },
+        ],
+        { cancelable: true, onDismiss: () => resolve(false) }
+      );
+    });
+
+  const handleGoogle = async () => {
+    setLoadingAction("google");
+    try {
+      const result = await loginWithGoogle(confirm);
+      if (result === "linked" && returnTo) router.dismissTo(returnTo);
+    } catch (error) {
+      showAuthError(error, "google");
+    } finally {
+      setLoadingAction(null);
+    }
+  };
+
+  const handleGuest = async () => {
+    if (returnTo) {
+      router.dismissTo(returnTo);
+      return;
+    }
+
+    setLoadingAction("guest");
+    try {
+      await continueAsGuest();
+    } catch (error) {
+      showAuthError(error);
+    } finally {
+      setLoadingAction(null);
+    }
+  };
+
   const actions = (
     <>
       <ArthanaSocialButton
         provider="google"
         label={t("login.cta_login")}
         accessibilityLabel={t("login.cta_a11y")}
-        onPress={() => {
-          setAccount("google");
-          router.dismissTo(returnTo ?? "/(tabs)/dashboard");
-        }}
+        isDisabled={isBusy}
+        isLoading={loadingAction === "google"}
+        onPress={() => void handleGoogle()}
       />
 
       <ArthanaButton
         variant="tertiary"
         size="md"
         accessibilityLabel={t("login.cta_guest_a11y")}
-        onPress={() => {
-          if (returnTo) {
-            router.dismissTo(returnTo);
-          } else {
-            setAccount("guest");
-            router.push("/quiz-intro");
-          }
-        }}
+        isDisabled={isBusy}
+        isLoading={loadingAction === "guest"}
+        onPress={() => void handleGuest()}
       >
         {t("login.cta_guest")}
       </ArthanaButton>

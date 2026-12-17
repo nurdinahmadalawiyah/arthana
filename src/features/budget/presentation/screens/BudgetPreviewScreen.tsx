@@ -26,7 +26,6 @@ import {
   PERSONA_BUDGET_BUCKETS,
   resolveIncomeAmountParam,
 } from "../../domain/autoBudgetConfig";
-import { DEFAULT_INCOME_AMOUNT } from "../../domain/incomeSetupConfig";
 import { formatRupiahInput } from "@/core/utils/currency";
 import {
   AutoBudgetBucketCard,
@@ -46,7 +45,7 @@ export function BudgetPreviewScreen() {
   }>();
 
   const personaId = resolveBudgetingPersonaId(persona);
-  const incomeAmount = resolveIncomeAmountParam(income, DEFAULT_INCOME_AMOUNT);
+  const incomeAmount = resolveIncomeAmountParam(income, 0);
   const methodName = t(`quiz.reveal.method_picker.methods.${personaId}.title`);
   const currencyPrefix = t("budget.preview.currency_prefix");
   const isEditable = isBudgetEditablePersona(personaId);
@@ -62,7 +61,7 @@ export function BudgetPreviewScreen() {
 
   const totalAllocated = customAmounts.reduce((sum, val) => sum + val, 0);
   const remainingAmount = incomeAmount - totalAllocated;
-  const isAllocationValid = isEditable ? remainingAmount === 0 : true;
+  const isAllocationValid = incomeAmount > 0 && remainingAmount === 0;
   const isModified = customAmounts.some((val, idx) => val !== defaultAmounts[idx]);
 
   const handleAdjustPercent = (index: number, delta: number) => {
@@ -109,7 +108,14 @@ export function BudgetPreviewScreen() {
   };
 
   const handleApplyBudget = () => {
-    router.push({ pathname: "/cash-setup", params: { persona: personaId } });
+    router.push({
+      pathname: "/cash-setup",
+      params: {
+        persona: personaId,
+        income: String(incomeAmount),
+        allocation: customAmounts.join(","),
+      },
+    });
   };
 
   const remainingLabel =

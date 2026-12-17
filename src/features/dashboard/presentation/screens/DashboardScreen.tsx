@@ -1,6 +1,10 @@
 import { usePersonaStore } from "@/features/quiz/presentation/usePersonaStore";
-import { useAuthPreviewStore } from "@/features/auth/presentation/store/auth-preview-store";
-import { getGoalDate, getGoalReachedDate } from "@/features/goals/domain/goal";
+import { useSessionStore } from "@/features/auth/presentation/store/session-store";
+import {
+  getGoalDate,
+  getGoalReachedDate,
+  getGoalContributionTotal,
+} from "@/features/goals/domain/goal";
 import { EXPENSE_CATEGORIES } from "@/features/transactions/domain/transactionConfig";
 import {
   getLocalTransactionDate,
@@ -33,7 +37,7 @@ import { DashboardTopBar } from "../components/DashboardTopBar";
 import { DashboardWalletCard } from "../components/DashboardWalletCard";
 import { useAllPockets } from "../hooks/useAllPockets";
 import { useOpenPocketDetail } from "../hooks/useOpenPocketDetail";
-import { usePocketPreviewStore } from "../store/pocketPreviewStore";
+import { useFinanceStore } from "../store/finance-store";
 
 export function DashboardScreen() {
   const router = useRouter();
@@ -48,13 +52,17 @@ export function DashboardScreen() {
     Math.max(insets.bottom, 14) + (isTabletLayout ? 0 : FLOATING_TAB_BAR_OFFSET);
 
   const summary = MOCK_DASHBOARD_SUMMARY;
-  const isGoogleConnected = useAuthPreviewStore((state) => state.account === "google");
-  const userName = t(isGoogleConnected ? "dashboard.google_name" : "dashboard.guest_name");
+  const isGoogleConnected = useSessionStore((state) => state.session.status === "google");
+  const photoUrl = useSessionStore((state) =>
+    state.session.status === "google" ? state.session.identity.photoUrl : null
+  );
+  const profileName = useSessionStore((state) => state.session.profile?.displayName);
+  const userName =
+    profileName || t(isGoogleConnected ? "dashboard.google_name" : "dashboard.guest_name");
   const userInitial = userName.charAt(0);
-  const transactions = usePocketPreviewStore((state) => state.transactions);
-  const sampleChanges = usePocketPreviewStore((state) => state.sampleChanges);
-  const goals = usePocketPreviewStore((state) => state.goals);
-  const allocations = usePocketPreviewStore((state) => state.categoryAllocations);
+  const transactions = useFinanceStore((state) => state.transactions);
+  const goals = useFinanceStore((state) => state.goals);
+  const allocations = useFinanceStore((state) => state.categoryAllocations);
   const today = getLocalTransactionDate(new Date());
   const recent = new Date();
   recent.setDate(recent.getDate() - 6);
@@ -66,9 +74,17 @@ export function DashboardScreen() {
   const insightMessage = milestone
     ? t("goals.dashboard.milestone", { name: milestone.name || t(`goals.samples.${milestone.id}`) })
     : t("dashboard.insight.fallback");
-  const spending = getPreviewSpending(transactions, allocations, today, sampleChanges);
+  const spending = getPreviewSpending(transactions, allocations, today);
   const highlightBudget = {
     ...summary.highlightBudget,
+    impulsiveCount: transactions.filter(
+      (tx) => tx.type === "expense" && tx.isImpulsive && tx.date >= weekStart && tx.date <= today
+    ).length,
+    impulsiveThisWeekAmount: transactions
+      .filter(
+        (tx) => tx.type === "expense" && tx.isImpulsive && tx.date >= weekStart && tx.date <= today
+      )
+      .reduce((sum, tx) => sum + tx.amount, 0),
     dailyLimitAmount: spending.dailyLimit,
     weeklyLimitAmount: spending.weeklyLimit,
     remainingAmount: spending.remainingSpending,
@@ -79,7 +95,20 @@ export function DashboardScreen() {
   };
   const categories = summary.activePockets.map((category) => {
     const id = EXPENSE_CATEGORIES.find((id) => id === category.id);
-    if (!id) return category;
+    if (!id) {
+      const amount = goals.reduce(
+        (sum, goal) => sum + getGoalContributionTotal(goal, today.slice(0, 7)),
+        0
+      );
+      return {
+        ...category,
+        amount,
+        progressPercent: Math.min(
+          100,
+          Math.round((amount / Math.max(1, allocations[category.id] ?? 0)) * 100)
+        ),
+      };
+    }
     const spent = spending.spentByCategory[id];
     const allocated = spending.allocatedByCategory[id];
     return {
@@ -146,6 +175,7 @@ export function DashboardScreen() {
             <DashboardTopBar
               userName={userName}
               userInitial={userInitial}
+              photoUrl={photoUrl}
               personaBadgeKey={`quiz.reveal.personas.${personaId}.name`}
               onPressProfileBadge={handleOpenProfile}
               onPressNotifications={handleOpenNotifications}
@@ -176,9 +206,10 @@ export function DashboardScreen() {
             <DashboardHeroHeader
               userName={userName}
               userInitial={userInitial}
+              photoUrl={photoUrl}
               personaBadgeKey={`quiz.reveal.personas.${personaId}.name`}
-              monthlyRemainingBudget={summary.monthlyRemainingBudget}
-              monthlySpentAmount={summary.monthlySpentAmount}
+              monthlyRemainingBudget={spending.remainingSpending}
+              monthlySpentAmount={spending.totalExpense}
               contentInsetLeft={floatingRailInset}
               onPressProfileBadge={handleOpenProfile}
               onPressNotifications={handleOpenNotifications}
