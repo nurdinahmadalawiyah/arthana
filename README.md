@@ -205,6 +205,8 @@ arthana/
 
 > Modul native Firebase memerlukan build khusus. Setelah integrasi, gunakan profil EAS `development` untuk memeriksa event di [Analytics DebugView](https://firebase.google.com/docs/analytics/debugview). Uji laporan crash dengan profil `preview` tanpa debugger terhubung. [Panduan React Native Firebase untuk Expo](https://rnfirebase.io/)
 
+Arthana menggunakan project Firebase yang sudah dibuat: [`arthana-f0a25`](https://console.firebase.google.com/project/arthana-f0a25/overview). Ikuti [panduan setup Firebase Arthana](docs/firebase-setup.md) untuk registrasi aplikasi Android/iOS, SDK inti, dan konfigurasi build. Google Sign-In, pengiriman event analytics, dan crash reporting akan diintegrasikan pada tahap berikutnya. Setup ini tidak mengubah alur login atau penyimpanan lokal selama UI slicing.
+
 ### Langkah Instalasi
 
 1. **Clone repositori ini**

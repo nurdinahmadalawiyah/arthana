@@ -28,6 +28,8 @@ uniwind-types.d.ts
 npm-debug.*
 yarn-debug.*
 yarn-error.*
+firebase-debug.log*
+firepit-log.txt
 
 # macOS
 .DS_Store
@@ -35,6 +37,11 @@ yarn-error.*
 
 # Local env files
 .env*.local
+
+# Firebase platform configuration (provided locally or via EAS file variables)
+/google-services.json
+/GoogleService-Info.plist
+*-firebase-adminsdk-*.json
 
 # TypeScript
 *.tsbuildinfo
