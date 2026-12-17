@@ -1,4 +1,10 @@
 export { ArthanaButton, Button, type ArthanaButtonProps } from "./ArthanaButton";
+export {
+  SettingsRow,
+  SettingsSection,
+  type SettingsRowProps,
+  type SettingsSectionProps,
+} from "./SettingsSection";
 export { ArthanaCheckbox, type ArthanaCheckboxProps } from "./ArthanaCheckbox";
 export { ArthanaCalendar, formatCalendarDate, type ArthanaCalendarProps } from "./ArthanaCalendar";
 export { ArthanaChoiceCarousel } from "./ArthanaChoiceCarousel";

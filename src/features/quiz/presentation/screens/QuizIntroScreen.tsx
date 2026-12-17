@@ -19,7 +19,7 @@ export function QuizIntroScreen() {
     pose: "pose_03_mikir_dulu",
     tipIcon: "gold",
     tips: t("quiz.intro.mascot_tips", { returnObjects: true }) as string[],
-    accessibilityLabel: "Artha thinking cat mascot",
+    accessibilityLabel: t("quiz.intro.mascot_a11y"),
     compactMobile: true,
   } as const;
 

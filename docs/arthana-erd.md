@@ -15,7 +15,7 @@ Rancangan Fase 1 mencakup 14 tabel logis untuk akun, kuis, anggaran, transaksi, 
 | `GOALS`, `FUND_RESERVATION_MOVEMENTS`                                           | SQLite                                                                                           | Hitung dana tersisih per kantong dan progres per target.                                                |
 | Penanda onboarding                                                              | SecureStore per UUID di perangkat                                                                | Cocokkan dengan data setup di SQLite saat membuka profil.                                               |
 
-Relasi akun pada diagram bersifat logis. Backend menegakkan FK identitas ke profil akun di server. SQLite menegakkan FK data keuangan ke profil lokal. Login di perangkat lain memulihkan identitas Google. Riwayat keuangan Fase 1 berada di perangkat tempat pengguna mencatatnya.
+Relasi akun pada diagram bersifat logis. Backend menegakkan FK identitas ke profil akun di server. SQLite menegakkan FK data keuangan ke profil lokal. Login di perangkat lain memulihkan identitas Google. Riwayat keuangan Fase 1 tetap dikelola di SQLite; pemulihan di perangkat lain memerlukan cadangan opsional Google Drive dan konfirmasi pengguna sesuai [PRD](arthana-prd.md#48-akun-keamanan-dan-backup-data).
 
 Nominal memakai Rupiah bulat. `month_start` dan `occurred_on` memakai tanggal kalender lokal. Simpan waktu kejadian sistem dalam UTC. Isi `created_at` dan `updated_at` dengan waktu yang sama saat membuat baris. Saat isi baris berubah, perbarui `updated_at` dalam transaksi yang sama. Salinan lokal paket kuis mempertahankan waktu dari backend.
 

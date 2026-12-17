@@ -3,7 +3,7 @@ import { Pressable, Text, View } from "react-native";
 import { Switch } from "heroui-native/switch";
 import { useThemeColor } from "heroui-native/hooks";
 import { ArthanaIcon, type ArthanaIconName } from "@/shared/components/icons";
-import { ArthanaGroupedCard } from "@/shared/components/ui";
+import { ArthanaGroupedCard } from "./ArthanaGroupedCard";
 
 export interface SettingsSectionProps {
   title: string;
@@ -13,9 +13,7 @@ export interface SettingsSectionProps {
 export function SettingsSection({ title, children }: SettingsSectionProps) {
   return (
     <View className="gap-2">
-      <Text className="px-1 text-[12px] font-bold uppercase tracking-wider text-muted">
-        {title}
-      </Text>
+      <Text className="px-1 text-[12px] font-bold text-muted">{title}</Text>
       <ArthanaGroupedCard>{children}</ArthanaGroupedCard>
     </View>
   );

@@ -10,11 +10,20 @@
 
 #### 🔐 Login Google dan mode tamu
 
-Arthana akan menggunakan **Firebase Authentication** untuk login dengan akun Google. Pengguna juga bisa langsung mengikuti kuis dan mencatat keuangan sebagai tamu dengan profil lokal di perangkat.
+Arthana akan menggunakan **Firebase Authentication** untuk login dengan akun Google. Login bersifat opsional: pengguna bisa langsung mengikuti kuis, mengatur budget, dan mencatat keuangan sebagai tamu dengan profil lokal di perangkat. Akun Google diperlukan saat pengguna ingin mengaktifkan fitur keamanan aplikasi atau backup Google Drive.
 
 Saat tamu menautkan akun Google yang belum terdaftar di Arthana, aplikasi mempertahankan profil, anggaran, transaksi, dan target tabungannya. Jika akun Google sudah terhubung ke profil lain, data tamu tetap tersimpan terpisah di perangkat. [Detail alur akun di ERD](docs/arthana-erd.md#akun-google-dan-profil-tamu)
 
-**Status saat ini** — Layar login masih berupa pratinjau navigasi. Integrasi Firebase Authentication direncanakan untuk Fase 1.
+#### 🔒 Keamanan aplikasi dan backup Google Drive
+
+- **Kunci aplikasi:** Pengguna yang telah menautkan akun Google dapat memilih untuk mengaktifkan PIN dan autentikasi biometrik pada perangkat yang mendukungnya.
+- **Backup & restore:** Cadangkan data profil finansial dari SQLite ke Google Drive milik pengguna, secara manual atau otomatis (opsional). Pemulihan cadangan dilakukan dari aplikasi setelah login dengan akun Google yang sama dan konfirmasi pengguna.
+- **Local-first:** Budget, kantong, transaksi, dan target tetap tersimpan di perangkat serta dapat dikelola tanpa internet. Login tidak otomatis memberikan izin akses Drive atau memulai backup; backup bukan sinkronisasi real-time antardevice.
+- **Profil:** Dibuka melalui avatar/badge persona di Dashboard atau shortcut di Pengaturan. Memuat identitas pengguna, Financial Profile, penggantian metode budgeting, ulang kuis, koleksi pencapaian, serta opsi masuk atau keluar dari akun Google.
+- **Pencapaian (_Achievements_):** Koleksi badge untuk aktivitas budgeting seperti transaksi pertama dan target tabungan tercapai. Bisa diakses tanpa login. Saat ini halaman menggunakan data contoh; aturan unlock dan penyimpanan badge belum diimplementasikan. Fase rilis belum ditetapkan.
+- **Pengaturan:** Dibuka melalui ikon gear di Dashboard. Menu Keamanan & backup mengarahkan tamu ke layar login dan menampilkan akses PIN serta halaman backup untuk akun yang terhubung. Pengaturan juga memuat budget, preferensi dan informasi aplikasi.
+
+**Status saat ini:** Login, status akun, PIN, dan halaman backup masih berupa UI slicing/simulasi navigasi. Firebase Auth, verifikasi PIN/biometrik, izin Google Drive, upload, backup otomatis, dan pemulihan data direncanakan untuk Fase 1. [Spesifikasi di PRD](docs/arthana-prd.md#48-akun-keamanan-dan-backup-data)
 
 #### 1. 🧠 Budgeting Method Recommendation Engine (_Arthana Quiz_)
 
@@ -54,7 +63,7 @@ Ringkasan evaluasi mingguan dengan _copywriting_ bergaya Gen Z yang santai dan t
 
 Untuk Fase 1, Arthana akan memakai **Firebase Analytics (GA4)** untuk mengukur berapa banyak pengguna yang menyelesaikan kuis, menerapkan budget, kembali mencatat transaksi, dan mencapai target tabungan. **Firebase Crashlytics** akan membantu tim menelusuri crash dan error per versi aplikasi.
 
-Data keuangan tetap di SQLite. Misalnya, setelah pengguna menyimpan pengeluaran, Arthana cukup mengirim event `transaction_created` dengan `transaction_type=expense`. Nominal, saldo, dan catatan transaksi tetap di perangkat. [Definisi KPI, event, dan batas data di PRD](docs/arthana-prd.md#47-analytics-dan-stabilitas-aplikasi)
+SQLite tetap menjadi sumber utama data keuangan; salinan cadangan ke Google Drive bersifat opsional dan terpisah dari analytics. Misalnya, setelah pengguna menyimpan pengeluaran, Arthana cukup mengirim event `transaction_created` dengan `transaction_type=expense`, tanpa mengirim nominal, saldo, atau catatan transaksi ke layanan analytics. [Definisi KPI, event, dan batas data di PRD](docs/arthana-prd.md#47-analytics-dan-stabilitas-aplikasi)
 
 ### Phase 2 — Asset & Wealth Expansion
 
@@ -85,6 +94,8 @@ Ringkasan evaluasi mingguan dengan _copywriting_ bergaya Gen Z yang santai dan t
 - **State Management & DI:** [Zustand](https://zustand-demo.pmnd.rs/)
 
 - **Authentication** — [Firebase Authentication](https://firebase.google.com/docs/auth) dengan penyedia Google (rencana Fase 1)
+
+- **Cloud backup & restore:** [Google Drive API](https://developers.google.com/workspace/drive/api/guides/appdata) menggunakan penyimpanan khusus aplikasi (`appDataFolder`) dengan izin akses terbatas (`drive.appdata`), rencana Fase 1
 
 - **Product Analytics** — [Firebase Analytics](https://rnfirebase.io/analytics/usage) (`@react-native-firebase/analytics`, rencana Fase 1)
 

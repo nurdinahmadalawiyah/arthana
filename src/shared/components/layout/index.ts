@@ -9,3 +9,4 @@ export {
 } from "./FloatingTabBar";
 export { FooterWrapper, type FooterWrapperProps } from "./FooterWrapper";
 export { HeroSplitLayout, type HeroSplitLayoutProps } from "./HeroSplitLayout";
+export { SettingsContainer } from "./SettingsContainer";

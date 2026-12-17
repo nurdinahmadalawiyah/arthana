@@ -138,23 +138,65 @@ Fase 1 menggunakan Firebase Analytics (GA4) untuk mengukur penggunaan fitur dan 
 - Penyimpanan yang dibatalkan atau gagal menghasilkan nol event keberhasilan. Satu setoran yang pertama kali memenuhi target menghasilkan satu `goal_contribution_created` dan satu `goal_completed`.
 - Pada build uji internal, laporan crash uji muncul di Crashlytics dengan versi aplikasi dan platform yang benar. Periksa parameter event, log, dan laporan crash menggunakan data uji untuk memastikan data sensitif tersaring.
 
+### 4.8. Akun, keamanan, dan backup data
+
+**Deskripsi:** Arthana mendukung penggunaan tanpa akun (local-first). Login Google melalui Firebase Authentication bersifat opsional dan diperlukan untuk mengaktifkan fitur keamanan serta cadangan data ke Google Drive.
+
+#### Hak akses fitur
+
+| Fitur                                        | Tamu        | Akun Google terhubung                        |
+| -------------------------------------------- | ----------- | -------------------------------------------- |
+| Kuis, budget, transaksi, kantong, dan target | Ya, lokal   | Ya, lokal                                    |
+| Kunci aplikasi dengan PIN dan biometrik      | Perlu login | Opsional, dapat diaktifkan dari Pengaturan   |
+| Backup dan pemulihan Google Drive            | Perlu login | Opsional, setelah izin akses Drive diberikan |
+
+#### Requirement
+
+- **Akun:** Pengguna dapat menautkan akun Google dari Profil atau melalui fitur yang memerlukan akun di Pengaturan tanpa mengulang onboarding atau kehilangan data lokal. Ikuti aturan kepemilikan dan penautan profil di [ERD](arthana-erd.md#akun-google-dan-profil-tamu).
+- **Keamanan:** PIN menjadi pilihan pengunci akses aplikasi. Biometrik dapat digunakan pada perangkat yang mendukungnya; siapkan alur pemulihan akses melalui verifikasi identitas akun. Jangan menyimpan PIN mentah.
+- **Backup manual:** Pengguna memilih Backup sekarang untuk membuat salinan data profil aktif di Google Drive. Cakupan mencakup profil finansial, periode dan kategori budget, kantong, transaksi, target dan setoran, serta data aset emas ketika modul tersebut tersedia.
+- **Backup otomatis:** Nonaktif secara default dan dapat diaktifkan pengguna. Cadangan dilakukan secara berkala ketika izin Drive berlaku dan koneksi tersedia. Frekuensi serta strategi penjadwalan platform ditentukan saat implementasi.
+- **Status cadangan:** Tampilkan waktu backup terakhir yang berhasil, kondisi belum ada cadangan, proses berjalan, dan pesan kegagalan dengan opsi mencoba lagi.
+- **Pemulihan:** Setelah login dengan akun Google yang sama, pengguna dapat mengambil cadangan yang tersedia. Validasi kepemilikan, integritas, dan versi skema sebelum mengimpor; minta konfirmasi jika pemulihan menggantikan data lokal. Kegagalan tidak boleh merusak data yang sudah tersimpan.
+- **Privasi:** Pisahkan izin Google Drive dari login Google. Rencanakan penyimpanan khusus aplikasi dengan `appDataFolder` dan scope `drive.appdata` ([Google Drive API](https://developers.google.com/workspace/drive/api/guides/appdata)). Lindungi data cadangan saat penyimpanan dan pemulihan; jangan sertakan PIN, token autentikasi, atau kredensial dalam backup.
+- **Local-first:** SQLite adalah sumber utama data keuangan. Backup adalah snapshot cadangan, bukan sinkronisasi dua arah secara real-time. Login tanpa izin Drive atau kegagalan backup tidak menghalangi pencatatan keuangan lokal.
+
+#### Kriteria penerimaan
+
+- Tamu dapat memakai fitur keuangan inti tanpa membuat akun; memilih fitur PIN atau backup menawarkan login Google.
+- Penautan akun dari Profil atau Pengaturan tidak mengulang kuis atau menghapus data lokal. Pengguna dapat mengaktifkan keamanan dan backup secara terpisah.
+- Backup berhasil hanya ditandai setelah salinan selesai disimpan; jika offline atau izin ditolak, data SQLite tetap utuh.
+- Pemulihan dengan akun yang tepat, validasi skema, dan persetujuan pengguna mengembalikan data tanpa duplikasi. Jika cadangan tidak ada atau rusak, data lokal tidak berubah.
+
+**Status implementasi:** Tahap UI slicing. Pemilihan akun dan switch backup otomatis hanya simulasi state UI; autentikasi, PIN/biometrik, dan operasi Drive belum terintegrasi.
+
+### 4.9. Pencapaian (_Achievements_)
+
+- **Deskripsi:** Koleksi badge untuk merayakan kebiasaan keuangan pengguna, dapat diakses dari halaman Profil baik dalam mode tamu maupun akun Google.
+- **Requirement:** Tampilkan jumlah badge yang diperoleh, badge yang sudah didapat dan yang belum, serta syarat setiap pencapaian. Badge diberikan berdasarkan aktivitas profil dan tidak membutuhkan login.
+- **Contoh milestone:** Menyelesaikan budget pertama, mencatat transaksi pertama, membuat target tabungan pertama, mencatat transaksi di tujuh hari berbeda, mencapai satu target tabungan, dan menyiapkan budget bulan berikutnya. Katalog dan ambang pencapaian masih dapat disesuaikan.
+- **Status implementasi:** UI slicing menggunakan data contoh. Evaluasi pencapaian, penyimpanan badge per profil, dan fase rilis masih akan ditentukan. Pencapaian ini tidak memberikan poin atau hadiah finansial.
+
 ## 5. UI/UX & Screen Architecture
 
 Aplikasi akan mengadopsi prinsip desain _Mobile-first_, _Clean_, _Aesthetic_, dan wajib mendukung **Dark Mode**.
 
-- **Onboarding Flow:** Auth Screen -> Interactive Paged Quiz -> Recommendation Reveal (Badge Selebrasi) -> Auto-Budget Preview.
+- **Onboarding Flow:** Welcome -> Google login opsional / lanjut tanpa akun -> Interactive Paged Quiz -> Recommendation Reveal (Badge Selebrasi) -> Auto-Budget Preview.
 - **Main Navigation (Bottom Tabs):**
   1. **Dashboard:** Ringkasan _budget_, sisa limit, dan akses cepat.
   2. **Transactions:** Riwayat kas lengkap dengan filter.
   3. **Goals:** Deretan kartu visualisasi _sinking funds_.
   4. **Gold Vault:** Pemantauan harga emas dan inventaris aset emas pengguna.
 - **Data Entry (Modal Bottom Sheets):** Input transaksi, tambah emas, dan buat _goal_ baru menggunakan _bottom sheet_ agar _frictionless_.
-- **Profile & Insights:** Ruang penyimpanan _Badge_ profil, evaluasi mingguan, dan pengaturan.
+- **Profile:** Halaman terpisah untuk identitas pengguna, Financial Profile dan maskot, ubah metode budgeting, ulangi kuis, koleksi pencapaian, serta penautan dan keluar dari akun Google. Diakses melalui avatar/badge pada Dashboard atau shortcut di bagian atas Settings.
+- **Settings:** Halaman terpisah untuk konfigurasi budget, preferensi, keamanan, backup, informasi aplikasi, dan pengaturan awal; dibuka melalui ikon gear pada Dashboard. Tamu diarahkan ke login untuk fitur yang membutuhkan akun; pengguna terhubung dapat membuka halaman kunci aplikasi dan Backup data (Google Drive, status cadangan, backup manual/otomatis, dan pemulihan).
+- **Insights:** Evaluasi mingguan melalui Arthana Pulse di Dashboard.
 
 ## 6. Release Roadmap
 
 ### Phase 1 — Core Personal Finance
 
+- **Akun, keamanan & backup:** Login Google opsional, penautan profil tamu, PIN/biometrik, dan backup/pemulihan Google Drive.
 - **Budgeting Method Recommendation Engine (_Arthana Quiz_):** Kuis interaktif saat _onboarding_ untuk menentukan persona finansial dan metode _budgeting_ yang paling sesuai.
 - **Auto-Budget Setup (_Arthana Smart Templates_):** Pembuatan kategori dan proporsi limit otomatis berdasarkan hasil kuis dan pemasukan bulanan.
 - **Core Cashflow Tracker & Impulse Detector (_Arthana Flow_):** Pencatatan pemasukan, pengeluaran, transfer, serta penanda transaksi impulsif.

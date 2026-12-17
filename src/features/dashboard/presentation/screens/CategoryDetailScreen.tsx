@@ -391,7 +391,7 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
         <Pressable
           onPress={() => setIsEditAllocationOpen(true)}
           accessibilityRole="button"
-          accessibilityLabel="Ubah Alokasi"
+          accessibilityLabel={t("dashboard.category_detail.edit_allocation_title")}
           className="h-12 w-12 items-center justify-center rounded-full border border-border bg-surface shadow-md active:opacity-85"
         >
           <ArthanaIcon name="sliders" size={20} color={foregroundColor} />

@@ -190,7 +190,7 @@ export function ArthanaDialog({
       <Dialog.Portal>
         <Dialog.Overlay />
 
-        <Dialog.Content className="w-full max-w-90 gap-5 rounded-3xl bg-overlay p-6">
+        <Dialog.Content className="w-full max-w-90 gap-5 self-center rounded-3xl bg-overlay p-6">
           <View className="gap-2">
             <Dialog.Title className="text-[20px] font-extrabold leading-7 tracking-tight text-foreground">
               {title}

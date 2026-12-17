@@ -16,7 +16,7 @@ export function WelcomeScreen() {
     pose: "pose_01_halo",
     tipIcon: "chat",
     tips: t("welcome.mascot_tips", { returnObjects: true }) as string[],
-    accessibilityLabel: "Artha finance cat mascot",
+    accessibilityLabel: t("welcome.mascot_a11y"),
   } as const;
 
   const actions = (

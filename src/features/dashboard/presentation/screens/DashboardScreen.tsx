@@ -1,4 +1,5 @@
 import { usePersonaStore } from "@/features/quiz/presentation/usePersonaStore";
+import { useAuthPreviewStore } from "@/features/auth/presentation/store/auth-preview-store";
 import { getGoalDate, getGoalReachedDate } from "@/features/goals/domain/goal";
 import { EXPENSE_CATEGORIES } from "@/features/transactions/domain/transactionConfig";
 import {
@@ -47,6 +48,9 @@ export function DashboardScreen() {
     Math.max(insets.bottom, 14) + (isTabletLayout ? 0 : FLOATING_TAB_BAR_OFFSET);
 
   const summary = MOCK_DASHBOARD_SUMMARY;
+  const isGoogleConnected = useAuthPreviewStore((state) => state.account === "google");
+  const userName = t(isGoogleConnected ? "dashboard.google_name" : "dashboard.guest_name");
+  const userInitial = userName.charAt(0);
   const transactions = usePocketPreviewStore((state) => state.transactions);
   const sampleChanges = usePocketPreviewStore((state) => state.sampleChanges);
   const goals = usePocketPreviewStore((state) => state.goals);
@@ -61,7 +65,7 @@ export function DashboardScreen() {
     .sort((first, second) => (second.date ?? "").localeCompare(first.date ?? ""))[0]?.goal;
   const insightMessage = milestone
     ? t("goals.dashboard.milestone", { name: milestone.name || t(`goals.samples.${milestone.id}`) })
-    : "Pengeluaran impulsif minggu ini masih terkendali. Pertahankan ritme belanja kamu!";
+    : t("dashboard.insight.fallback");
   const spending = getPreviewSpending(transactions, allocations, today, sampleChanges);
   const highlightBudget = {
     ...summary.highlightBudget,
@@ -119,6 +123,7 @@ export function DashboardScreen() {
   };
 
   const handleOpenNotifications = () => router.push("/notifications");
+  const handleOpenProfile = () => router.push("/profile");
 
   const handleOpenSettings = () => {
     router.push("/settings");
@@ -139,9 +144,10 @@ export function DashboardScreen() {
         <View style={contentInsetStyle} className="items-center">
           <View className="w-full max-w-2xl tablet:max-w-5xl">
             <DashboardTopBar
-              userName={summary.userName}
-              userInitial={summary.userInitial}
+              userName={userName}
+              userInitial={userInitial}
               personaBadgeKey={`quiz.reveal.personas.${personaId}.name`}
+              onPressProfileBadge={handleOpenProfile}
               onPressNotifications={handleOpenNotifications}
               onPressSettings={handleOpenSettings}
             />
@@ -168,12 +174,13 @@ export function DashboardScreen() {
             }}
           >
             <DashboardHeroHeader
-              userName={summary.userName}
-              userInitial={summary.userInitial}
+              userName={userName}
+              userInitial={userInitial}
               personaBadgeKey={`quiz.reveal.personas.${personaId}.name`}
               monthlyRemainingBudget={summary.monthlyRemainingBudget}
               monthlySpentAmount={summary.monthlySpentAmount}
               contentInsetLeft={floatingRailInset}
+              onPressProfileBadge={handleOpenProfile}
               onPressNotifications={handleOpenNotifications}
               onPressSettings={handleOpenSettings}
             />

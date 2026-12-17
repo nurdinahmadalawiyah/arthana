@@ -11,18 +11,22 @@ import {
   ArthanaSocialButton,
 } from "@/shared/components/ui";
 import { useResponsive } from "@/shared/hooks/useResponsive";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
+import { useAuthPreviewStore } from "../store/auth-preview-store";
 
 export function AuthScreen() {
   const router = useRouter();
+  const { from } = useLocalSearchParams<{ from?: string }>();
+  const returnTo = from === "settings" ? "/settings" : from === "profile" ? "/profile" : null;
+  const setAccount = useAuthPreviewStore((state) => state.setAccount);
   const { t } = useTranslation();
   const { isTabletLayout } = useResponsive();
   const mascotIllustration = {
     pose: "pose_09_lihat_di_sini",
     tipIcon: "shield",
     tips: t("login.mascot_tips", { returnObjects: true }) as string[],
-    accessibilityLabel: "Artha security cat mascot",
+    accessibilityLabel: t("login.mascot_a11y"),
   } as const;
 
   const actions = (
@@ -31,14 +35,24 @@ export function AuthScreen() {
         provider="google"
         label={t("login.cta_login")}
         accessibilityLabel={t("login.cta_a11y")}
-        onPress={() => router.dismissTo("/(tabs)/dashboard")}
+        onPress={() => {
+          setAccount("google");
+          router.dismissTo(returnTo ?? "/(tabs)/dashboard");
+        }}
       />
 
       <ArthanaButton
         variant="tertiary"
         size="md"
         accessibilityLabel={t("login.cta_guest_a11y")}
-        onPress={() => router.push("/quiz-intro")}
+        onPress={() => {
+          if (returnTo) {
+            router.dismissTo(returnTo);
+          } else {
+            setAccount("guest");
+            router.push("/quiz-intro");
+          }
+        }}
       >
         {t("login.cta_guest")}
       </ArthanaButton>

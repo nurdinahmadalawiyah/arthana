@@ -8,28 +8,30 @@ import {
   AppBarWrapper,
   BodyWrapper,
   FloatingTabBar,
+  SettingsContainer,
   type FloatingTabBarProps,
   type TabBarDesignVariant,
 } from "@/shared/components/layout";
+import { SettingsRow, SettingsSection } from "@/shared/components/ui";
 import { TAB_BAR_VARIANTS, useTabBarVariant } from "@/shared/components/layout/tabBarVariantStore";
 import { secureStorage } from "@/core/storage/secureStorage";
+import { useAuthPreviewStore } from "@/features/auth/presentation/store/auth-preview-store";
 import { setThemeMode, setThemePersona } from "@/core/theme/themePreferences";
 import { DEFAULT_REVEAL_PERSONA } from "@/features/quiz/domain/quizRevealConfig";
 import { usePersonaStore } from "@/features/quiz/presentation/usePersonaStore";
-import { QuizMethodPickerSheet } from "@/features/quiz/presentation/components/QuizMethodPickerSheet";
-import { SettingsContainer } from "../components/SettingsContainer";
 import { SettingsOptionPickerSheet } from "../components/SettingsOptionPickerSheet";
 import { SettingsProfileCard } from "../components/SettingsProfileCard";
-import { SettingsRow, SettingsSection } from "../components/SettingsSection";
 
 export function SettingsScreen() {
   const router = useRouter();
   const { t, i18n } = useTranslation();
   const { theme } = useUniwind();
+  const isGoogleConnected = useAuthPreviewStore((state) => state.account === "google");
+  const setAccount = useAuthPreviewStore((state) => state.setAccount);
+  const openLogin = () => router.push({ pathname: "/auth", params: { from: "settings" } });
 
   const [impulseAlertEnabled, setImpulseAlertEnabled] = useState(true);
   const selectedPersonaId = usePersonaStore((state) => state.personaId);
-  const [isMethodPickerOpen, setIsMethodPickerOpen] = useState(false);
   const [isLanguageSheetOpen, setIsLanguageSheetOpen] = useState(false);
   const [initialLang, setInitialLang] = useState<"id" | "en">("id");
   const [isNavBarSheetOpen, setIsNavBarSheetOpen] = useState(false);
@@ -52,6 +54,7 @@ export function SettingsScreen() {
   };
 
   const handleResetSession = async () => {
+    setAccount("guest");
     await Promise.all([
       secureStorage.removeItem("has_onboarded"),
       setThemePersona(DEFAULT_REVEAL_PERSONA),
@@ -71,12 +74,11 @@ export function SettingsScreen() {
     >
       <SettingsContainer>
         <SettingsProfileCard
-          userName="Bestie Arthana"
+          userName={t(isGoogleConnected ? "dashboard.google_name" : "dashboard.guest_name")}
           personaId={selectedPersonaId}
-          accountSubtitle={t("settings.profile.guest_label")}
-          personaBadgeLabel={t(`quiz.reveal.personas.${selectedPersonaId}.name`)}
-          editActionLabel={t("settings.profile.edit_method")}
-          onPressEditMethod={() => setIsMethodPickerOpen(true)}
+          subtitle={t("settings.profile.view_profile")}
+          accessibilityLabel={t("settings.profile.view_profile")}
+          onPress={() => router.push("/profile")}
         />
 
         <SettingsSection title={t("settings.sections.finance")}>
@@ -85,17 +87,10 @@ export function SettingsScreen() {
             title={t("settings.items.monthly_budget")}
             subtitle={t("settings.items.monthly_budget_desc")}
             showChevron
+            isLast
             onPress={() =>
               router.push({ pathname: "/budget-preview", params: { persona: selectedPersonaId } })
             }
-          />
-          <SettingsRow
-            icon="refresh"
-            title={t("settings.items.retake_quiz")}
-            subtitle={t("settings.items.retake_quiz_desc")}
-            showChevron
-            isLast
-            onPress={() => router.push("/quiz-intro")}
           />
         </SettingsSection>
 
@@ -138,14 +133,29 @@ export function SettingsScreen() {
           />
         </SettingsSection>
 
-        <SettingsSection title={t("settings.sections.about")}>
+        <SettingsSection title={t("settings.sections.security_backup")}>
           <SettingsRow
             icon="lockClosed"
             title={t("security.app_lock.title")}
-            subtitle={t("security.app_lock.preview_description")}
+            subtitle={t(
+              isGoogleConnected ? "security.app_lock.description" : "settings.items.google_required"
+            )}
             showChevron
-            onPress={() => router.push("/app-lock-preview")}
+            onPress={isGoogleConnected ? () => router.push("/app-lock-preview") : openLogin}
           />
+          <SettingsRow
+            icon="cloudBackup"
+            title={t("settings.backup.title")}
+            subtitle={t(
+              isGoogleConnected ? "settings.backup.description" : "settings.items.google_required"
+            )}
+            showChevron
+            isLast
+            onPress={isGoogleConnected ? () => router.push("/backup") : openLogin}
+          />
+        </SettingsSection>
+
+        <SettingsSection title={t("settings.sections.about")}>
           <SettingsRow
             icon="shieldOutline"
             title={t("settings.items.privacy_policy")}
@@ -166,7 +176,7 @@ export function SettingsScreen() {
           />
         </SettingsSection>
 
-        <SettingsSection title={t("settings.sections.account")}>
+        <SettingsSection title={t("settings.sections.data")}>
           <SettingsRow
             icon="logOut"
             title={t("settings.items.logout")}
@@ -178,22 +188,13 @@ export function SettingsScreen() {
         </SettingsSection>
       </SettingsContainer>
 
-      <QuizMethodPickerSheet
-        isOpen={isMethodPickerOpen}
-        onOpenChange={setIsMethodPickerOpen}
-        selectedPersonaId={selectedPersonaId}
-        recommendedPersonaId="rule_50_30_20"
-        onApply={setThemePersona}
-        onRetakeQuiz={() => router.push("/quiz-intro")}
-      />
-
       <SettingsOptionPickerSheet
         isOpen={isLanguageSheetOpen}
         onOpenChange={setIsLanguageSheetOpen}
         title={t("settings.items.language")}
         options={[
-          { id: "id", title: t("settings.items.language_id"), description: "Indonesia" },
-          { id: "en", title: t("settings.items.language_en"), description: "English" },
+          { id: "id", title: t("settings.items.language_id") },
+          { id: "en", title: t("settings.items.language_en") },
         ]}
         selectedValue={currentLang}
         onPreviewChange={(nextLang) => {

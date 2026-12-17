@@ -6,9 +6,9 @@
     "transactions": "Cari transaksi atau kantong",
     "pocket_transactions": "Cari transaksi di kantong ini",
     "pockets": "Cari nama kantong",
-    "no_pockets": "Tidak ada kantong yang cocok.",
-    "no_transactions": "Tidak ada transaksi yang cocok",
-    "try_again": "Coba kata lain atau ubah filter."
+    "no_pockets": "Belum ketemu kantongnya",
+    "no_transactions": "Belum ketemu transaksinya",
+    "try_again": "Coba kata kunci lain atau ubah filter."
   },
   "currency_keypad": {
     "done": "Selesai",
@@ -18,241 +18,244 @@
     "triple_zero": "Tambah tiga nol"
   },
   "welcome": {
-    "headline": "Mulai budgeting\ntanpa drama.",
-    "subtitle": "Kuis singkat, langsung keluar metode budgeting yang cocok sama gaya belanja kamu. No spreadsheet vibes.",
-    "cta_start": "Lanjut, gas",
-    "cta_a11y": "Mulai onboarding budgeting",
+    "headline": "Atur uang,\ndengan caramu.",
+    "subtitle": "Mulai dari kuis singkat soal kebiasaan belanja dan cara kamu nabung.",
+    "cta_start": "Mulai atur uang",
+    "cta_a11y": "Mulai pengaturan keuangan",
     "already_have_account": "Udah punya akun?",
     "login": "Masuk",
     "mascot_tips": [
-      "Yuk atur budget tanpa drama!",
-      "50/30/20 atau Kakeibo? Kita cariin!",
-      "Setiap rupiah punya tujuan jelas!",
-      "Nabung konsisten mulai dari sekarang ✨"
-    ]
+      "Nggak harus jago soal uang.",
+      "Kenalan dulu sama metode budgeting.",
+      "Tiap rupiah bisa punya tujuan.",
+      "Nabung nggak harus langsung banyak."
+    ],
+    "mascot_a11y": "Maskot Arthana, ketuk untuk tips berikutnya"
   },
   "login": {
     "back_a11y": "Kembali ke halaman sebelumnya",
-    "headline": "Masuk dulu,\nyuk.",
-    "subtitle": "Cuma butuh akun Google. Nggak perlu bikin password, nggak perlu hafal apa-apa.",
+    "headline": "Masuk, atau\nlangsung mulai.",
+    "subtitle": "Mau pakai PIN atau backup data ke Google Drive? Masuk dengan Google. Kamu juga bisa lanjut tanpa akun.",
     "cta_login": "Lanjut dengan Google",
     "cta_a11y": "Masuk dengan akun Google",
-    "cta_guest": "Masuk sebagai Tamu",
-    "cta_guest_a11y": "Lanjut menggunakan aplikasi sebagai tamu",
-    "terms_prompt": "Dengan lanjut, kamu setuju sama",
-    "terms_service": "Syarat Layanan",
-    "privacy_policy": "Kebijakan Privasi",
+    "cta_guest": "Lanjut tanpa akun",
+    "cta_guest_a11y": "Lanjut tanpa akun Google",
+    "terms_prompt": "Dengan lanjut, kamu menyetujui",
+    "terms_service": "Syarat layanan",
+    "privacy_policy": "Kebijakan privasi",
     "mascot_tips": [
-      "Tanpa password, tinggal sekali klik!",
-      "Data keuanganmu aman & privat 🛡️",
-      "Langsung sinkron, nggak takut hilang!"
-    ]
+      "Kunci akses aplikasi dengan PIN.",
+      "Backup catatanmu ke Google Drive.",
+      "Nggak perlu akun buat mulai budgeting."
+    ],
+    "mascot_a11y": "Maskot Arthana, ketuk untuk tips berikutnya"
   },
   "quiz": {
     "intro": {
       "back_a11y": "Kembali ke halaman sebelumnya",
-      "badge": "ARTHANA QUIZ",
-      "headline": "Kenali gaya\ncuan kamu.",
-      "subtitle": "Jawab 5 pertanyaan singkat untuk menemukan metode budgeting dan Financial Profile Badge yang paling pas buat kamu.",
+      "badge": "Arthana Quiz",
+      "headline": "Kamu tipe apa\nsoal uang?",
+      "subtitle": "Jawab 5 pertanyaan soal kebiasaanmu, lalu kenalan sama metode budgeting.",
       "highlights": {
-        "duration": "Cuma beberapa menit • 5 pertanyaan ringan",
-        "persona": "Dapat Financial Profile Badge personal",
-        "autobudget": "Langsung jadi template budget otomatis"
+        "duration": "5 pertanyaan singkat",
+        "persona": "Kenalan sama profil finansial",
+        "autobudget": "Mulai dari template budget"
       },
-      "cta_start": "Mulai Quiz",
+      "cta_start": "Mulai kuis",
       "cta_a11y": "Mulai Arthana Quiz sekarang",
       "mascot_tips": [
-        "Cuma 5 pertanyaan ringan kok!",
-        "Jawab jujur ya, nggak ada yang salah ✨",
-        "Biar ketemu gaya cuan paling pas!"
-      ]
+        "Cuma 5 pertanyaan, kok.",
+        "Nggak ada jawaban salah.",
+        "Pilih yang paling mirip kebiasaanmu."
+      ],
+      "mascot_a11y": "Maskot Arthana, ketuk untuk tips berikutnya"
     },
     "back": "Kembali",
     "next": "Lanjut",
-    "finish": "Lihat Hasil",
+    "finish": "Lihat hasil",
     "questions": {
       "q1": {
         "question": "Gimana cara kamu biasanya ngatur pengeluaran?",
-        "subtitle": "Pilih yang paling relate sama kebiasaanmu tiap bulan.",
+        "subtitle": "Pilih yang paling mirip kebiasaanmu tiap bulan.",
         "options": {
           "kakeibo": {
-            "title": "Catat Rinci",
-            "desc": "Tiap jajan seribu perak pun masuk catatan detail"
+            "title": "Catat semuanya",
+            "desc": "Pengeluaran kecil pun aku catat."
           },
           "rule_50_30_20": {
-            "title": "Bagi Kategori Besar",
-            "desc": "Bagi 3 pos aja: wajib, jajan, nabung. Simpel & sat-set"
+            "title": "Bagi tiga pos",
+            "desc": "Aku bagi uang buat kebutuhan, gaya hidup, dan tabungan."
           },
           "zero_based": {
-            "title": "Alokasi Presisi",
-            "desc": "Pastikan setiap rupiah ada tugas & alokasi jelasnya"
+            "title": "Tiap rupiah punya tujuan",
+            "desc": "Aku tentukan dari awal uangnya buat apa."
           },
           "sinking_fund": {
-            "title": "Fokus Target Khusus",
-            "desc": "Nabung spesifik buat wishlist atau goals tertentu"
+            "title": "Nabung buat target tertentu",
+            "desc": "Aku sisihkan uang buat wishlist atau rencana tertentu."
           },
           "fire_mode": {
-            "title": "Frugal Living",
-            "desc": "Hidup hemat pol-polan demi kebebasan finansial"
+            "title": "Prioritasnya hemat",
+            "desc": "Aku menekan pengeluaran demi kebebasan finansial."
           }
         }
       },
       "q2": {
-        "question": "Kalo ada promo tanggal kembar / flash sale...",
-        "subtitle": "Jujur aja bestie, nggak ada jawaban salah kok!",
+        "question": "Kalau ada promo atau flash sale, kamu biasanya gimana?",
+        "subtitle": "Jawab sesuai kebiasaanmu. Nggak ada jawaban salah, kok.",
         "options": {
           "kakeibo": {
-            "title": "Batu Karang (Anti Goda)",
-            "desc": "Tahan diri, jarang banget tergoda diskon"
+            "title": "Biasanya nggak tergoda",
+            "desc": "Aku jarang beli sesuatu cuma karena diskon."
           },
           "rule_50_30_20": {
-            "title": "Kena Racun Dikit",
-            "desc": "Kadang tergoda checkout, tapi masih bisa kontrol"
+            "title": "Kadang pengin checkout",
+            "desc": "Aku kadang tergoda, tapi masih bisa membatasi belanja."
           },
           "zero_based": {
-            "title": "Khilaf Butuh Rem",
-            "desc": "Gampang checkout, makanya butuh sistem catat ketat"
+            "title": "Sering spontan belanja",
+            "desc": "Aku sering checkout spontan, jadi butuh catatan yang teratur."
           },
           "sinking_fund": {
-            "title": "Alihkan ke Wishlist",
-            "desc": "Duit promo mending diarahkan ke target nabung impian"
+            "title": "Pilih nabung buat target",
+            "desc": "Aku lebih suka sisihkan uangnya buat target tabungan."
           },
           "fire_mode": {
-            "title": "Kebal Diskon",
-            "desc": "Nggak pernah tergoda sama sekali karena fokus investasi"
+            "title": "Lebih fokus investasi",
+            "desc": "Aku memilih melewatkan promo demi investasi jangka panjang."
           }
         }
       },
       "q3": {
-        "question": "Apa prioritas finansial utama kamu sekarang?",
-        "subtitle": "Biar kita bisa racik formula budgeting yang paling pas.",
+        "question": "Apa yang paling penting soal uang sekarang?",
+        "subtitle": "Pilih yang jadi prioritasmu saat ini.",
         "options": {
           "kakeibo": {
-            "title": "Cashflow Harian Aman",
-            "desc": "Kontrol pengeluaran harian biar nggak boncos di tengah bulan"
+            "title": "Cukup buat sehari-hari",
+            "desc": "Aku ingin pengeluaran harian tetap sesuai budget."
           },
           "rule_50_30_20": {
-            "title": "Seimbang Hidup & Nabung",
-            "desc": "Balance kebutuhan, jajan/keinginan, dan tabungan masa depan"
+            "title": "Seimbang hidup dan nabung",
+            "desc": "Aku ingin kebutuhan, gaya hidup, dan tabungan tetap seimbang."
           },
           "zero_based": {
-            "title": "Disiplin Alokasi Rupiah",
-            "desc": "Disiplin alokasi tiap rupiah tanpa ada bocor halus"
+            "title": "Uang terbagi dengan jelas",
+            "desc": "Aku ingin tahu alokasi setiap rupiah."
           },
           "sinking_fund": {
-            "title": "Dana Khusus Impian",
-            "desc": "Nabung buat liburan, nikah, gadget, atau wishlist impian"
+            "title": "Kejar target tabungan",
+            "desc": "Aku nabung buat liburan, nikah, gadget, atau rencana lain."
           },
           "fire_mode": {
-            "title": "Financial Freedom",
-            "desc": "Kebebasan finansial jangka panjang & pensiun dini"
+            "title": "Bebas finansial",
+            "desc": "Aku mengejar kebebasan finansial dan pensiun dini."
           }
         }
       },
       "q4": {
-        "question": "Kamu lebih nyaman dengan gaya budgeting yang...",
-        "subtitle": "Kenyamanan kamu adalah kunci biar konsisten jalaninnya.",
+        "question": "Cara budgeting seperti apa yang nyaman buat kamu?",
+        "subtitle": "Pilih yang terasa paling mudah kamu jalani.",
         "options": {
           "rule_50_30_20": {
-            "title": "Sederhana & Cepat",
-            "desc": "Metode simpel, anti ribet, dan sat-set dipraktekkan"
+            "title": "Simpel dan cepat",
+            "desc": "Aku suka cara yang gampang diikuti."
           },
           "kakeibo": {
-            "title": "Detail & Disiplin",
-            "desc": "Pencatatan rapi, terstruktur, dan disiplin tinggi"
+            "title": "Rapi dan teratur",
+            "desc": "Aku nyaman mencatat pengeluaran dengan detail."
           },
           "zero_based": {
-            "title": "Tiap Rupiah Ada Tugas",
-            "desc": "Setiap rupiah wajib punya pos alokasi sampai nol"
+            "title": "Semua uang ada posnya",
+            "desc": "Aku mau mengalokasikan semua pemasukan sampai tak ada sisa tanpa tujuan."
           },
           "sinking_fund": {
-            "title": "Fleksibel Ber-Target",
-            "desc": "Fleksibel hari ke hari, tapi target akhir bulan jelas"
+            "title": "Fleksibel, tetap punya target",
+            "desc": "Aku suka cara yang fleksibel dengan target bulanan yang jelas."
           },
           "fire_mode": {
-            "title": "Hemat Ekstrem (Frugal)",
-            "desc": "Fokus penghematan maksimal demi target masa depan"
+            "title": "Hemat jadi prioritas",
+            "desc": "Aku memilih mengurangi pengeluaran untuk target jangka panjang."
           }
         }
       },
       "q5": {
-        "question": "Fokus utama kamu dalam mengatur uang adalah...",
-        "subtitle": "Pertanyaan terakhir! Mindset kamu nentuin metode terbaik.",
+        "question": "Apa fokusmu saat mengatur uang?",
+        "subtitle": "Pertanyaan terakhir. Pilih satu yang paling sesuai denganmu.",
         "options": {
           "kakeibo": {
-            "title": "Rem Pengeluaran Harian",
-            "desc": "Fokus kurangi pengeluaran harian yang nggak perlu"
+            "title": "Kurangi pengeluaran harian",
+            "desc": "Aku ingin lebih sadar mana pengeluaran yang perlu."
           },
           "sinking_fund": {
-            "title": "Nabung Jangka Pendek",
-            "desc": "Kumpulin tabungan buat kebutuhan dan goals jangka pendek"
+            "title": "Nabung jangka pendek",
+            "desc": "Aku ingin siap buat kebutuhan dan target yang dekat."
           },
           "rule_50_30_20": {
-            "title": "Harmonis Sekarang & Nanti",
-            "desc": "Seimbangin nikmatin hidup sekarang & tetap nabung masa depan"
+            "title": "Nikmati hari ini, siap buat nanti",
+            "desc": "Aku ingin tetap menikmati hidup sambil menabung buat masa depan."
           },
           "zero_based": {
-            "title": "Kontrol Penuh 100%",
-            "desc": "Punya kontrol penuh atas setiap rupiah yang mengalir"
+            "title": "Tahu alokasi tiap rupiah",
+            "desc": "Aku ingin tahu ke mana setiap rupiah dialokasikan."
           },
           "fire_mode": {
-            "title": "Investasi Pensiun Dini",
-            "desc": "Investasi besar-besaran buat kebebasan finansial & pensiun dini"
+            "title": "Investasi buat pensiun dini",
+            "desc": "Aku memprioritaskan investasi untuk kebebasan finansial dan pensiun dini."
           }
         }
       }
     },
     "loading": {
-      "headline": "Kuis selesai!",
-      "subtitle": "Setelah ini, lihat metode budgeting yang bisa kamu coba."
+      "headline": "Kuisnya selesai!",
+      "subtitle": "Sekarang, lihat contoh metode budgeting yang bisa kamu coba."
     },
     "reveal": {
-      "chip": "Profil finansialmu",
+      "chip": "Contoh profil finansial",
       "cta_secondary": "Pilih metode lain",
       "cta_secondary_a11y": "Pilih metode budgeting lain",
       "cta_primary": "Pakai metode ini",
       "cta_primary_a11y": "Pakai metode ini dan lanjut ke pengaturan pemasukan",
       "method_picker": {
         "title": "Pilih metode yang cocok",
-        "subtitle": "Rekomendasi awal tetap jadi pilihan utama.",
-        "recommended_tag": "Rekomendasi",
+        "subtitle": "Metode awal ditandai sebagai contoh. Pilih yang mau kamu coba.",
+        "recommended_tag": "Contoh awal",
         "cta_apply": "Pakai metode ini",
         "cta_apply_a11y": "Terapkan metode budgeting yang dipilih",
-        "retake_action": "Ulangi quiz",
-        "retake_a11y": "Ulangi quiz dari awal",
+        "retake_action": "Ulangi kuis",
+        "retake_a11y": "Ulangi kuis dari awal",
         "retake_confirm": {
-          "title": "Ulangi quiz dari awal?",
-          "description": "Hasil profil finansial dan pilihan metode saat ini akan direset. Kamu akan menjawab 5 pertanyaan lagi.",
+          "title": "Ulangi kuis dari awal?",
+          "description": "Kamu akan menjawab 5 pertanyaan lagi dan kembali memilih metode.",
           "cancel": "Batal",
           "confirm": "Ya, ulangi"
         },
         "methods": {
           "rule_50_30_20": {
             "title": "50/30/20 Rule",
-            "desc": "Seimbang buat hari ini & masa depan"
+            "desc": "Bagi uang untuk kebutuhan, gaya hidup, dan tabungan."
           },
           "kakeibo": {
             "title": "Okane Kakeibo",
-            "desc": "Sadar sebelum setiap pengeluaran"
+            "desc": "Catat pengeluaran dan refleksikan kebiasaan belanja."
           },
           "zero_based": {
             "title": "Zero Based Budgeting",
-            "desc": "Setiap rupiah punya tugas"
+            "desc": "Tiap rupiah punya tujuan."
           },
           "sinking_fund": {
             "title": "Sinking Fund Strategy",
-            "desc": "Target yang nyata, nabung konsisten"
+            "desc": "Sisihkan uang secara rutin untuk target tertentu."
           },
           "fire_mode": {
             "title": "FIRE Mode",
-            "desc": "Kejar kebebasan finansial"
+            "desc": "Prioritaskan tabungan dan investasi jangka panjang."
           }
         }
       },
       "personas": {
         "rule_50_30_20": {
           "name": "The Balanced Harmonist",
-          "subtitle": "Rekomendasi awal: 50/30/20. Seimbang buat hari ini, tetap jalan ke masa depan.",
+          "subtitle": "50/30/20: bagi uang untuk kebutuhan, gaya hidup, dan masa depan.",
           "metrics": {
             "m1": {
               "value": "50%",
@@ -270,33 +273,33 @@
         },
         "kakeibo": {
           "name": "The Zen Accountant",
-          "subtitle": "Rekomendasi awal: Okane Kakeibo. Kamu akan lebih sadar sebelum setiap pengeluaran.",
+          "subtitle": "Okane Kakeibo: catat pengeluaran dan refleksikan kebiasaan belanjamu.",
           "metrics": {
             "m1": {
-              "value": "Needs",
-              "label": "Pokok wajib"
+              "value": "Pokok",
+              "label": "Kebutuhan"
             },
             "m2": {
-              "value": "Wants",
+              "value": "Pilihan",
               "label": "Keinginan"
             },
             "m3": {
-              "value": "Culture",
+              "value": "Budaya",
               "label": "Pengalaman"
             }
           }
         },
         "zero_based": {
           "name": "The Money Architect",
-          "subtitle": "Rekomendasi awal: Zero Based Budgeting. Setiap rupiah punya tugas sebelum bulan dimulai.",
+          "subtitle": "Zero-Based Budgeting: tentukan tujuan tiap rupiah sebelum bulan dimulai.",
           "metrics": {
             "m1": {
               "value": "100%",
-              "label": "Semua income"
+              "label": "Pemasukan"
             },
             "m2": {
               "value": "Rp 0",
-              "label": "Sisa tanpa tugas"
+              "label": "Belum dibagi"
             },
             "m3": {
               "value": "1 tujuan",
@@ -306,7 +309,7 @@
         },
         "sinking_fund": {
           "name": "The Goal Crusher",
-          "subtitle": "Rekomendasi awal: Sinking Fund. Target yang nyata bikin kamu lebih konsisten menabung.",
+          "subtitle": "Sinking Fund: sisihkan uang secara rutin untuk hal yang kamu rencanakan.",
           "metrics": {
             "m1": {
               "value": "1",
@@ -314,17 +317,17 @@
             },
             "m2": {
               "value": "Rutin",
-              "label": "Kontribusi"
+              "label": "Setoran"
             },
             "m3": {
-              "value": "Next",
-              "label": "Milestone"
+              "value": "Berikutnya",
+              "label": "Target"
             }
           }
         },
         "fire_mode": {
           "name": "The Freedom Fighter",
-          "subtitle": "Rekomendasi awal: FIRE Mode. Kamu siap menukar sebagian kenyamanan hari ini dengan kebebasan lebih cepat.",
+          "subtitle": "FIRE Mode: prioritaskan tabungan dan investasi untuk kebebasan finansial jangka panjang.",
           "metrics": {
             "m1": {
               "value": "70%",
@@ -346,11 +349,11 @@
   "budget": {
     "income": {
       "back_a11y": "Kembali ke hasil kuis",
-      "title": "Berapa pemasukanmu per bulan?",
+      "title": "Berapa pemasukanmu tiap bulan?",
       "field_label": "Pemasukan bulanan",
       "field_placeholder": "Masukkan nominal",
       "currency_prefix": "Rp",
-      "field_helper": "Pakai pemasukan bersih. Kalau tiap bulan beda, isi rata-ratanya.",
+      "field_helper": "Isi pemasukan bersih. Kalau nggak tetap, pakai rata-ratanya.",
       "presets": {
         "4m": "Rp 4 jt",
         "6m": "Rp 6 jt",
@@ -360,87 +363,95 @@
       "cta_preview": "Lihat pembagian budget"
     },
     "cash_setup": {
-      "title": "Buat kantong Cash",
+      "title": "Siapkan kantong Cash",
       "name": "Cash",
-      "description": "Uang tunai untuk ketiga kategori ini.",
+      "description": "Kantong uang tunai untuk tiga kategori budget.",
       "balance_label": "Saldo Cash",
-      "balance_hint": "Masukkan uang tunai yang kamu pegang sekarang. Isi 0 kalau tidak ada.",
-      "more_pockets": "Setelah selesai, kamu bisa tambah kantong lain sesuai kebutuhan.",
+      "balance_hint": "Berapa uang tunai yang kamu pegang? Isi 0 kalau belum ada.",
+      "more_pockets": "Kamu bisa tambah kantong lain setelah setup selesai.",
       "back": "Kembali ke pembagian budget",
       "create": "Buat kantong Cash"
     },
     "setup_complete": {
-      "title": "Selamat datang di Arthana!",
-      "description": "Yuk, lihat ringkasan budget dan kenali kantong-kantongmu.",
-      "cta_dashboard": "Buka dashboard",
-      "cta_dashboard_a11y": "Buka dashboard"
+      "title": "Budget kamu siap!",
+      "description": "Sekarang kamu bisa cek budget dan mulai catat transaksi.",
+      "cta_dashboard": "Lihat beranda",
+      "cta_dashboard_a11y": "Buka beranda"
     },
     "preview": {
-      "limits": "Limit per kategori",
+      "limits": "Budget per kategori",
       "back_a11y": "Kembali ke pengaturan pemasukan",
       "title": "Pembagian budget",
       "income_label": "Pemasukan bulanan",
       "currency_prefix": "Rp",
-      "remaining_zero": "Seluruh pemasukan sudah terbagi",
+      "remaining_zero": "Semua pemasukan sudah terbagi",
       "remaining_positive": "Rp {{amount}} belum dibagi",
-      "remaining_negative": "Pembagian melebihi pemasukan sebesar Rp {{amount}}",
+      "remaining_negative": "Kurangi alokasi sebesar Rp {{amount}}",
       "reset_split": "Kembalikan pembagian awal",
       "decrease_a11y": "Kurangi persentase {{label}}",
       "increase_a11y": "Tambah persentase {{label}}",
       "amount_a11y": "Limit nominal untuk {{label}}",
       "cta_edit": "Ubah pemasukan",
-      "cta_apply": "Terapkan limit",
+      "cta_apply": "Pakai budget ini",
       "cta_apply_a11y": "Terapkan limit dan lanjut membuat kantong Cash",
       "buckets": {
         "rule_50_30_20": {
           "bucket1": "Kebutuhan",
-          "bucket2": "Gaya Hidup",
-          "bucket3": "Nabung & Masa Depan"
+          "bucket2": "Gaya hidup",
+          "bucket3": "Tabungan & masa depan"
         },
         "kakeibo": {
-          "bucket1": "Needs · Pokok",
-          "bucket2": "Wants · Keinginan",
-          "bucket3": "Culture & Tabungan"
+          "bucket1": "Kebutuhan",
+          "bucket2": "Keinginan",
+          "bucket3": "Pengalaman & tabungan"
         },
         "zero_based": {
-          "bucket1": "Tagihan & Kebutuhan",
-          "bucket2": "Pengeluaran Harian",
-          "bucket3": "Tabungan & Tujuan"
+          "bucket1": "Tagihan & kebutuhan",
+          "bucket2": "Pengeluaran harian",
+          "bucket3": "Tabungan & target"
         },
         "sinking_fund": {
-          "bucket1": "Kebutuhan Rutin",
-          "bucket2": "Target Utama",
-          "bucket3": "Gaya Hidup"
+          "bucket1": "Kebutuhan rutin",
+          "bucket2": "Target utama",
+          "bucket3": "Gaya hidup"
         },
         "fire_mode": {
-          "bucket1": "Investasi & Kebebasan",
-          "bucket2": "Kebutuhan Pokok",
-          "bucket3": "Gaya Hidup"
+          "bucket1": "Investasi & kebebasan",
+          "bucket2": "Kebutuhan pokok",
+          "bucket3": "Gaya hidup"
         }
       }
     }
   },
   "dashboard": {
-    "greeting": "Halo lagi,",
-    "total_balance_label": "Total keuangan",
+    "greeting": "Hai,",
+    "guest_name": "Tamu",
+    "google_name": "Sobat Arthana",
+    "total_balance_label": "Sisa budget (contoh)",
     "monthly_spent_label": "Terpakai bulan ini",
     "currency_prefix": "Rp",
     "actions": {
       "notifications_a11y": "Buka notifikasi",
       "settings_a11y": "Buka pengaturan",
-      "profile_badge_a11y": "Lihat profil finansial dan insight",
+      "profile_badge_a11y": "Buka profil kamu",
       "add_transaction_a11y": "Tambah transaksi baru"
     },
     "highlight": {
       "monthly_budget_left": "Sisa budget bulan ini",
-      "daily_limit_pill": "Limit {{amount}}/hr",
-      "weekly_limit_label": "Mingguan {{amount}}",
-      "impulsive_this_week": "Pengeluaran impulsif minggu ini ({{count}}x)",
+      "daily_limit_pill": "Limit {{amount}}/hari",
+      "weekly_limit_label": "{{amount}}/minggu",
+      "impulsive_this_week": "Belanja impulsif ({{count}}x/minggu)",
       "progress_a11y": "Sisa budget {{percent}} persen"
     },
     "insight": {
-      "top_category_sample": "Top jajan: Kopi & Checkout",
-      "message_sample": "Bestie... jajan impulsif minggu ini udah {{amount}} 😭 Pelan-pelan yuk biar akhir bulan tetap aman!"
+      "top_category_sample": "Contoh: kopi & belanja online",
+      "message_sample": "Minggu ini ada {{amount}} pengeluaran impulsif. Coba cek lagi sebelum belanja berikutnya.",
+      "fallback": "Cek pengeluaran minggu ini. Ada yang mau kamu atur ulang?"
+    },
+    "gold": {
+      "title": "Arthana Vault",
+      "preview_grams": "Contoh: {{grams}} g / {{target}} g",
+      "preview_description": "Pelacak emas masih dalam tahap pengembangan."
     },
     "active_pockets": {
       "title": "Kategori budget",
@@ -450,14 +461,14 @@
       "title": "Kantong",
       "primary": "Kantong utama",
       "see_all": "Lihat semua kantong",
-      "all_title": "Semua Kantong",
-      "loading": "Memuat kantong tersimpan",
+      "all_title": "Semua kantong",
+      "loading": "Memuat kantong…",
       "retry": "Coba lagi"
     },
     "create_pocket": {
-      "title": "Buat Kantong",
+      "title": "Buat kantong",
       "action": "Tambah kantong",
-      "type": "Tipe kantong",
+      "type": "Jenis kantong",
       "types": {
         "cash": "Cash",
         "bank": "Bank",
@@ -480,20 +491,20 @@
       },
       "category": "Kategori budget",
       "category_placeholder": "Pilih satu atau beberapa kategori",
-      "save": "Simpan Kantong",
+      "save": "Simpan kantong",
       "saving": "Menyimpan…",
-      "saved_to": "Kantong tersimpan. Buka {{category}}",
+      "saved_to": "Kantong tersimpan. Lihat {{category}}",
       "save_error": "Kantong belum bisa disimpan. Coba lagi.",
       "load_error": "Kantong yang tersimpan belum bisa dimuat."
     },
     "pocket_detail": {
-      "title": "Detail Kantong",
+      "title": "Detail kantong",
       "back": "Kembali",
-      "balance_unavailable": "Belum tersedia",
-      "update_balance": "Ubah Saldo",
-      "update_balance_desc": "Masukkan saldo aktual kantong ini.",
+      "balance_unavailable": "Saldo belum diisi",
+      "update_balance": "Ubah saldo",
+      "update_balance_desc": "Isi saldo kantongmu saat ini.",
       "new_balance": "Saldo baru",
-      "edit": "Edit Kantong",
+      "edit": "Edit kantong",
       "icon_color": "Warna ikon",
       "icon_colors": {
         "default": "Bawaan",
@@ -509,9 +520,9 @@
         "hex": "Kode HEX",
         "invalid_hex": "Masukkan 3 atau 6 digit HEX, misalnya #F97316."
       },
-      "save_changes": "Simpan Perubahan",
-      "history": "Riwayat Transaksi",
-      "filter_empty_title": "Tidak ada transaksi yang cocok",
+      "save_changes": "Simpan perubahan",
+      "history": "Riwayat transaksi",
+      "filter_empty_title": "Belum ketemu transaksinya",
       "filter_empty_subtitle": "Pilih filter lain untuk melihat transaksi di kantong ini.",
       "not_found": "Kantong ini tidak ditemukan."
     },
@@ -529,26 +540,26 @@
       "expense_categories": "Kategori pengeluaran",
       "close_expenses": "Tutup riwayat pengeluaran",
       "no_expenses_this_month": "Belum ada pengeluaran di kategori ini bulan ini.",
-      "remaining_budget": "Sisa Budget Kategori",
+      "remaining_budget": "Sisa budget",
       "spent_label": "Terpakai {{amount}}",
       "of_total": "{{percent}}% dari {{total}}",
-      "daily_average": "Rata-rata / hari",
-      "impulsive_tx": "Transaksi Impulsif",
+      "daily_average": "Rata-rata per hari",
+      "impulsive_tx": "Transaksi impulsif",
       "impulsive_count": "{{count}}x bulan ini",
-      "impulsive_safe": "Aman (0x)",
-      "pockets_title": "Kantong Kategori",
-      "pocket_proportion": "Proporsi Kantong",
+      "impulsive_safe": "0x bulan ini",
+      "pockets_title": "Kantong kategori",
+      "pocket_proportion": "Porsi per kantong",
       "spending_breakdown": "Rincian pengeluaran",
       "uncategorized_expenses": "Tanpa subkategori",
-      "total_spent": "Total Terpakai",
-      "edit_allocation_title": "Ubah Alokasi Budget",
-      "edit_allocation_desc": "Pilih target alokasi bulanan untuk kategori ini."
+      "total_spent": "Total terpakai",
+      "edit_allocation_title": "Ubah budget kategori",
+      "edit_allocation_desc": "Tentukan budget bulanan untuk kategori ini."
     },
     "pockets": {
       "categories": {
-        "needs": "Essential Needs",
-        "lifestyle": "Lifestyle & Wants",
-        "saving": "Saving & Investing"
+        "needs": "Kebutuhan",
+        "lifestyle": "Gaya hidup",
+        "saving": "Tabungan & investasi"
       }
     },
     "tabs": {
@@ -559,15 +570,15 @@
     }
   },
   "financial_report": {
-    "title": "Laporan Keuangan",
+    "title": "Ringkasan keuangan",
     "open": "Lihat laporan",
     "back": "Kembali",
     "remaining": "Sisa budget",
     "total_budget": "Total budget",
     "over_total": "Melebihi total budget sebesar {{amount}}",
     "categories": "Pemakaian per kategori",
-    "cashflow": "Arus uang",
-    "cashflow_summary": "Ringkasan arus uang",
+    "cashflow": "Uang masuk & keluar",
+    "cashflow_summary": "Ringkasan uang masuk & keluar",
     "export": {
       "open": "Ekspor laporan bulan terpilih",
       "preview": "Pratinjau ekspor",
@@ -578,8 +589,8 @@
       "empty": "Belum ada transaksi pada bulan ini.",
       "close": "Tutup pratinjau"
     },
-    "daily_cashflow": "Arus uang harian",
-    "chart_hint": "Pilih tanggal untuk melihat pemasukan dan pengeluaran hari itu.",
+    "daily_cashflow": "Uang masuk & keluar harian",
+    "chart_hint": "Pilih tanggal untuk lihat pemasukan dan pengeluaran hari itu.",
     "no_cashflow": "Belum ada pemasukan atau pengeluaran pada bulan ini.",
     "net_cashflow": "Arus uang bersih",
     "budget_summary": "Ringkasan budget",
@@ -592,8 +603,8 @@
     "pocket_balances": "Saldo per kantong",
     "missing_balance": "Lengkapi saldo setiap kantong untuk melihat total.",
     "budget": "Budget",
-    "actual": "Realisasi",
-    "over_limit": "Lewat limit",
+    "actual": "Terpakai",
+    "over_limit": "Di atas limit",
     "near_limit": "Mendekati limit",
     "limit_reached": "Limit habis",
     "category_transactions": "Transaksi kategori",
@@ -603,44 +614,44 @@
   },
   "goals": {
     "title": "Arthana Goals",
-    "subtitle": "Nabung buat hal yang kamu tuju.",
-    "create": "Target baru",
+    "subtitle": "Nabung buat hal yang penting buat kamu.",
+    "create": "Buat target",
     "edit": "Edit target",
     "actions": "Opsi target",
     "detail": "Detail target",
     "back": "Kembali ke Arthana Goals",
     "close": "Tutup",
     "save_changes": "Simpan perubahan",
-    "total_saved": "Total tabungan target",
+    "total_saved": "Total ditabung",
     "active_goals": "Target aktif",
     "completed": "Tercapai",
     "remaining": "Sisa target",
-    "overdue": "Lewat tenggat",
-    "no_deadline": "Tanpa tenggat",
+    "overdue": "Lewat tanggal target",
+    "no_deadline": "Tanpa tanggal target",
     "of_target": "Dari target {{amount}}",
     "open_goal": "{{name}}, {{saved}} dari {{target}}, {{percent}} persen, {{status}}",
     "filter_label": "Status target",
     "search": {
       "label": "Cari target",
-      "empty": "Target tidak ditemukan"
+      "empty": "Belum ketemu targetnya"
     },
     "not_found": "Target ini sudah tidak tersedia",
     "dashboard": {
-      "title": "Tabungan Target",
+      "title": "Tabungan target",
       "see_all": "Lihat semua",
       "progress_amount": "{{saved}} dari {{target}}",
-      "milestone": "Target {{name}} tercapai minggu ini!"
+      "milestone": "Target {{name}} tercapai minggu ini! Keren, usahamu membuahkan hasil."
     },
     "pocket": {
       "title": "Target di kantong ini",
       "reserved": "Dana disisihkan",
       "available": "Saldo tersedia",
       "action": "Sisihkan",
-      "empty": "Belum ada dana yang disisihkan untuk target dari kantong ini."
+      "empty": "Belum ada dana untuk target di kantong ini."
     },
     "monthly": {
       "total": "Total setoran",
-      "empty": "Belum ada setoran target untuk periode ini."
+      "empty": "Belum ada setoran pada periode ini."
     },
     "filters": {
       "all": "Semua",
@@ -651,7 +662,7 @@
       "all": "Belum ada target tabungan",
       "active": "Belum ada target aktif",
       "completed": "Belum ada target yang tercapai",
-      "description": "Punya rencana buat liburan atau dana darurat? Mulai dari satu target."
+      "description": "Punya rencana liburan atau mau siapin dana darurat? Mulai dari satu target."
     },
     "samples": {
       "emergency": "Dana darurat",
@@ -670,15 +681,15 @@
       "name": "Nama target",
       "name_placeholder": "Contoh: Liburan ke Bali",
       "amount": "Nominal target",
-      "deadline": "Tenggat (opsional)",
-      "choose_deadline": "Pilih tenggat",
+      "deadline": "Tanggal target (opsional)",
+      "choose_deadline": "Pilih tanggal target",
       "deadline_value": "{{dayMonth}} {{year}}",
-      "clear_deadline": "Hapus tenggat",
+      "clear_deadline": "Hapus tanggal target",
       "icon": "Ikon target",
       "save": "Buat target"
     },
     "plan": {
-      "title": "Estimasi setoran rutin",
+      "title": "Rencana nabung",
       "frequency": "Frekuensi setoran",
       "periods": {
         "daily": "Harian",
@@ -688,12 +699,12 @@
       "daily_amount": "{{amount}} / hari",
       "weekly_amount": "{{amount}} / minggu",
       "monthly_amount": "{{amount}} / bulan",
-      "daily_description": "Dihitung setiap hari mulai hari ini sampai tenggat.",
-      "weekly_description": "Dihitung per 7 hari mulai hari ini sampai tenggat.",
+      "daily_description": "Dihitung per hari dari hari ini sampai tanggal target.",
+      "weekly_description": "Dihitung per 7 hari dari hari ini sampai tanggal target.",
       "monthly_description": "Dihitung dari bulan ini sampai bulan target.",
-      "no_date_hint": "Tambahkan tenggat lewat Edit target untuk melihat estimasi setoran bulanan.",
-      "overdue_hint": "Tenggatnya sudah lewat. Kamu bisa atur tanggal baru lewat Edit target.",
-      "celebrate": "Yay, tabunganmu sudah mencapai target!"
+      "no_date_hint": "Tambah tanggal di Edit target untuk lihat estimasi setoran bulanan.",
+      "overdue_hint": "Tanggal target sudah lewat. Kamu bisa pilih tanggal baru di Edit target.",
+      "celebrate": "Target tercapai! Keren, kamu berhasil."
     },
     "contribution": {
       "add": "Catat setoran",
@@ -702,9 +713,9 @@
       "save": "Simpan setoran",
       "history": "Riwayat setoran",
       "empty_title": "Belum ada setoran",
-      "empty_description": "Catat setoran pertamamu untuk mulai melacak progres.",
+      "empty_description": "Mulai dari setoran pertama, berapa pun nominalnya.",
       "goal_label": "Pilih target tabungan",
-      "no_active": "Buat target aktif di Arthana Goals untuk mulai menyisihkan dana.",
+      "no_active": "Buat target di Arthana Goals dulu untuk mulai nabung.",
       "available": "{{amount}} tersedia untuk disisihkan",
       "insufficient": "Setoran melebihi saldo tersedia sebesar {{amount}}.",
       "balance_unknown": "Lengkapi saldo kantong untuk mencatat setoran.",
@@ -735,7 +746,7 @@
   },
   "transactions": {
     "title": "Transaksi",
-    "subtitle": "Catatan cashflow & pantauan jajanmu.",
+    "subtitle": "Lihat uang masuk dan keluar.",
     "add_a11y": "Tambah transaksi baru",
     "currency_prefix": "Rp",
     "detail": {
@@ -767,8 +778,8 @@
         "confirm": "Tetap keluar"
       },
       "amount": "Nominal",
-      "source_pocket": "Kantong sumber",
-      "destination_pocket": "Kantong tujuan",
+      "source_pocket": "Dari kantong",
+      "destination_pocket": "Ke kantong",
       "loading_pockets": "Memuat kantong…",
       "pockets_load_error": "Kantong tambahan belum bisa dimuat.",
       "retry": "Coba lagi",
@@ -782,9 +793,9 @@
       "previous_day": "Hari sebelumnya",
       "next_day": "Hari berikutnya",
       "note": "Catatan (opsional)",
-      "note_placeholder": "Tulis catatan (opsional)",
+      "note_placeholder": "Tulis catatan kalau perlu",
       "impulsive": "Pengeluaran impulsif",
-      "over_limit": "Nominal ini melewati sisa limit harian atau kategori.",
+      "over_limit": "Nominal ini melebihi sisa limit harian atau kategori.",
       "save": "Simpan transaksi",
       "save_error": "Transaksi belum bisa disimpan. Coba lagi.",
       "save_transfer": "Simpan transfer",
@@ -793,23 +804,23 @@
       "transfer_insufficient_balance": "Nominal transfer melebihi saldo kantong sumber.",
       "transfer_savings": "{{amount}} dana tabungan ikut pindah ke kantong tujuan.",
       "transfer_save_error": "Transfer belum tersimpan. Periksa kantong dan saldo lalu coba lagi.",
-      "savings_title": "Transaksi memakai dana tabungan",
-      "savings_warning": "Transaksi ini akan memakai {{amount}} dari dana tabungan di {{pocket}}.",
+      "savings_title": "Transaksi memakai dana target tabungan",
+      "savings_warning": "{{amount}} dari dana tabungan di {{pocket}} akan terpakai.",
       "edit_draft": "Ubah transaksi",
       "save_anyway": "Tetap simpan"
     },
     "subcategories": {
-      "food-and-drinks": "Makan & Minum",
+      "food-and-drinks": "Makan & minum",
       "transportation": "Transportasi",
-      "groceries": "Bahan Makanan",
+      "groceries": "Bahan makanan",
       "bills": "Tagihan",
       "health": "Kesehatan",
-      "other-needs": "Kebutuhan Lainnya",
-      "dining-and-coffee": "Jajan & Nongkrong",
+      "other-needs": "Kebutuhan lainnya",
+      "dining-and-coffee": "Jajan & nongkrong",
       "entertainment": "Hiburan",
       "shopping": "Belanja",
       "subscriptions": "Langganan",
-      "other-lifestyle": "Gaya Hidup Lainnya",
+      "other-lifestyle": "Gaya hidup lainnya",
       "other": "Lainnya"
     },
     "summary": {
@@ -842,7 +853,7 @@
       "pocket": "Kantong",
       "categories": {
         "essential-needs": "Kebutuhan",
-        "lifestyle-wants": "Gaya Hidup"
+        "lifestyle-wants": "Gaya hidup"
       },
       "category_count": "{{count}} kategori",
       "expense_detail_count": "{{count}} rincian",
@@ -853,18 +864,18 @@
       "show": "Tampilkan {{count}} transaksi",
       "complete_range": "Lengkapi rentang tanggal",
       "remove": "Hapus filter {{label}}",
-      "try_again": "Ubah atau hapus filter untuk melihat transaksi lain."
+      "try_again": "Coba ubah atau hapus filter untuk lihat transaksi lain."
     },
     "badges": {
       "impulsive": "Impulsif"
     },
     "empty": {
       "title": "Belum ada transaksi",
-      "subtitle": "Catat pemasukan atau pengeluaran pertamamu biar cashflow tetap terkontrol."
+      "subtitle": "Mulai dengan mencatat uang masuk atau pengeluaran pertamamu."
     }
   },
   "notifications": {
-    "title": "Notifikasi",
+    "title": "Contoh notifikasi",
     "back_a11y": "Kembali ke beranda",
     "filters": {
       "label": "Filter notifikasi",
@@ -884,107 +895,169 @@
     "empty": {
       "all": {
         "title": "Belum ada notifikasi",
-        "description": "Pengingat dan update dari Arthana akan muncul di sini."
+        "description": "Pengingat dan kabar dari Arthana akan muncul di sini."
       },
       "unread": {
         "title": "Udah baca semua!",
-        "description": "Nggak ada notifikasi baru yang perlu kamu cek."
+        "description": "Nggak ada notifikasi yang belum dibaca."
       }
     },
     "samples": {
       "budget": {
-        "title": "Budget jajan mulai menipis",
-        "description": "Limit Gaya Hidup sudah terpakai 80%. Cek dulu sebelum checkout, yuk!",
+        "title": "Budget gaya hidup menipis",
+        "description": "Sudah 80% terpakai. Cek sisa budget sebelum belanja lagi.",
         "time": "09.30"
       },
       "goal": {
-        "title": "Waktunya nabung lagi",
-        "description": "Sedikit demi sedikit, target tabungan kamu makin dekat. Yuk, catat setoran berikutnya.",
+        "title": "Yuk, tambah tabungan",
+        "description": "Setor lagi kapan kamu siap. Sedikit juga tetap progres.",
         "time": "08.15"
       },
       "gold": {
-        "title": "Harga emas bergerak",
-        "description": "Ada perubahan harga emas. Intip Gold Vault buat lihat tren terbarunya.",
+        "title": "Kabar harga emas",
+        "description": "Ada perubahan harga emas. Intip Arthana Vault buat lihat trennya.",
         "time": "16.45"
       },
       "insight": {
-        "title": "Arthana Pulse minggu ini",
-        "description": "Ringkasan pengeluaran mingguanmu sudah siap. Yuk, cek ritme belanjamu!",
+        "title": "Pulse minggu ini",
+        "description": "Intip ringkasan pengeluaran minggu ini.",
         "time": "09.00"
       },
       "monthly_budget": {
         "title": "Budget bulan ini siap",
-        "description": "Cek lagi pembagian limit biar setiap rupiah punya tujuan yang jelas.",
+        "description": "Cek pembagian budget dan sesuaikan dengan kebutuhanmu.",
         "time": "3 hari lalu"
       },
       "welcome": {
         "title": "Selamat datang di Arthana!",
-        "description": "Mulai perjalanan keuanganmu dari satu transaksi. Pelan-pelan juga nggak apa-apa.",
+        "description": "Mulai dari satu transaksi. Pelan-pelan juga nggak apa-apa.",
         "time": "1 minggu lalu"
       }
     }
   },
   "security": {
     "app_lock": {
-      "title": "Kunci Aplikasi",
-      "preview_description": "Pratinjau layar PIN dan sidik jari",
+      "title": "Kunci aplikasi",
+      "description": "Atur PIN dan akses sidik jari",
       "back_to_settings": "Kembali ke pengaturan",
       "back_to_welcome": "Kembali ke halaman sambutan",
       "forgot_pin": "Lupa PIN?",
       "pin_title": "Masukkan PIN",
-      "pin_hint": "Gunakan PIN {{count}} digit untuk membuka Arthana.",
+      "pin_hint": "Masukkan {{count}} digit PIN untuk membuka aplikasi.",
       "pin_progress": "{{filled}} dari {{total}} digit terisi",
       "fingerprint": "Buka dengan sidik jari",
       "backspace": "Hapus digit terakhir"
+    }
+  },
+  "achievements": {
+    "title": "Pencapaian",
+    "back_a11y": "Kembali ke profil",
+    "view_all": "Koleksi badge",
+    "collected": "{{count}} dari {{total}} badge terkumpul",
+    "earned": "Sudah didapat",
+    "locked": "Belum didapat",
+    "badges": {
+      "first_budget": {
+        "title": "Langkah pertama",
+        "description": "Selesaikan pengaturan budget pertamamu."
+      },
+      "first_transaction": {
+        "title": "Catatan pertama",
+        "description": "Catat transaksi pertamamu."
+      },
+      "first_goal": {
+        "title": "Punya tujuan",
+        "description": "Buat target tabungan pertamamu."
+      },
+      "weekly_habit": {
+        "title": "Rajin mencatat",
+        "description": "Catat transaksi di 7 hari yang berbeda."
+      },
+      "goal_reached": {
+        "title": "Target tercapai",
+        "description": "Selesaikan satu target tabungan."
+      },
+      "next_budget": {
+        "title": "Siap bulan depan",
+        "description": "Siapkan budget untuk bulan berikutnya."
+      }
+    }
+  },
+  "profile": {
+    "title": "Profil",
+    "back_a11y": "Kembali ke halaman sebelumnya",
+    "financial_profile": "Financial Profile",
+    "edit_method": "Ubah metode budgeting",
+    "retake_quiz": "Ulangi Arthana Quiz",
+    "account": {
+      "title": "Akun",
+      "guest_label": "Data tersimpan di perangkat",
+      "google_label": "Akun Google terhubung",
+      "connect_google_desc": "Aktifkan PIN dan backup Google Drive",
+      "sign_out": "Keluar dari akun"
     }
   },
   "settings": {
     "title": "Pengaturan",
     "back_a11y": "Kembali ke beranda",
     "navigation_style": {
-      "title": "Gaya Navigasi",
+      "title": "Gaya navigasi",
       "variants": {
         "split": {
-          "title": "Tombol Terpisah",
-          "description": "Tombol + berada di luar bilah yang mengambang."
+          "title": "Tombol terpisah",
+          "description": "Tombol + ada di luar bar navigasi."
         },
         "monochrome": {
-          "title": "Tombol Menyatu",
-          "description": "Tombol + berada di tengah bilah yang mengambang."
+          "title": "Tombol menyatu",
+          "description": "Tombol + ada di tengah bar navigasi."
         },
         "docked": {
-          "title": "Menempel di Tepi",
-          "description": "Bilah menempel di bawah, atau di sisi kiri saat tablet dalam posisi landscape."
+          "title": "Menempel di tepi",
+          "description": "Bar di bawah layar, atau di kiri saat tablet landscape."
         }
       }
     },
     "profile": {
-      "guest_label": "Akun Tamu · Data tersimpan lokal",
-      "edit_method": "Ubah metode"
+      "view_profile": "Lihat profil"
     },
     "sections": {
-      "finance": "Budget & Keuangan",
-      "preferences": "Preferensi Aplikasi",
-      "about": "Tentang & Keamanan",
-      "account": "Akun"
+      "finance": "Budget & keuangan",
+      "preferences": "Tampilan & preferensi",
+      "about": "Tentang aplikasi",
+      "security_backup": "Keamanan & backup",
+      "data": "Pengaturan awal"
+    },
+    "backup": {
+      "title": "Backup data",
+      "description": "Cadangkan dan pulihkan data di Google Drive",
+      "drive_description": "Simpan cadangan di akun Google-mu",
+      "last_backup": "Backup terakhir",
+      "never_backed_up": "Belum ada backup",
+      "backup_now": "Backup sekarang",
+      "options": "Pengaturan backup",
+      "auto_backup": "Backup otomatis",
+      "auto_backup_desc": "Cadangkan data secara berkala",
+      "restore_section": "Pemulihan data",
+      "restore": "Pulihkan data",
+      "restore_empty": "Belum ada cadangan untuk dipulihkan"
     },
     "items": {
-      "monthly_budget": "Pemasukan & Limit Budget",
-      "monthly_budget_desc": "Atur ulang gaji bulanan dan pembagian pos",
-      "retake_quiz": "Ulangi Arthana Quiz",
-      "retake_quiz_desc": "Cari ulang metode budgeting yang paling pas",
-      "language": "Bahasa Aplikasi",
-      "language_id": "Indonesia",
+      "monthly_budget": "Pemasukan & budget",
+      "monthly_budget_desc": "Atur pemasukan dan pembagian budget",
+      "language": "Bahasa aplikasi",
+      "language_id": "Bahasa Indonesia",
       "language_en": "English",
-      "dark_mode": "Mode Gelap",
-      "dark_mode_desc": "Tampilan nyaman untuk mata di malam hari",
-      "impulse_reminder": "Pengingat Jajan Impulsif",
-      "impulse_reminder_desc": "Notifikasi saat pengeluaran mulai mendekati limit",
-      "privacy_policy": "Kebijakan Privasi",
-      "terms_service": "Syarat Layanan",
-      "app_version": "Versi Aplikasi",
-      "logout": "Keluar / Reset Data",
-      "logout_a11y": "Keluar dari akun atau reset data lokal"
+      "dark_mode": "Mode gelap",
+      "dark_mode_desc": "Ganti ke tampilan gelap",
+      "impulse_reminder": "Pengingat belanja impulsif",
+      "impulse_reminder_desc": "Ingatkan saat budget mendekati limit",
+      "google_required": "Masuk dengan Google untuk mengaktifkan",
+      "privacy_policy": "Kebijakan privasi",
+      "terms_service": "Syarat layanan",
+      "app_version": "Versi aplikasi",
+      "logout": "Ulangi pengaturan awal",
+      "logout_a11y": "Ulangi pengaturan awal tanpa menghapus data keuangan",
+      "apply": "Terapkan"
     }
   }
 }

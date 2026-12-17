@@ -62,7 +62,7 @@ export function QuizProfileConfirmCard({
 
   const breakdownContent = (
     <View className="w-full">
-      <Text className="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted tablet:mb-3 tablet:text-[12px]">
+      <Text className="mb-2.5 text-[11px] font-semibold text-muted tablet:mb-3 tablet:text-[12px]">
         {sectionLabel}
       </Text>
 

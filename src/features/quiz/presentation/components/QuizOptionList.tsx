@@ -5,7 +5,7 @@ import { RadioGroup } from "heroui-native/radio-group";
 export interface QuizOptionItem {
   id: string;
   title: string;
-  description: string;
+  description?: string;
   badge?: string;
 }
 
@@ -56,7 +56,9 @@ export function QuizOptionList({
                   </Text>
                 )}
               </View>
-              <Text className="text-[14px] leading-5 text-muted">{option.description}</Text>
+              {option.description ? (
+                <Text className="text-[14px] leading-5 text-muted">{option.description}</Text>
+              ) : null}
             </View>
           </RadioGroup.Item>
         );

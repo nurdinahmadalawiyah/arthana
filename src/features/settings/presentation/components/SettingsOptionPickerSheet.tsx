@@ -33,7 +33,7 @@ export function SettingsOptionPickerSheet({
   renderPreview,
   confirmLabel,
 }: SettingsOptionPickerSheetProps) {
-  const { i18n } = useTranslation();
+  const { t } = useTranslation();
   const [draftValue, setDraftValue] = useState(selectedValue);
   const [prevIsOpen, setPrevIsOpen] = useState(isOpen);
 
@@ -58,7 +58,7 @@ export function SettingsOptionPickerSheet({
       onDismiss={onDismiss}
       footer={
         <ArthanaButton variant="primary" size="md" onPress={handleApply}>
-          {confirmLabel ?? (i18n.language?.startsWith("en") ? "Apply" : "Terapkan")}
+          {confirmLabel ?? t("settings.items.apply")}
         </ArthanaButton>
       }
     >

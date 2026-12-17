@@ -6,9 +6,9 @@
     "transactions": "Search transactions or pockets",
     "pocket_transactions": "Search transactions in this pocket",
     "pockets": "Search by pocket name",
-    "no_pockets": "No matching pockets.",
+    "no_pockets": "No matching pockets",
     "no_transactions": "No matching transactions",
-    "try_again": "Try another search term or change the filter."
+    "try_again": "Try another search or change your filters."
   },
   "currency_keypad": {
     "done": "Done",
@@ -18,241 +18,244 @@
     "triple_zero": "Add three zeros"
   },
   "welcome": {
-    "headline": "Start budgeting\nwithout the drama.",
-    "subtitle": "A quick quiz that reveals the budgeting method matching your spending style. No spreadsheet vibes.",
-    "cta_start": "Let's go",
-    "cta_a11y": "Start budgeting onboarding",
+    "headline": "Your money,\nyour way.",
+    "subtitle": "Start with a quick quiz about how you spend and save.",
+    "cta_start": "Start budgeting",
+    "cta_a11y": "Start setting up your finances",
     "already_have_account": "Already have an account?",
     "login": "Sign in",
     "mascot_tips": [
-      "Let's budget without the drama!",
-      "50/30/20 or Kakeibo? We'll find your fit!",
-      "Every dollar gets a clear job!",
-      "Consistent saving starts today ✨"
-    ]
+      "You don't have to be a money expert.",
+      "Get to know a few budgeting methods.",
+      "Every rupiah can have a purpose.",
+      "You don't have to save a lot at once."
+    ],
+    "mascot_a11y": "Arthana mascot, tap for the next tip"
   },
   "login": {
     "back_a11y": "Go back to previous screen",
-    "headline": "Let's sign in\nfirst.",
-    "subtitle": "Just need a Google account. No password, no memorization required.",
+    "headline": "Sign in or\nget started.",
+    "subtitle": "Want to use a PIN or back up your data to Google Drive? Sign in with Google, or continue without an account.",
     "cta_login": "Continue with Google",
-    "cta_a11y": "Sign in with Google account",
-    "cta_guest": "Continue as Guest",
-    "cta_guest_a11y": "Continue using the app as a guest",
-    "terms_prompt": "By continuing, you agree to our",
-    "terms_service": "Terms of Service",
-    "privacy_policy": "Privacy Policy",
+    "cta_a11y": "Sign in with your Google account",
+    "cta_guest": "Continue without an account",
+    "cta_guest_a11y": "Continue without a Google account",
+    "terms_prompt": "By continuing, you agree to the",
+    "terms_service": "Terms of service",
+    "privacy_policy": "Privacy policy",
     "mascot_tips": [
-      "No password needed, just one tap!",
-      "Your financial data stays safe & private 🛡️",
-      "Instant sync so you never lose track!"
-    ]
+      "Lock the app with a PIN.",
+      "Back up your records to Google Drive.",
+      "You don't need an account to start budgeting."
+    ],
+    "mascot_a11y": "Arthana mascot, tap for the next tip"
   },
   "quiz": {
     "intro": {
       "back_a11y": "Go back to previous screen",
-      "badge": "ARTHANA QUIZ",
-      "headline": "Discover your\nmoney style.",
-      "subtitle": "Answer 5 quick questions to find the budgeting method and Financial Profile Badge tailored just for you.",
+      "badge": "Arthana Quiz",
+      "headline": "What's your\nmoney style?",
+      "subtitle": "Answer 5 questions about your habits, then explore a budgeting method.",
       "highlights": {
-        "duration": "Takes a minute • 5 bite-sized questions",
-        "persona": "Unlock your personal Financial Profile Badge",
-        "autobudget": "Instant auto-generated budget template"
+        "duration": "5 quick questions",
+        "persona": "Explore your money profile",
+        "autobudget": "Start with a budget template"
       },
-      "cta_start": "Start Quiz",
+      "cta_start": "Start quiz",
       "cta_a11y": "Start Arthana Quiz now",
       "mascot_tips": [
-        "Just 5 quick, bite-sized questions!",
-        "Be honest, there are no wrong answers ✨",
-        "Let's find your best money style!"
-      ]
+        "Just 5 quick questions.",
+        "There are no wrong answers.",
+        "Go with what you actually do."
+      ],
+      "mascot_a11y": "Arthana mascot, tap for the next tip"
     },
     "back": "Back",
     "next": "Next",
-    "finish": "See Result",
+    "finish": "See results",
     "questions": {
       "q1": {
         "question": "How do you usually manage your spending?",
-        "subtitle": "Pick the one that matches your monthly habit the most.",
+        "subtitle": "Pick the one that sounds most like you each month.",
         "options": {
           "kakeibo": {
-            "title": "Detailed Tracking",
-            "desc": "Every single dime spent gets logged in detail"
+            "title": "Track everything",
+            "desc": "I log even the little expenses."
           },
           "rule_50_30_20": {
-            "title": "Big Buckets Split",
-            "desc": "Split into 3 buckets: needs, wants, savings. Simple & fast"
+            "title": "Split into three buckets",
+            "desc": "I divide my money into needs, lifestyle and savings."
           },
           "zero_based": {
-            "title": "Precision Allocation",
-            "desc": "Make sure every dollar has a clear job & allocation"
+            "title": "Give every rupiah a job",
+            "desc": "I decide upfront what my money is for."
           },
           "sinking_fund": {
-            "title": "Goal-Focused Saving",
-            "desc": "Save specifically for wishlists or certain milestones"
+            "title": "Save for specific goals",
+            "desc": "I set money aside for wishlists or plans."
           },
           "fire_mode": {
-            "title": "Frugal Living",
-            "desc": "Live super frugally to achieve financial freedom"
+            "title": "Saving comes first",
+            "desc": "I cut back on spending for financial freedom."
           }
         }
       },
       "q2": {
-        "question": "When a payday sale or flash sale hits...",
-        "subtitle": "Be honest bestie, there are no wrong answers here!",
+        "question": "What do you usually do when a sale catches your eye?",
+        "subtitle": "Go with what you actually do. No wrong answers.",
         "options": {
           "kakeibo": {
-            "title": "Rock Solid (Temptation-Proof)",
-            "desc": "Strong self-control, rarely tempted by discounts"
+            "title": "I rarely get tempted",
+            "desc": "I rarely buy things just because they're on sale."
           },
           "rule_50_30_20": {
-            "title": "Slightly Tempted",
-            "desc": "Sometimes tempted to checkout, but still in control"
+            "title": "Sometimes I want to check out",
+            "desc": "I get tempted sometimes, but can still limit my spending."
           },
           "zero_based": {
-            "title": "Impulsive (Needs Brakes)",
-            "desc": "Easy to checkout, so I need a strict tracking system"
+            "title": "I often buy on impulse",
+            "desc": "I buy things spontaneously, so I like having a clear record."
           },
           "sinking_fund": {
-            "title": "Redirect to Wishlist",
-            "desc": "Better put promo money straight into my dream savings goal"
+            "title": "I'd rather save for a goal",
+            "desc": "I prefer putting that money toward my savings goals."
           },
           "fire_mode": {
-            "title": "Discount Immune",
-            "desc": "Never tempted at all because I'm laser-focused on investing"
+            "title": "I focus on investing",
+            "desc": "I skip sales in favor of long-term investing."
           }
         }
       },
       "q3": {
-        "question": "What's your main financial priority right now?",
-        "subtitle": "So we can craft the best budgeting formula for you.",
+        "question": "What matters most to you about money right now?",
+        "subtitle": "Pick what's most important to you today.",
         "options": {
           "kakeibo": {
-            "title": "Safe Daily Cashflow",
-            "desc": "Control daily expenses so I don't go broke mid-month"
+            "title": "Cover my everyday needs",
+            "desc": "I want daily spending to stay within my budget."
           },
           "rule_50_30_20": {
-            "title": "Balance Life & Savings",
-            "desc": "Balance needs, guilt-free treats, and future savings"
+            "title": "Balance life and savings",
+            "desc": "I want to balance needs, lifestyle and savings."
           },
           "zero_based": {
-            "title": "Strict Dollar Discipline",
-            "desc": "Disciplined allocation for every dollar with zero leaks"
+            "title": "Make a clear money plan",
+            "desc": "I want to know how every rupiah is allocated."
           },
           "sinking_fund": {
-            "title": "Dream Goal Fund",
-            "desc": "Save up for travel, wedding, gadgets, or wishlists"
+            "title": "Work toward a savings goal",
+            "desc": "I'm saving for travel, a wedding, gadgets or other plans."
           },
           "fire_mode": {
-            "title": "Financial Freedom",
-            "desc": "Long-term financial independence & early retirement"
+            "title": "Financial freedom",
+            "desc": "I'm working toward financial independence and early retirement."
           }
         }
       },
       "q4": {
-        "question": "You feel most comfortable with a budgeting style that is...",
-        "subtitle": "Comfort is the key to staying consistent with it.",
+        "question": "What kind of budgeting feels right for you?",
+        "subtitle": "Pick the one you could see yourself sticking with.",
         "options": {
           "rule_50_30_20": {
-            "title": "Simple & Fast",
-            "desc": "Easy method, zero hassle, and quick to practice"
+            "title": "Simple and quick",
+            "desc": "I like a method that's easy to follow."
           },
           "kakeibo": {
-            "title": "Detailed & Disciplined",
-            "desc": "Neat logging, structured, and highly disciplined"
+            "title": "Detailed and organized",
+            "desc": "I feel comfortable keeping detailed spending records."
           },
           "zero_based": {
-            "title": "Every Dollar Has a Job",
-            "desc": "Every single dollar is assigned a category down to zero"
+            "title": "Every rupiah has a place",
+            "desc": "I want to assign all my income until nothing is left unallocated."
           },
           "sinking_fund": {
-            "title": "Flexible with Targets",
-            "desc": "Flexible day-to-day, with clear end-of-month targets"
+            "title": "Flexible, with a goal",
+            "desc": "I like flexibility day to day, with a clear monthly goal."
           },
           "fire_mode": {
-            "title": "Extreme Frugality",
-            "desc": "Focus on maximum saving for future milestones"
+            "title": "Saving is the priority",
+            "desc": "I choose to cut spending for long-term goals."
           }
         }
       },
       "q5": {
-        "question": "Your main focus in managing money is...",
-        "subtitle": "Last question! Your mindset determines the best method.",
+        "question": "What's your main focus when managing money?",
+        "subtitle": "Last question. Pick the one that sounds most like you.",
         "options": {
           "kakeibo": {
-            "title": "Curb Daily Spending",
-            "desc": "Focus on cutting down unnecessary daily expenses"
+            "title": "Cut back on daily spending",
+            "desc": "I want to be more mindful about what I need to spend."
           },
           "sinking_fund": {
-            "title": "Short-Term Saving",
-            "desc": "Build savings for upcoming needs and short-term goals"
+            "title": "Save for the near future",
+            "desc": "I want to be ready for upcoming needs and goals."
           },
           "rule_50_30_20": {
-            "title": "Harmony Now & Later",
-            "desc": "Balance enjoying life today while saving for tomorrow"
+            "title": "Enjoy today, plan for later",
+            "desc": "I want to enjoy life while saving for the future."
           },
           "zero_based": {
-            "title": "100% Full Control",
-            "desc": "Have complete control over every dollar flowing in and out"
+            "title": "Know where each rupiah goes",
+            "desc": "I want to know how every rupiah is allocated."
           },
           "fire_mode": {
-            "title": "Early Retirement Investing",
-            "desc": "Invest aggressively for financial freedom & early retirement"
+            "title": "Invest for early retirement",
+            "desc": "I prioritize investing for financial freedom and early retirement."
           }
         }
       }
     },
     "loading": {
       "headline": "Quiz complete!",
-      "subtitle": "Up next, a budgeting method you can try."
+      "subtitle": "Up next, an example budgeting method you can try."
     },
     "reveal": {
-      "chip": "Your financial profile",
+      "chip": "Sample financial profile",
       "cta_secondary": "Choose another",
       "cta_secondary_a11y": "Choose another budgeting method",
       "cta_primary": "Use this method",
       "cta_primary_a11y": "Use this method and continue to income setup",
       "method_picker": {
         "title": "Pick a method that fits",
-        "subtitle": "Your initial recommendation stays highlighted as the top pick.",
-        "recommended_tag": "Recommended",
+        "subtitle": "The starting method is marked as an example. Pick one to try.",
+        "recommended_tag": "Starting example",
         "cta_apply": "Use this method",
         "cta_apply_a11y": "Apply the selected budgeting method",
         "retake_action": "Retake quiz",
         "retake_a11y": "Retake the quiz from the beginning",
         "retake_confirm": {
           "title": "Retake quiz from the start?",
-          "description": "Your current financial profile and selected method will be reset. You'll answer the 5 questions again.",
+          "description": "You'll answer 5 questions again and return to choosing a method.",
           "cancel": "Cancel",
           "confirm": "Yes, retake"
         },
         "methods": {
           "rule_50_30_20": {
             "title": "50/30/20 Rule",
-            "desc": "Balanced for today & the future"
+            "desc": "Split money between needs, lifestyle and savings."
           },
           "kakeibo": {
             "title": "Okane Kakeibo",
-            "desc": "Mindful before every single spend"
+            "desc": "Track spending and reflect on your habits."
           },
           "zero_based": {
             "title": "Zero Based Budgeting",
-            "desc": "Every dollar has a clear job"
+            "desc": "Every rupiah has a job."
           },
           "sinking_fund": {
             "title": "Sinking Fund Strategy",
-            "desc": "Real targets, consistent saving"
+            "desc": "Set money aside regularly for specific goals."
           },
           "fire_mode": {
             "title": "FIRE Mode",
-            "desc": "Accelerate toward financial freedom"
+            "desc": "Prioritize long-term savings and investing."
           }
         }
       },
       "personas": {
         "rule_50_30_20": {
           "name": "The Balanced Harmonist",
-          "subtitle": "Starter pick: 50/30/20. Balanced for today while keeping your future on track.",
+          "subtitle": "50/30/20: split your money between needs, lifestyle and the future.",
           "metrics": {
             "m1": {
               "value": "50%",
@@ -270,7 +273,7 @@
         },
         "kakeibo": {
           "name": "The Zen Accountant",
-          "subtitle": "Starter pick: Okane Kakeibo. Stay mindful before every single purchase.",
+          "subtitle": "Okane Kakeibo: track spending and reflect on your habits.",
           "metrics": {
             "m1": {
               "value": "Needs",
@@ -288,25 +291,25 @@
         },
         "zero_based": {
           "name": "The Money Architect",
-          "subtitle": "Starter pick: Zero Based Budgeting. Every dollar gets a clear job before the month starts.",
+          "subtitle": "Zero-Based Budgeting: give every rupiah a job before the month starts.",
           "metrics": {
             "m1": {
               "value": "100%",
               "label": "All income"
             },
             "m2": {
-              "value": "$0",
+              "value": "Rp 0",
               "label": "Unassigned"
             },
             "m3": {
               "value": "1 job",
-              "label": "Per dollar"
+              "label": "Per rupiah"
             }
           }
         },
         "sinking_fund": {
           "name": "The Goal Crusher",
-          "subtitle": "Starter pick: Sinking Fund. Concrete targets keep your saving habit consistent.",
+          "subtitle": "Sinking Fund: set money aside regularly for the things you've planned.",
           "metrics": {
             "m1": {
               "value": "1",
@@ -324,7 +327,7 @@
         },
         "fire_mode": {
           "name": "The Freedom Fighter",
-          "subtitle": "Starter pick: FIRE Mode. Trade a slice of today's comfort for faster financial freedom.",
+          "subtitle": "FIRE Mode: prioritize saving and investing for long-term financial independence.",
           "metrics": {
             "m1": {
               "value": "70%",
@@ -346,11 +349,11 @@
   "budget": {
     "income": {
       "back_a11y": "Back to quiz results",
-      "title": "How much do you earn each month?",
+      "title": "What's your monthly income?",
       "field_label": "Monthly income",
       "field_placeholder": "Enter an amount",
       "currency_prefix": "Rp",
-      "field_helper": "Use your take-home income. If it varies, enter a monthly average.",
+      "field_helper": "Enter your take-home income. If it varies, use a monthly average.",
       "presets": {
         "4m": "Rp 4M",
         "6m": "Rp 6M",
@@ -360,87 +363,95 @@
       "cta_preview": "See budget breakdown"
     },
     "cash_setup": {
-      "title": "Create a Cash pocket",
+      "title": "Set up your Cash pocket",
       "name": "Cash",
-      "description": "Cash payments across these three categories.",
+      "description": "A cash pocket for these three budget categories.",
       "balance_label": "Cash balance",
-      "balance_hint": "Enter the cash you have on hand. If you have none, enter 0.",
-      "more_pockets": "Once you're done, you can add more pockets as needed.",
+      "balance_hint": "How much cash do you have on hand? Enter 0 if none.",
+      "more_pockets": "You can add more pockets after setup.",
       "back": "Back to budget breakdown",
       "create": "Create Cash pocket"
     },
     "setup_complete": {
-      "title": "Welcome to Arthana!",
-      "description": "Take a look at your budget overview and get to know your pockets.",
-      "cta_dashboard": "Go to dashboard",
-      "cta_dashboard_a11y": "Go to dashboard"
+      "title": "Your budget is ready!",
+      "description": "Check your budget and start logging transactions.",
+      "cta_dashboard": "Open dashboard",
+      "cta_dashboard_a11y": "Open dashboard"
     },
     "preview": {
-      "limits": "Category limits",
+      "limits": "Budget by category",
       "back_a11y": "Go back to income setup",
       "title": "Budget breakdown",
       "income_label": "Monthly income",
       "currency_prefix": "Rp",
       "remaining_zero": "All income allocated",
       "remaining_positive": "Rp {{amount}} left to allocate",
-      "remaining_negative": "Over budget by Rp {{amount}}",
+      "remaining_negative": "Reduce allocations by Rp {{amount}}",
       "reset_split": "Restore original split",
       "decrease_a11y": "Decrease percentage for {{label}}",
       "increase_a11y": "Increase percentage for {{label}}",
       "amount_a11y": "Limit amount for {{label}}",
       "cta_edit": "Edit income",
-      "cta_apply": "Apply limits",
+      "cta_apply": "Use this budget",
       "cta_apply_a11y": "Apply limits and continue to Cash pocket setup",
       "buckets": {
         "rule_50_30_20": {
-          "bucket1": "Essential Needs",
-          "bucket2": "Lifestyle & Wants",
-          "bucket3": "Saving & Investing"
+          "bucket1": "Needs",
+          "bucket2": "Lifestyle",
+          "bucket3": "Savings & future"
         },
         "kakeibo": {
           "bucket1": "Needs",
           "bucket2": "Wants",
-          "bucket3": "Culture & Savings"
+          "bucket3": "Experiences & savings"
         },
         "zero_based": {
-          "bucket1": "Bills & Essentials",
-          "bucket2": "Daily Spending",
-          "bucket3": "Savings & Goals"
+          "bucket1": "Bills & essentials",
+          "bucket2": "Daily spending",
+          "bucket3": "Savings & goals"
         },
         "sinking_fund": {
-          "bucket1": "Fixed Needs",
-          "bucket2": "Primary Goal",
+          "bucket1": "Regular needs",
+          "bucket2": "Main goal",
           "bucket3": "Lifestyle"
         },
         "fire_mode": {
-          "bucket1": "Investing & Freedom",
-          "bucket2": "Essential Needs",
+          "bucket1": "Investing & freedom",
+          "bucket2": "Essentials",
           "bucket3": "Lifestyle"
         }
       }
     }
   },
   "dashboard": {
-    "greeting": "Hey again,",
-    "total_balance_label": "Total finances",
+    "greeting": "Hey,",
+    "guest_name": "Guest",
+    "google_name": "Arthana friend",
+    "total_balance_label": "Budget left (sample)",
     "monthly_spent_label": "Spent this month",
     "currency_prefix": "Rp",
     "actions": {
       "notifications_a11y": "Open notifications",
       "settings_a11y": "Open settings",
-      "profile_badge_a11y": "View financial profile and insights",
+      "profile_badge_a11y": "Open your profile",
       "add_transaction_a11y": "Add a new transaction"
     },
     "highlight": {
       "monthly_budget_left": "Monthly budget left",
       "daily_limit_pill": "Limit {{amount}}/day",
-      "weekly_limit_label": "Weekly {{amount}}",
-      "impulsive_this_week": "Impulsive spending this week ({{count}}x)",
+      "weekly_limit_label": "{{amount}}/week",
+      "impulsive_this_week": "Impulse buys ({{count}}x/week)",
       "progress_a11y": "Monthly budget left {{percent}} percent"
     },
     "insight": {
-      "top_category_sample": "Top spend: Coffee & Checkout",
-      "message_sample": "Bestie... impulsive treats hit {{amount}} this week 😭 Let's pace it so month-end stays chill!"
+      "top_category_sample": "Example: coffee & online shopping",
+      "message_sample": "You spent {{amount}} on impulse purchases this week. Take a look before your next purchase.",
+      "fallback": "Take a look at this week's spending. Anything you'd like to adjust?"
+    },
+    "gold": {
+      "title": "Arthana Vault",
+      "preview_grams": "Sample: {{grams}} g / {{target}} g",
+      "preview_description": "Gold tracking is still in development."
     },
     "active_pockets": {
       "title": "Budget categories",
@@ -450,12 +461,12 @@
       "title": "Pockets",
       "primary": "Primary pocket",
       "see_all": "See all pockets",
-      "all_title": "All Pockets",
-      "loading": "Loading saved pockets",
+      "all_title": "All pockets",
+      "loading": "Loading pockets…",
       "retry": "Try again"
     },
     "create_pocket": {
-      "title": "Create Pocket",
+      "title": "Create pocket",
       "action": "Add pocket",
       "type": "Pocket type",
       "types": {
@@ -480,20 +491,20 @@
       },
       "category": "Budget categories",
       "category_placeholder": "Select one or more categories",
-      "save": "Save Pocket",
+      "save": "Save pocket",
       "saving": "Saving…",
       "saved_to": "Pocket saved. Open {{category}}",
       "save_error": "Couldn't save the pocket. Try again.",
       "load_error": "Couldn't load your saved pockets."
     },
     "pocket_detail": {
-      "title": "Pocket Details",
+      "title": "Pocket details",
       "back": "Go back",
-      "balance_unavailable": "Unavailable",
-      "update_balance": "Update Balance",
-      "update_balance_desc": "Enter the current balance of this pocket.",
+      "balance_unavailable": "Balance not set",
+      "update_balance": "Update balance",
+      "update_balance_desc": "Enter this pocket's current balance.",
       "new_balance": "New balance",
-      "edit": "Edit Pocket",
+      "edit": "Edit pocket",
       "icon_color": "Icon color",
       "icon_colors": {
         "default": "Default",
@@ -509,8 +520,8 @@
         "hex": "HEX code",
         "invalid_hex": "Enter 3 or 6 HEX digits, such as #F97316."
       },
-      "save_changes": "Save Changes",
-      "history": "Transaction History",
+      "save_changes": "Save changes",
+      "history": "Transaction history",
       "filter_empty_title": "No matching transactions",
       "filter_empty_subtitle": "Choose another filter to see transactions in this pocket.",
       "not_found": "This pocket couldn't be found."
@@ -529,37 +540,37 @@
       "expense_categories": "Expense categories",
       "close_expenses": "Close expense history",
       "no_expenses_this_month": "No expenses in this category this month.",
-      "remaining_budget": "Remaining Category Budget",
+      "remaining_budget": "Budget left",
       "spent_label": "Spent {{amount}}",
       "of_total": "{{percent}}% of {{total}}",
       "daily_average": "Daily average",
-      "impulsive_tx": "Impulsive Transactions",
+      "impulsive_tx": "Impulse purchases",
       "impulsive_count": "{{count}}x this month",
-      "impulsive_safe": "Safe (0x)",
-      "pockets_title": "Category Pockets",
-      "pocket_proportion": "Pocket Proportion",
+      "impulsive_safe": "0x this month",
+      "pockets_title": "Category pockets",
+      "pocket_proportion": "Breakdown by pocket",
       "spending_breakdown": "Spending breakdown",
       "uncategorized_expenses": "Uncategorized",
-      "total_spent": "Total Spent",
-      "edit_allocation_title": "Edit Budget Allocation",
-      "edit_allocation_desc": "Choose a monthly allocation target for this category."
+      "total_spent": "Total spent",
+      "edit_allocation_title": "Edit category budget",
+      "edit_allocation_desc": "Set a monthly budget for this category."
     },
     "pockets": {
       "categories": {
-        "needs": "Essential Needs",
-        "lifestyle": "Lifestyle & Wants",
-        "saving": "Saving & Investing"
+        "needs": "Needs",
+        "lifestyle": "Lifestyle",
+        "saving": "Savings & investing"
       }
     },
     "tabs": {
       "dashboard": "Home",
-      "transactions": "Activity",
+      "transactions": "Transactions",
       "goals": "Goals",
       "gold_vault": "Gold"
     }
   },
   "financial_report": {
-    "title": "Financial Report",
+    "title": "Money summary",
     "open": "View report",
     "back": "Back",
     "remaining": "Budget left",
@@ -579,7 +590,7 @@
       "close": "Close preview"
     },
     "daily_cashflow": "Daily cash flow",
-    "chart_hint": "Select a date to hear that day’s income and expenses.",
+    "chart_hint": "Select a date for that day's income and expenses.",
     "no_cashflow": "No income or expenses recorded this month.",
     "net_cashflow": "Net cash flow",
     "budget_summary": "Budget summary",
@@ -603,20 +614,20 @@
   },
   "goals": {
     "title": "Arthana Goals",
-    "subtitle": "Save for the things you’re working toward.",
-    "create": "New goal",
+    "subtitle": "Save for what matters to you.",
+    "create": "Create goal",
     "edit": "Edit goal",
     "actions": "Goal options",
     "detail": "Goal details",
     "back": "Back to Arthana Goals",
     "close": "Close",
     "save_changes": "Save changes",
-    "total_saved": "Total saved toward goals",
+    "total_saved": "Total saved",
     "active_goals": "Active goals",
     "completed": "Reached",
     "remaining": "Left to save",
-    "overdue": "Past deadline",
-    "no_deadline": "No deadline",
+    "overdue": "Past target date",
+    "no_deadline": "No target date",
     "of_target": "Of your {{amount}} target",
     "open_goal": "{{name}}, {{saved}} of {{target}}, {{percent}} percent, {{status}}",
     "filter_label": "Goal status",
@@ -626,21 +637,21 @@
     },
     "not_found": "This goal is no longer available",
     "dashboard": {
-      "title": "Goal Savings",
+      "title": "Goal savings",
       "see_all": "See all",
       "progress_amount": "{{saved}} of {{target}}",
-      "milestone": "You reached your {{name}} goal this week!"
+      "milestone": "You reached your {{name}} goal this week! Your effort paid off."
     },
     "pocket": {
       "title": "Goals in this pocket",
       "reserved": "Set aside",
       "available": "Available balance",
       "action": "Set aside",
-      "empty": "No money in this pocket has been set aside for a goal yet."
+      "empty": "No money set aside for goals in this pocket yet."
     },
     "monthly": {
       "total": "Total contributions",
-      "empty": "No goal contributions for this period."
+      "empty": "No contributions in this period."
     },
     "filters": {
       "all": "All",
@@ -670,15 +681,15 @@
       "name": "Goal name",
       "name_placeholder": "Example: Bali trip",
       "amount": "Target amount",
-      "deadline": "Deadline (optional)",
-      "choose_deadline": "Pick a deadline",
+      "deadline": "Target date (optional)",
+      "choose_deadline": "Pick a target date",
       "deadline_value": "{{dayMonth}}, {{year}}",
-      "clear_deadline": "Clear deadline",
+      "clear_deadline": "Clear target date",
       "icon": "Goal icon",
       "save": "Create goal"
     },
     "plan": {
-      "title": "Suggested contribution",
+      "title": "Savings plan",
       "frequency": "Contribution frequency",
       "periods": {
         "daily": "Daily",
@@ -688,12 +699,12 @@
       "daily_amount": "{{amount}} / day",
       "weekly_amount": "{{amount}} / week",
       "monthly_amount": "{{amount}} / month",
-      "daily_description": "Includes today through your deadline.",
-      "weekly_description": "Uses 7-day periods from today through your deadline.",
-      "monthly_description": "Includes this month through your deadline month.",
-      "no_date_hint": "Add a deadline in Edit goal to see an estimated monthly contribution.",
-      "overdue_hint": "Your deadline has passed. Set a new date in Edit goal.",
-      "celebrate": "You reached your savings goal!"
+      "daily_description": "Calculated daily from today to your target date.",
+      "weekly_description": "Calculated in 7-day periods from today to your target date.",
+      "monthly_description": "Includes this month through your target month.",
+      "no_date_hint": "Add a target date in Edit goal to see an estimated monthly contribution.",
+      "overdue_hint": "Your target date has passed. Pick a new date in Edit goal.",
+      "celebrate": "You reached your goal. Nice work!"
     },
     "contribution": {
       "add": "Log contribution",
@@ -702,11 +713,11 @@
       "save": "Save contribution",
       "history": "Contribution history",
       "empty_title": "No contributions yet",
-      "empty_description": "Log your first contribution to start tracking progress.",
+      "empty_description": "Start with your first contribution, however small.",
       "goal_label": "Choose a savings goal",
-      "no_active": "Create an active goal in Arthana Goals to start setting money aside.",
+      "no_active": "Create a goal in Arthana Goals to start saving.",
       "available": "{{amount}} available to set aside",
-      "insufficient": "The contribution exceeds the available balance by {{amount}}.",
+      "insufficient": "You're {{amount}} short of this contribution.",
       "balance_unknown": "Add a pocket balance to log a contribution.",
       "save_error": "Couldn't save the contribution. Check the goal and pocket balance.",
       "released": "Goal savings reduced",
@@ -735,7 +746,7 @@
   },
   "transactions": {
     "title": "Transactions",
-    "subtitle": "Your cashflow log & impulse spending tracker.",
+    "subtitle": "See what's coming in and going out.",
     "add_a11y": "Add new transaction",
     "currency_prefix": "Rp",
     "detail": {
@@ -767,8 +778,8 @@
         "confirm": "Discard"
       },
       "amount": "Amount",
-      "source_pocket": "Source pocket",
-      "destination_pocket": "Destination pocket",
+      "source_pocket": "From pocket",
+      "destination_pocket": "To pocket",
       "loading_pockets": "Loading pockets…",
       "pockets_load_error": "Additional pockets couldn’t be loaded.",
       "retry": "Try again",
@@ -782,9 +793,9 @@
       "previous_day": "Previous day",
       "next_day": "Next day",
       "note": "Note (optional)",
-      "note_placeholder": "Write a note (optional)",
+      "note_placeholder": "Add a note if needed",
       "impulsive": "Impulsive expense",
-      "over_limit": "This amount exceeds the remaining daily or category limit.",
+      "over_limit": "This amount is over your remaining daily or category limit.",
       "save": "Save transaction",
       "save_error": "The transaction couldn’t be saved. Try again.",
       "save_transfer": "Save transfer",
@@ -793,19 +804,19 @@
       "transfer_insufficient_balance": "The transfer amount exceeds the source pocket balance.",
       "transfer_savings": "{{amount}} set aside for savings will move to the destination pocket.",
       "transfer_save_error": "The transfer couldn’t be saved. Check your pockets and balance, then try again.",
-      "savings_title": "This transaction uses savings",
-      "savings_warning": "This transaction will use {{amount}} set aside for savings in {{pocket}}.",
+      "savings_title": "This transaction uses goal savings",
+      "savings_warning": "This will use {{amount}} of the savings in {{pocket}}.",
       "edit_draft": "Edit transaction",
       "save_anyway": "Save anyway"
     },
     "subcategories": {
-      "food-and-drinks": "Food & Drink",
+      "food-and-drinks": "Food & drink",
       "transportation": "Transport",
       "groceries": "Groceries",
       "bills": "Bills",
       "health": "Health",
       "other-needs": "Other essentials",
-      "dining-and-coffee": "Dining Out & Coffee",
+      "dining-and-coffee": "Dining out & coffee",
       "entertainment": "Entertainment",
       "shopping": "Shopping",
       "subscriptions": "Subscriptions",
@@ -857,18 +868,18 @@
       "show_other": "Show {{count}} transactions",
       "complete_range": "Complete date range",
       "remove": "Remove filter {{label}}",
-      "try_again": "Change or remove a filter to see other transactions."
+      "try_again": "Try changing or removing a filter to see other transactions."
     },
     "badges": {
       "impulsive": "Impulsive"
     },
     "empty": {
       "title": "No transactions yet",
-      "subtitle": "Log your first income or expense to keep your cashflow in check."
+      "subtitle": "Start by logging your first income or expense."
     }
   },
   "notifications": {
-    "title": "Notifications",
+    "title": "Sample notifications",
     "back_a11y": "Back to dashboard",
     "filters": {
       "label": "Filter notifications",
@@ -894,103 +905,165 @@
       },
       "unread": {
         "title": "You're all caught up!",
-        "description": "There are no new notifications to check."
+        "description": "There are no unread notifications."
       }
     },
     "samples": {
       "budget": {
-        "title": "Your spending budget is running low",
-        "description": "You've used 80% of your Lifestyle limit. Take a moment before checking out!",
+        "title": "Lifestyle budget is running low",
+        "description": "80% used. Check what's left before spending again.",
         "time": "9:30 AM"
       },
       "goal": {
-        "title": "Time to save a little more",
-        "description": "Every little step gets you closer to your goal. Record your next contribution when you’re ready.",
+        "title": "Time to add to your savings",
+        "description": "Add to your goal when you're ready. Every bit counts.",
         "time": "8:15 AM"
       },
       "gold": {
         "title": "Gold price update",
-        "description": "Gold prices have changed. Check Gold Vault for the latest trend.",
+        "description": "Gold prices have changed. Check Arthana Vault for the trend.",
         "time": "4:45 PM"
       },
       "insight": {
-        "title": "Your weekly Arthana Pulse",
-        "description": "Your weekly spending recap is ready. See how your spending is going!",
+        "title": "This week's Pulse",
+        "description": "Take a look at your weekly spending recap.",
         "time": "9:00 AM"
       },
       "monthly_budget": {
         "title": "Your monthly budget is ready",
-        "description": "Review your limits so every rupiah has a clear purpose.",
+        "description": "Review your budget and adjust it to your needs.",
         "time": "3 days ago"
       },
       "welcome": {
         "title": "Welcome to Arthana!",
-        "description": "Start your financial journey with one transaction. Small steps are fine, too.",
+        "description": "Start with one transaction. Small steps are fine, too.",
         "time": "1 week ago"
       }
     }
   },
   "security": {
     "app_lock": {
-      "title": "App Lock",
-      "preview_description": "Preview the PIN and fingerprint screen",
+      "title": "App lock",
+      "description": "Manage your PIN and fingerprint access",
       "back_to_settings": "Back to settings",
       "back_to_welcome": "Back to welcome",
       "forgot_pin": "Forgot your PIN?",
       "pin_title": "Enter your PIN",
-      "pin_hint": "Use your {{count}}-digit PIN to unlock Arthana.",
+      "pin_hint": "Enter your {{count}}-digit PIN to unlock the app.",
       "pin_progress": "{{filled}} of {{total}} digits entered",
       "fingerprint": "Unlock with fingerprint",
       "backspace": "Delete last digit"
+    }
+  },
+  "achievements": {
+    "title": "Achievements",
+    "back_a11y": "Back to profile",
+    "view_all": "Badge collection",
+    "collected": "{{count}} of {{total}} badges collected",
+    "earned": "Earned",
+    "locked": "Not earned yet",
+    "badges": {
+      "first_budget": {
+        "title": "First step",
+        "description": "Finish setting up your first budget."
+      },
+      "first_transaction": {
+        "title": "First entry",
+        "description": "Record your first transaction."
+      },
+      "first_goal": {
+        "title": "Something to aim for",
+        "description": "Create your first savings goal."
+      },
+      "weekly_habit": {
+        "title": "Tracking habit",
+        "description": "Record transactions on 7 different days."
+      },
+      "goal_reached": {
+        "title": "Goal reached",
+        "description": "Complete a savings goal."
+      },
+      "next_budget": {
+        "title": "Ready for next month",
+        "description": "Set up your budget for next month."
+      }
+    }
+  },
+  "profile": {
+    "title": "Profile",
+    "back_a11y": "Back to the previous screen",
+    "financial_profile": "Financial Profile",
+    "edit_method": "Change budgeting method",
+    "retake_quiz": "Retake Arthana Quiz",
+    "account": {
+      "title": "Account",
+      "guest_label": "Data stored on this device",
+      "google_label": "Google account connected",
+      "connect_google_desc": "Enable PIN and Google Drive backup",
+      "sign_out": "Sign out"
     }
   },
   "settings": {
     "title": "Settings",
     "back_a11y": "Back to home",
     "navigation_style": {
-      "title": "Navigation Style",
+      "title": "Navigation style",
       "variants": {
         "split": {
-          "title": "Separate Button",
-          "description": "The + button sits outside the floating bar."
+          "title": "Separate button",
+          "description": "The + button sits outside the navigation bar."
         },
         "monochrome": {
-          "title": "Built-in Button",
-          "description": "The + button sits in the middle of the floating bar."
+          "title": "Built-in button",
+          "description": "The + button sits in the middle of the navigation bar."
         },
         "docked": {
-          "title": "Edge Bar",
-          "description": "The bar sits along the bottom edge, or on the left when a tablet is in landscape."
+          "title": "Edge bar",
+          "description": "The bar sits at the bottom, or on the left in tablet landscape."
         }
       }
     },
     "profile": {
-      "guest_label": "Guest Account · Stored locally",
-      "edit_method": "Change method"
+      "view_profile": "View profile"
     },
     "sections": {
-      "finance": "Budget & Finance",
-      "preferences": "App Preferences",
-      "about": "About & Security",
-      "account": "Account"
+      "finance": "Budget & finance",
+      "preferences": "Appearance & preferences",
+      "about": "About the app",
+      "security_backup": "Security & backup",
+      "data": "Initial setup"
+    },
+    "backup": {
+      "title": "Data backup",
+      "description": "Back up and restore data with Google Drive",
+      "drive_description": "Keep a copy in your Google account",
+      "last_backup": "Last backup",
+      "never_backed_up": "No backups yet",
+      "backup_now": "Back up now",
+      "options": "Backup settings",
+      "auto_backup": "Automatic backup",
+      "auto_backup_desc": "Back up your data periodically",
+      "restore_section": "Data recovery",
+      "restore": "Restore data",
+      "restore_empty": "No backup available to restore"
     },
     "items": {
-      "monthly_budget": "Income & Budget Limits",
-      "monthly_budget_desc": "Adjust monthly take-home pay and bucket splits",
-      "retake_quiz": "Retake Arthana Quiz",
-      "retake_quiz_desc": "Re-evaluate the budgeting method that fits you",
-      "language": "App Language",
-      "language_id": "Indonesia",
+      "monthly_budget": "Income & budget",
+      "monthly_budget_desc": "Adjust your income and budget split",
+      "language": "App language",
+      "language_id": "Bahasa Indonesia",
       "language_en": "English",
-      "dark_mode": "Dark Mode",
-      "dark_mode_desc": "Easy on the eyes in low-light environments",
-      "impulse_reminder": "Impulse Spending Alerts",
-      "impulse_reminder_desc": "Get notified when spending approaches your limit",
-      "privacy_policy": "Privacy Policy",
-      "terms_service": "Terms of Service",
-      "app_version": "App Version",
-      "logout": "Sign Out / Reset Data",
-      "logout_a11y": "Sign out or reset local data"
+      "dark_mode": "Dark mode",
+      "dark_mode_desc": "Switch to a dark theme",
+      "impulse_reminder": "Impulse spending reminders",
+      "impulse_reminder_desc": "Get a reminder when nearing your budget limit",
+      "google_required": "Sign in with Google to enable",
+      "privacy_policy": "Privacy policy",
+      "terms_service": "Terms of service",
+      "app_version": "App version",
+      "logout": "Restart setup",
+      "logout_a11y": "Restart setup without deleting financial data",
+      "apply": "Apply"
     }
   }
 }
