@@ -863,6 +863,67 @@
       "subtitle": "Catat pemasukan atau pengeluaran pertamamu biar cashflow tetap terkontrol."
     }
   },
+  "notifications": {
+    "title": "Notifikasi",
+    "back_a11y": "Kembali ke beranda",
+    "filters": {
+      "label": "Filter notifikasi",
+      "all": "Semua",
+      "unread": "Belum dibaca"
+    },
+    "unread_count_other": "{{count}} belum dibaca",
+    "all_read": "Semua sudah dibaca",
+    "mark_all_read": "Tandai semua dibaca",
+    "mark_read": "Tandai notifikasi sebagai sudah dibaca",
+    "open_unread_a11y_other": "Buka notifikasi, {{count}} belum dibaca",
+    "groups": {
+      "today": "Hari ini",
+      "yesterday": "Kemarin",
+      "earlier": "Sebelumnya"
+    },
+    "empty": {
+      "all": {
+        "title": "Belum ada notifikasi",
+        "description": "Pengingat dan update dari Arthana akan muncul di sini."
+      },
+      "unread": {
+        "title": "Udah baca semua!",
+        "description": "Nggak ada notifikasi baru yang perlu kamu cek."
+      }
+    },
+    "samples": {
+      "budget": {
+        "title": "Budget jajan mulai menipis",
+        "description": "Limit Gaya Hidup sudah terpakai 80%. Cek dulu sebelum checkout, yuk!",
+        "time": "09.30"
+      },
+      "goal": {
+        "title": "Waktunya nabung lagi",
+        "description": "Sedikit demi sedikit, target tabungan kamu makin dekat. Yuk, catat setoran berikutnya.",
+        "time": "08.15"
+      },
+      "gold": {
+        "title": "Harga emas bergerak",
+        "description": "Ada perubahan harga emas. Intip Gold Vault buat lihat tren terbarunya.",
+        "time": "16.45"
+      },
+      "insight": {
+        "title": "Arthana Pulse minggu ini",
+        "description": "Ringkasan pengeluaran mingguanmu sudah siap. Yuk, cek ritme belanjamu!",
+        "time": "09.00"
+      },
+      "monthly_budget": {
+        "title": "Budget bulan ini siap",
+        "description": "Cek lagi pembagian limit biar setiap rupiah punya tujuan yang jelas.",
+        "time": "3 hari lalu"
+      },
+      "welcome": {
+        "title": "Selamat datang di Arthana!",
+        "description": "Mulai perjalanan keuanganmu dari satu transaksi. Pelan-pelan juga nggak apa-apa.",
+        "time": "1 minggu lalu"
+      }
+    }
+  },
   "security": {
     "app_lock": {
       "title": "Kunci Aplikasi",

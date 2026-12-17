@@ -118,6 +118,8 @@ export function DashboardScreen() {
     router.push("/(tabs)/transactions");
   };
 
+  const handleOpenNotifications = () => router.push("/notifications");
+
   const handleOpenSettings = () => {
     router.push("/settings");
   };
@@ -140,6 +142,7 @@ export function DashboardScreen() {
               userName={summary.userName}
               userInitial={summary.userInitial}
               personaBadgeKey={`quiz.reveal.personas.${personaId}.name`}
+              onPressNotifications={handleOpenNotifications}
               onPressSettings={handleOpenSettings}
             />
           </View>
@@ -171,6 +174,7 @@ export function DashboardScreen() {
               monthlyRemainingBudget={summary.monthlyRemainingBudget}
               monthlySpentAmount={summary.monthlySpentAmount}
               contentInsetLeft={floatingRailInset}
+              onPressNotifications={handleOpenNotifications}
               onPressSettings={handleOpenSettings}
             />
           </View>

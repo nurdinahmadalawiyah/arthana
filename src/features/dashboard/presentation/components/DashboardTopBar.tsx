@@ -2,6 +2,7 @@ import React from "react";
 import { Pressable, Text, View } from "react-native";
 import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
+import { useNotificationPreviewStore } from "@/features/notifications/presentation/store/notification-preview-store";
 import { ArthanaIcon } from "@/shared/components/icons";
 import { ArthanaHeaderIconButton } from "@/shared/components/ui/ArthanaHeaderIconButton";
 
@@ -24,6 +25,7 @@ export function DashboardTopBar({
 }: DashboardTopBarProps) {
   const { t } = useTranslation();
   const accentForeground = useThemeColor("accent-foreground");
+  const unreadCount = useNotificationPreviewStore((state) => state.unreadIds.length);
 
   return (
     <View className="flex-row items-center justify-between gap-3">
@@ -54,11 +56,23 @@ export function DashboardTopBar({
         </View>
       </Pressable>
 
-      <ArthanaHeaderIconButton
-        icon="bell"
-        onPress={onPressNotifications}
-        accessibilityLabel={t("dashboard.actions.notifications_a11y")}
-      />
+      <View className="relative">
+        <ArthanaHeaderIconButton
+          icon="bell"
+          onPress={onPressNotifications}
+          accessibilityLabel={
+            unreadCount > 0
+              ? t("notifications.open_unread_a11y", { count: unreadCount })
+              : t("dashboard.actions.notifications_a11y")
+          }
+        />
+        {unreadCount > 0 && (
+          <View
+            pointerEvents="none"
+            className="absolute -right-0.5 -top-0.5 size-3 rounded-full border-2 border-accent bg-danger"
+          />
+        )}
+      </View>
 
       <ArthanaHeaderIconButton
         icon="settings"

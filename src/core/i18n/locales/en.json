@@ -867,6 +867,69 @@
       "subtitle": "Log your first income or expense to keep your cashflow in check."
     }
   },
+  "notifications": {
+    "title": "Notifications",
+    "back_a11y": "Back to dashboard",
+    "filters": {
+      "label": "Filter notifications",
+      "all": "All",
+      "unread": "Unread"
+    },
+    "unread_count_one": "{{count}} unread",
+    "unread_count_other": "{{count}} unread",
+    "all_read": "All caught up",
+    "mark_all_read": "Mark all as read",
+    "mark_read": "Mark notification as read",
+    "open_unread_a11y_one": "Open notifications, {{count}} unread",
+    "open_unread_a11y_other": "Open notifications, {{count}} unread",
+    "groups": {
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "earlier": "Earlier"
+    },
+    "empty": {
+      "all": {
+        "title": "No notifications yet",
+        "description": "Reminders and updates from Arthana will appear here."
+      },
+      "unread": {
+        "title": "You're all caught up!",
+        "description": "There are no new notifications to check."
+      }
+    },
+    "samples": {
+      "budget": {
+        "title": "Your spending budget is running low",
+        "description": "You've used 80% of your Lifestyle limit. Take a moment before checking out!",
+        "time": "9:30 AM"
+      },
+      "goal": {
+        "title": "Time to save a little more",
+        "description": "Every little step gets you closer to your goal. Record your next contribution when you’re ready.",
+        "time": "8:15 AM"
+      },
+      "gold": {
+        "title": "Gold price update",
+        "description": "Gold prices have changed. Check Gold Vault for the latest trend.",
+        "time": "4:45 PM"
+      },
+      "insight": {
+        "title": "Your weekly Arthana Pulse",
+        "description": "Your weekly spending recap is ready. See how your spending is going!",
+        "time": "9:00 AM"
+      },
+      "monthly_budget": {
+        "title": "Your monthly budget is ready",
+        "description": "Review your limits so every rupiah has a clear purpose.",
+        "time": "3 days ago"
+      },
+      "welcome": {
+        "title": "Welcome to Arthana!",
+        "description": "Start your financial journey with one transaction. Small steps are fine, too.",
+        "time": "1 week ago"
+      }
+    }
+  },
   "security": {
     "app_lock": {
       "title": "App Lock",
