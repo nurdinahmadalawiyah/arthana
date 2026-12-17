@@ -2,6 +2,8 @@ import type { AppFailure } from "@/core/errors";
 
 export function getAuthErrorMessageKey(failure: AppFailure, context: "google" | "session") {
   switch (failure.code) {
+    case "guest-name-invalid":
+      return "login.guest_name.invalid";
     case "google-client-id-invalid":
     case "firebase-auth-sdk-unavailable":
     case "google-signin-sdk-unavailable":

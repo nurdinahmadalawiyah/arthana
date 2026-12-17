@@ -210,7 +210,7 @@ export function TransactionDetailScreen({ transactionId }: { transactionId?: str
             </Text>
 
             {transaction.isImpulsive && (
-              <View className="flex-row items-center gap-2 self-start rounded-full bg-warning/15 px-3 py-1.5">
+              <View className="flex-row items-center gap-2 self-start rounded-full bg-warning-soft px-3 py-1.5">
                 <ArthanaIcon name="alertCircle" size={16} color={warning} />
                 <Text className="shrink text-xs font-semibold text-foreground">
                   {t("transactions.add.impulsive")}

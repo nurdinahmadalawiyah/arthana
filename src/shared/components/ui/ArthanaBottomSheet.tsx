@@ -45,7 +45,8 @@ export interface ArthanaBottomSheetProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   title?: string;
-  closeLabel?: string;
+  /** Use null to hide the close button, including on tablet side sheets. */
+  closeLabel?: string | null;
   compactCloseButton?: boolean;
   description?: string;
   children: React.ReactNode;
@@ -138,7 +139,7 @@ function SheetTitleRow({
   compactCloseButton,
 }: {
   children: React.ReactNode;
-  closeLabel?: string;
+  closeLabel?: string | null;
   onClose: () => void;
   compactCloseButton?: boolean;
 }) {
@@ -539,7 +540,7 @@ function TabletSideSheet({
                   )}
                 </View>
 
-                {compactCloseButton ? (
+                {closeLabel === null ? null : compactCloseButton ? (
                   <SheetCloseButton
                     label={closeLabel ?? "Close"}
                     onClose={handleUserDismiss}

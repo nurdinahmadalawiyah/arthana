@@ -3,7 +3,8 @@ import type { PendingAccountLinkEntity } from "../entities/pending-account-link-
 
 export interface LocalProfileRepository {
   getActiveProfile(): Promise<LocalProfileEntity | null>;
-  resumeGuest(): Promise<LocalProfileEntity>;
+  getGuestProfile(): Promise<LocalProfileEntity | null>;
+  resumeGuest(displayName: string): Promise<LocalProfileEntity>;
   clearLocalSession(): Promise<void>;
   getPendingLink(uid: string): Promise<PendingAccountLinkEntity | null>;
   isPendingProfile(userId: string): Promise<boolean>;

@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ActivityIndicator, View, useWindowDimensions } from "react-native";
 import "../global.css";
 import { restoreThemePreferences } from "@/core/theme/themePreferences";
+import { GuestNameRecoverySheet } from "@/features/auth/presentation/components/GuestNameRecoverySheet";
 import { SessionErrorScreen } from "@/features/auth/presentation/screens/SessionErrorScreen";
 import { useSessionStore } from "@/features/auth/presentation/store/session-store";
 import { initializeSession } from "@/features/auth/presentation/controllers/session-controller";
@@ -107,6 +108,9 @@ export default function RootLayout() {
               </Stack.Protected>
             </Stack.Protected>
           </Stack>
+        )}
+        {session.status === "guest" && !session.profile.displayName?.trim() && (
+          <GuestNameRecoverySheet />
         )}
       </HeroUINativeProvider>
     </GestureHandlerRootView>

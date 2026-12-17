@@ -82,17 +82,30 @@ async function activate(database: SQLiteDatabase, id: string) {
   return readProfile(database, id);
 }
 
-export async function resumeGuest(): Promise<LocalProfileModel> {
+async function findGuestProfile(database: SQLiteDatabase): Promise<LocalProfileModel | null> {
+  return database.getFirstAsync<LocalProfileModel>(`
+    ${PROFILE_QUERY}
+    WHERE NOT EXISTS (SELECT 1 FROM account_links WHERE user_id=u.id)
+      AND NOT EXISTS (SELECT 1 FROM pending_account_links WHERE user_id=u.id)
+    ORDER BY CASE WHEN u.id=(SELECT user_id FROM local_session WHERE id=1) THEN 0 ELSE 1 END,
+      u.created_at, u.id LIMIT 1
+  `);
+}
+
+export async function getGuestProfile(): Promise<LocalProfileModel | null> {
+  return findGuestProfile(await getDatabase());
+}
+
+export async function resumeGuest(displayName: string): Promise<LocalProfileModel> {
   return withDatabaseTransaction(async (database) => {
-    const row = await database.getFirstAsync<{ id: string }>(`
-      SELECT u.id FROM users AS u
-      WHERE NOT EXISTS (SELECT 1 FROM account_links WHERE user_id=u.id)
-        AND NOT EXISTS (SELECT 1 FROM pending_account_links WHERE user_id=u.id)
-      ORDER BY CASE WHEN u.id=(SELECT user_id FROM local_session WHERE id=1) THEN 0 ELSE 1 END,
-        u.created_at, u.id LIMIT 1
-    `);
+    const row = await findGuestProfile(database);
     const id = row?.id ?? (await generateProfileId(database));
     await ensureProfile(database, id);
+    await database.runAsync(
+      "UPDATE users SET display_name=?, updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?",
+      displayName,
+      id
+    );
     return activate(database, id);
   });
 }

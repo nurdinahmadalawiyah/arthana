@@ -62,10 +62,17 @@ const identity = {
 };
 const linked = { ...guest, displayName: identity.displayName, firebaseUid: identity.uid };
 
-function fixture({ profile = guest, mapped = null, pending = null, user = identity } = {}) {
+function fixture({
+  profile = guest,
+  mapped = null,
+  pending = null,
+  user = identity,
+  guestProfile = guest,
+} = {}) {
   const calls = [];
   const publications = [];
   let active = profile;
+  let availableGuest = guestProfile;
   let pendingLink = pending;
   let localLink = mapped
     ? {
@@ -92,9 +99,14 @@ function fixture({ profile = guest, mapped = null, pending = null, user = identi
     async getActiveProfile() {
       return active;
     },
-    async resumeGuest() {
+    async getGuestProfile() {
+      calls.push("guest-lookup");
+      return availableGuest;
+    },
+    async resumeGuest(displayName) {
       calls.push("guest");
-      active = guest;
+      active = { ...(availableGuest ?? guest), displayName };
+      availableGuest = active;
       return active;
     },
     async clearLocalSession() {
@@ -399,22 +411,69 @@ test("Google model maps only a verified Google identity and strips native SDK fi
   assert.deepEqual(toSessionHintModel(linked), { profileId: linked.id, onboarded: true });
 });
 
+test("guest login asks for a name, trims input and preserves the existing profile UUID", async () => {
+  const savedGuest = { ...guest, displayName: "Nama Lama" };
+  const f = fixture({ profile: null, guestProfile: savedGuest });
+  await f.useCases.continueAsGuest(
+    null,
+    async (initialName) => {
+      assert.equal(initialName, "Nama Lama");
+      assert.equal(f.current().active, null);
+      assert.deepEqual(f.publications, []);
+      return "   Nurdin Alawiyah   ";
+    },
+    f.output
+  );
+  assert.deepEqual(f.publications.at(-1).session.profile, {
+    ...savedGuest,
+    displayName: "Nurdin Alawiyah",
+  });
+});
+
+test("cancelling the guest name prompt does not switch or write the active session", async () => {
+  const f = fixture({ profile: linked });
+  await f.useCases.continueAsGuest(identity, async () => null, f.output);
+  assert.deepEqual(f.current().active, linked);
+  assert.deepEqual(f.calls, ["guest-lookup"]);
+  assert.deepEqual(f.publications, []);
+});
+
+test("guest names cannot be blank or exceed the domain length limit", async () => {
+  for (const name of ["", "  \t ", "x".repeat(61)]) {
+    const f = fixture({ profile: null });
+    await assert.rejects(
+      f.useCases.continueAsGuest(null, async () => name, f.output),
+      {
+        kind: "validation",
+        code: "guest-name-invalid",
+      }
+    );
+    assert.equal(f.current().active, null);
+    assert.deepEqual(f.publications, []);
+    assert.deepEqual(f.calls, ["guest-lookup"]);
+  }
+});
+
 test("guest entry suspends old access before restoring a local profile", async () => {
   const f = fixture({ profile: linked });
-  await f.useCases.continueAsGuest(identity, f.output);
+  await f.useCases.continueAsGuest(identity, async () => "Nurdin", f.output);
   assert.deepEqual(
     f.publications.map(({ session }) => session.status),
     ["loading", "guest"]
   );
-  assert.deepEqual(f.calls, ["sign-out", "guest", "hint"]);
+  assert.deepEqual(f.calls, ["guest-lookup", "sign-out", "guest", "hint"]);
+  assert.equal(f.publications.at(-1).session.profile.displayName, "Nurdin");
 });
 
 test("switching from Google to Guest does not retain Google account photo", async () => {
   const f = fixture({ profile: linked });
   await f.useCases.restore(identity, f.output);
   assert.equal(f.publications.at(-1).session.identity.photoUrl, identity.photoUrl);
-  await f.useCases.continueAsGuest(identity, f.output);
-  assert.deepEqual(f.publications.at(-1).session, asGuest);
+  await f.useCases.continueAsGuest(identity, async () => "Nurdin", f.output);
+  assert.deepEqual(f.publications.at(-1).session, {
+    ...asGuest,
+    profile: { ...guest, displayName: "Nurdin" },
+  });
 });
 
 test("onboarding refresh cannot publish an identity for a different profile UID", async () => {
@@ -512,7 +571,7 @@ test("guest login failure blocks previous access and publishes a safe failure", 
     throw error;
   };
   await assert.rejects(
-    f.useCases.continueAsGuest(identity, f.output),
+    f.useCases.continueAsGuest(identity, async () => "Nurdin", f.output),
     (caught) => caught === error
   );
   assert.deepEqual(f.publications.at(-1).session, {

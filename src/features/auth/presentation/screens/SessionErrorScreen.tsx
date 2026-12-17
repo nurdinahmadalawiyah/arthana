@@ -3,7 +3,8 @@ import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import type { AppFailure } from "@/core/errors";
 import { ArthanaButton, useArthanaToast } from "@/shared/components/ui";
-import { continueAsGuest, initializeSession } from "../controllers/session-controller";
+import { GuestEntryButton } from "../components/GuestEntryButton";
+import { initializeSession } from "../controllers/session-controller";
 import { useSessionStore } from "../store/session-store";
 import { getAuthErrorMessageKey } from "../utils/auth-error-message";
 import { useAuthErrorToast } from "../hooks/useAuthErrorToast";
@@ -32,13 +33,9 @@ export function SessionErrorScreen({ failure }: { failure: AppFailure }) {
       >
         {t("login.retry")}
       </ArthanaButton>
-      <ArthanaButton
-        variant="tertiary"
-        isDisabled={busy}
-        onPress={() => void continueAsGuest().catch(showAuthError)}
-      >
+      <GuestEntryButton variant="tertiary" isDisabled={busy}>
         {t("login.cta_guest")}
-      </ArthanaButton>
+      </GuestEntryButton>
     </View>
   );
 }

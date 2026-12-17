@@ -18,8 +18,13 @@ export const localProfileRepositoryImpl: LocalProfileRepository = {
       const model = await source.getActiveProfile();
       return model ? toLocalProfileEntity(model) : null;
     }),
-  resumeGuest: () =>
-    withProfileDatabase(async () => toLocalProfileEntity(await source.resumeGuest())),
+  getGuestProfile: () =>
+    withProfileDatabase(async () => {
+      const model = await source.getGuestProfile();
+      return model ? toLocalProfileEntity(model) : null;
+    }),
+  resumeGuest: (displayName) =>
+    withProfileDatabase(async () => toLocalProfileEntity(await source.resumeGuest(displayName))),
   clearLocalSession: () => withProfileDatabase(source.clearLocalSession),
   getPendingLink: (uid) =>
     withProfileDatabase(async () => {

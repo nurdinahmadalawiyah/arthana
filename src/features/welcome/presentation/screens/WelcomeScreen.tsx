@@ -1,20 +1,12 @@
-import { useAuthErrorToast } from "@/features/auth/presentation/hooks/useAuthErrorToast";
+import { GuestEntryButton } from "@/features/auth/presentation/components/GuestEntryButton";
 import { BodyWrapper, FooterWrapper, HeroSplitLayout } from "@/shared/components/layout";
-import {
-  ArthanaButton,
-  ArthanaMascotIllustration,
-  ArthanaInlineActionText,
-} from "@/shared/components/ui";
+import { ArthanaMascotIllustration, ArthanaInlineActionText } from "@/shared/components/ui";
 import { useResponsive } from "@/shared/hooks/useResponsive";
 import { useRouter } from "expo-router";
-import { useSessionStore } from "@/features/auth/presentation/store/session-store";
-import { continueAsGuest } from "@/features/auth/presentation/controllers/session-controller";
 import { useTranslation } from "react-i18next";
 
 export function WelcomeScreen() {
   const router = useRouter();
-  const busy = useSessionStore((state) => state.busy);
-  const showAuthError = useAuthErrorToast();
   const { t } = useTranslation();
   const { isTabletLayout } = useResponsive();
   const mascotIllustration = {
@@ -26,15 +18,9 @@ export function WelcomeScreen() {
 
   const actions = (
     <>
-      <ArthanaButton
-        variant="primary"
-        size="md"
-        accessibilityLabel={t("welcome.cta_a11y")}
-        isDisabled={busy}
-        onPress={() => void continueAsGuest().catch(showAuthError)}
-      >
+      <GuestEntryButton variant="primary" size="md" accessibilityLabel={t("welcome.cta_a11y")}>
         {t("welcome.cta_start")}
-      </ArthanaButton>
+      </GuestEntryButton>
 
       <ArthanaInlineActionText
         promptText={t("welcome.already_have_account")}

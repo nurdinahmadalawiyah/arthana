@@ -3,6 +3,7 @@ import { authUseCases } from "@/core/di/auth";
 import { logException } from "@/core/logger/logger";
 import type { GoogleIdentityEntity } from "../../domain/entities/google-identity-entity";
 import type { SessionEntity } from "../../domain/entities/session-entity";
+import type { RequestGuestName } from "../../domain/usecases/continue-as-guest-usecase";
 import type { ConfirmAccount } from "../../domain/usecases/sign-in-with-google-usecase";
 import type { SessionOutput } from "../../domain/usecases/session-output";
 import { clearProfileCaches, hydrateProfile } from "../services/session-profile-lifecycle";
@@ -98,9 +99,9 @@ export function initializeSession() {
   return initialization;
 }
 
-export function continueAsGuest() {
+export function continueAsGuest(requestName: RequestGuestName) {
   return runExclusive("continue-as-guest", () =>
-    authUseCases.continueAsGuest(nativeIdentity, output)
+    authUseCases.continueAsGuest(nativeIdentity, requestName, output)
   );
 }
 

@@ -17,7 +17,8 @@ import { Alert } from "react-native";
 import { useState } from "react";
 import { useSessionStore } from "../store/session-store";
 import { useAuthErrorToast } from "../hooks/useAuthErrorToast";
-import { continueAsGuest, loginWithGoogle } from "../controllers/session-controller";
+import { GuestEntryButton } from "../components/GuestEntryButton";
+import { loginWithGoogle } from "../controllers/session-controller";
 import type { GoogleIdentityEntity } from "../../domain/entities/google-identity-entity";
 
 export function AuthScreen() {
@@ -26,7 +27,7 @@ export function AuthScreen() {
   const returnTo = from === "settings" ? "/settings" : from === "profile" ? "/profile" : null;
   const busy = useSessionStore((state) => state.busy);
   const showAuthError = useAuthErrorToast();
-  const [loadingAction, setLoadingAction] = useState<"google" | "guest" | null>(null);
+  const [loadingAction, setLoadingAction] = useState<"google" | null>(null);
   const isBusy = busy || loadingAction !== null;
   const { t } = useTranslation();
   const { isTabletLayout } = useResponsive();
@@ -64,22 +65,6 @@ export function AuthScreen() {
     }
   };
 
-  const handleGuest = async () => {
-    if (returnTo) {
-      router.dismissTo(returnTo);
-      return;
-    }
-
-    setLoadingAction("guest");
-    try {
-      await continueAsGuest();
-    } catch (error) {
-      showAuthError(error);
-    } finally {
-      setLoadingAction(null);
-    }
-  };
-
   const actions = (
     <>
       <ArthanaSocialButton
@@ -91,16 +76,26 @@ export function AuthScreen() {
         onPress={() => void handleGoogle()}
       />
 
-      <ArthanaButton
-        variant="tertiary"
-        size="md"
-        accessibilityLabel={t("login.cta_guest_a11y")}
-        isDisabled={isBusy}
-        isLoading={loadingAction === "guest"}
-        onPress={() => void handleGuest()}
-      >
-        {t("login.cta_guest")}
-      </ArthanaButton>
+      {returnTo ? (
+        <ArthanaButton
+          variant="tertiary"
+          size="md"
+          accessibilityLabel={t("login.cta_guest_a11y")}
+          isDisabled={isBusy}
+          onPress={() => router.dismissTo(returnTo)}
+        >
+          {t("login.cta_guest")}
+        </ArthanaButton>
+      ) : (
+        <GuestEntryButton
+          variant="tertiary"
+          size="md"
+          accessibilityLabel={t("login.cta_guest_a11y")}
+          isDisabled={isBusy}
+        >
+          {t("login.cta_guest")}
+        </GuestEntryButton>
+      )}
 
       <ArthanaInlineActionText
         stacked

@@ -65,6 +65,13 @@
     "cta_a11y": "Sign in with your Google account",
     "cta_guest": "Continue without an account",
     "cta_guest_a11y": "Continue without a Google account",
+    "guest_name": {
+      "title": "Let’s get to know you",
+      "description": "Tell Arthana what to call you.",
+      "label": "Preferred name",
+      "placeholder": "Enter your name",
+      "invalid": "Enter a name between 1 and 60 characters."
+    },
     "terms_prompt": "By continuing, you agree to the",
     "terms_service": "Terms of service",
     "privacy_policy": "Privacy policy",

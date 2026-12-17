@@ -18,16 +18,16 @@ Tes penyimpanan memakai SQLite dari Node dan tes use case memakai repository tir
 Gunakan emulator/simulator atau perangkat khusus pengujian. Jangan menghapus data instalasi utama untuk menguji instalasi baru.
 
 1. Buka instalasi baru. Welcome harus muncul tanpa PIN preview.
-2. Aktifkan mode pesawat, pilih **Lanjut tanpa akun**. Selesaikan kuis sampai setup budget.
+2. Aktifkan mode pesawat, pilih **Lanjut tanpa akun** atau tombol mulai di Welcome. Pastikan bottom sheet nama panggilan tampil; coba batalkan dan pastikan sesi belum berubah. Periksa posisi tombol Lanjut saat keyboard terbuka. Masukkan nama (input kosong tidak dapat dilanjutkan), lalu selesaikan kuis sampai setup budget.
 3. Masukkan pendapatan (misalnya Rp5.000.000), ubah satu alokasi, kemudian isi saldo awal Cash (misalnya Rp750.000). Selesaikan setup. Dashboard dan kantong harus menampilkan hasil input, tanpa transaksi atau Goals contoh.
 4. Buat kantong dan subkategori, catat pemasukan/pengeluaran, buat satu Goal, lalu catat setoran yang bisa didanai saldo. Catat saldo dan nominalnya.
 5. Tutup paksa Arthana, buka kembali saat offline. Dashboard langsung terbuka tanpa kuis ulang; persona, transaksi, saldo dan Goal tetap sama. Ulangi untuk edit/hapus transaksi dan Goal.
-6. Buka Pengaturan → Keluar. Welcome muncul dan tombol kembali tidak membuka Dashboard. Pilih Lanjut tanpa akun lagi. Profil lama beserta datanya kembali tanpa setup ulang.
+6. Buka Pengaturan → Keluar. Welcome muncul dan tombol kembali tidak membuka Dashboard. Pilih Lanjut tanpa akun lagi. Nama tersimpan sudah terisi; lanjutkan dan pastikan profil lama beserta datanya kembali tanpa setup ulang.
 7. Saat keluar, coba buka deep link privat, misalnya `npx uri-scheme open arthana://settings --android` (atau `--ios`). Aplikasi harus menahan akses sampai profil aktif dan onboarding lengkap.
 
 ### Uji upgrade instalasi lama
 
-Jika tersedia development build dengan data sebelum migrasi, catat ID, nama, saldo, ikon dan relasi kategori kantong serta subkategori sebelum membuka versi terbaru. Setelah migrasi, masuk sebagai tamu atau akun yang sesuai dan pastikan data tetap sama. Coba ubah relasi kantong, tutup aplikasi, dan buka kembali; relasi yang dihapus tidak boleh muncul kembali. Jangan uninstall atau clear data. Tes `npm run test:storage` juga menguji migrasi dari skema lama, rollback, serta isolasi profil.
+Jika sesi tamu lama belum memiliki nama, aplikasi membuka bottom sheet nama yang wajib diisi; setelah disimpan, profil dan status onboarding yang lama harus tetap digunakan. Jika tersedia development build dengan data sebelum migrasi, catat ID, nama, saldo, ikon dan relasi kategori kantong serta subkategori sebelum membuka versi terbaru. Setelah migrasi, masuk sebagai tamu atau akun yang sesuai dan pastikan data tetap sama. Coba ubah relasi kantong, tutup aplikasi, dan buka kembali; relasi yang dihapus tidak boleh muncul kembali. Jangan uninstall atau clear data. Tes `npm run test:storage` juga menguji migrasi dari skema lama, rollback, serta isolasi profil.
 
 ### Periksa SQLite
 
@@ -36,7 +36,7 @@ Gunakan SQLite inspector untuk development build (menu dev tools, jika tersedia)
 ```sql
 PRAGMA user_version;               -- 2
 PRAGMA foreign_key_check;          -- tidak ada baris
-SELECT id, active_method_id FROM users;
+SELECT id, display_name, active_method_id FROM users;
 SELECT user_id FROM local_session; -- satu baris saat masuk, kosong saat keluar
 SELECT user_id, firebase_uid FROM account_links;
 SELECT user_id, month_start, method_id, planned_income_rp FROM budget_periods;

@@ -60,6 +60,7 @@ const { localProfileRepositoryImpl } =
   await import("../src/features/auth/data/repositories/local-profile-repository-impl.ts");
 const {
   resumeGuest,
+  getGuestProfile,
   clearLocalSession,
   getActiveProfile,
   getLinkedProfile,
@@ -249,7 +250,7 @@ after(async () => {
 
 test("repositories isolate two profiles, including lookup and update by ID, and enforce foreign keys", async () => {
   const database = await getDatabase();
-  const a = (await resumeGuest()).id;
+  const a = (await resumeGuest("Guest")).id;
   const b = "11111111-1111-4111-8111-111111111111";
   const draft = {
     name: "Owned pocket",
@@ -387,11 +388,17 @@ test("overlapping writes produce separate pockets and one normalized subcategory
 
 test("guest session survives reopen; onboarding saves one period, adjusted limits and cash", async () => {
   await clearLocalSession();
-  const guest = await resumeGuest();
+  const guest = await resumeGuest("Nurdin");
   assert.equal(guest.firebaseUid, null);
+  assert.equal(guest.displayName, "Nurdin");
   const originalId = guest.id;
   await clearLocalSession();
-  assert.equal((await resumeGuest()).id, originalId);
+  assert.equal(await getActiveProfile(), null);
+  assert.equal((await getGuestProfile()).displayName, "Nurdin");
+  assert.equal(await getActiveProfile(), null);
+  const resumed = await resumeGuest("Nurdin Alawiyah");
+  assert.equal(resumed.id, originalId);
+  assert.equal(resumed.displayName, "Nurdin Alawiyah");
   await assert.rejects(saveInitialSetup("rule_50_30_20", 100, [60, 20, 10], 10), /Invalid budget/);
   assert.equal((await getActiveProfile()).onboarded, false);
   await saveInitialSetup("rule_50_30_20", 100000, [50000, 30000, 20000], 75000);
@@ -488,8 +495,10 @@ test("financial snapshots and account links remain isolated across logout and a 
   assert.equal(await getPendingLink("firebase-new"), null);
   assert.deepEqual((await openFinanceState(guest.id)).state, snapshot);
   await clearLocalSession();
-  const other = await resumeGuest();
+  const other = await resumeGuest("Other guest");
   assert.notEqual(other.id, guest.id);
+  assert.equal(other.displayName, "Other guest");
+  assert.equal((await getLinkedProfile("firebase-new")).displayName, "Guest linked");
   assert.deepEqual((await openFinanceState(other.id)).state, emptyFinanceState());
   assert.throws(() => finance.save(snapshot), /Profile changed/);
   await assert.rejects(resumeGoogleProfile("firebase-other", other.id, "Conflict"), {
@@ -513,7 +522,7 @@ test("financial snapshots and account links remain isolated across logout and a 
 
 test("legacy pending links remain recoverable exclusively by their original UID", async () => {
   await clearLocalSession();
-  const guest = await resumeGuest();
+  const guest = await resumeGuest("Guest");
   const database = await getDatabase();
   await database.runAsync(
     "INSERT INTO pending_account_links (user_id,firebase_uid) VALUES (?,?)",
@@ -528,7 +537,9 @@ test("legacy pending links remain recoverable exclusively by their original UID"
     name: "ConflictException",
     code: "profile-ownership-conflict",
   });
-  const other = await resumeGuest();
+  const candidate = await getGuestProfile();
+  assert.notEqual(candidate?.id, guest.id);
+  const other = await resumeGuest("Guest");
   assert.notEqual(other.id, guest.id);
   assert.equal((await getPendingLink("firebase-legacy")).userId, guest.id);
   const recovered = await resumeGoogleProfile("firebase-legacy", guest.id, "Legacy recovered");

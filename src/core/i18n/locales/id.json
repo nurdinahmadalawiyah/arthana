@@ -65,6 +65,13 @@
     "cta_a11y": "Masuk dengan akun Google",
     "cta_guest": "Lanjut tanpa akun",
     "cta_guest_a11y": "Lanjut tanpa akun Google",
+    "guest_name": {
+      "title": "Boleh kenalan dulu?",
+      "description": "Biar Arthana tahu harus panggil kamu apa.",
+      "label": "Nama panggilan",
+      "placeholder": "Tulis nama kamu",
+      "invalid": "Masukkan nama antara 1 sampai 60 karakter."
+    },
     "terms_prompt": "Dengan lanjut, kamu menyetujui",
     "terms_service": "Syarat layanan",
     "privacy_policy": "Kebijakan privasi",

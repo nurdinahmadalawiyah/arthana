@@ -10,7 +10,7 @@
 
 #### 🔐 Login Google dan mode tamu
 
-Arthana akan menggunakan **Firebase Authentication** untuk login dengan akun Google. Login bersifat opsional: pengguna bisa langsung mengikuti kuis, mengatur budget, dan mencatat keuangan sebagai tamu dengan profil lokal di perangkat. Akun Google diperlukan saat pengguna ingin mengaktifkan fitur keamanan aplikasi atau backup Google Drive.
+Arthana akan menggunakan **Firebase Authentication** untuk login dengan akun Google. Login Google bersifat opsional: pengguna cukup mengisi nama panggilan untuk mengikuti kuis, mengatur budget, dan mencatat keuangan sebagai tamu dengan profil lokal di perangkat. Akun Google diperlukan saat pengguna ingin mengaktifkan fitur keamanan aplikasi atau backup Google Drive.
 
 Saat tamu menautkan akun Google yang belum terdaftar di Arthana, aplikasi mempertahankan profil, anggaran, transaksi, dan target tabungannya. Jika akun Google sudah terhubung ke profil lain, data tamu tetap tersimpan terpisah di perangkat. [Detail alur akun di ERD](docs/arthana-erd.md#akun-google-dan-profil-tamu)
 

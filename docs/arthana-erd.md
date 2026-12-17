@@ -30,7 +30,7 @@ erDiagram
 
     USERS {
         text id PK "UUID Arthana"
-        text display_name "Opsional untuk tamu"
+        text display_name "Nama panggilan tamu atau nama Google"
         text active_method_id FK "Opsional sebelum setup"
         datetime created_at
         datetime updated_at
@@ -45,7 +45,7 @@ erDiagram
 
 | Alur                                                         | Perubahan data                                                                                                                                                         |
 | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Lanjut sebagai tamu                                          | Buat `USERS` dengan UUID di SQLite dan gunakan ID itu untuk budget, kantong, transaksi, dan Goals. Profil tetap dapat dipakai di perangkat yang sama.                  |
+| Lanjut sebagai tamu                                          | Buat atau gunakan kembali `USERS` dengan UUID lokal dan isi `display_name` dari nama panggilan. UUID tetap menjadi pemilik budget, kantong, transaksi, dan Goals.      |
 | Masuk dengan Google untuk pertama kali                       | Buat profil beserta `ACCOUNT_LINKS`. Jika pengguna menghubungkan sesi tamu yang aktif, gunakan UUID profil tamu supaya data finansial tetap terhubung.                 |
 | Masuk kembali dengan Google                                  | Temukan `USERS.id` melalui `account_links.firebase_uid`.                                                                                                               |
 | Tamu memilih akun Google yang sudah terhubung ke profil lain | Buka profil yang sudah terhubung dan pertahankan data tamu secara lokal. Bila tersedia, tawarkan impor data tamu sebagai tindakan terpisah dengan konfirmasi pengguna. |

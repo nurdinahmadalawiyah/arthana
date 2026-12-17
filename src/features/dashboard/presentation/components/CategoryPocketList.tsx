@@ -89,7 +89,7 @@ export function CategoryPocketList({
         adjustsFontSizeToFit={squareCards}
         minimumFontScale={compactGrid ? 0.65 : squareCards ? 0.75 : undefined}
         style={{ fontVariant: ["tabular-nums"] }}
-        className={`font-bold text-foreground ${isGrid ? "text-center" : "text-right"} ${compactGrid ? "text-[11px] leading-[14px]" : "text-[15px]"}`}
+        className={`font-bold text-foreground ${isGrid ? "text-center" : "text-right"} ${compactGrid ? "text-[11px] leading-3.5" : "text-[15px]"}`}
       >
         {amount}
       </Text>

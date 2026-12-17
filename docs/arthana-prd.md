@@ -152,7 +152,7 @@ Fase 1 menggunakan Firebase Analytics (GA4) untuk mengukur penggunaan fitur dan 
 
 #### Requirement
 
-- **Akun:** Pengguna dapat menautkan akun Google dari Profil atau melalui fitur yang memerlukan akun di Pengaturan tanpa mengulang onboarding atau kehilangan data lokal. Ikuti aturan kepemilikan dan penautan profil di [ERD](arthana-erd.md#akun-google-dan-profil-tamu).
+- **Akun:** Pengguna tamu memasukkan nama panggilan sebelum melanjutkan. Nama disimpan di profil lokal, ditampilkan kembali saat login tamu berikutnya, dan tidak perlu diisi ulang saat sesi dipulihkan. Pengguna dapat menautkan akun Google dari Profil atau melalui fitur yang memerlukan akun di Pengaturan tanpa mengulang onboarding atau kehilangan data lokal. Ikuti aturan kepemilikan dan penautan profil di [ERD](arthana-erd.md#akun-google-dan-profil-tamu).
 - **Keamanan:** PIN menjadi pilihan pengunci akses aplikasi. Biometrik dapat digunakan pada perangkat yang mendukungnya; siapkan alur pemulihan akses melalui verifikasi identitas akun. Jangan menyimpan PIN mentah.
 - **Backup manual:** Pengguna memilih Backup sekarang untuk membuat salinan data profil aktif di Google Drive. Cakupan mencakup profil finansial, periode dan kategori budget, kantong, transaksi, target dan setoran, serta data aset emas ketika modul tersebut tersedia.
 - **Backup otomatis:** Nonaktif secara default dan dapat diaktifkan pengguna. Cadangan dilakukan secara berkala ketika izin Drive berlaku dan koneksi tersedia. Frekuensi serta strategi penjadwalan platform ditentukan saat implementasi.
