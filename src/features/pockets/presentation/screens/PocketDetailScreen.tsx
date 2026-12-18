@@ -1,8 +1,9 @@
 import { DatabaseException } from "@/core/errors";
 import { Fragment, useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Card } from "heroui-native/card";
+import { Spinner } from "heroui-native/spinner";
 import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -334,7 +335,7 @@ export function PocketDetailScreen({
           <Card variant="default" className="rounded-3xl border border-border bg-surface p-6">
             <Card.Body className="items-center gap-3">
               {isCustomPocket && savedPocket === undefined ? (
-                <ActivityIndicator color={accentColor} />
+                <Spinner size="sm" accessibilityLabel={t("loading.a11y")} />
               ) : (
                 <Text className="text-center text-[14px] font-medium text-muted">
                   {t(

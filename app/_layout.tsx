@@ -5,13 +5,15 @@ import * as SplashScreen from "expo-splash-screen";
 import { HeroUINativeProvider } from "heroui-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ActivityIndicator, View, useWindowDimensions } from "react-native";
+import { useWindowDimensions } from "react-native";
 import "../global.css";
 import { restoreThemePreferences } from "@/core/theme/themePreferences";
 import { GuestNameRecoverySheet } from "@/features/auth/presentation/components/GuestNameRecoverySheet";
 import { SessionErrorScreen } from "@/features/auth/presentation/screens/SessionErrorScreen";
 import { useSessionStore } from "@/features/auth/presentation/store/session-store";
 import { initializeSession } from "@/features/auth/presentation/controllers/session-controller";
+import { ArthanaLoadingScreen } from "@/shared/components/ui";
+import { useMinimumLoading } from "@/shared/hooks/useMinimumLoading";
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -19,6 +21,7 @@ export default function RootLayout() {
   const [isThemeReady, setIsThemeReady] = useState(false);
   const [isBooted, setIsBooted] = useState(false);
   const session = useSessionStore((state) => state.session);
+  const showLoading = useMinimumLoading(isThemeReady && isBooted && session.status === "loading");
   const { width } = useWindowDimensions();
   const safeArea = useSafeAreaInsets();
   const safeWidth = width - safeArea.left - safeArea.right;
@@ -64,10 +67,8 @@ export default function RootLayout() {
       >
         {session.status === "error" ? (
           <SessionErrorScreen failure={session.failure} />
-        ) : session.status === "loading" ? (
-          <View className="flex-1 items-center justify-center bg-background">
-            <ActivityIndicator />
-          </View>
+        ) : showLoading ? (
+          <ArthanaLoadingScreen />
         ) : (
           <Stack key={session.profile?.id ?? "signed-out"} screenOptions={{ headerShown: false }}>
             <Stack.Screen name="index" />
@@ -109,7 +110,7 @@ export default function RootLayout() {
             </Stack.Protected>
           </Stack>
         )}
-        {session.status === "guest" && !session.profile.displayName?.trim() && (
+        {!showLoading && session.status === "guest" && !session.profile.displayName?.trim() && (
           <GuestNameRecoverySheet />
         )}
       </HeroUINativeProvider>

@@ -1,4 +1,8 @@
 {
+  "loading": {
+    "a11y": "Loading",
+    "message": "Just a sec…"
+  },
   "search": {
     "close": "Close search",
     "clear": "Clear search",

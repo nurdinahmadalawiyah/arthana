@@ -1,4 +1,8 @@
 {
+  "loading": {
+    "a11y": "Sedang memuat",
+    "message": "Sebentar, ya…"
+  },
   "search": {
     "close": "Tutup pencarian",
     "clear": "Hapus pencarian",
