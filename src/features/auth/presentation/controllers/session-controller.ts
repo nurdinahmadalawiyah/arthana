@@ -76,7 +76,7 @@ function waitForNativeIdentity() {
       }
       const { session } = useSessionStore.getState();
       if (!working && session.status === "google" && user?.uid !== session.profile.firebaseUid) {
-        void logout().catch((error) => output.failAccess(toFailure(error)));
+        void disconnectGoogle().catch((error) => output.failAccess(toFailure(error)));
       }
     });
   });
@@ -111,10 +111,19 @@ export function loginWithGoogle(confirm: ConfirmAccount) {
   );
 }
 
-export function logout() {
-  return runExclusive("sign-out", () =>
-    authUseCases.logout(currentSession(), nativeIdentity, output)
+export function disconnectGoogle() {
+  return runExclusive("disconnect-google", () =>
+    authUseCases.disconnectGoogle(currentSession(), output)
   );
+}
+
+export function pauseOnboarding() {
+  return runExclusive("pause-onboarding", async () => {
+    const { profile } = currentSession();
+    if (profile && !profile.onboarded) {
+      await output.publish({ status: "signed-out", profile: null });
+    }
+  });
 }
 
 export function completeOnboardingSession() {

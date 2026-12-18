@@ -6,7 +6,7 @@ import { Surface } from "heroui-native/surface";
 import { setThemePersona } from "@/features/quiz/presentation/store/profile-persona";
 import { ACHIEVEMENT_PREVIEW_SUMMARY } from "@/features/achievements/presentation/achievement-preview";
 import { useSessionStore } from "@/features/auth/presentation/store/session-store";
-import { logout } from "@/features/auth/presentation/controllers/session-controller";
+import { DisconnectGoogleDialog } from "@/features/auth/presentation/components/DisconnectGoogleDialog";
 import { DEFAULT_REVEAL_PERSONA } from "@/features/quiz/domain/quizRevealConfig";
 import { QuizMethodPickerSheet } from "@/features/quiz/presentation/components/QuizMethodPickerSheet";
 import { QuizRetakeConfirmDialog } from "@/features/quiz/presentation/components/QuizRetakeConfirmDialog";
@@ -20,6 +20,7 @@ export function ProfileScreen() {
   const { t } = useTranslation();
   const personaId = usePersonaStore((state) => state.personaId);
   const isGoogleConnected = useSessionStore((state) => state.session.status === "google");
+  const [isDisconnectOpen, setIsDisconnectOpen] = useState(false);
   const [isMethodPickerOpen, setIsMethodPickerOpen] = useState(false);
   const [isRetakeConfirmOpen, setIsRetakeConfirmOpen] = useState(false);
   const photoUrl = useSessionStore((state) =>
@@ -101,17 +102,17 @@ export function ProfileScreen() {
           {isGoogleConnected ? (
             <SettingsRow
               icon="logOut"
-              title={t("profile.account.sign_out")}
+              title={t("profile.account.disconnect_google")}
               isDanger
               isLast
-              onPress={() => void logout().catch(() => undefined)}
+              onPress={() => setIsDisconnectOpen(true)}
             />
           ) : (
             <SettingsRow
               icon="logIn"
-              title={t("login.cta_login")}
+              title={t("login.cta_connect")}
               subtitle={t("profile.account.connect_google_desc")}
-              accessibilityLabel={t("login.cta_a11y")}
+              accessibilityLabel={t("login.cta_connect")}
               showChevron
               isLast
               onPress={openLogin}
@@ -120,6 +121,7 @@ export function ProfileScreen() {
         </SettingsSection>
       </SettingsContainer>
 
+      <DisconnectGoogleDialog isOpen={isDisconnectOpen} onOpenChange={setIsDisconnectOpen} />
       <QuizMethodPickerSheet
         isOpen={isMethodPickerOpen}
         onOpenChange={setIsMethodPickerOpen}

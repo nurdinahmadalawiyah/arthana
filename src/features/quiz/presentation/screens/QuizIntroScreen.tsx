@@ -9,7 +9,7 @@ import {
 } from "@/shared/components/layout";
 import { ArthanaButton, ArthanaMascotIllustration } from "@/shared/components/ui";
 import { useSessionStore } from "@/features/auth/presentation/store/session-store";
-import { logout } from "@/features/auth/presentation/controllers/session-controller";
+import { pauseOnboarding } from "@/features/auth/presentation/controllers/session-controller";
 import { useResponsive } from "@/shared/hooks/useResponsive";
 import { QuizIntroHighlights, type QuizHighlightItem } from "../components/QuizIntroHighlights";
 
@@ -19,7 +19,7 @@ export function QuizIntroScreen() {
   const onboarded = useSessionStore((state) => state.session.profile?.onboarded);
   const handleBack = () => {
     if (!onboarded) {
-      void logout().catch(() => undefined);
+      void pauseOnboarding().catch(() => undefined);
     } else if (router.canGoBack()) router.back();
     else router.replace("/(tabs)/dashboard");
   };

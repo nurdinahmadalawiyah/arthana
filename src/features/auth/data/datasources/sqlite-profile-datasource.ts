@@ -28,12 +28,12 @@ async function readProfile(database: SQLiteDatabase, id: string): Promise<LocalP
   return row;
 }
 
-export async function getActiveProfile(): Promise<LocalProfileModel | null> {
-  const database = await getDatabase();
-  const session = await database.getFirstAsync<{ user_id: string }>(
-    "SELECT user_id FROM local_session WHERE id = 1"
-  );
-  return session ? readProfile(database, session.user_id) : null;
+async function findLocalProfile(database: SQLiteDatabase): Promise<LocalProfileModel | null> {
+  return database.getFirstAsync<LocalProfileModel>(PROFILE_QUERY);
+}
+
+export async function getLocalProfile(): Promise<LocalProfileModel | null> {
+  return findLocalProfile(await getDatabase());
 }
 
 async function generateProfileId(database: SQLiteDatabase): Promise<string> {
@@ -51,8 +51,12 @@ async function generateProfileId(database: SQLiteDatabase): Promise<string> {
   return row.id;
 }
 
-async function ensureProfile(database: SQLiteDatabase, id: string) {
-  await database.runAsync("INSERT INTO users (id) VALUES (?) ON CONFLICT DO NOTHING", id);
+async function ensureLocalProfile(database: SQLiteDatabase): Promise<LocalProfileModel> {
+  const existing = await findLocalProfile(database);
+  if (existing) return existing;
+
+  const id = await generateProfileId(database);
+  await database.runAsync("INSERT INTO users (id) VALUES (?)", id);
   for (const [order, { id: key, name, kind, iconName: icon }] of Object.values(
     BUDGET_CATEGORY_CATALOG
   ).entries()) {
@@ -68,119 +72,55 @@ async function ensureProfile(database: SQLiteDatabase, id: string) {
       order
     );
   }
-}
 
-async function activate(database: SQLiteDatabase, id: string) {
-  await database.runAsync(
-    "INSERT INTO local_session (id,user_id) VALUES (1,?) ON CONFLICT (id) DO UPDATE SET user_id=excluded.user_id",
-    id
-  );
   return readProfile(database, id);
 }
 
-async function findGuestProfile(database: SQLiteDatabase): Promise<LocalProfileModel | null> {
-  return database.getFirstAsync<LocalProfileModel>(`
-    ${PROFILE_QUERY}
-    WHERE u.firebase_uid IS NULL
-    ORDER BY CASE WHEN u.id=(SELECT user_id FROM local_session WHERE id=1) THEN 0 ELSE 1 END,
-      u.created_at, u.id LIMIT 1
-  `);
-}
-
-export async function getGuestProfile(): Promise<LocalProfileModel | null> {
-  return findGuestProfile(await getDatabase());
-}
-
-export async function resumeGuest(displayName: string): Promise<LocalProfileModel> {
+export async function saveGuestProfile(displayName: string): Promise<LocalProfileModel> {
   return withDatabaseTransaction(async (database) => {
-    const row = await findGuestProfile(database);
-    const id = row?.id ?? (await generateProfileId(database));
-    await ensureProfile(database, id);
+    const { id } = await ensureLocalProfile(database);
     await database.runAsync(
-      "UPDATE users SET display_name=?, updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?",
+      `UPDATE users SET display_name=?, firebase_uid=NULL, firebase_linked_at=NULL,
+        updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?`,
       displayName,
       id
     );
-    return activate(database, id);
+    return readProfile(database, id);
   });
 }
 
-export async function clearLocalSession() {
-  await withDatabaseTransaction(async (database) => {
-    await database.execAsync("DELETE FROM local_session");
-  });
-}
-
-async function findGoogleProfile(
-  database: SQLiteDatabase,
-  uid: string
-): Promise<LocalProfileModel | null> {
-  return database.getFirstAsync<LocalProfileModel>(
-    `${PROFILE_QUERY} WHERE u.firebase_uid = ?`,
-    uid
-  );
-}
-
-export async function getGoogleProfile(uid: string): Promise<LocalProfileModel | null> {
-  return findGoogleProfile(await getDatabase(), uid);
-}
-
-async function saveGoogleSession(
-  database: SQLiteDatabase,
+export async function connectGoogle(
   uid: string,
-  id: string,
-  displayName: string | null
-) {
-  await database.runAsync(
-    `UPDATE users SET firebase_uid=?,
-      firebase_linked_at=COALESCE(firebase_linked_at, strftime('%Y-%m-%dT%H:%M:%fZ','now')),
-      display_name=?,
-      updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?`,
-    uid,
-    displayName,
-    id
-  );
-  return activate(database, id);
-}
-
-export async function resumeGoogleProfile(
-  uid: string,
-  id: string,
   displayName: string | null
 ): Promise<LocalProfileModel> {
   return withDatabaseTransaction(async (database) => {
-    const matched = await findGoogleProfile(database, uid);
-    if (!matched) throw new ConflictException("profile-ownership-conflict");
-    if (matched.id !== id) throw new ConflictException("account-mapping-conflict");
-
-    return saveGoogleSession(database, uid, id, displayName);
-  });
-}
-
-export async function linkGoogleProfile(
-  uid: string,
-  displayName: string | null,
-  guestId?: string
-): Promise<LocalProfileModel> {
-  return withDatabaseTransaction(async (database) => {
-    if (await findGoogleProfile(database, uid))
-      throw new ConflictException("account-mapping-conflict");
-
-    const id = guestId ?? (await generateProfileId(database));
-    if (guestId) {
-      const session = await database.getFirstAsync<{ user_id: string }>(
-        "SELECT user_id FROM local_session WHERE id=1"
-      );
-      if (session?.user_id !== guestId) throw new ConflictException("guest-profile-changed");
-      const guest = await readProfile(database, guestId);
-      if (guest.firebase_uid !== null) throw new ConflictException("profile-already-linked");
-    } else {
-      if (await database.getFirstAsync("SELECT 1 FROM users WHERE id=?", id))
-        throw new ConflictException("profile-ownership-conflict");
-      await ensureProfile(database, id);
+    const profile = await ensureLocalProfile(database);
+    if (profile.firebase_uid !== null && profile.firebase_uid !== uid) {
+      throw new ConflictException("profile-already-linked");
     }
 
-    return saveGoogleSession(database, uid, id, displayName);
+    await database.runAsync(
+      `UPDATE users SET firebase_uid=?,
+        firebase_linked_at=COALESCE(firebase_linked_at, strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+        display_name=COALESCE(NULLIF(trim(display_name), ''), ?),
+        updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?`,
+      uid,
+      displayName,
+      profile.id
+    );
+    return readProfile(database, profile.id);
+  });
+}
+
+export async function disconnectGoogle(profileId: string): Promise<LocalProfileModel> {
+  return withDatabaseTransaction(async (database) => {
+    const result = await database.runAsync(
+      `UPDATE users SET firebase_uid=NULL, firebase_linked_at=NULL,
+        updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?`,
+      profileId
+    );
+    if (result.changes !== 1) throw new NotFoundException("profile-not-found");
+    return readProfile(database, profileId);
   });
 }
 

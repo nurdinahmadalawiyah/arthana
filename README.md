@@ -12,20 +12,20 @@
 
 Arthana akan menggunakan **Firebase Authentication** untuk login dengan akun Google. Login Google bersifat opsional: pengguna cukup mengisi nama panggilan untuk mengikuti kuis, mengatur budget, dan mencatat keuangan sebagai tamu dengan profil lokal di perangkat. Akun Google diperlukan saat pengguna ingin mengaktifkan fitur keamanan aplikasi atau backup Google Drive.
 
-Saat tamu menautkan akun Google yang belum terdaftar di Arthana, aplikasi mempertahankan profil, anggaran, transaksi, dan target tabungannya. Jika akun Google sudah terhubung ke profil lain, data tamu tetap tersimpan terpisah di perangkat. [Detail alur akun di ERD](docs/arthana-erd.md#akun-google-dan-profil-tamu)
+Satu instalasi Arthana memiliki satu profil lokal. Guest adalah profil yang belum terhubung ke Google. Menghubungkan atau memutuskan koneksi Google tidak membuat profil baru, mengulang onboarding, atau menghapus data keuangan. Nama panggilan dan UUID lokal tetap sama. [Detail alur akun di ERD](docs/arthana-erd.md#akun-google-dan-profil-tamu)
 
-SQLite versi 2 menyimpan profil lokal, setup budget, kantong, subkategori, transaksi, dan Goals per profil. Mode tamu, pemulihan sesi, dan proteksi route sudah terintegrasi dalam kode aplikasi. [Verifikasi manual autentikasi](#verifikasi-autentikasi)
+SQLite versi 3 menyimpan satu profil lokal, setup budget, kantong, subkategori, transaksi, dan Goals. Mode tamu, pemulihan sesi, dan proteksi route sudah terintegrasi dalam kode aplikasi. [Verifikasi manual autentikasi](#verifikasi-autentikasi)
 
 #### 🔒 Keamanan aplikasi dan backup Google Drive
 
 - **Kunci aplikasi:** Pengguna yang telah menautkan akun Google dapat memilih untuk mengaktifkan PIN dan autentikasi biometrik pada perangkat yang mendukungnya.
 - **Backup & restore:** Cadangkan data profil finansial dari SQLite ke Google Drive milik pengguna, secara manual atau otomatis (opsional). Pemulihan cadangan dilakukan dari aplikasi setelah login dengan akun Google yang sama dan konfirmasi pengguna.
 - **Local-first:** Budget, kantong, transaksi, dan target tetap tersimpan di perangkat serta dapat dikelola tanpa internet. Login tidak otomatis memberikan izin akses Drive atau memulai backup; backup bukan sinkronisasi real-time antardevice.
-- **Profil:** Dibuka melalui avatar/badge persona di Dashboard atau shortcut di Pengaturan. Memuat identitas pengguna, Financial Profile, penggantian metode budgeting, ulang kuis, koleksi pencapaian, serta opsi masuk atau keluar dari akun Google.
+- **Profil:** Dibuka melalui avatar/badge persona di Dashboard atau shortcut di Pengaturan. Memuat identitas pengguna, Financial Profile, penggantian metode budgeting, ulang kuis, koleksi pencapaian, serta opsi menghubungkan atau memutuskan koneksi Google.
 - **Pencapaian (_Achievements_):** Grid responsif dengan ilustrasi badge 3D clay yang senada dengan maskot Arthana untuk aktivitas budgeting seperti transaksi pertama dan target tabungan tercapai. Bisa diakses tanpa login. Saat ini halaman menggunakan data contoh; aturan unlock dan penyimpanan badge belum diimplementasikan. Fase rilis belum ditetapkan.
 - **Pengaturan:** Dibuka melalui ikon gear di Dashboard. Menu Keamanan & backup mengarahkan tamu ke layar login dan menampilkan akses PIN serta halaman backup untuk akun yang terhubung. Pengaturan juga memuat budget, preferensi dan informasi aplikasi.
 
-**Status saat ini:** Mode tamu menggunakan SQLite sungguhan. Integrasi Google/Firebase Auth, SDK native, dan pemetaan UID langsung di `users.firebase_uid` serta penunjuk sesi aktif di `local_session` sudah tersedia tanpa Cloud Functions atau Firestore. Konfigurasi OAuth dan pengujian perangkat masih diperlukan. PIN/biometrik serta backup/restore Drive belum fungsional. [Spesifikasi di PRD](docs/arthana-prd.md#48-akun-keamanan-dan-backup-data)
+**Status saat ini:** Mode tamu menggunakan SQLite sungguhan. Integrasi Google/Firebase Auth, SDK native, dan koneksi UID langsung di `users.firebase_uid` pada satu profil lokal sudah tersedia tanpa Cloud Functions atau Firestore. Konfigurasi OAuth dan pengujian perangkat masih diperlukan. PIN/biometrik serta backup/restore Drive belum fungsional. [Spesifikasi di PRD](docs/arthana-prd.md#48-akun-keamanan-dan-backup-data)
 
 #### 1. 🧠 Budgeting Method Recommendation Engine (_Arthana Quiz_)
 
@@ -180,7 +180,7 @@ return withException(
 );
 ```
 
-Modul auth sudah memakai pola ini untuk login Google, guest, pemetaan akun, onboarding, dan pemulihan sesi. Pembatalan Google Sign-In bukan kegagalan, dan sesi lokal serta status onboarding ditentukan hanya dari SQLite. Fitur lain dapat mengadopsi foundation yang sama tanpa membuat kelas error masing-masing.
+Modul auth sudah memakai pola ini untuk login Google, guest, pemetaan akun, onboarding, dan pemulihan sesi. Pembatalan Google Sign-In bukan kegagalan, dan profil lokal dan status onboarding ditentukan dari SQLite, sedangkan fitur Google memerlukan identitas native yang cocok. Fitur lain dapat mengadopsi foundation yang sama tanpa membuat kelas error masing-masing.
 
 ## 🚀 Cara Menjalankan Proyek
 
@@ -251,27 +251,27 @@ Firebase Authentication saja sudah cukup; tidak perlu Firestore atau Cloud Funct
 Gunakan development build dengan konfigurasi OAuth valid dan perangkat pengujian Android/iOS.
 
 - Guest: isi nama, batalkan sheet atau uji input kosong, selesaikan kuis/setup budget. Catat transaksi, kantong, dan Goals. Tutup paksa aplikasi lalu buka offline; data dan onboarding harus tetap sama.
-- Skema saat ini: versi 2. Migrasi dari skema awal versi 1 otomatis memindahkan snapshot JSON ke tabel transaksi, Goals, kontribusi, dan pergerakan dana. Saldo dan kategori kantong tetap tersimpan. Tidak perlu uninstall untuk upgrade dari skema awal versi 1 yang sudah dikonsolidasikan; skema development sebelum konsolidasi tidak didukung.
-- Google: batalkan pemilih akun dan konfirmasi penautan; sesi tidak berubah. Tautkan Google baru ke Guest; UUID dan data keuangan tetap sama. Jika UID sudah terkait profil lain, konfirmasi perpindahan tanpa menggabungkan data.
-- Sesi: logout, coba buka deep link privat `arthana://settings`, lalu login kembali. Data profil yang berbeda harus terisolasi. Sesi Google dengan identitas native yang cocok dapat dipulihkan offline. Login Google baru memerlukan koneksi.
-- Avatar: periksa Dashboard, Profil, dan Pengaturan. Foto Google yang lama tidak boleh tampil setelah logout/pergantian akun.
+- Skema saat ini: versi 3. Migrasi 003 membatasi tabel `users` menjadi maksimal satu baris dan menghapus `local_session`. Migrasi menolak database yang memiliki beberapa profil tanpa menghapus datanya. Untuk perangkat development dengan data lama yang tidak diperlukan, uninstall atau clear data sesuai keputusan pengguna sebelum instalasi baru.
+- Google: batalkan pemilih akun dan konfirmasi penautan; sesi tidak berubah. Hubungkan Google dari Guest; jumlah profil, UUID, nama lokal, data keuangan dan status onboarding harus tetap sama.
+- Putuskan koneksi Google dari Profil atau Pengaturan; data lokal harus tetap tersedia dan menu PIN/backup kembali meminta Google. Hubungkan kembali akun yang sama atau akun lain setelah koneksi sebelumnya diputus. Sesi Google dengan identitas native yang cocok dipulihkan offline; identitas yang tidak cocok tidak ditautkan otomatis. Login Google baru memerlukan koneksi.
+- Avatar: periksa Dashboard, Profil, dan Pengaturan. Foto Google yang lama tidak boleh tampil setelah koneksi Google diputus.
 - Perangkat baru: identitas Google sama tidak berarti data finansial otomatis tersedia. Backup Drive, PIN, dan biometrik masih belum fungsional.
 
 **Periksa SQLite:** buka SQLite inspector atau salinan konsisten database `arthana.db` (sertakan WAL bila diperlukan). Jalankan query read-only:
 
 ```sql
-PRAGMA user_version;      -- 2
+PRAGMA user_version;      -- 3
 PRAGMA foreign_key_check; -- tidak ada baris
 SELECT id, display_name, firebase_uid FROM users;
-SELECT user_id FROM local_session; -- kosong setelah logout
+SELECT COUNT(*) AS profile_count FROM users; -- 0 sebelum setup, 1 setelah masuk
 SELECT name FROM sqlite_master
-WHERE type = 'table' AND name IN ('account_links', 'pending_account_links', 'profile_finance'); -- tidak ada baris
+WHERE type = 'table' AND name IN ('account_links', 'pending_account_links', 'profile_finance', 'local_session'); -- tidak ada baris
 SELECT id, user_id, name, balance_rp, reserved_savings_rp FROM pockets;
 SELECT id, user_id, type, amount_rp, occurred_on FROM transactions;
 SELECT id, user_id, name, target_rp FROM goals;
 ```
 
-Database instalasi baru belum memiliki profil. Guest memiliki UID NULL; penautan Google mengisi UID pada UUID yang sama. Jangan membagikan hasil query yang berisi UID atau informasi finansial.
+Database instalasi baru belum memiliki profil. Guest memiliki UID NULL; penautan Google mengisi UID pada UUID yang sama, dan pemutusan koneksi mengosongkannya kembali. Seluruh data finansial mempertahankan `user_id` yang sama. Jangan membagikan hasil query yang berisi UID atau informasi finansial.
 
 **Log error:** cari tag `[Auth]` di terminal Metro atau tekan `j` untuk membuka React Native DevTools. Untuk Android via ADB:
 

@@ -1,24 +1,20 @@
 import { toFailure } from "@/core/errors";
-import type { GoogleIdentityEntity } from "../entities/google-identity-entity";
 import type { SessionEntity } from "../entities/session-entity";
 import type { LocalProfileRepository } from "../repositories/local-profile-repository";
 import type { GoogleAuthRepository } from "../repositories/google-auth-repository";
-import { publishSignedOut, type SessionOutput } from "./session-output";
+import { publishProfile, type SessionOutput } from "./session-output";
 
-export function createSignOutUseCase(
+export function createDisconnectGoogleUseCase(
   profiles: LocalProfileRepository,
   google: GoogleAuthRepository
 ) {
-  return async (
-    session: SessionEntity,
-    identity: GoogleIdentityEntity | null,
-    output: SessionOutput
-  ) => {
+  return async (session: SessionEntity, output: SessionOutput) => {
+    if (session.status !== "google") return;
+
     await output.suspendAccess();
     try {
-      await profiles.clearLocalSession();
-      if (session.status === "google" || identity) await google.signOut();
-      await publishSignedOut(output);
+      if (await google.getCurrentIdentity()) await google.signOut();
+      await publishProfile(output, await profiles.disconnectGoogle(session.profile.id));
     } catch (error) {
       await output.failAccess(toFailure(error));
       throw error;

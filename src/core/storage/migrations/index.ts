@@ -3,8 +3,9 @@ import { immediateTransaction } from "../transaction";
 import { migrateInitialSchema } from "./001-initial-schema";
 
 import { migrateFinanceLedger } from "./002-normalize-finance";
+import { migrateSingleLocalProfile } from "./003-single-local-profile";
 
-const migrations = [migrateInitialSchema, migrateFinanceLedger];
+const migrations = [migrateInitialSchema, migrateFinanceLedger, migrateSingleLocalProfile];
 export const DATABASE_SCHEMA_VERSION = migrations.length;
 
 export async function migrateDatabase(database: SQLiteDatabase): Promise<void> {

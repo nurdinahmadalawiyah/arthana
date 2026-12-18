@@ -5,7 +5,7 @@ import { publishProfile, type SessionOutput } from "./session-output";
 
 export function createCompleteOnboardingUseCase(profiles: LocalProfileRepository) {
   return async (current: SessionEntity, output: SessionOutput) => {
-    const profile = await profiles.getActiveProfile();
+    const profile = await profiles.getLocalProfile();
     if (!profile?.onboarded || profile.id !== current.profile?.id)
       throw new ValidationException("setup-incomplete", "Setup incomplete.");
     await publishProfile(

@@ -48,17 +48,13 @@ export function getDatabase(): Promise<SQLite.SQLiteDatabase> {
   return databasePromise;
 }
 
-async function requireActiveUserId(database: SQLite.SQLiteDatabase): Promise<string> {
-  const session = await database.getFirstAsync<{ user_id: string }>(
-    `SELECT session.user_id FROM local_session AS session
-     JOIN users ON users.id = session.user_id WHERE session.id = 1`
+async function requireLocalUserId(database: SQLite.SQLiteDatabase): Promise<string> {
+  const profile = await database.getFirstAsync<{ user_id: string }>(
+    "SELECT id AS user_id FROM users"
   );
-  if (!session)
-    throw new AuthenticationException(
-      "active-profile-required",
-      "An active local profile is required."
-    );
-  return session.user_id;
+  if (!profile)
+    throw new AuthenticationException("local-profile-required", "A local profile is required.");
+  return profile.user_id;
 }
 
 export interface ProfileDatabase {
@@ -68,7 +64,7 @@ export interface ProfileDatabase {
 
 export async function getProfileDatabase(): Promise<ProfileDatabase> {
   const database = await getDatabase();
-  return { database, userId: await requireActiveUserId(database) };
+  return { database, userId: await requireLocalUserId(database) };
 }
 
 export async function withDatabaseTransaction<T>(
@@ -96,10 +92,10 @@ export async function withProfileTransaction<T>(
 ): Promise<T> {
   const { userId } = await getProfileDatabase();
   return withDatabaseTransaction(async (database) => {
-    if ((await requireActiveUserId(database)) !== userId) {
+    if ((await requireLocalUserId(database)) !== userId) {
       throw new ConflictException(
         "active-profile-changed",
-        "The active profile changed before the write."
+        "The local profile changed before the write."
       );
     }
     return task({ database, userId });

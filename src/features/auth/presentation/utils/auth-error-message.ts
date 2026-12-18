@@ -15,6 +15,10 @@ export function getAuthErrorMessageKey(failure: AppFailure, context: "google" | 
       return "login.request_timeout";
     case "rate-limited":
       return "login.rate_limited";
+    case "profile-already-linked":
+      return "login.google_already_connected";
+    case "multiple-local-profiles":
+      return "login.multiple_local_profiles";
     case "session-operation-in-progress":
       return "login.operation_in_progress";
   }

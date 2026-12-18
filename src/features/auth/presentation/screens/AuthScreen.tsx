@@ -13,11 +13,11 @@ import {
 import { useResponsive } from "@/shared/hooks/useResponsive";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { Alert } from "react-native";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSessionStore } from "../store/session-store";
 import { useAuthErrorToast } from "../hooks/useAuthErrorToast";
 import { GuestEntryButton } from "../components/GuestEntryButton";
+import { ConnectGoogleDialog } from "../components/ConnectGoogleDialog";
 import { loginWithGoogle } from "../controllers/session-controller";
 import type { GoogleIdentityEntity } from "../../domain/entities/google-identity-entity";
 
@@ -28,6 +28,11 @@ export function AuthScreen() {
   const busy = useSessionStore((state) => state.busy);
   const showAuthError = useAuthErrorToast();
   const [loadingAction, setLoadingAction] = useState<"google" | null>(null);
+  const [confirmationIdentity, setConfirmationIdentity] = useState<GoogleIdentityEntity | null>(
+    null
+  );
+  const resolveConfirmation = useRef<((confirmed: boolean) => void) | null>(null);
+  const mounted = useRef(true);
   const isBusy = busy || loadingAction !== null;
   const { t } = useTranslation();
   const { isTabletLayout } = useResponsive();
@@ -38,30 +43,41 @@ export function AuthScreen() {
     accessibilityLabel: t("login.mascot_a11y"),
   } as const;
 
-  const confirm = (kind: "link" | "switch", identity: GoogleIdentityEntity) =>
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      resolveConfirmation.current?.(false);
+      resolveConfirmation.current = null;
+    };
+  }, []);
+
+  const confirm = (identity: GoogleIdentityEntity) =>
     new Promise<boolean>((resolve) => {
-      Alert.alert(
-        t(`login.confirm_${kind}_title`),
-        t(`login.confirm_${kind}_body`, {
-          account: identity.email ?? identity.displayName ?? "Google",
-        }),
-        [
-          { text: t("login.cancel"), style: "cancel", onPress: () => resolve(false) },
-          { text: t("login.confirm"), onPress: () => resolve(true) },
-        ],
-        { cancelable: true, onDismiss: () => resolve(false) }
-      );
+      if (!mounted.current) {
+        resolve(false);
+        return;
+      }
+      resolveConfirmation.current = resolve;
+      setConfirmationIdentity(identity);
     });
+
+  const finishConfirmation = (confirmed: boolean) => {
+    const resolve = resolveConfirmation.current;
+    resolveConfirmation.current = null;
+    setConfirmationIdentity(null);
+    resolve?.(confirmed);
+  };
 
   const handleGoogle = async () => {
     setLoadingAction("google");
     try {
       const result = await loginWithGoogle(confirm);
-      if (result === "linked" && returnTo) router.dismissTo(returnTo);
+      if (result === "connected" && returnTo) router.dismissTo(returnTo);
     } catch (error) {
       showAuthError(error, "google");
     } finally {
-      setLoadingAction(null);
+      if (mounted.current) setLoadingAction(null);
     }
   };
 
@@ -69,8 +85,8 @@ export function AuthScreen() {
     <>
       <ArthanaSocialButton
         provider="google"
-        label={t("login.cta_login")}
-        accessibilityLabel={t("login.cta_a11y")}
+        label={t(returnTo ? "login.cta_connect" : "login.cta_login")}
+        accessibilityLabel={t(returnTo ? "login.cta_connect" : "login.cta_a11y")}
         isDisabled={isBusy}
         isLoading={loadingAction === "google"}
         onPress={() => void handleGoogle()}
@@ -80,11 +96,11 @@ export function AuthScreen() {
         <ArthanaButton
           variant="tertiary"
           size="md"
-          accessibilityLabel={t("login.cta_guest_a11y")}
+          accessibilityLabel={t("login.connect_later")}
           isDisabled={isBusy}
           onPress={() => router.dismissTo(returnTo)}
         >
-          {t("login.cta_guest")}
+          {t("login.connect_later")}
         </ArthanaButton>
       ) : (
         <GuestEntryButton
@@ -114,8 +130,8 @@ export function AuthScreen() {
 
       <HeroSplitLayout
         showLogo={false}
-        headline={t("login.headline")}
-        subtitle={t("login.subtitle")}
+        headline={t(returnTo ? "login.connect_headline" : "login.headline")}
+        subtitle={t(returnTo ? "login.connect_subtitle" : "login.subtitle")}
         fullBleedIllustration
         tabletHeader={<AppBarWrapper backAccessibilityLabel={t("login.back_a11y")} />}
         tabletActions={actions}
@@ -126,6 +142,8 @@ export function AuthScreen() {
       />
 
       {!isTabletLayout && <FooterWrapper>{actions}</FooterWrapper>}
+
+      <ConnectGoogleDialog identity={confirmationIdentity} onDecision={finishConfirmation} />
     </BodyWrapper>
   );
 }

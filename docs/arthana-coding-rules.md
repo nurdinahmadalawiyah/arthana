@@ -92,23 +92,23 @@ Interaksi antarfitur dilakukan melalui kontrak domain atau use case yang relevan
 
 Gunakan nama berbahasa Inggris untuk kode, identifier, tabel, dan key error. Isi dokumentasi serta copy UI boleh menggunakan bahasa Indonesia sesuai konteks.
 
-| Jenis                     | Nama file                             | Simbol                            |
-| ------------------------- | ------------------------------------- | --------------------------------- |
-| Entity                    | `local-profile-entity.ts`             | `LocalProfileEntity`              |
-| Model                     | `local-profile-model.ts`              | `LocalProfileModel`               |
-| Repository contract       | `local-profile-repository.ts`         | `LocalProfileRepository`          |
-| Repository implementation | `local-profile-repository-impl.ts`    | `localProfileRepositoryImpl`      |
-| Data source               | `sqlite-profile-datasource.ts`        | `getActiveProfile`, `resumeGuest` |
-| Data source native        | `google-auth-datasource.native.ts`    | `googleAuthDataSource`            |
-| Use case                  | `sign-in-with-google-usecase.ts`      | `createSignInWithGoogleUseCase`   |
-| Controller                | `session-controller.ts`               | `loginWithGoogle`                 |
-| Service                   | `session-profile-lifecycle.ts`        | `hydrateProfile`                  |
-| Store                     | `session-store.ts`                    | `useSessionStore`                 |
-| Screen/component          | `AuthScreen.tsx`, `ArthanaButton.tsx` | `AuthScreen`, `ArthanaButton`     |
-| Hook                      | `useResponsive.ts`                    | `useResponsive`                   |
-| Utilitas                  | `auth-error-message.ts`               | `getAuthErrorMessageKey`          |
-| Migration                 | `NNN-deskripsi.ts`                    | `migrateDeskripsi`                |
-| Expo Router               | `auth/index.tsx`, `[id]/index.tsx`    | default export route              |
+| Jenis                     | Nama file                             | Simbol                                |
+| ------------------------- | ------------------------------------- | ------------------------------------- |
+| Entity                    | `local-profile-entity.ts`             | `LocalProfileEntity`                  |
+| Model                     | `local-profile-model.ts`              | `LocalProfileModel`                   |
+| Repository contract       | `local-profile-repository.ts`         | `LocalProfileRepository`              |
+| Repository implementation | `local-profile-repository-impl.ts`    | `localProfileRepositoryImpl`          |
+| Data source               | `sqlite-profile-datasource.ts`        | `getLocalProfile`, `saveGuestProfile` |
+| Data source native        | `google-auth-datasource.native.ts`    | `googleAuthDataSource`                |
+| Use case                  | `sign-in-with-google-usecase.ts`      | `createSignInWithGoogleUseCase`       |
+| Controller                | `session-controller.ts`               | `loginWithGoogle`                     |
+| Service                   | `session-profile-lifecycle.ts`        | `hydrateProfile`                      |
+| Store                     | `session-store.ts`                    | `useSessionStore`                     |
+| Screen/component          | `AuthScreen.tsx`, `ArthanaButton.tsx` | `AuthScreen`, `ArthanaButton`         |
+| Hook                      | `useResponsive.ts`                    | `useResponsive`                       |
+| Utilitas                  | `auth-error-message.ts`               | `getAuthErrorMessageKey`              |
+| Migration                 | `NNN-deskripsi.ts`                    | `migrateDeskripsi`                    |
+| Expo Router               | `auth/index.tsx`, `[id]/index.tsx`    | default export route                  |
 
 Aturan:
 
@@ -234,26 +234,26 @@ try {
 - Gunakan `getProfileDatabase` atau `withProfileTransaction` untuk data milik pengguna. Semua query, join, update, dan delete terkait profil harus dibatasi ke `user_id` yang benar, termasuk lookup berdasarkan ID.
 - Gunakan `withDatabaseTransaction` untuk perubahan global atau sesi yang memerlukan atomicity; gunakan transaction yang sama untuk perubahan yang harus berhasil atau gagal bersama. Jangan melakukan request jaringan di dalam transaksi SQL.
 - Gunakan parameter binding untuk nilai SQL. Jangan membangun SQL dari input pengguna melalui interpolasi string.
-- Pertahankan foreign key, constraint kepemilikan, dan isolation antarprofil. Jangan melewati validasi agar perubahan bisa disimpan.
-- Perubahan skema wajib memakai migration bernomor berurutan dan didaftarkan pada `core/storage/migrations/index.ts`. Skema awal development telah dikonsolidasikan ke `001-initial-schema.ts`; migrasi `002-normalize-finance.ts` memindahkan snapshot finansial lama ke tabel relasional tanpa menghapus profil. Setelah skema dirilis, jangan mengedit migration lama; tambahkan migration baru dan verifikasi upgrade serta rollback.
+- Pertahankan foreign key, constraint kepemilikan, dan satu UUID pemilik data lokal. Jangan melewati validasi agar perubahan bisa disimpan.
+- Perubahan skema wajib memakai migration bernomor berurutan dan didaftarkan pada `core/storage/migrations/index.ts`. Skema awal development telah dikonsolidasikan ke `001-initial-schema.ts`; migrasi `002-normalize-finance.ts` memindahkan snapshot finansial lama ke tabel relasional tanpa menghapus profil. Migrasi 003 membatasi `users` menjadi satu profil dan menghapus tabel `local_session`; database dengan beberapa profil ditolak tanpa menghapus data. Setelah skema dirilis, jangan mengedit migration lama; tambahkan migration baru dan verifikasi upgrade serta rollback.
 - Jangan menghapus database atau data Guest untuk memperbaiki masalah development tanpa persetujuan. Pastikan perubahan skema menjaga data sebelumnya.
 - Simpan uang dalam integer rupiah, bukan string hasil format atau floating point pecahan uang. Validasi angka sesuai aturan domain, termasuk batas, saldo, dan pembulatan sebelum menyimpan. Format di presentation dengan `core/utils/currency.ts`.
 - Simpan tanggal menurut semantik domain: tanggal transaksi kalender berbeda dengan timestamp teknis. Gunakan format yang konsisten dengan schema dan jangan menggeser tanggal lokal tanpa sengaja.
-- Gunakan SecureStore hanya untuk kebutuhan data sensitif yang sesuai. Sesi aktif dan kelengkapan onboarding ditentukan dari SQLite; jangan menyimpannya ulang sebagai flag.
+- Gunakan SecureStore hanya untuk kebutuhan data sensitif yang sesuai. Profil lokal, koneksi Google dan kelengkapan onboarding ditentukan dari SQLite serta identitas native; jangan menyimpannya ulang sebagai flag.
 - Simpan saldo terkini di `pockets.balance_rp`, dana tersisih tanpa target di `reserved_savings_rp`, serta riwayat di tabel ledger. Gunakan satu transaksi atomik untuk mutasi terkait saldo, transaksi, kontribusi, Goals, dan metadata kantong. Jangan simpan snapshot JSON kedua atau salinan persisten di Zustand.
 - Buat folder layer hanya ketika ada implementasi; jangan membuat placeholder `.gitkeep`. Gunakan `<feature>-repository-impl.ts`, kontrak domain, model data, serta mapper eksplisit bila bentuk penyimpanan berbeda.
 - Saat data yang persisten berubah, perbarui cache setelah operasi berhasil. Hindari state duplikat yang dapat membuat dashboard, transaksi, Goals, dan detail kantong menampilkan nominal berbeda.
 
 ## 7. Autentikasi dan privasi
 
-- Guest dapat berjalan tanpa Google dan tanpa koneksi internet. Firebase digunakan untuk identitas Google; UUID profil lokal menjadi pemilik data finansial.
-- Penautan akun harus mempertahankan UUID dan data Guest ketika mapping cocok. Jangan membuat salinan profil, menimpa data akun lain, atau menggabungkan akun berdasarkan alamat email saja.
-- Gunakan transaksi SQLite atomik untuk menyimpan tautan Firebase UID, profil, dan penunjuk sesi. Tidak perlu panggilan backend untuk pemetaan akun. Simpan UID yang sudah tertaut langsung di `users.firebase_uid` (unik dan nullable), dengan `local_session` sebagai penunjuk sesi aktif. Jangan menautkan UID yang sudah dimiliki profil lain atau menimpa UID profil yang sudah terhubung.
-- Jangan membuka akses data sebelum sesi dan kepemilikan tervalidasi. Ketika logout atau berganti akun, hentikan akses ke profil lama, bersihkan cache, lalu aktifkan profil yang benar.
+- Satu instalasi memiliki satu profil lokal. Guest merupakan status tanpa koneksi Google, bukan profil finansial kedua. Firebase digunakan untuk identitas Google; UUID lokal selalu menjadi pemilik data finansial.
+- Penautan Google harus mempertahankan UUID, nama panggilan, onboarding, dan data finansial yang sudah ada. Pemutusan koneksi mengosongkan `users.firebase_uid` dan `firebase_linked_at`, serta mengakhiri sesi Firebase tanpa menghapus data lokal.
+- Simpan UID Google terverifikasi langsung pada `users.firebase_uid` (unik dan nullable) dalam transaksi SQLite. Jangan menautkan identitas native secara otomatis ketika UID tidak cocok, atau menimpa koneksi Google yang belum diputus.
+- Gunakan guard sesi UI dan verifikasi identitas untuk fitur Google. Saat pemutusan koneksi terjadi, jangan tampilkan foto atau akses fitur Google lama. Pengunci aplikasi yang kelak fungsional tetap harus berlaku setelah koneksi Google diputus.
 - Jangan mencatat token, credential, PIN, informasi transaksi pribadi, payload mentah, atau SQL yang memuat data pengguna. Gunakan logger di `core/logger/logger.ts` dengan metadata yang aman.
 - Jangan menaruh service account private key, password, access token, atau secret di source code, dokumentasi, maupun Git.
 - Jangan mengubah application ID, URL scheme, konfigurasi signing, Firebase, atau security rules tanpa kebutuhan dan verifikasi yang jelas. Jangan mengklaim PIN, biometrik, atau backup berfungsi jika masih sebatas UI slicing.
-- Login Google, logout, pemulihan sesi offline, dan switching akun harus tetap diuji saat logika Auth berubah.
+- Hubungkan Google, putuskan koneksi, pemulihan sesi offline, dan hubungkan kembali akun harus tetap diuji saat logika Auth berubah.
 
 ## 8. UI, navigasi, dan localization
 

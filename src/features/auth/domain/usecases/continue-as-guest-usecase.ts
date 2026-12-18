@@ -21,14 +21,14 @@ export function createContinueAsGuestUseCase(
     requestName: RequestGuestName,
     output: SessionOutput
   ) => {
-    const existingProfile = await profiles.getGuestProfile();
+    const existingProfile = await profiles.getLocalProfile();
     const input = await requestName(existingProfile?.displayName ?? "");
     if (input === null) return;
     if (!isValidGuestName(input)) throw new ValidationException("guest-name-invalid");
     await output.suspendAccess();
     try {
       if (identity) await google.signOut();
-      await publishProfile(output, await profiles.resumeGuest(input.trim()));
+      await publishProfile(output, await profiles.saveGuestProfile(input.trim()));
     } catch (error) {
       await output.failAccess(toFailure(error));
       throw error;

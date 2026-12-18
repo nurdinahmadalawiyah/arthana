@@ -12,31 +12,20 @@ function withProfileDatabase<T>(operation: () => Promise<T>): Promise<T> {
 }
 
 export const localProfileRepositoryImpl: LocalProfileRepository = {
-  getActiveProfile: () =>
+  getLocalProfile: () =>
     withProfileDatabase(async () => {
-      const model = await source.getActiveProfile();
+      const model = await source.getLocalProfile();
       return model ? toLocalProfileEntity(model) : null;
     }),
-  getGuestProfile: () =>
-    withProfileDatabase(async () => {
-      const model = await source.getGuestProfile();
-      return model ? toLocalProfileEntity(model) : null;
-    }),
-  resumeGuest: (displayName) =>
-    withProfileDatabase(async () => toLocalProfileEntity(await source.resumeGuest(displayName))),
-  clearLocalSession: () => withProfileDatabase(source.clearLocalSession),
-  getGoogleProfile: (uid) =>
-    withProfileDatabase(async () => {
-      const model = await source.getGoogleProfile(uid);
-      return model ? toLocalProfileEntity(model) : null;
-    }),
-  linkGoogleProfile: (uid, displayName, guestId) =>
+  saveGuestProfile: (displayName) =>
     withProfileDatabase(async () =>
-      toLocalProfileEntity(await source.linkGoogleProfile(uid, displayName, guestId))
+      toLocalProfileEntity(await source.saveGuestProfile(displayName))
     ),
-  resumeGoogleProfile: (uid, id, displayName) =>
+  connectGoogle: (uid, displayName) =>
     withProfileDatabase(async () =>
-      toLocalProfileEntity(await source.resumeGoogleProfile(uid, id, displayName))
+      toLocalProfileEntity(await source.connectGoogle(uid, displayName))
     ),
+  disconnectGoogle: (profileId) =>
+    withProfileDatabase(async () => toLocalProfileEntity(await source.disconnectGoogle(profileId))),
   setActiveMethod: (methodId) => withProfileDatabase(() => source.setActiveMethod(methodId)),
 };

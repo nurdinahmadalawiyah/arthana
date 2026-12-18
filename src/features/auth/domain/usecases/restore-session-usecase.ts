@@ -8,17 +8,20 @@ export function createRestoreSessionUseCase(
   google: GoogleAuthRepository
 ) {
   return async (identity: GoogleIdentityEntity | null, output: SessionOutput) => {
-    const profile = await profiles.getActiveProfile();
+    const profile = await profiles.getLocalProfile();
     if (profile?.firebaseUid && identity?.uid === profile.firebaseUid) {
       await publishProfile(output, profile, identity);
       return;
     }
+
+    // A stale native identity must not be attached to the local profile automatically.
     if (identity) await google.signOut();
-    if (profile && !profile.firebaseUid) {
-      await publishProfile(output, profile);
-    } else {
-      await profiles.clearLocalSession();
+    if (!profile) {
       await publishSignedOut(output);
+      return;
     }
+
+    const local = profile.firebaseUid ? await profiles.disconnectGoogle(profile.id) : profile;
+    await publishProfile(output, local);
   };
 }

@@ -16,7 +16,7 @@ import { SettingsRow, SettingsSection } from "@/shared/components/ui";
 import { TAB_BAR_VARIANTS, useTabBarVariant } from "@/shared/components/layout/tabBarVariantStore";
 import { secureStorage } from "@/core/storage/secureStorage";
 import { useSessionStore } from "@/features/auth/presentation/store/session-store";
-import { logout } from "@/features/auth/presentation/controllers/session-controller";
+import { DisconnectGoogleDialog } from "@/features/auth/presentation/components/DisconnectGoogleDialog";
 import { setThemeMode } from "@/core/theme/themePreferences";
 import { usePersonaStore } from "@/features/quiz/presentation/usePersonaStore";
 import { SettingsOptionPickerSheet } from "../components/SettingsOptionPickerSheet";
@@ -33,6 +33,7 @@ export function SettingsScreen() {
   const isGoogleConnected = useSessionStore((state) => state.session.status === "google");
   const openLogin = () => router.push({ pathname: "/auth", params: { from: "settings" } });
 
+  const [isDisconnectOpen, setIsDisconnectOpen] = useState(false);
   const [impulseAlertEnabled, setImpulseAlertEnabled] = useState(true);
   const selectedPersonaId = usePersonaStore((state) => state.personaId);
   const [isLanguageSheetOpen, setIsLanguageSheetOpen] = useState(false);
@@ -54,10 +55,6 @@ export function SettingsScreen() {
 
   const handleToggleTheme = (enabled: boolean) => {
     void setThemeMode(enabled ? "dark" : "light");
-  };
-
-  const handleLogout = () => {
-    void logout().catch(() => undefined);
   };
 
   return (
@@ -177,18 +174,20 @@ export function SettingsScreen() {
           />
         </SettingsSection>
 
-        <SettingsSection title={t("settings.sections.data")}>
-          <SettingsRow
-            icon="logOut"
-            title={t("settings.items.logout")}
-            accessibilityLabel={t("settings.items.logout_a11y")}
-            isDanger
-            isLast
-            onPress={handleLogout}
-          />
-        </SettingsSection>
+        {isGoogleConnected && (
+          <SettingsSection title={t("settings.sections.data")}>
+            <SettingsRow
+              icon="logOut"
+              title={t("profile.account.disconnect_google")}
+              isDanger
+              isLast
+              onPress={() => setIsDisconnectOpen(true)}
+            />
+          </SettingsSection>
+        )}
       </SettingsContainer>
 
+      <DisconnectGoogleDialog isOpen={isDisconnectOpen} onOpenChange={setIsDisconnectOpen} />
       <SettingsOptionPickerSheet
         isOpen={isLanguageSheetOpen}
         onOpenChange={setIsLanguageSheetOpen}

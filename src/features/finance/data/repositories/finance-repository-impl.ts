@@ -282,11 +282,9 @@ function saveFinanceState(
   try {
     database.withTransactionSync(() => {
       const result = database.runSync(
-        `UPDATE users SET transaction_sequence=?,goal_sequence=? WHERE id=? AND EXISTS(
-          SELECT 1 FROM local_session WHERE id=1 AND user_id=?)`,
+        `UPDATE users SET transaction_sequence=?,goal_sequence=? WHERE id=?`,
         state.transactionSequence,
         state.goalSequence,
-        userId,
         userId
       );
       if (result.changes !== 1) throw new ConflictException("active-profile-changed");

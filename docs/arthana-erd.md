@@ -1,13 +1,12 @@
 # ERD Arthana
 
-Rancangan Fase 1 mencakup 14 tabel logis untuk akun, kuis, anggaran, transaksi, dan Goals. Dashboard serta Arthana Pulse menghitung ringkasan dari data tersebut. Fase 2 menambahkan Gold Vault dan target emas. SQLite versi 2 menyimpan profil lokal, identitas, anggaran, dan ledger finansial dalam tabel relasional. [README](../README.md) · [PRD](arthana-prd.md) · [Skema SQLite saat ini](../src/core/storage/database.ts)
+Rancangan Fase 1 mencakup 13 tabel logis untuk akun, kuis, anggaran, transaksi, dan Goals. Dashboard serta Arthana Pulse menghitung ringkasan dari data tersebut. Fase 2 menambahkan Gold Vault dan target emas. SQLite versi 3 menyimpan profil lokal, identitas, anggaran, dan ledger finansial dalam tabel relasional. [README](../README.md) · [PRD](arthana-prd.md) · [Skema SQLite saat ini](../src/core/storage/database.ts)
 
 ## Sumber data Fase 1
 
 | Data                                                                            | Sumber utama                                                                                        | Pemakaian di perangkat                                                                                  |
 | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
 | `USERS`                                                                         | SQLite untuk UUID profil lokal, nama tampilan, Firebase UID yang unik (opsional), dan metode aktif. | Simpan profil lokal dengan UUID yang sama saat akun ditautkan.                                          |
-| `LOCAL_SESSION`                                                                 | SQLite                                                                                              | Menunjuk UUID profil aktif; kosong saat logout.                                                         |
 | `QUIZ_CONFIG_VERSIONS`                                                          | Backend konten                                                                                      | Simpan salinan paket terbit terakhir yang kompatibel di SQLite. Paket bawaan tersedia sejak instalasi.  |
 | `BUDGETING_METHODS`, `BUDGET_TEMPLATE_ITEMS`                                    | Katalog bawaan aplikasi                                                                             | Isi tabel referensi SQLite dari katalog. Backend kuis memvalidasi ID metode terhadap katalog yang sama. |
 | `BUDGET_PERIODS`, `BUDGET_CATEGORIES`, `BUDGET_LIMITS`, `EXPENSE_SUBCATEGORIES` | SQLite                                                                                              | Simpan rencana bulanan, kategori pribadi, dan subkategori per profil.                                   |
@@ -24,40 +23,34 @@ Nominal memakai Rupiah bulat. `month_start` dan `occurred_on` memakai tanggal ka
 ```mermaid
 erDiagram
     direction TB
-
-    USERS ||--o| LOCAL_SESSION : aktif
     BUDGETING_METHODS |o..o{ USERS : dipilih_oleh
 
     USERS {
-        text id PK "UUID Arthana"
-        text display_name "Nama panggilan tamu atau nama Google"
+        text id PK "Satu UUID lokal"
+        text display_name "Nama panggilan"
         text active_method_id FK "Opsional sebelum setup"
-        text firebase_uid UK "Nullable untuk Guest"
-        datetime firebase_linked_at "Opsional"
+        text firebase_uid UK "NULL jika tidak terhubung ke Google"
+        datetime firebase_linked_at "NULL jika tidak terhubung"
         datetime created_at
         datetime updated_at
     }
-
-    LOCAL_SESSION {
-        integer id PK "Selalu 1"
-        text user_id FK "UUID profil aktif"
-    }
 ```
 
-| Alur                                                         | Perubahan data                                                                                                                                                         |
-| ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Lanjut sebagai tamu                                          | Buat atau gunakan kembali `USERS` dengan UUID lokal dan isi `display_name` dari nama panggilan. UUID tetap menjadi pemilik budget, kantong, transaksi, dan Goals.      |
-| Masuk dengan Google untuk pertama kali                       | Buat profil dengan `users.firebase_uid`. Jika pengguna menghubungkan sesi tamu yang aktif, gunakan UUID profil tamu supaya data finansial tetap terhubung.             |
-| Masuk kembali dengan Google                                  | Temukan `USERS.id` melalui `users.firebase_uid`.                                                                                                                       |
-| Tamu memilih akun Google yang sudah terhubung ke profil lain | Buka profil yang sudah terhubung dan pertahankan data tamu secara lokal. Bila tersedia, tawarkan impor data tamu sebagai tindakan terpisah dengan konfirmasi pengguna. |
+| Alur                    | Perubahan data                                                                                                                                                   |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Lanjut tanpa Google     | Buat satu profil lokal jika belum ada; jika ada, gunakan UUID yang sama.                                                                                         |
+| Hubungkan Google        | Setelah identitas diverifikasi, isi `users.firebase_uid` pada profil tersebut.                                                                                   |
+| Putuskan koneksi Google | Keluar dari Firebase Auth dan kosongkan UID serta waktu penautan, tanpa mengubah UUID, nama atau data finansial.                                                 |
+| Pulihkan sesi           | Baca profil lokal; fitur Google hanya tersedia jika UID identitas native cocok dengan UID tersimpan. Jika tidak cocok, jangan tautkan identitas secara otomatis. |
 
-- Profil tamu memakai UUID lokal. Saat menautkan Google, periksa kepemilikan profil dan keunikan Firebase UID di SQLite. Jika UID sudah tertaut pada perangkat ini, gunakan UUID profil yang sudah tersimpan.
-- Firebase Authentication memverifikasi credential Google. Simpan UID Firebase yang terautentikasi sebagai `firebase_uid` (bukan email atau Google `sub`). Penautan, perubahan nama profil dan penunjuk `local_session` disimpan atomik dalam satu transaksi.
-- Skema awal versi 1 langsung menyimpan Firebase UID di `users` tanpa tabel tautan terpisah. Profil dan kategori default dibuat ketika pengguna masuk. Tidak diperlukan Cloud Functions ataupun Firestore untuk Auth.
+- Guest dan Google adalah dua status dari profil yang sama, bukan dua pemilik data.
+- SQLite membatasi `users` menjadi maksimal satu baris dengan unique index `users_single_local_profile`. UUID lokal tetap menjadi FK untuk tabel keuangan.
+- Firebase Auth hanya memverifikasi identitas untuk fitur Google. Tidak diperlukan Cloud Functions, Firestore, atau tabel sesi lokal.
+- Migrasi 003 menolak database lama dengan lebih dari satu profil dan mempertahankan data lama. Instalasi baru disetujui untuk perangkat development; data lama tidak digabungkan otomatis.
 
 ### Status onboarding dari SQLite
 
-Status onboarding tidak disalin ke SecureStore. Profil dianggap sudah menyelesaikan setup jika data metode aktif, periode budget dengan limit, dan kantong miliknya tersedia. Setup disimpan dalam transaksi SQLite; perpindahan profil menentukan status kembali dari data profil tersebut. Jika database gagal dibaca, tampilkan kegagalan dan izinkan percobaan ulang, bukan menganggap setup belum selesai.
+Status onboarding tidak disalin ke SecureStore. Profil dianggap sudah menyelesaikan setup jika data metode aktif, periode budget dengan limit, dan kantong miliknya tersedia. Setup disimpan dalam transaksi SQLite; status ditentukan kembali dari profil lokal ketika aplikasi dibuka. Jika database gagal dibaca, tampilkan kegagalan dan izinkan percobaan ulang, bukan menganggap setup belum selesai.
 
 ## Kuis, profil finansial, dan Smart Templates
 
@@ -300,9 +293,9 @@ erDiagram
 
 ## Integritas kepemilikan data Fase 1
 
-Implementasi menggunakan `users` dan `local_session` untuk autentikasi, `budget_categories`, `budget_periods`, `budget_limits`, `pockets`, `pocket_categories`, dan `expense_subcategories` untuk setup. Migrasi 002 memindahkan `profile_finance.payload` dari skema awal versi 1 ke `transactions`, `transaction_adjustments`, `goals`, `goal_contributions`, dan `goal_fund_movements`; snapshot lama dihapus hanya setelah validasi. `pockets.balance_rp` adalah saldo terkini; `opening_balance_rp` menyimpan saldo awal yang tercatat, dan `reserved_savings_rp` menyimpan dana tersisih yang tidak terhubung ke target. Perubahan saldo, transaksi, Goals dan keanggotaan kategori disimpan atomik dengan pemeriksaan sesi aktif dan FK per profil. Diagram ERD di atas tetap menggambarkan target logis produk (termasuk katalog metode dan template). Lihat [migrasi SQLite](../src/core/storage/migrations/) dan [verifikasi manual](../README.md#verifikasi-autentikasi).
+Implementasi menggunakan hanya `users` untuk profil lokal dan koneksi Google, `budget_categories`, `budget_periods`, `budget_limits`, `pockets`, `pocket_categories`, dan `expense_subcategories` untuk setup. Migrasi 002 memindahkan `profile_finance.payload` dari skema awal versi 1 ke `transactions`, `transaction_adjustments`, `goals`, `goal_contributions`, dan `goal_fund_movements`; snapshot lama dihapus hanya setelah validasi. `pockets.balance_rp` adalah saldo terkini; `opening_balance_rp` menyimpan saldo awal yang tercatat, dan `reserved_savings_rp` menyimpan dana tersisih yang tidak terhubung ke target. Perubahan saldo, transaksi, Goals dan keanggotaan kategori disimpan atomik dengan pemeriksaan UUID lokal dan FK per profil. Diagram ERD di atas tetap menggambarkan target logis produk (termasuk katalog metode dan template). Lihat [migrasi SQLite](../src/core/storage/migrations/) dan [verifikasi manual](../README.md#verifikasi-autentikasi).
 
-Ambil `user_id` dari profil aktif. Batasi pembacaan, perubahan, dan penghapusan data pribadi dengan `WHERE user_id = ?`, termasuk pencarian berdasarkan ID. Untuk tabel `USERS`, gunakan `WHERE id = ?`. Pisahkan data di memori per profil saat berganti akun. Untuk profil Google, pastikan UID sesi native sesuai dengan tautan SQLite sebelum memberi akses.
+Ambil `user_id` dari satu profil lokal. Batasi pembacaan, perubahan, dan penghapusan data pribadi dengan `WHERE user_id = ?`, termasuk pencarian berdasarkan ID. Untuk tabel `USERS`, gunakan `WHERE id = ?`. Hidrasi cache dari UUID lokal; menghubungkan atau memutuskan koneksi Google tidak mengganti pemilik data. Pastikan UID sesi native sesuai dengan tautan SQLite sebelum memberi akses ke fitur Google.
 
 Saat migrasi, tempatkan data lokal lama yang belum memiliki pemilik pada satu profil tamu lokal. Pertahankan relasi `pocket_categories` yang sudah ada dan gunakan `category_pockets.category_id` hanya untuk kantong lama yang belum memiliki relasi. Simpan pemetaan ID, relasi, dan versi migrasi dalam satu transaksi. Pembukaan berikutnya membaca keanggotaan dari `POCKET_CATEGORIES`.
 

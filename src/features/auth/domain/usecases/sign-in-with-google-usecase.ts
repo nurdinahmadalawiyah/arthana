@@ -3,13 +3,10 @@ import type { GoogleIdentityEntity } from "../entities/google-identity-entity";
 import type { SessionEntity } from "../entities/session-entity";
 import type { LocalProfileRepository } from "../repositories/local-profile-repository";
 import type { GoogleAuthRepository } from "../repositories/google-auth-repository";
-import { publishProfile, publishSignedOut, type SessionOutput } from "./session-output";
+import { publishProfile, type SessionOutput } from "./session-output";
 
-export type ConfirmAccount = (
-  kind: "link" | "switch",
-  identity: GoogleIdentityEntity
-) => Promise<boolean>;
-export type GoogleLoginResult = "cancelled" | "linked" | "switched";
+export type ConfirmAccount = (identity: GoogleIdentityEntity) => Promise<boolean>;
+export type GoogleLoginResult = "cancelled" | "connected" | "started";
 
 export function createSignInWithGoogleUseCase(
   profiles: LocalProfileRepository,
@@ -20,55 +17,39 @@ export function createSignInWithGoogleUseCase(
     confirm: ConfirmAccount,
     output: SessionOutput
   ): Promise<GoogleLoginResult> => {
-    const guest = original.status === "guest" ? original.profile : null;
-    let mutationStarted = false;
-    let switching = false;
-    let committed = false;
+    if (original.status === "google") throw new ConflictException("profile-already-linked");
+
+    let recoveryRequired = false;
     try {
       const authenticated = await google.signIn();
       if (!authenticated) return "cancelled";
-      const knownProfile = await profiles.getGoogleProfile(authenticated.uid);
-      if (knownProfile && knownProfile.firebaseUid !== authenticated.uid)
-        throw new ConflictException("profile-ownership-conflict");
-      const knownId = knownProfile?.id;
 
-      if (guest) {
-        const confirmation = knownId ? (knownId !== guest.id ? "switch" : null) : "link";
-        if (confirmation && !(await confirm(confirmation, authenticated))) {
-          await google.signOut();
-          return "cancelled";
-        }
+      const local = await profiles.getLocalProfile();
+      if (local?.firebaseUid && local.firebaseUid !== authenticated.uid) {
+        throw new ConflictException("profile-already-linked");
+      }
+      if (local && !local.firebaseUid && !(await confirm(authenticated))) {
+        await google.signOut();
+        return "cancelled";
       }
 
-      switching = !guest || (knownId !== undefined && guest.id !== knownId);
-      if (switching) await output.suspendAccess();
-      if ((await google.getCurrentIdentity())?.uid !== authenticated.uid)
+      recoveryRequired = true;
+      if (!original.profile) await output.suspendAccess();
+      if ((await google.getCurrentIdentity())?.uid !== authenticated.uid) {
         throw new AuthenticationException("google-identity-mismatch");
-      mutationStarted = true;
-      const profile = knownId
-        ? await profiles.resumeGoogleProfile(authenticated.uid, knownId, authenticated.displayName)
-        : await profiles.linkGoogleProfile(authenticated.uid, authenticated.displayName, guest?.id);
-      committed = true;
+      }
+
+      const profile = await profiles.connectGoogle(authenticated.uid, authenticated.displayName);
       const currentIdentity = await google.getCurrentIdentity();
-      if (currentIdentity?.uid !== authenticated.uid)
+      if (currentIdentity?.uid !== authenticated.uid) {
         throw new AuthenticationException("google-identity-mismatch");
+      }
+
       await publishProfile(output, profile, currentIdentity);
-      return switching ? "switched" : "linked";
+      return original.profile ? "connected" : "started";
     } catch (error) {
       await google.signOut().catch(() => undefined);
-      if (switching || mutationStarted) {
-        try {
-          const active =
-            !switching && !committed && guest ? await profiles.getActiveProfile() : null;
-          const keepGuest = active && active.id === guest?.id && !active.firebaseUid;
-          if (!keepGuest) {
-            await profiles.clearLocalSession();
-            await publishSignedOut(output);
-          }
-        } catch (cleanupError) {
-          await output.failAccess(toFailure(cleanupError));
-        }
-      }
+      if (recoveryRequired) await output.failAccess(toFailure(error));
       throw error;
     }
   };
