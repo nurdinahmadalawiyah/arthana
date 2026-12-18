@@ -1,3 +1,7 @@
+import {
+  selectIsGoogleConnected,
+  useSessionStore,
+} from "@/features/auth/presentation/store/session-store";
 import { GuestEntryButton } from "@/features/auth/presentation/components/GuestEntryButton";
 import { BodyWrapper, FooterWrapper, HeroSplitLayout } from "@/shared/components/layout";
 import { ArthanaMascotIllustration, ArthanaInlineActionText } from "@/shared/components/ui";
@@ -7,6 +11,7 @@ import { useTranslation } from "react-i18next";
 
 export function WelcomeScreen() {
   const router = useRouter();
+  const isGoogleConnected = useSessionStore(selectIsGoogleConnected);
   const { t } = useTranslation();
   const { isTabletLayout } = useResponsive();
   const mascotIllustration = {
@@ -25,7 +30,9 @@ export function WelcomeScreen() {
       <ArthanaInlineActionText
         promptText={t("welcome.already_have_account")}
         actionLabel={t("welcome.login")}
-        onActionPress={() => router.push("/auth")}
+        onActionPress={() =>
+          isGoogleConnected ? router.replace("/quiz-intro") : router.push("/auth")
+        }
       />
     </>
   );

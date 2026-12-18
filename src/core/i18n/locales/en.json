@@ -59,6 +59,9 @@
     "disconnect_body": "Your financial data stays on this device. Reconnect Google to access features that require it.",
     "disconnect_confirm": "Disconnect",
     "google_already_connected": "This profile is already connected to another Google account. Disconnect it first.",
+    "cta_reconnect": "Reconnect Google",
+    "google_local_disconnected": "The account was unlinked on this device, but Google sign-out could not finish.",
+    "google_session_cleanup_failed": "Google sign-out could not finish. Reconnect or disconnect again from Profile.",
     "multiple_local_profiles": "Your old database contains multiple profiles. Your data is intact, but this version requires a single profile. Start with a fresh installation only if you no longer need the old data.",
     "cancel": "Cancel",
     "confirm": "Continue",
@@ -1042,6 +1045,10 @@
       "title": "Account",
       "guest_label": "Data stored on this device",
       "google_label": "Google account connected",
+      "checking_label": "Google account not yet verified",
+      "unavailable_label": "Google is currently unavailable",
+      "reconnect_label": "Google account needs to be reconnected",
+      "reconnect_google_desc": "Verify your linked account. Your financial data stays safe.",
       "connect_google_desc": "Enable PIN and Google Drive backup",
       "disconnect_google": "Disconnect Google"
     }
@@ -1101,6 +1108,7 @@
       "impulse_reminder": "Impulse spending reminders",
       "impulse_reminder_desc": "Get a reminder when nearing your budget limit",
       "google_required": "Connect Google to enable",
+      "google_reconnect_required": "Reconnect Google to enable",
       "privacy_policy": "Privacy policy",
       "terms_service": "Terms of service",
       "app_version": "App version",

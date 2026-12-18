@@ -3,15 +3,14 @@ import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import type { AppFailure } from "@/core/errors";
 import { ArthanaButton, useArthanaToast } from "@/shared/components/ui";
-import { GuestEntryButton } from "../components/GuestEntryButton";
 import { initializeSession } from "../controllers/session-controller";
-import { useSessionStore } from "../store/session-store";
+import { useSessionStore, selectBusy } from "../store/session-store";
 import { getAuthErrorMessageKey } from "../utils/auth-error-message";
 import { useAuthErrorToast } from "../hooks/useAuthErrorToast";
 
 export function SessionErrorScreen({ failure }: { failure: AppFailure }) {
   const { t } = useTranslation();
-  const busy = useSessionStore((state) => state.busy);
+  const busy = useSessionStore(selectBusy);
   const { show, hide } = useArthanaToast();
   const showAuthError = useAuthErrorToast();
 
@@ -26,16 +25,15 @@ export function SessionErrorScreen({ failure }: { failure: AppFailure }) {
 
   return (
     <View className="flex-1 justify-center gap-4 bg-background px-6">
-      <Text className="text-center text-foreground">{t("login.session_error")}</Text>
+      <Text className="text-center text-foreground">
+        {t(getAuthErrorMessageKey(failure, "session"))}
+      </Text>
       <ArthanaButton
         isDisabled={busy}
         onPress={() => void initializeSession().catch(showAuthError)}
       >
         {t("login.retry")}
       </ArthanaButton>
-      <GuestEntryButton variant="tertiary" isDisabled={busy}>
-        {t("login.cta_guest")}
-      </GuestEntryButton>
     </View>
   );
 }

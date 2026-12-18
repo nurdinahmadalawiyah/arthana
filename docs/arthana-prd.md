@@ -159,12 +159,12 @@ Fase 1 menggunakan Firebase Analytics (GA4) untuk mengukur penggunaan fitur dan 
 - **Status cadangan:** Tampilkan waktu backup terakhir yang berhasil, kondisi belum ada cadangan, proses berjalan, dan pesan kegagalan dengan opsi mencoba lagi.
 - **Pemulihan:** Setelah login dengan akun Google yang sama, pengguna dapat mengambil cadangan yang tersedia. Validasi kepemilikan, integritas, dan versi skema sebelum mengimpor; minta konfirmasi jika pemulihan menggantikan data lokal. Kegagalan tidak boleh merusak data yang sudah tersimpan.
 - **Privasi:** Pisahkan izin Google Drive dari login Google. Rencanakan penyimpanan khusus aplikasi dengan `appDataFolder` dan scope `drive.appdata` ([Google Drive API](https://developers.google.com/workspace/drive/api/guides/appdata)). Lindungi data cadangan saat penyimpanan dan pemulihan; jangan sertakan PIN, token autentikasi, atau kredensial dalam backup.
-- **Local-first:** SQLite adalah sumber utama data keuangan. Backup adalah snapshot cadangan, bukan sinkronisasi dua arah secara real-time. Login tanpa izin Drive atau kegagalan backup tidak menghalangi pencatatan keuangan lokal.
+- **Local-first:** Profil lokal dan workspace keuangan dipulihkan dari SQLite tanpa menunggu Firebase. Jika identitas Google tidak tersedia atau tidak cocok, data lokal tetap dapat digunakan dan fitur khusus Google dinonaktifkan hingga verifikasi berhasil. Tautan UID tersimpan hanya dihapus melalui tindakan putus koneksi yang eksplisit. Pembatalan sign-in sebelum penautan tidak mengubah profil lokal. Kembali dari onboarding tidak mengakhiri sesi. Jika native sign-out gagal setelah unlink, pengguna dapat mencoba lagi dari opsi putus koneksi yang sama. SQLite adalah sumber utama data keuangan. Backup adalah snapshot cadangan, bukan sinkronisasi dua arah secara real-time. Login tanpa izin Drive atau kegagalan backup tidak menghalangi pencatatan keuangan lokal.
 
 #### Kriteria penerimaan
 
 - Tamu dapat memakai fitur keuangan inti tanpa membuat akun; memilih fitur PIN atau backup menawarkan login Google.
-- Penautan dan pemutusan koneksi akun dari Profil atau Pengaturan tidak membuat profil kedua, mengulang kuis atau menghapus data lokal. Pengguna dapat mengaktifkan keamanan dan backup secara terpisah.
+- Penautan dan pemutusan koneksi akun dari Profil atau Pengaturan tidak membuat profil kedua, mengulang kuis, mereset workspace atau menghapus data lokal. Email dan avatar Google hanya ditampilkan ketika identitas native cocok dengan tautan lokal. Pengguna dapat mengaktifkan keamanan dan backup secara terpisah.
 - Backup berhasil hanya ditandai setelah salinan selesai disimpan; jika offline atau izin ditolak, data SQLite tetap utuh.
 - Pemulihan dengan akun yang tepat, validasi skema, dan persetujuan pengguna mengembalikan data tanpa duplikasi. Jika cadangan tidak ada atau rusak, data lokal tidak berubah.
 

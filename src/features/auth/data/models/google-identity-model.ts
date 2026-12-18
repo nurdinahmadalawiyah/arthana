@@ -5,6 +5,9 @@ export interface GoogleIdentityModel {
   photoUrl: string | null;
 }
 
+export type GoogleIdentityObservationModel =
+  { status: "available"; identity: GoogleIdentityModel | null } | { status: "unavailable" };
+
 interface FirebaseUserPayload {
   uid: string;
   displayName: string | null;

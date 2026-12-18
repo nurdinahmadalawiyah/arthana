@@ -4,3 +4,8 @@ export interface GoogleIdentityEntity {
   email: string | null;
   photoUrl: string | null;
 }
+
+export type GoogleIdentityObservation =
+  | { status: "checking" }
+  | { status: "unavailable" }
+  | { status: "available"; identity: GoogleIdentityEntity | null };

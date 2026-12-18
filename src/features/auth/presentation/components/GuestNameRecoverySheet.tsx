@@ -1,11 +1,11 @@
 import { GuestNameSheet } from "./GuestNameSheet";
 import { continueAsGuest } from "../controllers/session-controller";
 import { useAuthErrorToast } from "../hooks/useAuthErrorToast";
-import { useSessionStore } from "../store/session-store";
+import { useSessionStore, selectBusy } from "../store/session-store";
 
 // Older installations may have an active guest without a saved name.
 export function GuestNameRecoverySheet() {
-  const busy = useSessionStore((state) => state.busy);
+  const busy = useSessionStore(selectBusy);
   const showAuthError = useAuthErrorToast();
 
   return (
@@ -14,7 +14,7 @@ export function GuestNameRecoverySheet() {
       requireName
       isLoading={busy}
       onSubmit={(name) => {
-        void continueAsGuest(async () => name).catch(showAuthError);
+        void continueAsGuest(name).catch(showAuthError);
       }}
     />
   );

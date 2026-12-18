@@ -12,11 +12,15 @@ export function useAuthErrorToast() {
   return useCallback(
     (error: unknown, context: "google" | "session" = "session") => {
       // The recovery screen presents failures that already blocked the session.
-      if (useSessionStore.getState().session.status === "error") return;
+      if (useSessionStore.getState().local.status === "error") return;
       const failure = toFailure(error);
       show({
         id: `auth-${failure.kind}-${failure.code}`,
-        variant: "danger",
+        variant:
+          failure.code === "google-local-disconnected" ||
+          failure.code === "google-session-cleanup-failed"
+            ? "warning"
+            : "danger",
         title: t(getAuthErrorMessageKey(failure, context)),
       });
     },

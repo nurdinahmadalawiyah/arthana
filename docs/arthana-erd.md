@@ -36,12 +36,12 @@ erDiagram
     }
 ```
 
-| Alur                    | Perubahan data                                                                                                                                                   |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Lanjut tanpa Google     | Buat satu profil lokal jika belum ada; jika ada, gunakan UUID yang sama.                                                                                         |
-| Hubungkan Google        | Setelah identitas diverifikasi, isi `users.firebase_uid` pada profil tersebut.                                                                                   |
-| Putuskan koneksi Google | Keluar dari Firebase Auth dan kosongkan UID serta waktu penautan, tanpa mengubah UUID, nama atau data finansial.                                                 |
-| Pulihkan sesi           | Baca profil lokal; fitur Google hanya tersedia jika UID identitas native cocok dengan UID tersimpan. Jika tidak cocok, jangan tautkan identitas secara otomatis. |
+| Alur                    | Perubahan data                                                                                                                                                                                           |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Lanjut tanpa Google     | Buat satu profil lokal jika belum ada; jika ada, gunakan UUID yang sama.                                                                                                                                 |
+| Hubungkan Google        | Setelah identitas diverifikasi, isi `users.firebase_uid` pada profil tersebut.                                                                                                                           |
+| Putuskan koneksi Google | Kosongkan UID serta waktu penautan secara eksplisit, lalu keluar dari Firebase Auth. Jika sign-out native gagal, akses Google tetap dinonaktifkan dan pengguna dapat mencoba lagi tanpa mengubah profil. |
+| Pulihkan sesi           | Baca profil lokal terlebih dahulu; fitur Google hanya tersedia jika UID identitas native cocok dengan UID tersimpan. UID tidak dihapus saat identitas tidak cocok atau SDK tidak tersedia.               |
 
 - Guest dan Google adalah dua status dari profil yang sama, bukan dua pemilik data.
 - SQLite membatasi `users` menjadi maksimal satu baris dengan unique index `users_single_local_profile`. UUID lokal tetap menjadi FK untuk tabel keuangan.

@@ -15,7 +15,13 @@ import {
 import { SettingsRow, SettingsSection } from "@/shared/components/ui";
 import { TAB_BAR_VARIANTS, useTabBarVariant } from "@/shared/components/layout/tabBarVariantStore";
 import { secureStorage } from "@/core/storage/secureStorage";
-import { useSessionStore } from "@/features/auth/presentation/store/session-store";
+import {
+  selectCanDisconnectGoogle,
+  useSessionStore,
+  selectIsGoogleConnected,
+  selectHasGoogleLink,
+  selectGooglePhoto,
+} from "@/features/auth/presentation/store/session-store";
 import { DisconnectGoogleDialog } from "@/features/auth/presentation/components/DisconnectGoogleDialog";
 import { setThemeMode } from "@/core/theme/themePreferences";
 import { usePersonaStore } from "@/features/quiz/presentation/usePersonaStore";
@@ -26,11 +32,14 @@ export function SettingsScreen() {
   const router = useRouter();
   const { t, i18n } = useTranslation();
   const { theme } = useUniwind();
-  const photoUrl = useSessionStore((state) =>
-    state.session.status === "google" ? state.session.identity.photoUrl : null
-  );
-  const profileName = useSessionStore((state) => state.session.profile?.displayName);
-  const isGoogleConnected = useSessionStore((state) => state.session.status === "google");
+  const photoUrl = useSessionStore(selectGooglePhoto);
+  const profileName = useSessionStore((state) => state.local.profile?.displayName);
+  const isGoogleConnected = useSessionStore(selectIsGoogleConnected);
+  const hasGoogleLink = useSessionStore(selectHasGoogleLink);
+  const canDisconnectGoogle = useSessionStore(selectCanDisconnectGoogle);
+  const googleRequired = hasGoogleLink
+    ? "settings.items.google_reconnect_required"
+    : "settings.items.google_required";
   const openLogin = () => router.push({ pathname: "/auth", params: { from: "settings" } });
 
   const [isDisconnectOpen, setIsDisconnectOpen] = useState(false);
@@ -135,18 +144,14 @@ export function SettingsScreen() {
           <SettingsRow
             icon="lockClosed"
             title={t("security.app_lock.title")}
-            subtitle={t(
-              isGoogleConnected ? "security.app_lock.description" : "settings.items.google_required"
-            )}
+            subtitle={t(isGoogleConnected ? "security.app_lock.description" : googleRequired)}
             showChevron
             onPress={isGoogleConnected ? () => router.push("/app-lock-preview") : openLogin}
           />
           <SettingsRow
             icon="cloudBackup"
             title={t("settings.backup.title")}
-            subtitle={t(
-              isGoogleConnected ? "settings.backup.description" : "settings.items.google_required"
-            )}
+            subtitle={t(isGoogleConnected ? "settings.backup.description" : googleRequired)}
             showChevron
             isLast
             onPress={isGoogleConnected ? () => router.push("/backup") : openLogin}
@@ -174,7 +179,7 @@ export function SettingsScreen() {
           />
         </SettingsSection>
 
-        {isGoogleConnected && (
+        {canDisconnectGoogle && (
           <SettingsSection title={t("settings.sections.data")}>
             <SettingsRow
               icon="logOut"

@@ -1,68 +1,37 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useState } from "react";
+import { useRouter } from "expo-router";
 import { ArthanaButton, type ArthanaButtonProps } from "@/shared/components/ui";
 import { continueAsGuest } from "../controllers/session-controller";
 import { useAuthErrorToast } from "../hooks/useAuthErrorToast";
-import { useSessionStore } from "../store/session-store";
+import { selectBusy, selectProfile, useSessionStore } from "../store/session-store";
 import { GuestNameSheet } from "./GuestNameSheet";
 
 type GuestEntryButtonProps = Omit<ArthanaButtonProps, "onPress" | "isLoading">;
 
 export function GuestEntryButton({ isDisabled, ...props }: GuestEntryButtonProps) {
-  const busy = useSessionStore((state) => state.busy);
+  const router = useRouter();
+  const profile = useSessionStore(selectProfile);
+  const busy = useSessionStore(selectBusy);
+  const saving = useSessionStore((state) => state.operation === "continue-as-guest");
   const showAuthError = useAuthErrorToast();
-  const [initialName, setInitialName] = useState<string | null>(null);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
-  const [starting, setStarting] = useState(false);
-  const mounted = useRef(true);
-  const resolveName = useRef<((name: string | null) => void) | null>(null);
-  const submittedName = useRef<string | null>(null);
+  const resume = () => router.replace(profile?.onboarded ? "/(tabs)/dashboard" : "/quiz-intro");
 
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-      resolveName.current?.(null);
-      resolveName.current = null;
-    };
-  }, []);
-
-  const finishPrompt = useCallback(() => {
-    const resolve = resolveName.current;
-    const name = submittedName.current;
-    resolveName.current = null;
-    submittedName.current = null;
-    setIsSheetOpen(false);
-    setInitialName(null);
-    resolve?.(name);
-  }, []);
-
-  const submit = (name: string) => {
-    if (!resolveName.current || submittedName.current !== null) return;
-    submittedName.current = name;
-    setIsSheetOpen(false);
+  const start = () => {
+    if (busy) return;
+    if (profile?.displayName?.trim()) resume();
+    else setIsSheetOpen(true);
   };
 
-  const start = async () => {
-    if (starting || busy) return;
-    setStarting(true);
+  const submit = async (name: string) => {
+    if (useSessionStore.getState().operation) return;
     try {
-      await continueAsGuest(
-        (savedName) =>
-          new Promise((resolve) => {
-            if (!mounted.current) {
-              resolve(null);
-              return;
-            }
-            resolveName.current = resolve;
-            submittedName.current = null;
-            setInitialName(savedName);
-            setIsSheetOpen(true);
-          })
-      );
+      await continueAsGuest(name);
+      setIsSheetOpen(false);
+      // A new profile restarts the stack; only an existing one needs navigation.
+      if (profile) resume();
     } catch (error) {
       showAuthError(error);
-    } finally {
-      if (mounted.current) setStarting(false);
     }
   };
 
@@ -71,18 +40,16 @@ export function GuestEntryButton({ isDisabled, ...props }: GuestEntryButtonProps
       <ArthanaButton
         {...props}
         isDisabled={isDisabled || busy}
-        isLoading={starting && initialName === null}
-        onPress={() => void start()}
+        isLoading={saving && !isSheetOpen}
+        onPress={start}
       />
-      {initialName !== null && (
-        <GuestNameSheet
-          isOpen={isSheetOpen}
-          initialName={initialName}
-          onOpenChange={setIsSheetOpen}
-          onDismissed={finishPrompt}
-          onSubmit={submit}
-        />
-      )}
+      <GuestNameSheet
+        isOpen={isSheetOpen}
+        initialName={profile?.displayName ?? ""}
+        isLoading={saving}
+        onOpenChange={setIsSheetOpen}
+        onSubmit={(name) => void submit(name)}
+      />
     </>
   );
 }

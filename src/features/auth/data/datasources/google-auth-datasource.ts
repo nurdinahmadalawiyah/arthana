@@ -1,8 +1,11 @@
 import { ConfigurationException } from "@/core/errors";
-import type { GoogleIdentityModel } from "../models/google-identity-model";
+import type {
+  GoogleIdentityModel,
+  GoogleIdentityObservationModel,
+} from "../models/google-identity-model";
 
 export interface GoogleAuthDataSource {
-  subscribe(listener: (identity: GoogleIdentityModel | null) => void): () => void;
+  subscribe(listener: (observation: GoogleIdentityObservationModel) => void): () => void;
   getCurrentIdentity(): Promise<GoogleIdentityModel | null>;
   signIn(): Promise<GoogleIdentityModel | null>;
   signOut(): Promise<void>;
@@ -11,14 +14,16 @@ export interface GoogleAuthDataSource {
 // Web does not have access to the native Google SDK.
 export const googleAuthDataSource: GoogleAuthDataSource = {
   subscribe(listener) {
-    listener(null);
+    listener({ status: "unavailable" });
     return () => {};
   },
   async getCurrentIdentity() {
-    return null;
+    throw new ConfigurationException("google-sdk-unavailable");
   },
   async signIn() {
     throw new ConfigurationException("google-sdk-unavailable");
   },
-  async signOut() {},
+  async signOut() {
+    throw new ConfigurationException("google-sdk-unavailable");
+  },
 };

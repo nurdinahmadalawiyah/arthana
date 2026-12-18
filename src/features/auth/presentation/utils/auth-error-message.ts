@@ -9,6 +9,10 @@ export function getAuthErrorMessageKey(failure: AppFailure, context: "google" | 
     case "google-signin-sdk-unavailable":
     case "google-sdk-unavailable":
       return "login.google_unavailable";
+    case "google-session-cleanup-failed":
+      return "login.google_session_cleanup_failed";
+    case "google-local-disconnected":
+      return "login.google_local_disconnected";
     case "google-play-services-unavailable":
       return "login.google_play_services";
     case "request-timeout":

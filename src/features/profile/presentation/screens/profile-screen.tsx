@@ -3,9 +3,18 @@ import { Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Surface } from "heroui-native/surface";
-import { setThemePersona } from "@/features/quiz/presentation/store/profile-persona";
+import { setActiveMethod } from "@/features/auth/presentation/controllers/session-controller";
+import { useAuthErrorToast } from "@/features/auth/presentation/hooks/useAuthErrorToast";
 import { ACHIEVEMENT_PREVIEW_SUMMARY } from "@/features/achievements/presentation/achievement-preview";
-import { useSessionStore } from "@/features/auth/presentation/store/session-store";
+import {
+  selectCanDisconnectGoogle,
+  useSessionStore,
+  selectIsGoogleConnected,
+  selectHasGoogleLink,
+  selectGoogleConnection,
+  selectGoogleEmail,
+  selectGooglePhoto,
+} from "@/features/auth/presentation/store/session-store";
 import { DisconnectGoogleDialog } from "@/features/auth/presentation/components/DisconnectGoogleDialog";
 import { DEFAULT_REVEAL_PERSONA } from "@/features/quiz/domain/quizRevealConfig";
 import { QuizMethodPickerSheet } from "@/features/quiz/presentation/components/QuizMethodPickerSheet";
@@ -18,17 +27,29 @@ import { ArthanaCatMascot, profilePose } from "@/shared/components/ui/ArthanaCat
 export function ProfileScreen() {
   const router = useRouter();
   const { t } = useTranslation();
+  const showAuthError = useAuthErrorToast();
   const personaId = usePersonaStore((state) => state.personaId);
-  const isGoogleConnected = useSessionStore((state) => state.session.status === "google");
+  const isGoogleConnected = useSessionStore(selectIsGoogleConnected);
+  const hasGoogleLink = useSessionStore(selectHasGoogleLink);
+  const canDisconnectGoogle = useSessionStore(selectCanDisconnectGoogle);
+  const googleConnection = useSessionStore(selectGoogleConnection);
+  const googleEmail = useSessionStore(selectGoogleEmail);
   const [isDisconnectOpen, setIsDisconnectOpen] = useState(false);
   const [isMethodPickerOpen, setIsMethodPickerOpen] = useState(false);
   const [isRetakeConfirmOpen, setIsRetakeConfirmOpen] = useState(false);
-  const photoUrl = useSessionStore((state) =>
-    state.session.status === "google" ? state.session.identity.photoUrl : null
-  );
-  const profileName = useSessionStore((state) => state.session.profile?.displayName);
+  const photoUrl = useSessionStore(selectGooglePhoto);
+  const profileName = useSessionStore((state) => state.local.profile?.displayName);
   const userName =
     profileName || t(isGoogleConnected ? "dashboard.google_name" : "dashboard.guest_name");
+  const accountLabel = isGoogleConnected
+    ? "profile.account.google_label"
+    : googleConnection === "checking"
+      ? "profile.account.checking_label"
+      : googleConnection === "unavailable"
+        ? "profile.account.unavailable_label"
+        : hasGoogleLink
+          ? "profile.account.reconnect_label"
+          : "profile.account.guest_label";
   const personaKey = `quiz.reveal.personas.${personaId}`;
   const openLogin = () => router.push({ pathname: "/auth", params: { from: "profile" } });
   const retakeQuiz = () => router.push("/quiz-intro");
@@ -48,11 +69,10 @@ export function ProfileScreen() {
             </ArthanaAvatar>
             <View className="flex-1 gap-0.5">
               <Text className="text-[17px] font-bold text-foreground">{userName}</Text>
-              <Text className="text-[13px] leading-4 text-muted">
-                {t(
-                  isGoogleConnected ? "profile.account.google_label" : "profile.account.guest_label"
-                )}
-              </Text>
+              <Text className="text-[13px] leading-4 text-muted">{t(accountLabel)}</Text>
+              {googleEmail && (
+                <Text className="text-[13px] leading-4 text-muted">{googleEmail}</Text>
+              )}
             </View>
           </View>
         </Surface>
@@ -99,23 +119,27 @@ export function ProfileScreen() {
         </SettingsSection>
 
         <SettingsSection title={t("profile.account.title")}>
-          {isGoogleConnected ? (
+          {!isGoogleConnected && (
+            <SettingsRow
+              icon="logIn"
+              title={t(hasGoogleLink ? "login.cta_reconnect" : "login.cta_connect")}
+              subtitle={t(
+                hasGoogleLink
+                  ? "profile.account.reconnect_google_desc"
+                  : "profile.account.connect_google_desc"
+              )}
+              showChevron
+              isLast={!canDisconnectGoogle}
+              onPress={openLogin}
+            />
+          )}
+          {canDisconnectGoogle && (
             <SettingsRow
               icon="logOut"
               title={t("profile.account.disconnect_google")}
               isDanger
               isLast
               onPress={() => setIsDisconnectOpen(true)}
-            />
-          ) : (
-            <SettingsRow
-              icon="logIn"
-              title={t("login.cta_connect")}
-              subtitle={t("profile.account.connect_google_desc")}
-              accessibilityLabel={t("login.cta_connect")}
-              showChevron
-              isLast
-              onPress={openLogin}
             />
           )}
         </SettingsSection>
@@ -127,7 +151,7 @@ export function ProfileScreen() {
         onOpenChange={setIsMethodPickerOpen}
         selectedPersonaId={personaId}
         recommendedPersonaId={DEFAULT_REVEAL_PERSONA}
-        onApply={setThemePersona}
+        onApply={(method) => void setActiveMethod(method).catch(showAuthError)}
         onRetakeQuiz={retakeQuiz}
       />
       <QuizRetakeConfirmDialog

@@ -1,5 +1,9 @@
 import { usePersonaStore } from "@/features/quiz/presentation/usePersonaStore";
-import { useSessionStore } from "@/features/auth/presentation/store/session-store";
+import {
+  useSessionStore,
+  selectIsGoogleConnected,
+  selectGooglePhoto,
+} from "@/features/auth/presentation/store/session-store";
 import {
   getGoalDate,
   getGoalReachedDate,
@@ -52,11 +56,9 @@ export function DashboardScreen() {
   const bottomContentInset =
     Math.max(insets.bottom, 14) + (isTabletLayout ? 0 : FLOATING_TAB_BAR_OFFSET);
 
-  const isGoogleConnected = useSessionStore((state) => state.session.status === "google");
-  const photoUrl = useSessionStore((state) =>
-    state.session.status === "google" ? state.session.identity.photoUrl : null
-  );
-  const profileName = useSessionStore((state) => state.session.profile?.displayName);
+  const isGoogleConnected = useSessionStore(selectIsGoogleConnected);
+  const photoUrl = useSessionStore(selectGooglePhoto);
+  const profileName = useSessionStore((state) => state.local.profile?.displayName);
   const userName =
     profileName || t(isGoogleConnected ? "dashboard.google_name" : "dashboard.guest_name");
   const userInitial = userName.charAt(0);

@@ -246,8 +246,11 @@ try {
 
 ## 7. Autentikasi dan privasi
 
-- Satu instalasi memiliki satu profil lokal. Guest merupakan status tanpa koneksi Google, bukan profil finansial kedua. Firebase digunakan untuk identitas Google; UUID lokal selalu menjadi pemilik data finansial.
-- Penautan Google harus mempertahankan UUID, nama panggilan, onboarding, dan data finansial yang sudah ada. Pemutusan koneksi mengosongkan `users.firebase_uid` dan `firebase_linked_at`, serta mengakhiri sesi Firebase tanpa menghapus data lokal.
+- Satu instalasi memiliki satu profil lokal. Guest merupakan status tanpa identitas Google yang terverifikasi, bukan profil finansial kedua. Firebase digunakan untuk identitas Google; UUID lokal selalu menjadi pemilik data finansial.
+- Penautan Google harus mempertahankan UUID, nama panggilan, onboarding, dan data finansial yang sudah ada. Pemutusan koneksi eksplisit mengosongkan `users.firebase_uid` dan `firebase_linked_at` tanpa menghapus data lokal. Setelah unlink lokal, akhiri sesi Firebase; jika sign-out native gagal, akses fitur Google tetap dinonaktifkan, tampilkan peringatan, dan izinkan retry dari aksi putus koneksi yang sama.
+- Pisahkan status profil lokal, observasi identitas Google, serta operasi autentikasi di presentation. Use case mengembalikan entity atau exception tanpa mengontrol loading, Zustand, navigasi, dan cache. Kembali dari onboarding adalah navigasi, bukan logout.
+- Gagal membaca profil/keuangan saat pemulihan memerlukan recovery; kegagalan tulis opsional yang tidak mengubah profil aktif ditangani lewat toast tanpa menghapus cache.
+- Pulihkan profil dan cache finansial dari SQLite tanpa menunggu Firebase. Ketika SDK Google tidak tersedia atau identitas tidak cocok, pertahankan UID tersimpan dan akses profil lokal, tetapi nonaktifkan fitur khusus Google.
 - Simpan UID Google terverifikasi langsung pada `users.firebase_uid` (unik dan nullable) dalam transaksi SQLite. Jangan menautkan identitas native secara otomatis ketika UID tidak cocok, atau menimpa koneksi Google yang belum diputus.
 - Gunakan guard sesi UI dan verifikasi identitas untuk fitur Google. Saat pemutusan koneksi terjadi, jangan tampilkan foto atau akses fitur Google lama. Pengunci aplikasi yang kelak fungsional tetap harus berlaku setelah koneksi Google diputus.
 - Jangan mencatat token, credential, PIN, informasi transaksi pribadi, payload mentah, atau SQL yang memuat data pengguna. Gunakan logger di `core/logger/logger.ts` dengan metadata yang aman.

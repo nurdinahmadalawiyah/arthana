@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { ArthanaDialog } from "@/shared/components/ui";
 import { disconnectGoogle } from "../controllers/session-controller";
 import { useAuthErrorToast } from "../hooks/useAuthErrorToast";
-import { useSessionStore } from "../store/session-store";
+import { useSessionStore, selectBusy } from "../store/session-store";
 
 export interface DisconnectGoogleDialogProps {
   isOpen: boolean;
@@ -11,7 +11,7 @@ export interface DisconnectGoogleDialogProps {
 
 export function DisconnectGoogleDialog({ isOpen, onOpenChange }: DisconnectGoogleDialogProps) {
   const { t } = useTranslation();
-  const busy = useSessionStore((state) => state.busy);
+  const busy = useSessionStore(selectBusy);
   const showAuthError = useAuthErrorToast();
 
   return (
@@ -24,7 +24,7 @@ export function DisconnectGoogleDialog({ isOpen, onOpenChange }: DisconnectGoogl
       confirmLabel={t("login.disconnect_confirm")}
       confirmVariant="danger-soft"
       isConfirmDisabled={busy}
-      onConfirm={() => void disconnectGoogle().catch(showAuthError)}
+      onConfirm={() => void disconnectGoogle().catch((error) => showAuthError(error, "google"))}
     />
   );
 }

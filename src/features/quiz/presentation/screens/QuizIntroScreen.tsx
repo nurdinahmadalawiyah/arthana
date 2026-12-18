@@ -1,5 +1,6 @@
-import React, { useMemo } from "react";
-import { useRouter } from "expo-router";
+import React, { useCallback, useMemo } from "react";
+import { BackHandler } from "react-native";
+import { useFocusEffect, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import {
   AppBarWrapper,
@@ -9,20 +10,29 @@ import {
 } from "@/shared/components/layout";
 import { ArthanaButton, ArthanaMascotIllustration } from "@/shared/components/ui";
 import { useSessionStore } from "@/features/auth/presentation/store/session-store";
-import { pauseOnboarding } from "@/features/auth/presentation/controllers/session-controller";
 import { useResponsive } from "@/shared/hooks/useResponsive";
 import { QuizIntroHighlights, type QuizHighlightItem } from "../components/QuizIntroHighlights";
 
 export function QuizIntroScreen() {
   const router = useRouter();
   const { t } = useTranslation();
-  const onboarded = useSessionStore((state) => state.session.profile?.onboarded);
-  const handleBack = () => {
+  const onboarded = useSessionStore((state) => state.local.profile?.onboarded);
+  const handleBack = useCallback(() => {
     if (!onboarded) {
-      void pauseOnboarding().catch(() => undefined);
+      router.replace("/welcome");
     } else if (router.canGoBack()) router.back();
     else router.replace("/(tabs)/dashboard");
-  };
+  }, [onboarded, router]);
+  useFocusEffect(
+    useCallback(() => {
+      if (onboarded) return;
+      const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
+        handleBack();
+        return true;
+      });
+      return () => subscription.remove();
+    }, [handleBack, onboarded])
+  );
   const { isTabletLayout } = useResponsive();
   const mascotIllustration = {
     pose: "pose_03_mikir_dulu",

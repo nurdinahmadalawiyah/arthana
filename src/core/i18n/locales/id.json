@@ -59,6 +59,9 @@
     "disconnect_body": "Data keuangan tetap tersimpan di perangkat. Hubungkan Google lagi untuk mengakses fitur yang membutuhkannya.",
     "disconnect_confirm": "Putuskan",
     "google_already_connected": "Profil ini sudah terhubung ke akun Google lain. Putuskan koneksinya dulu.",
+    "cta_reconnect": "Hubungkan ulang Google",
+    "google_local_disconnected": "Tautan di perangkat sudah diputus, tapi sesi Google belum berhasil keluar.",
+    "google_session_cleanup_failed": "Sesi Google belum berhasil ditutup. Coba sambungkan atau putuskan kembali dari Profil.",
     "multiple_local_profiles": "Database lama memiliki lebih dari satu profil. Data lama masih utuh, tetapi versi ini membutuhkan satu profil. Gunakan instalasi baru jika data lama tidak diperlukan.",
     "cancel": "Batal",
     "confirm": "Lanjut",
@@ -1036,6 +1039,10 @@
       "title": "Akun",
       "guest_label": "Data tersimpan di perangkat",
       "google_label": "Akun Google terhubung",
+      "checking_label": "Akun Google belum terverifikasi",
+      "unavailable_label": "Google belum tersedia",
+      "reconnect_label": "Akun Google perlu dihubungkan ulang",
+      "reconnect_google_desc": "Verifikasi akun yang sudah ditautkan. Data keuangan tetap aman.",
       "connect_google_desc": "Aktifkan PIN dan backup Google Drive",
       "disconnect_google": "Putuskan koneksi Google"
     }
@@ -1095,6 +1102,7 @@
       "impulse_reminder": "Pengingat belanja impulsif",
       "impulse_reminder_desc": "Ingatkan saat budget mendekati limit",
       "google_required": "Hubungkan Google untuk mengaktifkan",
+      "google_reconnect_required": "Hubungkan ulang Google untuk mengaktifkan",
       "privacy_policy": "Kebijakan privasi",
       "terms_service": "Syarat layanan",
       "app_version": "Versi aplikasi",

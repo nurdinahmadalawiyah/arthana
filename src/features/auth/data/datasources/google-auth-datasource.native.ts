@@ -36,12 +36,13 @@ export const googleAuthDataSource: GoogleAuthDataSource = {
   subscribe(listener) {
     try {
       const firebase = getFirebase();
-      return firebase.onAuthStateChanged(firebase.getAuth(), (user) =>
-        listener(toGoogleIdentityModel(user))
+      const auth = firebase.getAuth();
+      return firebase.onAuthStateChanged(auth, () =>
+        listener({ status: "available", identity: toGoogleIdentityModel(auth.currentUser) })
       );
     } catch (error) {
       logException("[Auth] observe-google-identity", error, "warn");
-      listener(null);
+      listener({ status: "unavailable" });
       return () => {};
     }
   },

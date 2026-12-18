@@ -14,14 +14,8 @@ export function clearProfileCaches() {
   restoreProfilePersona(null);
 }
 
-export async function hydrateProfile(
-  profile: LocalProfileEntity,
-  previousId?: string,
-  refresh = false
-) {
-  if (previousId !== profile.id || refresh) {
-    clearProfileCaches();
-    await hydrateFinancialState(profile.id);
-  }
+export async function hydrateProfile(profile: LocalProfileEntity, resetCaches: boolean) {
+  if (resetCaches) clearProfileCaches();
+  await hydrateFinancialState(profile.id);
   restoreProfilePersona(profile.methodId);
 }

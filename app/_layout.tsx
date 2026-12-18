@@ -7,21 +7,28 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useWindowDimensions } from "react-native";
 import "../global.css";
+import { logException } from "@/core/logger/logger";
 import { restoreThemePreferences } from "@/core/theme/themePreferences";
 import { GuestNameRecoverySheet } from "@/features/auth/presentation/components/GuestNameRecoverySheet";
 import { SessionErrorScreen } from "@/features/auth/presentation/screens/SessionErrorScreen";
-import { useSessionStore } from "@/features/auth/presentation/store/session-store";
+import {
+  selectGoogleSignIn,
+  selectIsGoogleConnected,
+  useSessionStore,
+} from "@/features/auth/presentation/store/session-store";
 import { initializeSession } from "@/features/auth/presentation/controllers/session-controller";
+import { FinanceSaveErrorToast } from "@/features/finance/presentation/components/FinanceSaveErrorToast";
 import { ArthanaLoadingScreen } from "@/shared/components/ui";
 import { useMinimumLoading } from "@/shared/hooks/useMinimumLoading";
 
 void SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
-  const [isThemeReady, setIsThemeReady] = useState(false);
   const [isBooted, setIsBooted] = useState(false);
-  const session = useSessionStore((state) => state.session);
-  const showLoading = useMinimumLoading(isThemeReady && isBooted && session.status === "loading");
+  const session = useSessionStore((state) => state.local);
+  const isGoogleConnected = useSessionStore(selectIsGoogleConnected);
+  const isGoogleSigningIn = useSessionStore(selectGoogleSignIn);
+  const showLoading = useMinimumLoading(isBooted && session.status === "loading");
   const { width } = useWindowDimensions();
   const safeArea = useSafeAreaInsets();
   const safeWidth = width - safeArea.left - safeArea.right;
@@ -29,11 +36,11 @@ export default function RootLayout() {
 
   useEffect(() => {
     let active = true;
-    void Promise.all([restoreThemePreferences(), initializeSession()]).then(() => {
-      if (active) {
-        setIsThemeReady(true);
-        setIsBooted(true);
+    void Promise.allSettled([restoreThemePreferences(), initializeSession()]).then((results) => {
+      for (const result of results) {
+        if (result.status === "rejected") logException("[App] restore-startup", result.reason);
       }
+      if (active) setIsBooted(true);
     });
     return () => {
       active = false;
@@ -41,10 +48,10 @@ export default function RootLayout() {
   }, []);
 
   useEffect(() => {
-    if (isThemeReady && isBooted) SplashScreen.hide();
-  }, [isThemeReady, isBooted]);
+    if (isBooted) SplashScreen.hide();
+  }, [isBooted]);
 
-  if (!isThemeReady || !isBooted) return null;
+  if (!isBooted) return null;
   const hasProfile = !!session.profile;
   const ready = !!session.profile?.onboarded;
 
@@ -65,6 +72,7 @@ export default function RootLayout() {
           },
         }}
       >
+        <FinanceSaveErrorToast />
         {session.status === "error" ? (
           <SessionErrorScreen failure={session.failure} />
         ) : showLoading ? (
@@ -72,10 +80,10 @@ export default function RootLayout() {
         ) : (
           <Stack key={session.profile?.id ?? "signed-out"} screenOptions={{ headerShown: false }}>
             <Stack.Screen name="index" />
-            <Stack.Protected guard={!hasProfile}>
+            <Stack.Protected guard={!ready}>
               <Stack.Screen name="(onboarding)/welcome/index" />
             </Stack.Protected>
-            <Stack.Protected guard={session.status !== "google"}>
+            <Stack.Protected guard={!isGoogleConnected}>
               <Stack.Screen name="(onboarding)/auth/index" />
             </Stack.Protected>
             <Stack.Protected guard={hasProfile}>
@@ -102,7 +110,7 @@ export default function RootLayout() {
                 <Stack.Screen name="transaction/[id]/index" />
                 <Stack.Screen name="add-transaction/index" />
                 <Stack.Screen name="goal/[id]/index" />
-                <Stack.Protected guard={session.status === "google"}>
+                <Stack.Protected guard={isGoogleConnected}>
                   <Stack.Screen name="backup/index" />
                   <Stack.Screen name="app-lock-preview/index" />
                 </Stack.Protected>
@@ -110,9 +118,11 @@ export default function RootLayout() {
             </Stack.Protected>
           </Stack>
         )}
-        {!showLoading && session.status === "guest" && !session.profile.displayName?.trim() && (
-          <GuestNameRecoverySheet />
-        )}
+        {!showLoading &&
+          !!session.profile &&
+          !isGoogleConnected &&
+          !isGoogleSigningIn &&
+          !session.profile.displayName?.trim() && <GuestNameRecoverySheet />}
       </HeroUINativeProvider>
     </GestureHandlerRootView>
   );

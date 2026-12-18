@@ -80,7 +80,7 @@ export async function saveGuestProfile(displayName: string): Promise<LocalProfil
   return withDatabaseTransaction(async (database) => {
     const { id } = await ensureLocalProfile(database);
     await database.runAsync(
-      `UPDATE users SET display_name=?, firebase_uid=NULL, firebase_linked_at=NULL,
+      `UPDATE users SET display_name=?,
         updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?`,
       displayName,
       id
