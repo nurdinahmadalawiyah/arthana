@@ -1,5 +1,3 @@
-import type { GoogleIdentityEntity } from "../../domain/entities/google-identity-entity";
-
 export interface GoogleIdentityModel {
   uid: string;
   displayName: string | null;
@@ -38,14 +36,5 @@ export function toGoogleIdentityModel(
     displayName: user.displayName,
     email: user.email,
     photoUrl: toHttpsPhotoUrl(provider.photoURL) ?? toHttpsPhotoUrl(user.photoURL),
-  };
-}
-
-export function toGoogleIdentityEntity(model: GoogleIdentityModel): GoogleIdentityEntity {
-  return {
-    uid: model.uid,
-    displayName: model.displayName,
-    email: model.email,
-    photoUrl: model.photoUrl,
   };
 }

@@ -1,3 +1,4 @@
+import { NotFoundException } from "@/core/errors";
 import type { ProfileDatabase } from "./database";
 
 export async function requireCategoryId(
@@ -10,6 +11,6 @@ export async function requireCategoryId(
     userId,
     categoryKey
   );
-  if (!category) throw new Error("Category is unavailable for the active profile.");
+  if (!category) throw new NotFoundException("budget-category-unavailable");
   return category.id;
 }

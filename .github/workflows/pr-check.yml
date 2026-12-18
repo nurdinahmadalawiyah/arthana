@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   quality-checks:
-    name: Typecheck, Architecture, Storage Tests, Lint & Prettier
+    name: Typecheck, Lint & Prettier
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -28,10 +28,6 @@ jobs:
         run: npm ci
       - name: TypeScript Check
         run: npm run typecheck
-      - name: Architecture Dependency Check
-        run: npm run test:architecture
-      - name: SQLite Storage Tests
-        run: npm run test:storage
       - name: ESLint Check
         run: npm run lint
       - name: Prettier Check

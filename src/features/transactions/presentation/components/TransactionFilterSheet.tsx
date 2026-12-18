@@ -4,10 +4,10 @@ import { useTranslation } from "react-i18next";
 import { useThemeColor } from "heroui-native/hooks";
 import { ScrollShadow } from "heroui-native/scroll-shadow";
 import { Switch } from "heroui-native/switch";
-import { CATEGORY_DETAIL_MAP } from "@/features/dashboard/domain/categoryDetailConfig";
-import { getPocketIcon } from "@/features/dashboard/domain/categoryPocket";
-import { usePocketList } from "@/features/dashboard/presentation/hooks/useAllPockets";
-import { useFinanceStore } from "@/features/dashboard/presentation/store/finance-store";
+import { BUDGET_CATEGORY_CATALOG } from "@/core/utils/budget-category-catalog";
+import { getPocketIcon } from "@/features/pockets/domain/pocket-config";
+import { usePocketList } from "@/features/pockets/presentation/hooks/useAllPockets";
+import { useFinanceStore } from "@/features/finance/presentation/store/finance-store";
 import {
   ArthanaBottomSheet,
   ArthanaSheetScrollView,
@@ -124,7 +124,7 @@ export function TransactionFilterSheet({
   const { t, i18n } = useTranslation();
   const { customSubcategories, getLabel } = useExpenseSubcategories();
   const { pockets: availablePockets } = usePocketList(isOpen && includePockets);
-  const pocketEdits = useFinanceStore((state) => state.edits);
+  const pocketEdits = useFinanceStore((state) => state.pockets);
   const language = i18n.resolvedLanguage ?? "id";
   const overlayColor = useThemeColor("overlay");
   const { isTabletLayout } = useResponsive();
@@ -205,7 +205,7 @@ export function TransactionFilterSheet({
               <FilterChoiceChip
                 key={id}
                 label={t(`transactions.filters.categories.${id}`)}
-                iconName={CATEGORY_DETAIL_MAP[id].iconName}
+                iconName={BUDGET_CATEGORY_CATALOG[id].iconName}
                 selected={draft.categoryIds.includes(id)}
                 onPress={() => toggleCategory(id)}
               />

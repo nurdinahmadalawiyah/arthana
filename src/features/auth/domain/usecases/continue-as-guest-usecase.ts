@@ -2,7 +2,6 @@ import { ValidationException, toFailure } from "@/core/errors";
 import type { GoogleIdentityEntity } from "../entities/google-identity-entity";
 import type { LocalProfileRepository } from "../repositories/local-profile-repository";
 import type { GoogleAuthRepository } from "../repositories/google-auth-repository";
-import type { SessionHintRepository } from "../repositories/session-hint-repository";
 import { publishProfile, type SessionOutput } from "./session-output";
 
 export const MAX_GUEST_NAME_LENGTH = 60;
@@ -15,8 +14,7 @@ export function isValidGuestName(name: string): boolean {
 
 export function createContinueAsGuestUseCase(
   profiles: LocalProfileRepository,
-  google: GoogleAuthRepository,
-  hints: SessionHintRepository
+  google: GoogleAuthRepository
 ) {
   return async (
     identity: GoogleIdentityEntity | null,
@@ -30,7 +28,7 @@ export function createContinueAsGuestUseCase(
     await output.suspendAccess();
     try {
       if (identity) await google.signOut();
-      await publishProfile(hints, output, await profiles.resumeGuest(input.trim()));
+      await publishProfile(output, await profiles.resumeGuest(input.trim()));
     } catch (error) {
       await output.failAccess(toFailure(error));
       throw error;

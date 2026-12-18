@@ -1,11 +1,12 @@
+import { ValidationException } from "@/core/errors";
+import { BUDGET_CATEGORY_KEYS } from "@/core/utils/budget-category-catalog";
 import type { BudgetingPersonaId } from "@/features/quiz/domain/quizConfig";
 import type { BudgetRepository } from "../repositories/budget-repository";
 
-const SETUP_CATEGORY_KEYS = ["essential-needs", "lifestyle-wants", "saving-investing"] as const;
 const CATEGORY_ORDER: Record<BudgetingPersonaId, readonly string[]> = {
-  rule_50_30_20: SETUP_CATEGORY_KEYS,
-  kakeibo: SETUP_CATEGORY_KEYS,
-  zero_based: SETUP_CATEGORY_KEYS,
+  rule_50_30_20: BUDGET_CATEGORY_KEYS,
+  kakeibo: BUDGET_CATEGORY_KEYS,
+  zero_based: BUDGET_CATEGORY_KEYS,
   sinking_fund: ["essential-needs", "saving-investing", "lifestyle-wants"],
   fire_mode: ["saving-investing", "essential-needs", "lifestyle-wants"],
 };
@@ -30,7 +31,8 @@ export function createBudgetUseCases(repository: BudgetRepository) {
       allocations: readonly number[],
       cash: number
     ) {
-      if (!validSetup(income, allocations, cash)) throw new Error("Invalid budget setup.");
+      if (!validSetup(income, allocations, cash))
+        throw new ValidationException("invalid-budget-setup");
       const limits = CATEGORY_ORDER[method].map((key, index) => ({
         key,
         amount: allocations[index],

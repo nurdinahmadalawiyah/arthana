@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { formatRupiahDisplay } from "@/core/utils/currency";
-import { useFinanceStore } from "@/features/dashboard/presentation/store/finance-store";
+import { useFinanceStore } from "@/features/finance/presentation/store/finance-store";
 import { type ArthanaIconName } from "@/shared/components/icons";
 import { AppBarWrapper, BodyWrapper } from "@/shared/components/layout";
 import {

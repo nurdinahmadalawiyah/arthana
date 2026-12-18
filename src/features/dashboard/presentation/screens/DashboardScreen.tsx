@@ -26,7 +26,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FLOATING_TAB_BAR_OFFSET, NAVIGATION_RAIL_WIDTH } from "@/shared/components/layout";
 import { useTabBarVariant } from "@/shared/components/layout/tabBarVariantStore";
 import { useResponsive } from "@/shared/hooks/useResponsive";
-import { MOCK_DASHBOARD_SUMMARY, type DashboardActivePocket } from "../../domain/dashboardConfig";
+import { BUDGET_CATEGORY_CATALOG } from "@/core/utils/budget-category-catalog";
+import type { DashboardActivePocket } from "../../domain/dashboardConfig";
 import { DashboardCategoryList } from "../components/DashboardCategoryList";
 import { DashboardGoldVaultCard } from "../components/DashboardGoldVaultCard";
 import { DashboardGoalsCard } from "../components/DashboardGoalsCard";
@@ -35,9 +36,9 @@ import { DashboardHighlightCard } from "../components/DashboardHighlightCard";
 import { DashboardInsightCard } from "../components/DashboardInsightCard";
 import { DashboardTopBar } from "../components/DashboardTopBar";
 import { DashboardWalletCard } from "../components/DashboardWalletCard";
-import { useAllPockets } from "../hooks/useAllPockets";
-import { useOpenPocketDetail } from "../hooks/useOpenPocketDetail";
-import { useFinanceStore } from "../store/finance-store";
+import { useAllPockets } from "@/features/pockets/presentation/hooks/useAllPockets";
+import { useOpenPocketDetail } from "@/features/pockets/presentation/hooks/useOpenPocketDetail";
+import { useFinanceStore } from "@/features/finance/presentation/store/finance-store";
 
 export function DashboardScreen() {
   const router = useRouter();
@@ -51,7 +52,6 @@ export function DashboardScreen() {
   const bottomContentInset =
     Math.max(insets.bottom, 14) + (isTabletLayout ? 0 : FLOATING_TAB_BAR_OFFSET);
 
-  const summary = MOCK_DASHBOARD_SUMMARY;
   const isGoogleConnected = useSessionStore((state) => state.session.status === "google");
   const photoUrl = useSessionStore((state) =>
     state.session.status === "google" ? state.session.identity.photoUrl : null
@@ -76,7 +76,8 @@ export function DashboardScreen() {
     : t("dashboard.insight.fallback");
   const spending = getPreviewSpending(transactions, allocations, today);
   const highlightBudget = {
-    ...summary.highlightBudget,
+    id: "monthly-budget",
+    pocketNameKey: "dashboard.highlight.monthly_budget_left",
     impulsiveCount: transactions.filter(
       (tx) => tx.type === "expense" && tx.isImpulsive && tx.date >= weekStart && tx.date <= today
     ).length,
@@ -93,7 +94,8 @@ export function DashboardScreen() {
         ? Math.round((spending.remainingSpending / spending.totalAllocated) * 100)
         : 0,
   };
-  const categories = summary.activePockets.map((category) => {
+  const categories = Object.values(BUDGET_CATEGORY_CATALOG).map((entry) => {
+    const category = { id: entry.id, nameKey: entry.titleKey, iconName: entry.iconName };
     const id = EXPENSE_CATEGORIES.find((id) => id === category.id);
     if (!id) {
       const amount = goals.reduce(

@@ -1,3 +1,4 @@
+import { ConflictException } from "@/core/errors";
 import { create } from "zustand";
 import { expenseSubcategoryUseCases } from "@/core/di/finance";
 import type { CustomExpenseSubcategories, ExpenseCategory } from "../../domain/transactionConfig";
@@ -35,7 +36,7 @@ export function loadExpenseSubcategories() {
 export async function addExpenseSubcategory(categoryId: ExpenseCategory, name: string) {
   const current = generation;
   await loadExpenseSubcategories();
-  if (current !== generation) throw new Error("Profile changed.");
+  if (current !== generation) throw new ConflictException("active-profile-changed");
   const subcategory = await expenseSubcategoryUseCases.createCustomExpenseSubcategory(
     categoryId,
     name

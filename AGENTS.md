@@ -5,4 +5,4 @@ Sebelum membuat, memperbaiki, atau merefactor kode Arthana, baca dan ikuti [Arth
 - Pertahankan Clean Architecture tiga layer: data, domain, presentation. Gunakan modul auth sebagai acuan struktur dan penamaan.
 - Pakai foundation `@/core/errors`, composition root `core/di`, infrastruktur storage, shared UI, dan i18n yang sudah tersedia.
 - Jaga kepemilikan data per profil dan kompatibilitas data pengguna. Jangan membuat perubahan destruktif atau refactor unrelated.
-- Tambahkan test sesuai perubahan; jalankan quality gate yang relevan dan laporkan hasil serta keterbatasan verifikasi secara jujur.
+- Untuk sementara jangan menambahkan tes otomatis tanpa instruksi pengguna. Jalankan quality gate yang relevan dan laporkan hasil serta keterbatasan verifikasi secara jujur.

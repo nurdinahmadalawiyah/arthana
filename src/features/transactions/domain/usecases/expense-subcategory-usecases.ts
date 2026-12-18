@@ -1,3 +1,4 @@
+import { ValidationException } from "@/core/errors";
 import {
   EXPENSE_SUBCATEGORY_NAME_LIMIT,
   getExpenseSubcategoryNameKey,
@@ -11,7 +12,7 @@ export function createExpenseSubcategoryUseCases(repository: ExpenseSubcategoryR
     async createCustomExpenseSubcategory(categoryId: ExpenseCategory, value: string) {
       const name = value.trim();
       if (!getExpenseSubcategoryNameKey(name) || name.length > EXPENSE_SUBCATEGORY_NAME_LIMIT) {
-        throw new RangeError("Invalid expense category name.");
+        throw new ValidationException("invalid-expense-subcategory-name");
       }
       return repository.createCustomExpenseSubcategory(categoryId, name);
     },

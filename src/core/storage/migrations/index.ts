@@ -1,10 +1,10 @@
 import type { SQLiteDatabase } from "expo-sqlite";
 import { immediateTransaction } from "../transaction";
-import { migrateProfileOwnership } from "./001-profile-ownership";
+import { migrateInitialSchema } from "./001-initial-schema";
 
-import { migrateSessionFinance } from "./002-session-finance";
+import { migrateFinanceLedger } from "./002-normalize-finance";
 
-const migrations = [migrateProfileOwnership, migrateSessionFinance];
+const migrations = [migrateInitialSchema, migrateFinanceLedger];
 export const DATABASE_SCHEMA_VERSION = migrations.length;
 
 export async function migrateDatabase(database: SQLiteDatabase): Promise<void> {

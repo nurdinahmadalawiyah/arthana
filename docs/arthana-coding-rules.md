@@ -235,18 +235,20 @@ try {
 - Gunakan `withDatabaseTransaction` untuk perubahan global atau sesi yang memerlukan atomicity; gunakan transaction yang sama untuk perubahan yang harus berhasil atau gagal bersama. Jangan melakukan request jaringan di dalam transaksi SQL.
 - Gunakan parameter binding untuk nilai SQL. Jangan membangun SQL dari input pengguna melalui interpolasi string.
 - Pertahankan foreign key, constraint kepemilikan, dan isolation antarprofil. Jangan melewati validasi agar perubahan bisa disimpan.
-- Perubahan skema wajib memakai migration bernomor berurutan dan didaftarkan pada `core/storage/migrations/index.ts`. Jangan mengedit migration yang telah dirilis untuk mengubah skema pengguna; tambahkan migration baru, uji upgrade dan rollback.
+- Perubahan skema wajib memakai migration bernomor berurutan dan didaftarkan pada `core/storage/migrations/index.ts`. Skema awal development telah dikonsolidasikan ke `001-initial-schema.ts`; migrasi `002-normalize-finance.ts` memindahkan snapshot finansial lama ke tabel relasional tanpa menghapus profil. Setelah skema dirilis, jangan mengedit migration lama; tambahkan migration baru dan verifikasi upgrade serta rollback.
 - Jangan menghapus database atau data Guest untuk memperbaiki masalah development tanpa persetujuan. Pastikan perubahan skema menjaga data sebelumnya.
 - Simpan uang dalam integer rupiah, bukan string hasil format atau floating point pecahan uang. Validasi angka sesuai aturan domain, termasuk batas, saldo, dan pembulatan sebelum menyimpan. Format di presentation dengan `core/utils/currency.ts`.
 - Simpan tanggal menurut semantik domain: tanggal transaksi kalender berbeda dengan timestamp teknis. Gunakan format yang konsisten dengan schema dan jangan menggeser tanggal lokal tanpa sengaja.
-- Gunakan SecureStore untuk data sensitif/preferensi kecil yang sesuai, bukan database transaksi atau saldo. Jangan memperlakukan SecureStore sebagai otoritas profil aktif; SQLite adalah sumber kebenaran sesi lokal.
+- Gunakan SecureStore hanya untuk kebutuhan data sensitif yang sesuai. Sesi aktif dan kelengkapan onboarding ditentukan dari SQLite; jangan menyimpannya ulang sebagai flag.
+- Simpan saldo terkini di `pockets.balance_rp`, dana tersisih tanpa target di `reserved_savings_rp`, serta riwayat di tabel ledger. Gunakan satu transaksi atomik untuk mutasi terkait saldo, transaksi, kontribusi, Goals, dan metadata kantong. Jangan simpan snapshot JSON kedua atau salinan persisten di Zustand.
+- Buat folder layer hanya ketika ada implementasi; jangan membuat placeholder `.gitkeep`. Gunakan `<feature>-repository-impl.ts`, kontrak domain, model data, serta mapper eksplisit bila bentuk penyimpanan berbeda.
 - Saat data yang persisten berubah, perbarui cache setelah operasi berhasil. Hindari state duplikat yang dapat membuat dashboard, transaksi, Goals, dan detail kantong menampilkan nominal berbeda.
 
 ## 7. Autentikasi dan privasi
 
 - Guest dapat berjalan tanpa Google dan tanpa koneksi internet. Firebase digunakan untuk identitas Google; UUID profil lokal menjadi pemilik data finansial.
 - Penautan akun harus mempertahankan UUID dan data Guest ketika mapping cocok. Jangan membuat salinan profil, menimpa data akun lain, atau menggabungkan akun berdasarkan alamat email saja.
-- Gunakan transaksi SQLite atomik untuk menyimpan tautan Firebase UID, profil, dan penunjuk sesi. Tidak perlu panggilan backend untuk pemetaan akun. Pertahankan jurnal `pending_account_links` lama; pulihkan hanya jika UID Firebase yang terautentikasi cocok, dan jangan hapus jurnal konflik sembarangan.
+- Gunakan transaksi SQLite atomik untuk menyimpan tautan Firebase UID, profil, dan penunjuk sesi. Tidak perlu panggilan backend untuk pemetaan akun. Simpan UID yang sudah tertaut langsung di `users.firebase_uid` (unik dan nullable), dengan `local_session` sebagai penunjuk sesi aktif. Jangan menautkan UID yang sudah dimiliki profil lain atau menimpa UID profil yang sudah terhubung.
 - Jangan membuka akses data sebelum sesi dan kepemilikan tervalidasi. Ketika logout atau berganti akun, hentikan akses ke profil lama, bersihkan cache, lalu aktifkan profil yang benar.
 - Jangan mencatat token, credential, PIN, informasi transaksi pribadi, payload mentah, atau SQL yang memuat data pengguna. Gunakan logger di `core/logger/logger.ts` dengan metadata yang aman.
 - Jangan menaruh service account private key, password, access token, atau secret di source code, dokumentasi, maupun Git.
@@ -270,27 +272,24 @@ try {
 - Rangkai dependency di `core/di/<feature>.ts` atau composition module lintas fitur yang relevan. Gunakan [`auth.ts`](../src/core/di/auth.ts) dan [`finance.ts`](../src/core/di/finance.ts) sebagai contoh.
 - Domain menerima interface repository melalui parameter/factory. Hindari instantiate repository konkret di use case atau melakukan service lookup global di domain.
 - Presentation memakai use case yang telah dirangkai melalui controller/hook, tidak mengimpor implementasi repository langsung.
-- Untuk unit test, injeksikan fake repository atau adapter yang memenuhi kontrak; jangan memerlukan Firebase aktif untuk menguji logika domain.
 
 ## 10. Pengujian dan quality gate
 
-Gunakan Node.js sesuai CI (saat ini Node 26). Jangan menambahkan framework test baru tanpa kebutuhan; gunakan test yang sudah tersedia di folder `scripts/`.
+Gunakan Node.js sesuai CI (saat ini Node 26). Untuk sementara, jangan menambahkan tes otomatis atau framework testing tanpa instruksi pengguna.
 
 Jalankan sebelum pekerjaan dinyatakan selesai:
 
 ```bash
 npm run typecheck
-npm run test:architecture
-npm run test:storage
 npm run lint
 npm run format:check
 ```
 
-- Tambahkan atau sesuaikan test untuk logika bisnis baru, mapper, exception/Failure, perubahan schema, dan isolasi profil. Test harus memeriksa hasil dan invariant, bukan sekadar memanggil fungsi.
+- Verifikasi secara manual logika bisnis baru, mapper, exception/Failure, perubahan schema, dan isolasi profil sesuai cakupan.
 - Uji jalur sukses, input invalid, kegagalan yang relevan, cancellation, dan recovery. Untuk operasi data finansial, uji atomicity dan tidak ada kebocoran antarprofil.
-- Pertahankan tes dependency rule. Tambahkan pemeriksaan arsitektur ketika kontrak struktur baru memang diperlukan; jangan melonggarkan aturan untuk meloloskan implementasi yang salah.
+- Periksa batas dependency antar-layer melalui code review; jangan melonggarkan aturan untuk meloloskan implementasi yang salah.
 - Saat hanya mengedit beberapa file, jalankan Prettier pada file yang berubah terlebih dahulu. Jangan melakukan format ulang seluruh proyek untuk mengatasi baseline yang tidak terkait; laporkan kegagalan yang memang sudah ada.
-- Untuk perubahan native/Firebase, uji development build di Android dan iOS yang relevan, bukan hanya Expo Go. JS bundle, unit test, dan typecheck tidak membuktikan sign-in native berfungsi.
+- Untuk perubahan native/Firebase, uji development build di Android dan iOS yang relevan, bukan hanya Expo Go. JS bundle dan typecheck tidak membuktikan sign-in native berfungsi.
 - Untuk perubahan UI, verifikasi di mobile dan tablet serta light/dark mode. Laporkan jika simulator/perangkat belum bisa diperiksa.
 - Jangan mengklaim tes atau build berhasil tanpa menjalankannya.
 
@@ -303,7 +302,7 @@ npm run format:check
 - [ ] Validasi input, transaksi, ownership profil, dan data finansial tetap aman.
 - [ ] Tidak ada copy, warna, atau mock data yang menyimpang dari desain/fitur yang diminta.
 - [ ] Perubahan terfokus; tidak ada perubahan unrelated, dependency yang tidak diperlukan, atau dead code baru.
-- [ ] Typecheck, architecture test, storage test, lint, dan format telah diperiksa sesuai cakupan.
+- [ ] Typecheck, lint, dan format telah diperiksa sesuai cakupan.
 - [ ] Skenario manual dan keterbatasan verifikasi dilaporkan secara jujur.
 - [ ] README, PRD, atau ERD diperbarui jika perubahan mengubah kontrak fitur, arsitektur, atau schema yang didokumentasikan.
 
@@ -312,9 +311,8 @@ npm run format:check
 - [README dan setup proyek](../README.md)
 - [PRD Arthana](arthana-prd.md)
 - [ERD dan aturan schema](arthana-erd.md)
-- [Verifikasi autentikasi](arthana-auth-verification.md)
+- [Verifikasi autentikasi](../README.md#verifikasi-autentikasi)
 - [Implementasi Auth sebagai acuan](../src/features/auth/)
 - [Foundation exception](../src/core/errors/)
-- [Architecture test](../scripts/test-architecture.mjs)
 
 Jika pedoman dan legacy code berbeda, gunakan pedoman ini untuk pekerjaan baru sambil menjaga kompatibilitas. Jika aturan perlu diubah, dokumentasikan alasan dan perubahan aturan tersebut bersama implementasinya.

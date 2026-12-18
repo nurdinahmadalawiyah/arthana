@@ -1,3 +1,4 @@
+import { BUDGET_CATEGORY_CATALOG } from "@/core/utils/budget-category-catalog";
 import { ConflictException, DatabaseException, NotFoundException } from "@/core/errors";
 import type { SQLiteDatabase } from "expo-sqlite";
 import {
@@ -6,18 +7,17 @@ import {
   withProfileTransaction,
 } from "@/core/storage/database";
 import type { LocalProfileModel } from "../models/local-profile-model";
-import type { PendingAccountLinkModel } from "../models/pending-account-link-model";
 
 const PROFILE_QUERY = `
   SELECT u.id, u.display_name, u.active_method_id,
-    link.firebase_uid,
+    u.firebase_uid,
     CASE WHEN u.active_method_id IS NOT NULL AND EXISTS (
       SELECT 1 FROM budget_periods AS period WHERE period.user_id = u.id
         AND (SELECT count(*) FROM budget_limits AS limit_row
              WHERE limit_row.user_id = u.id AND limit_row.budget_period_id = period.id) >= 3
     ) AND EXISTS (SELECT 1 FROM pockets WHERE user_id = u.id) THEN 1 ELSE 0 END
     AS onboarded
-  FROM users AS u LEFT JOIN account_links AS link ON link.user_id = u.id`;
+  FROM users AS u`;
 
 async function readProfile(database: SQLiteDatabase, id: string): Promise<LocalProfileModel> {
   const row = await database.getFirstAsync<LocalProfileModel>(
@@ -51,15 +51,11 @@ async function generateProfileId(database: SQLiteDatabase): Promise<string> {
   return row.id;
 }
 
-const CATEGORIES = [
-  ["essential-needs", "Kebutuhan", "spending", "transactionsOutline"],
-  ["lifestyle-wants", "Gaya hidup", "spending", "shoppingBag"],
-  ["saving-investing", "Tabungan & investasi", "saving", "trendingUp"],
-] as const;
-
 async function ensureProfile(database: SQLiteDatabase, id: string) {
   await database.runAsync("INSERT INTO users (id) VALUES (?) ON CONFLICT DO NOTHING", id);
-  for (const [order, [key, name, kind, icon]] of CATEGORIES.entries()) {
+  for (const [order, { id: key, name, kind, iconName: icon }] of Object.values(
+    BUDGET_CATEGORY_CATALOG
+  ).entries()) {
     await database.runAsync(
       `INSERT INTO budget_categories (id,user_id,category_key,name,kind,icon_name,sort_order)
        VALUES (?,?,?,?,?,?,?) ON CONFLICT (user_id,category_key) DO NOTHING`,
@@ -85,8 +81,7 @@ async function activate(database: SQLiteDatabase, id: string) {
 async function findGuestProfile(database: SQLiteDatabase): Promise<LocalProfileModel | null> {
   return database.getFirstAsync<LocalProfileModel>(`
     ${PROFILE_QUERY}
-    WHERE NOT EXISTS (SELECT 1 FROM account_links WHERE user_id=u.id)
-      AND NOT EXISTS (SELECT 1 FROM pending_account_links WHERE user_id=u.id)
+    WHERE u.firebase_uid IS NULL
     ORDER BY CASE WHEN u.id=(SELECT user_id FROM local_session WHERE id=1) THEN 0 ELSE 1 END,
       u.created_at, u.id LIMIT 1
   `);
@@ -116,26 +111,18 @@ export async function clearLocalSession() {
   });
 }
 
-export async function getPendingLink(uid: string): Promise<PendingAccountLinkModel | null> {
-  return (await getDatabase()).getFirstAsync<PendingAccountLinkModel>(
-    "SELECT user_id, firebase_uid FROM pending_account_links WHERE firebase_uid=?",
+async function findGoogleProfile(
+  database: SQLiteDatabase,
+  uid: string
+): Promise<LocalProfileModel | null> {
+  return database.getFirstAsync<LocalProfileModel>(
+    `${PROFILE_QUERY} WHERE u.firebase_uid = ?`,
     uid
   );
 }
 
-export async function isPendingProfile(userId: string): Promise<boolean> {
-  return Boolean(
-    await (
-      await getDatabase()
-    ).getFirstAsync("SELECT 1 FROM pending_account_links WHERE user_id=?", userId)
-  );
-}
-
-export async function getLinkedProfile(uid: string): Promise<LocalProfileModel | null> {
-  return (await getDatabase()).getFirstAsync<LocalProfileModel>(
-    `${PROFILE_QUERY} WHERE link.firebase_uid = ?`,
-    uid
-  );
+export async function getGoogleProfile(uid: string): Promise<LocalProfileModel | null> {
+  return findGoogleProfile(await getDatabase(), uid);
 }
 
 async function saveGoogleSession(
@@ -145,18 +132,12 @@ async function saveGoogleSession(
   displayName: string | null
 ) {
   await database.runAsync(
-    "INSERT INTO account_links (user_id,firebase_uid) VALUES (?,?) ON CONFLICT (firebase_uid) DO NOTHING",
-    id,
-    uid
-  );
-  await database.runAsync(
-    "UPDATE users SET display_name=?, updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?",
-    displayName,
-    id
-  );
-  await database.runAsync(
-    "DELETE FROM pending_account_links WHERE firebase_uid=? AND user_id=?",
+    `UPDATE users SET firebase_uid=?,
+      firebase_linked_at=COALESCE(firebase_linked_at, strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+      display_name=?,
+      updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?`,
     uid,
+    displayName,
     id
   );
   return activate(database, id);
@@ -168,21 +149,9 @@ export async function resumeGoogleProfile(
   displayName: string | null
 ): Promise<LocalProfileModel> {
   return withDatabaseTransaction(async (database) => {
-    const linked = await database.getFirstAsync<{ user_id: string }>(
-      "SELECT user_id FROM account_links WHERE firebase_uid=?",
-      uid
-    );
-    if (linked && linked.user_id !== id) throw new ConflictException("account-mapping-conflict");
-
-    if (!linked) {
-      // Recover only legacy journals belonging to the authenticated Google UID.
-      const pending = await database.getFirstAsync<{ user_id: string }>(
-        "SELECT user_id FROM pending_account_links WHERE firebase_uid=?",
-        uid
-      );
-      if (pending?.user_id !== id || (await readProfile(database, id)).firebase_uid)
-        throw new ConflictException("profile-ownership-conflict");
-    }
+    const matched = await findGoogleProfile(database, uid);
+    if (!matched) throw new ConflictException("profile-ownership-conflict");
+    if (matched.id !== id) throw new ConflictException("account-mapping-conflict");
 
     return saveGoogleSession(database, uid, id, displayName);
   });
@@ -194,15 +163,8 @@ export async function linkGoogleProfile(
   guestId?: string
 ): Promise<LocalProfileModel> {
   return withDatabaseTransaction(async (database) => {
-    const linked = await database.getFirstAsync(
-      "SELECT 1 FROM account_links WHERE firebase_uid=?",
-      uid
-    );
-    const pending = await database.getFirstAsync(
-      "SELECT 1 FROM pending_account_links WHERE firebase_uid=?",
-      uid
-    );
-    if (linked || pending) throw new ConflictException("account-mapping-conflict");
+    if (await findGoogleProfile(database, uid))
+      throw new ConflictException("account-mapping-conflict");
 
     const id = guestId ?? (await generateProfileId(database));
     if (guestId) {
@@ -210,13 +172,8 @@ export async function linkGoogleProfile(
         "SELECT user_id FROM local_session WHERE id=1"
       );
       if (session?.user_id !== guestId) throw new ConflictException("guest-profile-changed");
-      if ((await readProfile(database, guestId)).firebase_uid)
-        throw new ConflictException("profile-already-linked");
-      const claim = await database.getFirstAsync(
-        "SELECT 1 FROM pending_account_links WHERE user_id=?",
-        guestId
-      );
-      if (claim) throw new ConflictException("profile-link-pending");
+      const guest = await readProfile(database, guestId);
+      if (guest.firebase_uid !== null) throw new ConflictException("profile-already-linked");
     } else {
       if (await database.getFirstAsync("SELECT 1 FROM users WHERE id=?", id))
         throw new ConflictException("profile-ownership-conflict");

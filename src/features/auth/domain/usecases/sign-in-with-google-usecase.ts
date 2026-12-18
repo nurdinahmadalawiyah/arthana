@@ -1,9 +1,8 @@
-import { AuthenticationException, toFailure } from "@/core/errors";
+import { AuthenticationException, ConflictException, toFailure } from "@/core/errors";
 import type { GoogleIdentityEntity } from "../entities/google-identity-entity";
 import type { SessionEntity } from "../entities/session-entity";
 import type { LocalProfileRepository } from "../repositories/local-profile-repository";
 import type { GoogleAuthRepository } from "../repositories/google-auth-repository";
-import type { SessionHintRepository } from "../repositories/session-hint-repository";
 import { publishProfile, publishSignedOut, type SessionOutput } from "./session-output";
 
 export type ConfirmAccount = (
@@ -14,8 +13,7 @@ export type GoogleLoginResult = "cancelled" | "linked" | "switched";
 
 export function createSignInWithGoogleUseCase(
   profiles: LocalProfileRepository,
-  google: GoogleAuthRepository,
-  hints: SessionHintRepository
+  google: GoogleAuthRepository
 ) {
   return async (
     original: SessionEntity,
@@ -29,9 +27,10 @@ export function createSignInWithGoogleUseCase(
     try {
       const authenticated = await google.signIn();
       if (!authenticated) return "cancelled";
-      const linked = await profiles.getLinkedProfile(authenticated.uid);
-      const pending = linked ? null : await profiles.getPendingLink(authenticated.uid);
-      const knownId = linked?.id ?? pending?.userId;
+      const knownProfile = await profiles.getGoogleProfile(authenticated.uid);
+      if (knownProfile && knownProfile.firebaseUid !== authenticated.uid)
+        throw new ConflictException("profile-ownership-conflict");
+      const knownId = knownProfile?.id;
 
       if (guest) {
         const confirmation = knownId ? (knownId !== guest.id ? "switch" : null) : "link";
@@ -53,7 +52,7 @@ export function createSignInWithGoogleUseCase(
       const currentIdentity = await google.getCurrentIdentity();
       if (currentIdentity?.uid !== authenticated.uid)
         throw new AuthenticationException("google-identity-mismatch");
-      await publishProfile(hints, output, profile, currentIdentity);
+      await publishProfile(output, profile, currentIdentity);
       return switching ? "switched" : "linked";
     } catch (error) {
       await google.signOut().catch(() => undefined);
@@ -61,14 +60,10 @@ export function createSignInWithGoogleUseCase(
         try {
           const active =
             !switching && !committed && guest ? await profiles.getActiveProfile() : null;
-          const keepGuest =
-            active &&
-            active.id === guest?.id &&
-            !active.firebaseUid &&
-            !(await profiles.isPendingProfile(active.id));
+          const keepGuest = active && active.id === guest?.id && !active.firebaseUid;
           if (!keepGuest) {
             await profiles.clearLocalSession();
-            await publishSignedOut(hints, output);
+            await publishSignedOut(output);
           }
         } catch (cleanupError) {
           await output.failAccess(toFailure(cleanupError));

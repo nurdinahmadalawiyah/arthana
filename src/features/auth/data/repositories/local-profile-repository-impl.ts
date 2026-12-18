@@ -1,7 +1,6 @@
 import { DatabaseException, withException } from "@/core/errors";
 import type { LocalProfileRepository } from "../../domain/repositories/local-profile-repository";
 import { toLocalProfileEntity } from "../models/local-profile-model";
-import { toPendingAccountLinkEntity } from "../models/pending-account-link-model";
 import * as source from "../datasources/sqlite-profile-datasource";
 
 function withProfileDatabase<T>(operation: () => Promise<T>): Promise<T> {
@@ -26,15 +25,9 @@ export const localProfileRepositoryImpl: LocalProfileRepository = {
   resumeGuest: (displayName) =>
     withProfileDatabase(async () => toLocalProfileEntity(await source.resumeGuest(displayName))),
   clearLocalSession: () => withProfileDatabase(source.clearLocalSession),
-  getPendingLink: (uid) =>
+  getGoogleProfile: (uid) =>
     withProfileDatabase(async () => {
-      const model = await source.getPendingLink(uid);
-      return model ? toPendingAccountLinkEntity(model) : null;
-    }),
-  isPendingProfile: (id) => withProfileDatabase(() => source.isPendingProfile(id)),
-  getLinkedProfile: (uid) =>
-    withProfileDatabase(async () => {
-      const model = await source.getLinkedProfile(uid);
+      const model = await source.getGoogleProfile(uid);
       return model ? toLocalProfileEntity(model) : null;
     }),
   linkGoogleProfile: (uid, displayName, guestId) =>

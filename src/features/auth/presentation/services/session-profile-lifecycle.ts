@@ -2,7 +2,7 @@ import { restoreProfilePersona } from "@/features/quiz/presentation/store/profil
 import {
   clearFinancialState,
   hydrateFinancialState,
-} from "@/features/dashboard/presentation/store/finance-store";
+} from "@/features/finance/presentation/store/finance-store";
 import { useNotificationPreviewStore } from "@/features/notifications/presentation/store/notification-preview-store";
 import { clearExpenseSubcategories } from "@/features/transactions/presentation/store/expenseSubcategoryStore";
 import type { LocalProfileEntity } from "../../domain/entities/local-profile-entity";

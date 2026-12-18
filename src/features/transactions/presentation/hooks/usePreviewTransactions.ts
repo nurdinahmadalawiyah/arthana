@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { useFinanceStore } from "@/features/dashboard/presentation/store/finance-store";
+import { useFinanceStore } from "@/features/finance/presentation/store/finance-store";
 import {
   compareTransactionDates,
   getRecordedTransactionItems,
@@ -8,28 +8,32 @@ import {
 } from "../../domain/transactionConfig";
 
 export function usePreviewTransactions(language: string) {
-  const edits = useFinanceStore((state) => state.edits);
+  const pockets = useFinanceStore((state) => state.pockets);
   const recorded = usePreviewTransactionRecords();
 
   return useMemo(
     () =>
-      getRecordedTransactionItems(recorded, language, (id) => edits[id]?.name).sort(
+      getRecordedTransactionItems(recorded, language, (id) => pockets[id]?.name).sort(
         compareTransactionDates
       ),
-    [edits, language, recorded]
+    [pockets, language, recorded]
   );
 }
 
 export function usePreviewTransaction(id: string | undefined, language: string) {
   const recorded = usePreviewTransactionRecords();
-  const edits = useFinanceStore((state) => state.edits);
+  const pockets = useFinanceStore((state) => state.pockets);
 
   if (!id) return undefined;
 
   const record = recorded.find((transaction) => transaction.id === id);
 
   if (record) {
-    return getRecordedTransactionItems([record], language, (pocketId) => edits[pocketId]?.name)[0];
+    return getRecordedTransactionItems(
+      [record],
+      language,
+      (pocketId) => pockets[pocketId]?.name
+    )[0];
   }
 
   return undefined;

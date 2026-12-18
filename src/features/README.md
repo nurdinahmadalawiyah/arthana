@@ -1,6 +1,6 @@
 # Feature-based Clean Architecture
 
-Setiap fitur memiliki tiga layer sendiri:
+Fitur yang memiliki aturan bisnis dan persistensi mengikuti tiga layer:
 
 ```text
 src/features/<feature>/
@@ -9,7 +9,9 @@ src/features/<feature>/
 └── presentation/  # Screen, komponen fitur, dan store
 ```
 
-Fitur yang disiapkan:
+Folder hanya dibuat untuk layer yang memiliki kode. Fitur UI-only cukup menggunakan presentation; tidak perlu folder kosong.
+
+Fitur utama:
 
 - `welcome`
 - `auth`
@@ -18,8 +20,10 @@ Fitur yang disiapkan:
 - `budget`
 - `transactions`
 - `goals`
-- `gold`
-- `insight`
+- `finance` (ledger, operasi finansial atomik, state bersama)
+- `pockets` (kantong dan kategori)
+- `dashboard` (ringkasan, bukan pemilik ledger)
+- `profile`, `settings`, `achievements`, `notifications`
 
 `app/(onboarding)` adalah route group untuk mengelompokkan navigasi, bukan feature bisnis. Screen di dalamnya mengarah ke feature `welcome`, `auth`, dan `quiz`.
 

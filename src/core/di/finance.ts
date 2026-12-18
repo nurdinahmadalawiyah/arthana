@@ -1,19 +1,19 @@
-import { budgetRepository } from "@/features/budget/data/repositories/sqlite-budget-repository";
+import { budgetRepositoryImpl } from "@/features/budget/data/repositories/budget-repository-impl";
 import { createBudgetUseCases } from "@/features/budget/domain/usecases/budget-setup";
-import { pocketRepository } from "@/features/dashboard/data/repositories/sqlite-pocket-repository";
-import { financeRepository } from "@/features/dashboard/data/repositories/sqlite-finance-repository";
-import { createPocketUseCases } from "@/features/dashboard/domain/usecases/pocket-usecases";
-import { createFinanceUseCases } from "@/features/dashboard/domain/usecases/finance-usecases";
-import { expenseSubcategoryRepository } from "@/features/transactions/data/repositories/sqlite-expense-subcategory-repository";
+import { pocketRepositoryImpl } from "@/features/pockets/data/repositories/pocket-repository-impl";
+import { financeRepositoryImpl } from "@/features/finance/data/repositories/finance-repository-impl";
+import { createPocketUseCases } from "@/features/pockets/domain/usecases/pocket-usecases";
+import { createFinanceUseCases } from "@/features/finance/domain/usecases/finance-usecases";
+import { expenseSubcategoryRepositoryImpl } from "@/features/transactions/data/repositories/expense-subcategory-repository-impl";
 import { createExpenseSubcategoryUseCases } from "@/features/transactions/domain/usecases/expense-subcategory-usecases";
 
-export const budgetUseCases = createBudgetUseCases(budgetRepository);
-export const pocketUseCases = createPocketUseCases(pocketRepository);
+export const budgetUseCases = createBudgetUseCases(budgetRepositoryImpl);
+export const pocketUseCases = createPocketUseCases(pocketRepositoryImpl);
 export const financeUseCases = createFinanceUseCases(
-  financeRepository,
-  pocketRepository,
-  budgetRepository
+  financeRepositoryImpl,
+  pocketRepositoryImpl,
+  budgetRepositoryImpl
 );
 export const expenseSubcategoryUseCases = createExpenseSubcategoryUseCases(
-  expenseSubcategoryRepository
+  expenseSubcategoryRepositoryImpl
 );

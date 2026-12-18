@@ -1,0 +1,38 @@
+import { pocketUseCases } from "@/core/di/finance";
+import { getBudgetCategory, type BudgetCategory } from "@/core/utils/budget-category-catalog";
+import { POCKET_TYPE_ICONS } from "../../domain/pocket-config";
+import { PocketFormSheet } from "./PocketFormSheet";
+
+interface CreatePocketSheetProps {
+  category: BudgetCategory;
+  isOpen: boolean;
+  onOpenChange: (open: boolean) => void;
+  onCreated: (categories: BudgetCategory[]) => void;
+}
+
+export function CreatePocketSheet({
+  category,
+  isOpen,
+  onOpenChange,
+  onCreated,
+}: CreatePocketSheetProps) {
+  return (
+    <PocketFormSheet
+      mode="create"
+      initialValues={{
+        categoryIds: [category.id],
+        name: "",
+        type: "cash",
+        balance: null,
+        iconName: POCKET_TYPE_ICONS.cash,
+      }}
+      isOpen={isOpen}
+      onOpenChange={onOpenChange}
+      onSave={async ({ balance, ...values }) => {
+        if (balance === null) return;
+        await pocketUseCases.createCategoryPocket({ ...values, balance });
+      }}
+      onSaved={(ids) => onCreated(ids.map(getBudgetCategory))}
+    />
+  );
+}

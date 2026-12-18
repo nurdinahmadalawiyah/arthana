@@ -27,18 +27,15 @@ import {
 } from "@/shared/components/ui";
 import { useResponsive } from "@/shared/hooks/useResponsive";
 import { pocketUseCases } from "@/core/di/finance";
-import {
-  getCategoryDetailById,
-  type CategoryDetailData,
-  type CategorySubPocket,
-} from "../../domain/categoryDetailConfig";
+import type { PocketEntity } from "@/features/pockets/domain/entities/pocket-entity";
+import { getBudgetCategory, type BudgetCategory } from "@/core/utils/budget-category-catalog";
 import { getCategoryExpenseBreakdown } from "../../domain/categoryExpenseBreakdown";
 import { CategoryExpenseList } from "../components/CategoryExpenseList";
-import { CategoryPocketList } from "../components/CategoryPocketList";
+import { CategoryPocketList } from "@/features/pockets/presentation/components/CategoryPocketList";
 import { CategorySpendingChart } from "../components/CategorySpendingChart";
-import { CreatePocketSheet } from "../components/CreatePocketSheet";
-import { useOpenPocketDetail } from "../hooks/useOpenPocketDetail";
-import { useFinanceStore } from "../store/finance-store";
+import { CreatePocketSheet } from "@/features/pockets/presentation/components/CreatePocketSheet";
+import { useOpenPocketDetail } from "@/features/pockets/presentation/hooks/useOpenPocketDetail";
+import { useFinanceStore } from "@/features/finance/presentation/store/finance-store";
 
 export interface CategoryDetailScreenProps {
   categoryId?: string;
@@ -56,7 +53,7 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
   const { isTabletLayout } = useResponsive();
   const [accentColor, foregroundColor] = useThemeColor(["accent", "foreground"]);
 
-  const category = getCategoryDetailById(categoryId);
+  const category = getBudgetCategory(categoryId);
   const allocations = useFinanceStore((state) => state.categoryAllocations);
   const updateAllocation = useFinanceStore((state) => state.updateCategoryAllocation);
   const transactions = useFinanceStore((state) => state.transactions);
@@ -84,12 +81,12 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
   const [isEditAllocationOpen, setIsEditAllocationOpen] = useState(false);
   const [isCreatePocketOpen, setIsCreatePocketOpen] = useState(false);
   const [tabletMascotSize, setTabletMascotSize] = useState(0);
-  const [savedPockets, setSavedPockets] = useState<CategorySubPocket[]>([]);
+  const [savedPockets, setSavedPockets] = useState<PocketEntity[]>([]);
   const [hasLoadError, setHasLoadError] = useState(false);
   const [pocketListVersion, setPocketListVersion] = useState(0);
-  const [savedCategories, setSavedCategories] = useState<CategoryDetailData[]>([]);
+  const [savedCategories, setSavedCategories] = useState<BudgetCategory[]>([]);
 
-  const handlePocketCreated = (targetCategories: CategoryDetailData[]) => {
+  const handlePocketCreated = (targetCategories: BudgetCategory[]) => {
     if (targetCategories.some(({ id }) => id === category.id)) {
       setSavedCategories([]);
       setPocketListVersion((version) => version + 1);

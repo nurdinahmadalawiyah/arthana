@@ -11,7 +11,7 @@ import {
   ArthanaSectionHeader,
 } from "@/shared/components/ui";
 import { getGoalContributionTotal, getSavedAmount } from "../../domain/goal";
-import { useGoalStore } from "../store/goal-store";
+import { useFinanceStore } from "@/features/finance/presentation/store/finance-store";
 
 export function GoalMonthlySummary({
   month,
@@ -25,7 +25,7 @@ export function GoalMonthlySummary({
   const router = useRouter();
   const { t } = useTranslation();
   const muted = useThemeColor("muted");
-  const goals = useGoalStore((state) => state.goals);
+  const goals = useFinanceStore((state) => state.goals);
   const rows = goals
     .map((goal) => ({ goal, amount: getGoalContributionTotal(goal, month) }))
     .filter(
