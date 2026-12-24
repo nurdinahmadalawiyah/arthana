@@ -1,4 +1,8 @@
 {
+  "loading": {
+    "a11y": "Loading",
+    "message": "Just a sec…"
+  },
   "search": {
     "close": "Close search",
     "clear": "Clear search",
@@ -32,14 +36,56 @@
     ],
     "mascot_a11y": "Arthana mascot, tap for the next tip"
   },
+  "toast": {
+    "dismiss": "Dismiss notification"
+  },
   "login": {
+    "session_error": "Your session could not be opened. Try again.",
+    "retry": "Try again",
+    "google_unavailable": "Google Sign-In is unavailable in this build. You can still continue without an account.",
+    "google_error": "Could not sign in with Google. Check your connection and try again.",
+    "google_play_services": "Google Play services is unavailable. Check for an update and try again.",
+    "request_timeout": "The connection took too long. Please try again.",
+    "rate_limited": "Too many attempts. Wait a moment and try again.",
+    "operation_in_progress": "Your session is still being processed. Please wait.",
+    "network_error": "Your connection seems unstable. Check your internet and try again.",
+    "local_data_error": "Unable to access data on this device. Please try again.",
+    "account_conflict": "The account or local profile does not match. Try signing in with the correct account.",
+    "account_service_error": "Account services are having trouble. Please try again later.",
+    "loading": "Processing your account…",
+    "confirm_link_title": "Connect Google account?",
+    "confirm_link_body": "Connect {{account}} to your local profile. Your finances and budget stay the same.",
+    "disconnect_title": "Disconnect Google?",
+    "disconnect_body": "Your financial data stays on this device. Reconnect Google to access features that require it.",
+    "disconnect_confirm": "Disconnect",
+    "google_already_connected": "This profile is already connected to another Google account. Disconnect it first.",
+    "cta_reconnect": "Reconnect Google",
+    "google_local_disconnected": "The account was unlinked on this device, but Google sign-out could not finish.",
+    "google_session_cleanup_failed": "Google sign-out could not finish. Reconnect or disconnect again from Profile.",
+    "multiple_local_profiles": "Your old database contains multiple profiles. Your data is intact, but this version requires a single profile. Start with a fresh installation only if you no longer need the old data.",
+    "cancel": "Cancel",
+    "confirm": "Continue",
+    "setup_invalid": "Your budget split is incomplete. Return to the budget preview.",
+    "setup_error": "Your budget could not be saved. Try again.",
+    "finance_save_error": "Your changes could not be saved. Try again.",
     "back_a11y": "Go back to previous screen",
     "headline": "Sign in or\nget started.",
     "subtitle": "Want to use a PIN or back up your data to Google Drive? Sign in with Google, or continue without an account.",
+    "connect_headline": "Connect your Google account.",
+    "connect_subtitle": "Your financial data stays the same. Connect Google to access PIN and Google Drive backup.",
+    "connect_later": "Maybe later",
+    "cta_connect": "Connect Google",
     "cta_login": "Continue with Google",
     "cta_a11y": "Sign in with your Google account",
     "cta_guest": "Continue without an account",
     "cta_guest_a11y": "Continue without a Google account",
+    "guest_name": {
+      "title": "Let’s get to know you",
+      "description": "Tell Arthana what to call you.",
+      "label": "Preferred name",
+      "placeholder": "Enter your name",
+      "invalid": "Enter a name between 1 and 60 characters."
+    },
     "terms_prompt": "By continuing, you agree to the",
     "terms_service": "Terms of service",
     "privacy_policy": "Privacy policy",
@@ -999,8 +1045,12 @@
       "title": "Account",
       "guest_label": "Data stored on this device",
       "google_label": "Google account connected",
+      "checking_label": "Google account not yet verified",
+      "unavailable_label": "Google is currently unavailable",
+      "reconnect_label": "Google account needs to be reconnected",
+      "reconnect_google_desc": "Verify your linked account. Your financial data stays safe.",
       "connect_google_desc": "Enable PIN and Google Drive backup",
-      "sign_out": "Sign out"
+      "disconnect_google": "Disconnect Google"
     }
   },
   "settings": {
@@ -1031,7 +1081,18 @@
       "preferences": "Appearance & preferences",
       "about": "About the app",
       "security_backup": "Security & backup",
-      "data": "Initial setup"
+      "data": "App data"
+    },
+    "factory_reset": {
+      "title": "Factory reset",
+      "description": "Delete data on this device and start over",
+      "confirm_title": "Reset Arthana to factory settings?",
+      "confirm_body": "Your Arthana profile, financial records, and settings on this device will be permanently deleted. You'll return to the welcome screen.",
+      "confirm_input": "Type {{word}} to confirm",
+      "confirm": "Delete data",
+      "in_progress": "Deleting data",
+      "failed": "The factory reset could not finish. Try again.",
+      "google_sign_out_warning": "Your Arthana data was deleted, but Google sign-out could not finish."
     },
     "backup": {
       "title": "Data backup",
@@ -1057,12 +1118,11 @@
       "dark_mode_desc": "Switch to a dark theme",
       "impulse_reminder": "Impulse spending reminders",
       "impulse_reminder_desc": "Get a reminder when nearing your budget limit",
-      "google_required": "Sign in with Google to enable",
+      "google_required": "Connect Google to enable",
+      "google_reconnect_required": "Reconnect Google to enable",
       "privacy_policy": "Privacy policy",
       "terms_service": "Terms of service",
       "app_version": "App version",
-      "logout": "Restart setup",
-      "logout_a11y": "Restart setup without deleting financial data",
       "apply": "Apply"
     }
   }

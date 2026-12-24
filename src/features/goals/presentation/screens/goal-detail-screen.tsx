@@ -25,7 +25,7 @@ import { GoalContributionSheet } from "../components/goal-contribution-sheet";
 import { GoalFormSheet } from "../components/goal-form-sheet";
 import { GoalPlanCallout } from "../components/goal-plan-callout";
 import { GoalProgressCard } from "../components/goal-progress-card";
-import { useGoalPreviewStore } from "../store/goal-preview-store";
+import { useFinanceStore } from "@/features/finance/presentation/store/finance-store";
 
 export function GoalDetailScreen({ goalId }: { goalId?: string }) {
   const router = useRouter();
@@ -37,11 +37,11 @@ export function GoalDetailScreen({ goalId }: { goalId?: string }) {
     "accent-foreground",
     "danger",
   ]);
-  const goal = useGoalPreviewStore((state) => state.goals.find(({ id }) => id === goalId));
-  const updateGoal = useGoalPreviewStore((state) => state.updateGoal);
-  const recordContribution = useGoalPreviewStore((state) => state.recordContribution);
-  const removeGoal = useGoalPreviewStore((state) => state.removeGoal);
-  const pocketEdits = useGoalPreviewStore((state) => state.edits);
+  const goal = useFinanceStore((state) => state.goals.find(({ id }) => id === goalId));
+  const updateGoal = useFinanceStore((state) => state.updateGoal);
+  const recordContribution = useFinanceStore((state) => state.recordContribution);
+  const removeGoal = useFinanceStore((state) => state.removeGoal);
+  const pocketEdits = useFinanceStore((state) => state.pockets);
   const [sheet, setSheet] = useState<{
     kind: "edit" | "contribution";
     isOpen: boolean;
@@ -284,8 +284,7 @@ export function GoalDetailScreen({ goalId }: { goalId?: string }) {
         confirmLabel={t("goals.delete.action")}
         confirmVariant="danger-soft"
         onConfirm={() => {
-          removeGoal(goal.id);
-          goBack();
+          if (removeGoal(goal.id)) goBack();
         }}
       />
     </BodyWrapper>

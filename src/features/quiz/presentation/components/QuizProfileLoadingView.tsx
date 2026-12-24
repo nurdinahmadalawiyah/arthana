@@ -1,7 +1,7 @@
 import React from "react";
-import { ActivityIndicator, View } from "react-native";
+import { View } from "react-native";
 import { Image } from "expo-image";
-import { useThemeColor } from "heroui-native/hooks";
+import { Spinner } from "heroui-native/spinner";
 import { ArthanaHeadline, ArthanaSubtitle } from "@/shared/components/ui";
 import { mascotAssets } from "@/shared/components/ui/mascotAssets";
 import { useResponsive } from "@/shared/hooks/useResponsive";
@@ -13,7 +13,6 @@ interface QuizProfileLoadingViewProps {
 
 export function QuizProfileLoadingView({ headline, subtitle }: QuizProfileLoadingViewProps) {
   const { isTabletLayout } = useResponsive();
-  const accentColor = useThemeColor("accent");
   const mascotSize = isTabletLayout ? 208 : 176;
 
   return (
@@ -40,7 +39,7 @@ export function QuizProfileLoadingView({ headline, subtitle }: QuizProfileLoadin
           className="w-full items-center gap-5"
         >
           <ArthanaSubtitle className="pr-0 text-center">{subtitle}</ArthanaSubtitle>
-          <ActivityIndicator aria-hidden color={accentColor} />
+          <Spinner size="md" aria-hidden />
         </View>
       </View>
     </View>

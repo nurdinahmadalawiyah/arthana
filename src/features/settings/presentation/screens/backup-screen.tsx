@@ -3,7 +3,10 @@ import { Text, View } from "react-native";
 import { Redirect } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Surface } from "heroui-native/surface";
-import { useAuthPreviewStore } from "@/features/auth/presentation/store/auth-preview-store";
+import {
+  useSessionStore,
+  selectIsGoogleConnected,
+} from "@/features/auth/presentation/store/session-store";
 import { AppBarWrapper, BodyWrapper, SettingsContainer } from "@/shared/components/layout";
 import {
   ArthanaButton,
@@ -14,7 +17,7 @@ import {
 
 export function BackupScreen() {
   const { t } = useTranslation();
-  const isGoogleConnected = useAuthPreviewStore((state) => state.account === "google");
+  const isGoogleConnected = useSessionStore(selectIsGoogleConnected);
   const [autoBackup, setAutoBackup] = useState(false);
 
   if (!isGoogleConnected) return <Redirect href="/settings" />;

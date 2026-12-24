@@ -29,7 +29,7 @@ import { GoalPlanCallout } from "./goal-plan-callout";
 interface GoalFormSheetProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
-  onSave: (settings: GoalSettings) => void;
+  onSave: (settings: GoalSettings) => boolean;
   initialValues?: GoalSettings;
   savedAmount?: number;
 }
@@ -81,7 +81,10 @@ export function GoalFormSheet({
     if (!isOpen || didSave.current || !name.trim() || !targetAmount) return;
     didSave.current = true;
     Keyboard.dismiss();
-    onSave({ name: name.trim(), targetAmount, icon, deadline });
+    if (!onSave({ name: name.trim(), targetAmount, icon, deadline })) {
+      didSave.current = false;
+      return;
+    }
     onOpenChange(false);
   };
 

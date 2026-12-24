@@ -128,7 +128,7 @@ Fase 1 menggunakan Firebase Analytics (GA4) untuk mengukur penggunaan fitur dan 
 
 #### Privasi dan keandalan
 
-- Layanan bersama di `src/core/analytics/` hanya menerima parameter aplikasi pada tabel di atas. Gunakan ID analitik acak per profil lokal untuk menghitung pengguna unik. Saat berganti profil, ganti identitas analitik sebelum mencatat aktivitas berikutnya.
+- Layanan bersama di `src/core/analytics/` hanya menerima parameter aplikasi pada tabel di atas. Gunakan ID analitik acak per profil lokal untuk menghitung pengguna unik. Menghubungkan atau memutuskan koneksi Google tidak mengganti identitas analitik profil lokal.
 - Kecualikan nominal, saldo, gaji, nama kantong atau target, catatan, jawaban kuis, email, PIN, dan token autentikasi dari event, log, dan konteks crash. Untuk diagnosis, gunakan kode error, nama fitur, serta versi aplikasi. [Panduan ID pengguna Analytics](https://firebase.google.com/docs/analytics/userid)
 - Catat perubahan data setelah transaksi SQLite atau penautan akun berhasil. Cegah pencatatan ganda saat layar dirender ulang atau operasi yang sama dicoba kembali. Pengguna tetap bisa menyimpan data lokal saat offline atau saat layanan analytics gagal.
 
@@ -152,23 +152,24 @@ Fase 1 menggunakan Firebase Analytics (GA4) untuk mengukur penggunaan fitur dan 
 
 #### Requirement
 
-- **Akun:** Pengguna dapat menautkan akun Google dari Profil atau melalui fitur yang memerlukan akun di Pengaturan tanpa mengulang onboarding atau kehilangan data lokal. Ikuti aturan kepemilikan dan penautan profil di [ERD](arthana-erd.md#akun-google-dan-profil-tamu).
-- **Keamanan:** PIN menjadi pilihan pengunci akses aplikasi. Biometrik dapat digunakan pada perangkat yang mendukungnya; siapkan alur pemulihan akses melalui verifikasi identitas akun. Jangan menyimpan PIN mentah.
+- **Akun:** Pengguna tamu memasukkan nama panggilan sebelum melanjutkan. Nama disimpan pada satu profil lokal per instalasi. Guest dan Google adalah status koneksi identitas dari profil yang sama. Pengguna dapat menautkan atau memutuskan koneksi Google dari Profil atau Pengaturan tanpa mengganti UUID, mengulang onboarding, atau kehilangan data lokal. Ikuti aturan kepemilikan dan penautan profil di [ERD](arthana-erd.md#akun-google-dan-profil-tamu).
+- **Reset pabrik** tersedia di Pengaturan bagi tamu dan pengguna Google. Pengguna harus mengetik `RESET` persis dan memilih **Hapus data**. Setelah konfirmasi, aplikasi menghapus preferensi di perangkat dan menghapus profil beserta catatan keuangannya dalam satu transaksi SQLite. Aplikasi mengakhiri sesi Google jika ada dan membuka kembali layar sambutan. Jika sign-out Google gagal setelah data lokal terhapus, tampilkan peringatan.
+- **Keamanan:** Saat fitur pengunci aplikasi diimplementasikan, pemutusan koneksi Google tidak boleh melewati PIN/biometrik aktif. PIN menjadi pilihan pengunci akses aplikasi. Biometrik dapat digunakan pada perangkat yang mendukungnya; siapkan alur pemulihan akses melalui verifikasi identitas akun. Jangan menyimpan PIN mentah.
 - **Backup manual:** Pengguna memilih Backup sekarang untuk membuat salinan data profil aktif di Google Drive. Cakupan mencakup profil finansial, periode dan kategori budget, kantong, transaksi, target dan setoran, serta data aset emas ketika modul tersebut tersedia.
 - **Backup otomatis:** Nonaktif secara default dan dapat diaktifkan pengguna. Cadangan dilakukan secara berkala ketika izin Drive berlaku dan koneksi tersedia. Frekuensi serta strategi penjadwalan platform ditentukan saat implementasi.
 - **Status cadangan:** Tampilkan waktu backup terakhir yang berhasil, kondisi belum ada cadangan, proses berjalan, dan pesan kegagalan dengan opsi mencoba lagi.
 - **Pemulihan:** Setelah login dengan akun Google yang sama, pengguna dapat mengambil cadangan yang tersedia. Validasi kepemilikan, integritas, dan versi skema sebelum mengimpor; minta konfirmasi jika pemulihan menggantikan data lokal. Kegagalan tidak boleh merusak data yang sudah tersimpan.
 - **Privasi:** Pisahkan izin Google Drive dari login Google. Rencanakan penyimpanan khusus aplikasi dengan `appDataFolder` dan scope `drive.appdata` ([Google Drive API](https://developers.google.com/workspace/drive/api/guides/appdata)). Lindungi data cadangan saat penyimpanan dan pemulihan; jangan sertakan PIN, token autentikasi, atau kredensial dalam backup.
-- **Local-first:** SQLite adalah sumber utama data keuangan. Backup adalah snapshot cadangan, bukan sinkronisasi dua arah secara real-time. Login tanpa izin Drive atau kegagalan backup tidak menghalangi pencatatan keuangan lokal.
+- **Local-first:** Profil lokal dan workspace keuangan dipulihkan dari SQLite tanpa menunggu Firebase. Jika identitas Google tidak tersedia atau tidak cocok, data lokal tetap dapat digunakan dan fitur khusus Google dinonaktifkan hingga verifikasi berhasil. Penghapusan tautan UID memerlukan tindakan putus koneksi atau reset pabrik yang dikonfirmasi. Pembatalan sign-in sebelum penautan tidak mengubah profil lokal. Kembali dari onboarding tidak mengakhiri sesi. Jika native sign-out gagal setelah unlink, pengguna dapat mencoba lagi dari opsi putus koneksi yang sama. SQLite adalah sumber utama data keuangan. Backup adalah snapshot cadangan, bukan sinkronisasi dua arah secara real-time. Login tanpa izin Drive atau kegagalan backup tidak menghalangi pencatatan keuangan lokal.
 
 #### Kriteria penerimaan
 
 - Tamu dapat memakai fitur keuangan inti tanpa membuat akun; memilih fitur PIN atau backup menawarkan login Google.
-- Penautan akun dari Profil atau Pengaturan tidak mengulang kuis atau menghapus data lokal. Pengguna dapat mengaktifkan keamanan dan backup secara terpisah.
+- Penautan dan pemutusan koneksi akun dari Profil atau Pengaturan tidak membuat profil kedua, mengulang kuis, mereset workspace atau menghapus data lokal. Email dan avatar Google hanya ditampilkan ketika identitas native cocok dengan tautan lokal. Pengguna dapat mengaktifkan keamanan dan backup secara terpisah.
 - Backup berhasil hanya ditandai setelah salinan selesai disimpan; jika offline atau izin ditolak, data SQLite tetap utuh.
 - Pemulihan dengan akun yang tepat, validasi skema, dan persetujuan pengguna mengembalikan data tanpa duplikasi. Jika cadangan tidak ada atau rusak, data lokal tidak berubah.
 
-**Status implementasi:** Tahap UI slicing. Pemilihan akun dan switch backup otomatis hanya simulasi state UI; autentikasi, PIN/biometrik, dan operasi Drive belum terintegrasi.
+**Status implementasi:** Mode tamu, setup SQLite per profil, pemulihan sesi, dan proteksi route telah diimplementasikan. SQLite versi 3 menggunakan satu profil lokal dan tabel relasional untuk transaksi, Goals, kontribusi, dan saldo kantong; status onboarding diturunkan dari setup lokal tanpa flag SecureStore. Kode Google Sign-In, koneksi Firebase UID langsung melalui `users.firebase_uid` di SQLite, dan SDK native tersedia. Cloud Functions dan Firestore tidak diperlukan; konfigurasi OAuth dan validasi perangkat masih diperlukan. PIN/biometrik serta operasi Drive masih tahap UI slicing. [Verifikasi manual autentikasi](../README.md#verifikasi-autentikasi).
 
 ### 4.9. Pencapaian (_Achievements_)
 

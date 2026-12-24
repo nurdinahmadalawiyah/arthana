@@ -10,7 +10,7 @@ const resources = {
 };
 
 const deviceLanguage = getLocales()[0]?.languageCode ?? "id";
-const initialLanguage = deviceLanguage in resources ? deviceLanguage : "id";
+export const initialLanguage = deviceLanguage in resources ? deviceLanguage : "id";
 
 i18nextUse(initReactI18next).init({
   resources,

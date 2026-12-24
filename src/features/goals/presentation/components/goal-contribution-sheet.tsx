@@ -4,11 +4,11 @@ import { TextField } from "heroui-native/text-field";
 import { useTranslation } from "react-i18next";
 import { ScrollView, Text, View } from "react-native";
 import { formatRupiahDisplay } from "@/core/utils/currency";
-import type { CategorySubPocket } from "@/features/dashboard/domain/categoryDetailConfig";
-import { getPocketIcon } from "@/features/dashboard/domain/categoryPocket";
-import { PocketIconBox } from "@/features/dashboard/presentation/components/PocketIconBox";
-import { usePocketList } from "@/features/dashboard/presentation/hooks/useAllPockets";
-import { usePocketPreviewStore } from "@/features/dashboard/presentation/store/pocketPreviewStore";
+import type { PocketEntity } from "@/features/pockets/domain/entities/pocket-entity";
+import { getPocketIcon } from "@/features/pockets/domain/pocket-config";
+import { PocketIconBox } from "@/features/pockets/presentation/components/PocketIconBox";
+import { usePocketList } from "@/features/pockets/presentation/hooks/useAllPockets";
+import { useFinanceStore } from "@/features/finance/presentation/store/finance-store";
 import { canTransferFromBalance } from "@/features/transactions/domain/transactionEntry";
 import {
   ArthanaBottomSheet,
@@ -27,7 +27,7 @@ interface GoalContributionSheetProps {
   goalName: string;
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
-  onSave: (amount: number, pocket: CategorySubPocket) => boolean;
+  onSave: (amount: number, pocket: PocketEntity) => boolean;
 }
 
 export function GoalContributionSheet({
@@ -44,10 +44,10 @@ export function GoalContributionSheet({
   const [pocketId, setPocketId] = useState<string | null>(null);
   const [hasSaveError, setHasSaveError] = useState(false);
   const { pockets, hasLoadError, retry } = usePocketList(isOpen);
-  const goals = usePocketPreviewStore((state) => state.goals);
-  const edits = usePocketPreviewStore((state) => state.edits);
+  const goals = useFinanceStore((state) => state.goals);
+  const currentPockets = useFinanceStore((state) => state.pockets);
   const fundingPockets = pockets.map((pocket) => {
-    const current = { ...pocket, ...edits[pocket.id] };
+    const current = { ...pocket, ...currentPockets[pocket.id] };
     return { pocket: current, available: getPocketSavings(current, goals).available };
   });
   const selected = fundingPockets.find(({ pocket }) => pocket.id === pocketId);

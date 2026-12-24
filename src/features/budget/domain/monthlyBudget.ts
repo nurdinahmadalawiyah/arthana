@@ -1,4 +1,3 @@
-import { CATEGORY_DETAIL_MAP } from "@/features/dashboard/domain/categoryDetailConfig";
 import {
   EXPENSE_CATEGORIES,
   type ExpenseCategory,
@@ -35,7 +34,7 @@ export function getMonthlyBudget(
   let budgetBalance = 0;
 
   for (const categoryId of EXPENSE_CATEGORIES) {
-    const allocated = allocations[categoryId] ?? CATEGORY_DETAIL_MAP[categoryId].allocatedAmount;
+    const allocated = allocations[categoryId] ?? 0;
     const remaining = allocated - spentByCategory[categoryId];
     allocatedByCategory[categoryId] = allocated;
     remainingByCategory[categoryId] = remaining;

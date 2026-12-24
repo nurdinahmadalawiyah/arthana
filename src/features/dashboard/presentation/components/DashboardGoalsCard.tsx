@@ -7,7 +7,7 @@ import { Pressable, Text, View } from "react-native";
 import { formatRupiahDisplay } from "@/core/utils/currency";
 import { getGoalDate, getGoalProgress, getSavedAmount } from "@/features/goals/domain/goal";
 import { GoalFormSheet } from "@/features/goals/presentation/components/goal-form-sheet";
-import { useGoalPreviewStore } from "@/features/goals/presentation/store/goal-preview-store";
+import { useFinanceStore } from "@/features/finance/presentation/store/finance-store";
 import {
   ArthanaButton,
   ArthanaIcon,
@@ -19,8 +19,8 @@ export function DashboardGoalsCard({ className }: { className?: string }) {
   const router = useRouter();
   const { t } = useTranslation();
   const muted = useThemeColor("muted");
-  const goals = useGoalPreviewStore((state) => state.goals);
-  const createGoal = useGoalPreviewStore((state) => state.createGoal);
+  const goals = useFinanceStore((state) => state.goals);
+  const createGoal = useFinanceStore((state) => state.createGoal);
   const [form, setForm] = useState({ key: 0, open: false });
   const featured = goals.find((goal) => getSavedAmount(goal) < goal.targetAmount);
   const saved = featured ? getSavedAmount(featured) : 0;

@@ -4,11 +4,13 @@ import React from "react";
 import { Pressable, Text, View } from "react-native";
 import { Surface } from "heroui-native/surface";
 import { useThemeColor } from "heroui-native/hooks";
+import { ArthanaAvatar } from "@/shared/components/ui/ArthanaAvatar";
 import { ArthanaIcon } from "@/shared/components/icons";
 
 export interface SettingsProfileCardProps {
   userName: string;
   personaId: BudgetingPersonaId;
+  photoUrl: string | null;
   subtitle: string;
   accessibilityLabel: string;
   onPress: () => void;
@@ -17,6 +19,7 @@ export interface SettingsProfileCardProps {
 export function SettingsProfileCard({
   userName,
   personaId,
+  photoUrl,
   subtitle,
   accessibilityLabel,
   onPress,
@@ -31,9 +34,9 @@ export function SettingsProfileCard({
         onPress={onPress}
         className="flex-row items-center gap-3.5 rounded-3xl p-4 active:opacity-75"
       >
-        <View className="h-14 w-14 items-center justify-center rounded-full border border-accent/30 bg-accent-soft">
+        <ArthanaAvatar photoUrl={photoUrl}>
           <ArthanaCatMascot personaId={personaId} pose={profilePose[personaId]} size={54} />
-        </View>
+        </ArthanaAvatar>
 
         <View className="flex-1 gap-0.5">
           <Text numberOfLines={1} className="text-[17px] font-bold text-foreground">

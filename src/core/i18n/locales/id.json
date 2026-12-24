@@ -1,4 +1,8 @@
 {
+  "loading": {
+    "a11y": "Sedang memuat",
+    "message": "Sebentar, ya…"
+  },
   "search": {
     "close": "Tutup pencarian",
     "clear": "Hapus pencarian",
@@ -32,14 +36,56 @@
     ],
     "mascot_a11y": "Maskot Arthana, ketuk untuk tips berikutnya"
   },
+  "toast": {
+    "dismiss": "Tutup notifikasi"
+  },
   "login": {
+    "session_error": "Sesi belum bisa dibuka. Coba lagi.",
+    "retry": "Coba lagi",
+    "google_unavailable": "Google Sign-In belum siap di build ini. Kamu tetap bisa lanjut tanpa akun.",
+    "google_error": "Belum bisa masuk dengan Google. Periksa koneksi lalu coba lagi.",
+    "google_play_services": "Layanan Google Play belum tersedia. Periksa atau perbarui dulu, ya.",
+    "request_timeout": "Koneksi terlalu lama merespons. Coba lagi sebentar.",
+    "rate_limited": "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.",
+    "operation_in_progress": "Masih memproses sesi kamu. Tunggu sebentar, ya.",
+    "network_error": "Koneksi lagi bermasalah. Periksa internetmu lalu coba lagi.",
+    "local_data_error": "Data di perangkat belum bisa diakses. Coba lagi.",
+    "account_conflict": "Akun atau profil lokal tidak cocok. Coba masuk lagi dengan akun yang sesuai.",
+    "account_service_error": "Layanan akun sedang bermasalah. Coba lagi nanti.",
+    "loading": "Sedang memproses akun…",
+    "confirm_link_title": "Hubungkan akun Google?",
+    "confirm_link_body": "Hubungkan {{account}} ke profil lokal kamu. Data keuangan dan budget tetap sama.",
+    "disconnect_title": "Putuskan koneksi Google?",
+    "disconnect_body": "Data keuangan tetap tersimpan di perangkat. Hubungkan Google lagi untuk mengakses fitur yang membutuhkannya.",
+    "disconnect_confirm": "Putuskan",
+    "google_already_connected": "Profil ini sudah terhubung ke akun Google lain. Putuskan koneksinya dulu.",
+    "cta_reconnect": "Hubungkan ulang Google",
+    "google_local_disconnected": "Tautan di perangkat sudah diputus, tapi sesi Google belum berhasil keluar.",
+    "google_session_cleanup_failed": "Sesi Google belum berhasil ditutup. Coba sambungkan atau putuskan kembali dari Profil.",
+    "multiple_local_profiles": "Database lama memiliki lebih dari satu profil. Data lama masih utuh, tetapi versi ini membutuhkan satu profil. Gunakan instalasi baru jika data lama tidak diperlukan.",
+    "cancel": "Batal",
+    "confirm": "Lanjut",
+    "setup_invalid": "Pembagian budget belum lengkap. Kembali ke pratinjau budget.",
+    "setup_error": "Budget belum tersimpan. Coba lagi.",
+    "finance_save_error": "Catatan belum tersimpan. Coba lagi.",
     "back_a11y": "Kembali ke halaman sebelumnya",
     "headline": "Masuk, atau\nlangsung mulai.",
     "subtitle": "Mau pakai PIN atau backup data ke Google Drive? Masuk dengan Google. Kamu juga bisa lanjut tanpa akun.",
+    "connect_headline": "Hubungkan akun Google.",
+    "connect_subtitle": "Data keuangan kamu tetap sama. Hubungkan Google untuk akses PIN dan backup Google Drive.",
+    "connect_later": "Nanti aja",
+    "cta_connect": "Hubungkan Google",
     "cta_login": "Lanjut dengan Google",
     "cta_a11y": "Masuk dengan akun Google",
     "cta_guest": "Lanjut tanpa akun",
     "cta_guest_a11y": "Lanjut tanpa akun Google",
+    "guest_name": {
+      "title": "Boleh kenalan dulu?",
+      "description": "Biar Arthana tahu harus panggil kamu apa.",
+      "label": "Nama panggilan",
+      "placeholder": "Tulis nama kamu",
+      "invalid": "Masukkan nama antara 1 sampai 60 karakter."
+    },
     "terms_prompt": "Dengan lanjut, kamu menyetujui",
     "terms_service": "Syarat layanan",
     "privacy_policy": "Kebijakan privasi",
@@ -993,8 +1039,12 @@
       "title": "Akun",
       "guest_label": "Data tersimpan di perangkat",
       "google_label": "Akun Google terhubung",
+      "checking_label": "Akun Google belum terverifikasi",
+      "unavailable_label": "Google belum tersedia",
+      "reconnect_label": "Akun Google perlu dihubungkan ulang",
+      "reconnect_google_desc": "Verifikasi akun yang sudah ditautkan. Data keuangan tetap aman.",
       "connect_google_desc": "Aktifkan PIN dan backup Google Drive",
-      "sign_out": "Keluar dari akun"
+      "disconnect_google": "Putuskan koneksi Google"
     }
   },
   "settings": {
@@ -1025,7 +1075,18 @@
       "preferences": "Tampilan & preferensi",
       "about": "Tentang aplikasi",
       "security_backup": "Keamanan & backup",
-      "data": "Pengaturan awal"
+      "data": "Data aplikasi"
+    },
+    "factory_reset": {
+      "title": "Reset pabrik",
+      "description": "Hapus data di perangkat ini dan mulai dari awal",
+      "confirm_title": "Reset pabrik Arthana?",
+      "confirm_body": "Profil, catatan keuangan, dan pengaturan Arthana di perangkat ini akan dihapus permanen. Kamu akan kembali ke layar sambutan.",
+      "confirm_input": "Ketik {{word}} untuk konfirmasi",
+      "confirm": "Hapus data",
+      "in_progress": "Sedang menghapus data",
+      "failed": "Reset pabrik belum selesai. Coba lagi.",
+      "google_sign_out_warning": "Data Arthana sudah dihapus, tapi sesi Google belum berhasil ditutup."
     },
     "backup": {
       "title": "Backup data",
@@ -1051,12 +1112,11 @@
       "dark_mode_desc": "Ganti ke tampilan gelap",
       "impulse_reminder": "Pengingat belanja impulsif",
       "impulse_reminder_desc": "Ingatkan saat budget mendekati limit",
-      "google_required": "Masuk dengan Google untuk mengaktifkan",
+      "google_required": "Hubungkan Google untuk mengaktifkan",
+      "google_reconnect_required": "Hubungkan ulang Google untuk mengaktifkan",
       "privacy_policy": "Kebijakan privasi",
       "terms_service": "Syarat layanan",
       "app_version": "Versi aplikasi",
-      "logout": "Ulangi pengaturan awal",
-      "logout_a11y": "Ulangi pengaturan awal tanpa menghapus data keuangan",
       "apply": "Terapkan"
     }
   }

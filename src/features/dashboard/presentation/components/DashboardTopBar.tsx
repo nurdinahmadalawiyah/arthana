@@ -4,11 +4,13 @@ import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
 import { useNotificationPreviewStore } from "@/features/notifications/presentation/store/notification-preview-store";
 import { ArthanaIcon } from "@/shared/components/icons";
+import { ArthanaAvatar } from "@/shared/components/ui/ArthanaAvatar";
 import { ArthanaHeaderIconButton } from "@/shared/components/ui/ArthanaHeaderIconButton";
 
 export interface DashboardTopBarProps {
   userName: string;
   userInitial: string;
+  photoUrl: string | null;
   personaBadgeKey: string;
   onPressProfileBadge?: () => void;
   onPressNotifications?: () => void;
@@ -18,6 +20,7 @@ export interface DashboardTopBarProps {
 export function DashboardTopBar({
   userName,
   userInitial,
+  photoUrl,
   personaBadgeKey,
   onPressProfileBadge,
   onPressNotifications,
@@ -35,9 +38,12 @@ export function DashboardTopBar({
         accessibilityLabel={t("dashboard.actions.profile_badge_a11y")}
         className="flex-1 flex-row items-center gap-3 active:opacity-80"
       >
-        <View className="h-10 w-10 items-center justify-center rounded-full border border-accent-foreground/20 bg-accent-foreground/15">
+        <ArthanaAvatar
+          photoUrl={photoUrl}
+          className="size-10 border-accent-foreground/20 bg-accent-foreground/15"
+        >
           <Text className="text-[15px] font-bold text-accent-foreground">{userInitial}</Text>
-        </View>
+        </ArthanaAvatar>
         <View className="flex-1 gap-0.5">
           <View className="flex-row items-center gap-1.5">
             <Text className="text-[12px] font-medium leading-4 text-accent-foreground/80">

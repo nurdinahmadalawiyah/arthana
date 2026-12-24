@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { log } from "@/core/logger/logger";
 import { formatRupiahDisplay } from "@/core/utils/currency";
+import { getGoalContributionTotal } from "@/features/goals/domain/goal";
 import { GoalMonthlySummary } from "@/features/goals/presentation/components/goal-monthly-summary";
 import { EXPENSE_CATEGORIES } from "@/features/transactions/domain/transactionConfig";
 import {
@@ -25,20 +26,16 @@ import {
   ArthanaSectionHeader,
 } from "@/shared/components/ui";
 import { useResponsive } from "@/shared/hooks/useResponsive";
-import { listCategoryPockets } from "../../data/categoryPocketRepository";
-import {
-  getCategoryDetailById,
-  listDemoPockets,
-  type CategoryDetailData,
-  type CategorySubPocket,
-} from "../../domain/categoryDetailConfig";
+import { pocketUseCases } from "@/core/di/finance";
+import type { PocketEntity } from "@/features/pockets/domain/entities/pocket-entity";
+import { getBudgetCategory, type BudgetCategory } from "@/core/utils/budget-category-catalog";
 import { getCategoryExpenseBreakdown } from "../../domain/categoryExpenseBreakdown";
 import { CategoryExpenseList } from "../components/CategoryExpenseList";
-import { CategoryPocketList } from "../components/CategoryPocketList";
+import { CategoryPocketList } from "@/features/pockets/presentation/components/CategoryPocketList";
 import { CategorySpendingChart } from "../components/CategorySpendingChart";
-import { CreatePocketSheet } from "../components/CreatePocketSheet";
-import { useOpenPocketDetail } from "../hooks/useOpenPocketDetail";
-import { usePocketPreviewStore } from "../store/pocketPreviewStore";
+import { CreatePocketSheet } from "@/features/pockets/presentation/components/CreatePocketSheet";
+import { useOpenPocketDetail } from "@/features/pockets/presentation/hooks/useOpenPocketDetail";
+import { useFinanceStore } from "@/features/finance/presentation/store/finance-store";
 
 export interface CategoryDetailScreenProps {
   categoryId?: string;
@@ -46,7 +43,6 @@ export interface CategoryDetailScreenProps {
 
 const ALLOCATION_PRESETS = [2_000_000, 3_000_000, 4_000_000, 5_000_000];
 const POCKET_PREVIEW_LIMIT = 7;
-const DEMO_POCKETS = __DEV__ ? listDemoPockets() : [];
 
 export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) {
   const isFocused = useIsFocused();
@@ -57,12 +53,11 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
   const { isTabletLayout } = useResponsive();
   const [accentColor, foregroundColor] = useThemeColor(["accent", "foreground"]);
 
-  const category = getCategoryDetailById(categoryId);
-  const allocations = usePocketPreviewStore((state) => state.categoryAllocations);
-  const updateAllocation = usePocketPreviewStore((state) => state.updateCategoryAllocation);
-  const transactions = usePocketPreviewStore((state) => state.transactions);
-  const sampleChanges = usePocketPreviewStore((state) => state.sampleChanges);
-  const allocatedAmount = allocations[category.id] ?? category.allocatedAmount;
+  const category = getBudgetCategory(categoryId);
+  const allocations = useFinanceStore((state) => state.categoryAllocations);
+  const updateAllocation = useFinanceStore((state) => state.updateCategoryAllocation);
+  const transactions = useFinanceStore((state) => state.transactions);
+  const allocatedAmount = allocations[category.id] ?? 0;
   const spendingId = EXPENSE_CATEGORIES.find((id) => id === category.id);
   const today = getLocalTransactionDate(new Date());
   const month = today.slice(0, 7);
@@ -71,17 +66,27 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
   const expenseBreakdown = spendingId
     ? getCategoryExpenseBreakdown(previewTransactions, spendingId, month, customSubcategories)
     : undefined;
-  const spending = getPreviewSpending(transactions, allocations, today, sampleChanges);
-  const spentAmount = spendingId ? spending.spentByCategory[spendingId] : category.spentAmount;
+  const spending = getPreviewSpending(transactions, allocations, today);
+  const impulsiveCount = transactions.filter(
+    (tx) =>
+      tx.type === "expense" &&
+      tx.categoryId === category.id &&
+      tx.isImpulsive &&
+      tx.date.startsWith(month)
+  ).length;
+  const goals = useFinanceStore((state) => state.goals);
+  const spentAmount = spendingId
+    ? spending.spentByCategory[spendingId]
+    : goals.reduce((sum, goal) => sum + getGoalContributionTotal(goal, month), 0);
   const [isEditAllocationOpen, setIsEditAllocationOpen] = useState(false);
   const [isCreatePocketOpen, setIsCreatePocketOpen] = useState(false);
   const [tabletMascotSize, setTabletMascotSize] = useState(0);
-  const [savedPockets, setSavedPockets] = useState<CategorySubPocket[]>([]);
+  const [savedPockets, setSavedPockets] = useState<PocketEntity[]>([]);
   const [hasLoadError, setHasLoadError] = useState(false);
   const [pocketListVersion, setPocketListVersion] = useState(0);
-  const [savedCategories, setSavedCategories] = useState<CategoryDetailData[]>([]);
+  const [savedCategories, setSavedCategories] = useState<BudgetCategory[]>([]);
 
-  const handlePocketCreated = (targetCategories: CategoryDetailData[]) => {
+  const handlePocketCreated = (targetCategories: BudgetCategory[]) => {
     if (targetCategories.some(({ id }) => id === category.id)) {
       setSavedCategories([]);
       setPocketListVersion((version) => version + 1);
@@ -94,7 +99,8 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
     if (!isFocused) return;
 
     let active = true;
-    listCategoryPockets(category.id)
+    pocketUseCases
+      .listCategoryPockets(category.id)
       .then((pockets) => {
         if (active) {
           setSavedPockets(pockets);
@@ -172,7 +178,10 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
                 style={{ fontVariant: ["tabular-nums"] }}
                 className="text-[14px] font-bold text-foreground"
               >
-                {formatRupiahDisplay(category.dailyAverage, "Rp")}
+                {formatRupiahDisplay(
+                  Math.floor(spentAmount / Math.max(1, Number(today.slice(-2)))),
+                  "Rp"
+                )}
               </Text>
             </View>
             <View className="h-7 w-px bg-border/60" />
@@ -182,12 +191,12 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
               </Text>
               <Text
                 className={`text-[14px] font-bold ${
-                  category.impulsiveCount > 0 ? "text-warning" : "text-accent"
+                  impulsiveCount > 0 ? "text-warning" : "text-accent"
                 }`}
               >
-                {category.impulsiveCount > 0
+                {impulsiveCount > 0
                   ? t("dashboard.category_detail.impulsive_count", {
-                      count: category.impulsiveCount,
+                      count: impulsiveCount,
                     })
                   : t("dashboard.category_detail.impulsive_safe")}
               </Text>
@@ -198,12 +207,8 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
     </View>
   );
 
-  const categoryPockets = [...savedPockets, ...category.subPockets];
-  const categoryPocketIds = new Set(categoryPockets.map(({ id }) => id));
-  const previewPockets = [
-    ...categoryPockets,
-    ...DEMO_POCKETS.filter(({ id }) => !categoryPocketIds.has(id)),
-  ].slice(0, POCKET_PREVIEW_LIMIT);
+  const categoryPocketIds = new Set(savedPockets.map(({ id }) => id));
+  const previewPockets = savedPockets.slice(0, POCKET_PREVIEW_LIMIT);
 
   const subPocketsSection = (
     <View className="gap-3">
@@ -263,7 +268,7 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
     : undefined;
   const chartPockets =
     expenseBreakdown?.byPocket ??
-    category.subPockets.map(({ id, name, spent }) => ({ id, name, amount: spent }));
+    savedPockets.map(({ id, name, spent }) => ({ id, name, amount: spent }));
   const donutChartSection = (
     <CategorySpendingChart
       pockets={chartPockets}
@@ -315,9 +320,7 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
                   >
                     <ArthanaCatMascot
                       size={tabletMascotSize}
-                      pose={
-                        category.impulsiveCount > 0 ? "pose_04_cek_budget" : "pose_02_catat_dulu"
-                      }
+                      pose={impulsiveCount > 0 ? "pose_04_cek_budget" : "pose_02_catat_dulu"}
                     />
                   </View>
                 )}

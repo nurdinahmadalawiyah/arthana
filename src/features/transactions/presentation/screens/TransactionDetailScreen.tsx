@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { formatRupiahDisplay } from "@/core/utils/currency";
-import { usePocketPreviewStore } from "@/features/dashboard/presentation/store/pocketPreviewStore";
+import { useFinanceStore } from "@/features/finance/presentation/store/finance-store";
 import { type ArthanaIconName } from "@/shared/components/icons";
 import { AppBarWrapper, BodyWrapper } from "@/shared/components/layout";
 import {
@@ -41,7 +41,7 @@ export function TransactionDetailScreen({ transactionId }: { transactionId?: str
   ]);
   const { getLabel } = useExpenseSubcategories();
   const transaction = usePreviewTransaction(transactionId, i18n.resolvedLanguage ?? "id");
-  const deleteTransaction = usePocketPreviewStore((state) => state.deleteTransaction);
+  const deleteTransaction = useFinanceStore((state) => state.deleteTransaction);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleteFailed, setDeleteFailed] = useState(false);
 
@@ -210,7 +210,7 @@ export function TransactionDetailScreen({ transactionId }: { transactionId?: str
             </Text>
 
             {transaction.isImpulsive && (
-              <View className="flex-row items-center gap-2 self-start rounded-full bg-warning/15 px-3 py-1.5">
+              <View className="flex-row items-center gap-2 self-start rounded-full bg-warning-soft px-3 py-1.5">
                 <ArthanaIcon name="alertCircle" size={16} color={warning} />
                 <Text className="shrink text-xs font-semibold text-foreground">
                   {t("transactions.add.impulsive")}

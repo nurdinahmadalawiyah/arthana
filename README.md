@@ -10,20 +10,22 @@
 
 #### 🔐 Login Google dan mode tamu
 
-Arthana akan menggunakan **Firebase Authentication** untuk login dengan akun Google. Login bersifat opsional: pengguna bisa langsung mengikuti kuis, mengatur budget, dan mencatat keuangan sebagai tamu dengan profil lokal di perangkat. Akun Google diperlukan saat pengguna ingin mengaktifkan fitur keamanan aplikasi atau backup Google Drive.
+Arthana akan menggunakan **Firebase Authentication** untuk login dengan akun Google. Login Google bersifat opsional: pengguna cukup mengisi nama panggilan untuk mengikuti kuis, mengatur budget, dan mencatat keuangan sebagai tamu dengan profil lokal di perangkat. Akun Google diperlukan saat pengguna ingin mengaktifkan fitur keamanan aplikasi atau backup Google Drive.
 
-Saat tamu menautkan akun Google yang belum terdaftar di Arthana, aplikasi mempertahankan profil, anggaran, transaksi, dan target tabungannya. Jika akun Google sudah terhubung ke profil lain, data tamu tetap tersimpan terpisah di perangkat. [Detail alur akun di ERD](docs/arthana-erd.md#akun-google-dan-profil-tamu)
+Satu instalasi Arthana memiliki satu profil lokal. Guest adalah status penggunaan lokal tanpa identitas Google yang sedang terverifikasi, termasuk ketika akun perlu dihubungkan ulang. Menghubungkan atau memutuskan koneksi Google tidak membuat profil baru, mengulang onboarding, atau menghapus data keuangan. Nama panggilan dan UUID lokal tetap sama. Saat aplikasi dibuka, profil dan data keuangan dimuat dari SQLite terlebih dahulu. Kegagalan SDK atau ketidakcocokan identitas Google hanya menonaktifkan fitur khusus Google; UID yang tersimpan tidak dihapus otomatis. [Detail alur akun di ERD](docs/arthana-erd.md#akun-google-dan-profil-tamu)
+
+SQLite versi 3 menyimpan satu profil lokal, setup budget, kantong, subkategori, transaksi, dan Goals. Mode tamu, pemulihan sesi, dan proteksi route sudah terintegrasi dalam kode aplikasi. [Verifikasi manual autentikasi](#verifikasi-autentikasi)
 
 #### 🔒 Keamanan aplikasi dan backup Google Drive
 
 - **Kunci aplikasi:** Pengguna yang telah menautkan akun Google dapat memilih untuk mengaktifkan PIN dan autentikasi biometrik pada perangkat yang mendukungnya.
 - **Backup & restore:** Cadangkan data profil finansial dari SQLite ke Google Drive milik pengguna, secara manual atau otomatis (opsional). Pemulihan cadangan dilakukan dari aplikasi setelah login dengan akun Google yang sama dan konfirmasi pengguna.
 - **Local-first:** Budget, kantong, transaksi, dan target tetap tersimpan di perangkat serta dapat dikelola tanpa internet. Login tidak otomatis memberikan izin akses Drive atau memulai backup; backup bukan sinkronisasi real-time antardevice.
-- **Profil:** Dibuka melalui avatar/badge persona di Dashboard atau shortcut di Pengaturan. Memuat identitas pengguna, Financial Profile, penggantian metode budgeting, ulang kuis, koleksi pencapaian, serta opsi masuk atau keluar dari akun Google.
+- **Profil:** Dibuka melalui avatar/badge persona di Dashboard atau shortcut di Pengaturan. Memuat identitas pengguna, Financial Profile, penggantian metode budgeting, ulang kuis, koleksi pencapaian, serta opsi menghubungkan atau memutuskan koneksi Google.
 - **Pencapaian (_Achievements_):** Grid responsif dengan ilustrasi badge 3D clay yang senada dengan maskot Arthana untuk aktivitas budgeting seperti transaksi pertama dan target tabungan tercapai. Bisa diakses tanpa login. Saat ini halaman menggunakan data contoh; aturan unlock dan penyimpanan badge belum diimplementasikan. Fase rilis belum ditetapkan.
 - **Pengaturan:** Dibuka melalui ikon gear di Dashboard. Menu Keamanan & backup mengarahkan tamu ke layar login dan menampilkan akses PIN serta halaman backup untuk akun yang terhubung. Pengaturan juga memuat budget, preferensi dan informasi aplikasi.
 
-**Status saat ini:** Login, status akun, PIN, dan halaman backup masih berupa UI slicing/simulasi navigasi. Firebase Auth, verifikasi PIN/biometrik, izin Google Drive, upload, backup otomatis, dan pemulihan data direncanakan untuk Fase 1. [Spesifikasi di PRD](docs/arthana-prd.md#48-akun-keamanan-dan-backup-data)
+**Status saat ini:** Mode tamu menggunakan SQLite sungguhan. Integrasi Google/Firebase Auth, SDK native, dan koneksi UID langsung di `users.firebase_uid` pada satu profil lokal sudah tersedia tanpa Cloud Functions atau Firestore. Konfigurasi OAuth dan pengujian perangkat masih diperlukan. PIN/biometrik serta backup/restore Drive belum fungsional. [Spesifikasi di PRD](docs/arthana-prd.md#48-akun-keamanan-dan-backup-data)
 
 #### 1. 🧠 Budgeting Method Recommendation Engine (_Arthana Quiz_)
 
@@ -93,7 +95,7 @@ Ringkasan evaluasi mingguan dengan _copywriting_ bergaya Gen Z yang santai dan t
 
 - **State Management & DI:** [Zustand](https://zustand-demo.pmnd.rs/)
 
-- **Authentication** — [Firebase Authentication](https://firebase.google.com/docs/auth) dengan penyedia Google (rencana Fase 1)
+- **Authentication** — [Firebase Authentication](https://firebase.google.com/docs/auth) dengan penyedia Google (kode tersedia; pemetaan profil di SQLite, verifikasi native diperlukan)
 
 - **Cloud backup & restore:** [Google Drive API](https://developers.google.com/workspace/drive/api/guides/appdata) menggunakan penyimpanan khusus aplikasi (`appDataFolder`) dengan izin akses terbatas (`drive.appdata`), rencana Fase 1
 
@@ -104,8 +106,6 @@ Ringkasan evaluasi mingguan dengan _copywriting_ bergaya Gen Z yang santai dan t
 - **Local Database:** [Expo SQLite](https://docs.expo.dev/versions/latest/sdk/sqlite/) (`expo-sqlite`)
 
 - **Secure Local Storage:** [Expo SecureStore](https://docs.expo.dev/versions/latest/sdk/securestore/) (`expo-secure-store`)
-
-- **Networking:** [Axios](https://axios-http.com/)
 
 - **Image Loading:** [Expo Image](https://docs.expo.dev/versions/latest/sdk/image/) (`expo-image`)
 
@@ -119,91 +119,80 @@ Ringkasan evaluasi mingguan dengan _copywriting_ bergaya Gen Z yang santai dan t
 
 Proyek ini menerapkan pemisahan tanggung jawab (_Separation of Concerns_) menggunakan **Clean Architecture 3 Layer** agar kode mudah diuji, skalabel, dan terbebas dari ketergantungan framework pada logika bisnis inti.
 
-```
+```text
 arthana/
-├── app/                                # Expo Router (Entry point navigasi saja)
-│   ├── _layout.tsx                     # Root Provider (HeroUINativeProvider, GestureHandler)
-│   ├── index.tsx                       # Redirect handler (cek status onboarding)
-│   ├── (onboarding)/                   # Route Onboarding (Welcome -> Auth -> Quiz -> Reveal -> Preview)
-│   └── (tabs)/                         # Route Main Bottom Tabs (Dashboard, Transactions, Goals, Gold Vault)
-│
+├── app/                         # Route Expo Router
 ├── src/
-│   ├── core/                           # Shared infrastructure lintas fitur
-│   │   ├── analytics/                  # Rencana layanan event dan validasi parameter lintas fitur
-│   │   ├── di/                         # Manual Dependency Injection container
-│   │   ├── errors/                     # Custom Failure & Exception classes
-│   │   ├── logger/                     # Konfigurasi react-native-logs
-│   │   ├── network/                    # Axios client & interceptors
-│   │   ├── storage/                    # Singleton SQLite (expo-sqlite) & SecureStore wrapper
-│   │   ├── theme/                      # Konfigurasi warna Dark Mode Arthana
-│   │   └── utils/                      # Formatter Rupiah, tanggal, kalkulator gram
-│   │
-│   ├── shared/                         # Komponen UI & hooks global yang dipakai banyak fitur
-│   │   ├── components/                 # Reusable HeroUI Native components (EmptyState, AppCard, dll.)
-│   │   └── hooks/                      # Custom hooks lintas modul
-│   │
-│   └── features/                       # MODULAR FEATURES (Setiap fitur punya 3 layer mandiri)
-│       ├── welcome/                    # Modul entry screen dan CTA awal
-│       │   ├── domain/                 # Kontrak dan aturan bisnis welcome
-│       │   ├── data/                   # Datasource dan model welcome bila diperlukan
-│       │   └── presentation/           # WelcomeScreen dan ilustrasi
-│       │
-│       ├── auth/                       # Modul autentikasi pengguna
-│       │   ├── domain/                 # User/session entities, repo interfaces, use cases
-│       │   ├── data/                   # SecureStore, datasource, models, repo implementations
-│       │   └── presentation/           # AuthScreen, components, Zustand store
-│       │
-│       ├── quiz/                       # Modul kuis rekomendasi metode budgeting
-│       │   ├── domain/                 # QuizAnswer, persona entities, dan use cases
-│       │   ├── data/                   # Datasource dan model quiz
-│       │   └── presentation/           # QuizScreen, components, Zustand store
-│       │
-│       ├── budget/                     # Modul Auto-Budget Setup & Dashboard Limit
-│       │   ├── domain/                 # Entities (Budget, CategoryLimit), Repo Interfaces, UseCases (GenerateAutoBudget)
-│       │   ├── data/                   # DataSources (SQLite), Models, Repo Implementations
-│       │   └── presentation/           # Screens (DashboardScreen, BudgetPreviewScreen), Components, Zustand Store
-│       │
-│       ├── transactions/               # Modul Core Cashflow Tracker & Impulse Detector
-│       │   ├── domain/                 # Entities (Transaction + isImpulsive), Repo Interfaces, UseCases
-│       │   ├── data/                   # DataSources (SQLite), Models, Repo Implementations
-│       │   └── presentation/           # Screens (TransactionScreen, AddTransactionScreen), pemilih kategori dan riwayat
-│       │
-│       ├── goals/                      # Modul Sinking Funds & Financial Targets
-│       │   ├── domain/                 # Entities (Goal), Repo Interfaces, UseCases (CalculateRoutineContribution)
-│       │   ├── data/                   # DataSources (SQLite), Models, Repo Implementations
-│       │   └── presentation/           # Screens (GoalsScreen), BottomSheets (CreateGoalSheet), Zustand Store
-│       │
-│       ├── gold/                       # Modul Arthana Vault (Gold Tracker & Price Chart)
-│       │   ├── domain/                 # Entities (GoldAsset, GoldPrice), Repo Interfaces, UseCases (CalculateGoldPortfolio)
-│       │   ├── data/                   # DataSources (SQLite & Axios Gold Price API), Models, Repo Implementations
-│       │   └── presentation/           # Screens (GoldVaultScreen), BottomSheets (AddGoldSheet), Zustand Store
-│       │
-│       └── insight/                    # Modul Weekly Financial Insight (Arthana Pulse)
-│           ├── domain/                 # Entities (WeeklyInsight), Repo Interfaces, UseCases (GenerateWeeklyInsight)
-│           ├── data/                   # DataSources, Models, Repo Implementations
-│           └── presentation/           # Components (PulseInsightCard), Zustand Store
-│
-├── global.css                          # Konfigurasi Tailwind CSS, Uniwind, & HeroUI Native
-└── tsconfig.json                       # Konfigurasi Path Aliases (@core, @shared, @features)
+│   ├── core/
+│   │   ├── di/                  # Dependency injection
+│   │   ├── errors/              # Exception & Failure
+│   │   ├── i18n/                # Lokalisasi ID/EN
+│   │   ├── logger/              # Logging
+│   │   ├── storage/             # SQLite dan migrasi
+│   │   └── utils/               # Utilitas dan katalog kategori
+│   ├── shared/                  # Komponen UI, hooks, tipe lintas fitur
+│   └── features/
+│       ├── auth/                # Google & Guest, profil, sesi, onboarding
+│       ├── budget/              # Setup dan limit anggaran
+│       ├── finance/             # Ledger, Goals, saldo, operasi atomik
+│       ├── pockets/             # Kantong dan keanggotaan kategori
+│       ├── dashboard/           # Ringkasan data finansial
+│       ├── transactions/        # Form, riwayat, subkategori transaksi
+│       ├── goals/               # UI dan aturan target tabungan
+│       ├── quiz/                # Rekomendasi metode budgeting
+│       └── ...                  # Welcome, Profile, Settings, Security, dll.
+├── docs/
+├── global.css
+└── tsconfig.json
 ```
+
+Fitur yang membutuhkan penyimpanan menggunakan tiga layer `data`, `domain`, dan `presentation`. Fitur UI-only tidak perlu folder kosong. Gold Vault dan Arthana Pulse tetap berada pada roadmap. Ledger finansial lintas fitur dikelola melalui `finance`; Dashboard bukan pemilik penyimpanan.
+
+Pedoman lengkap untuk pengembangan dan code review tersedia di [Arthana Coding Rules](docs/arthana-coding-rules.md). Gunakan modul Auth sebagai acuan struktur dan penamaan fitur baru.
 
 ### Aturan Ketergantungan (_Dependency Rule_)
 
 1. **`domain`** tidak boleh mengimpor apa pun dari `data`, `presentation`, `react-native`, atau `heroui-native`.
 
-2. **`data`** hanya bergantung pada `domain` untuk mengimplementasikan kontrak _repository_ menggunakan `expo-sqlite`, `expo-secure-store`, dan `axios`.
+2. **`data`** hanya bergantung pada `domain` untuk mengimplementasikan kontrak _repository_ menggunakan infrastruktur yang relevan, seperti `expo-sqlite` dan Firebase Auth.
 
-3. **`presentation`** berinteraksi dengan `domain` melalui _Use Cases_ yang di-inject menggunakan **Zustand**.
+3. **`presentation`** menggunakan use case yang dirangkai di `core/di`. Zustand mengelola state UI, status proses dan hidrasi; akses SQLite, Firebase, dan SecureStore berada di layer data.
+
+Dependensi auth dirangkai di [core/di/auth.ts](src/core/di/auth.ts), dan dependensi budget, kantong, transaksi, serta Goals di [core/di/finance.ts](src/core/di/finance.ts). [Contoh struktur autentikasi](src/features/auth/).
+
+### Penanganan Exception dan Failure
+
+Foundation lintas fitur tersedia di `@/core/errors`, tanpa dependensi React Native atau SDK:
+
+- `AppException` menyimpan `kind`, `code`, pesan teknis dan `cause`. Gunakan subclass yang sesuai: `AuthenticationException`, `ConfigurationException`, `ConflictException`, `DatabaseException`, `NetworkException`, `NotFoundException`, `ServerException`, `StorageException`, `ValidationException`, atau `UnexpectedException`.
+- **Data:** normalisasi kegagalan SDK, SQLite, SecureStore, dan API menggunakan `withException`. Exception yang sudah bertipe tidak dibungkus ulang.
+- **Domain:** lempar exception bertipe untuk pelanggaran aturan bisnis, tanpa mengenal SDK atau pesan UI.
+- **Presentation:** konversi exception dengan `toFailure(error)` menjadi `{ kind, code }`, kemudian gunakan mapper pesan i18n. Jangan tampilkan `cause`, pesan SDK, token, atau SQL mentah kepada pengguna.
+
+Contoh penggunaan pada repository:
+
+```ts
+import { DatabaseException, withException } from "@/core/errors";
+
+return withException(
+  () => dataSource.load(),
+  (cause) => new DatabaseException("load-failed", undefined, cause)
+);
+```
+
+Modul auth sudah memakai pola ini untuk login Google, guest, pemetaan akun, onboarding, dan pemulihan sesi. Pembatalan Google Sign-In bukan kegagalan, dan profil lokal dan status onboarding ditentukan dari SQLite, sedangkan fitur Google memerlukan identitas native yang cocok. Fitur lain dapat mengadopsi foundation yang sama tanpa membuat kelas error masing-masing.
 
 ## 🚀 Cara Menjalankan Proyek
 
 ### Prasyarat
 
-- Node.js (v18 atau lebih baru)
+- Node.js 26 (sesuai CI)
 
-- Aplikasi **Expo Go** di perangkat iOS/Android atau Android Studio / Xcode Simulator
+- Development build di perangkat Android/iOS atau Android Studio / Xcode Simulator
 
 > Modul native Firebase memerlukan build khusus. Setelah integrasi, gunakan profil EAS `development` untuk memeriksa event di [Analytics DebugView](https://firebase.google.com/docs/analytics/debugview). Uji laporan crash dengan profil `preview` tanpa debugger terhubung. [Panduan React Native Firebase untuk Expo](https://rnfirebase.io/)
+
+Arthana menggunakan project Firebase yang sudah dibuat: [`arthana-f0a25`](https://console.firebase.google.com/project/arthana-f0a25/overview). Ikuti [konfigurasi Google Sign-In](#konfigurasi-google-sign-in) dan [verifikasi autentikasi](#verifikasi-autentikasi). Analytics dan Crashlytics dikerjakan terpisah.
 
 ### Langkah Instalasi
 
@@ -224,22 +213,83 @@ arthana/
 
    ```bash
    npx expo install expo-sqlite expo-secure-store expo-image react-native-screens @lodev09/react-native-true-sheet
-   npm install zustand axios react-native-logs
+   npm install zustand react-native-logs
    ```
 
 3. **Jalankan server pengembangan Expo**
 
    ```bash
-   npm run start
+   npm run android
+   # atau npm run ios
    ```
 
-4. **Buka aplikasi**
+4. **Jalankan Metro untuk development build yang sudah terpasang**
 
-   - Scan QR code yang muncul di terminal menggunakan aplikasi **Expo Go** (Android/iOS).
+   ```bash
+   npx expo start --dev-client
+   ```
 
-   - Atau tekan `a` untuk membuka di Android Emulator / `i` untuk iOS Simulator.
+   Buka development client dari perangkat atau tekan `a` (Android) / `i` (iOS).
 
 > **Catatan:** HeroUI Native difokuskan untuk platform mobile (**iOS & Android**) dan tidak direkomendasikan dijalankan pada target Expo Web.
+
+### Konfigurasi Google Sign-In
+
+1. Aktifkan provider Google di [Firebase Authentication](https://console.firebase.google.com/project/arthana-f0a25/authentication/providers). Pastikan package Android dan bundle ID iOS adalah `com.arthana.app`.
+2. Tambahkan SHA-1 sertifikat Android sesuai build yang digunakan (debug, EAS, atau Play App Signing). Untuk melihat sertifikat lokal:
+   ```bash
+   cd android && ./gradlew signingReport
+   ```
+3. Unduh ulang `google-services.json` dan `GoogleService-Info.plist` setelah konfigurasi Firebase berubah. Gunakan path yang sudah dikonfigurasi pada project/EAS. JSON Android perlu OAuth Web Client ID (client type 3); plist iOS perlu `CLIENT_ID` dan `REVERSED_CLIENT_ID`.
+4. SDK Google dan Firebase Auth sudah terdaftar di `package.json`. Jalankan `npm install`. Jika Web Client ID tidak terdeteksi dari JSON, atur `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` ke OAuth Web Client ID proyek yang sama. Jangan memasukkan client secret.
+5. Setelah perubahan konfigurasi/plugin native, jalankan `npx expo prebuild`, periksa hasilnya, lalu rebuild dengan `npm run android` atau `npm run ios`. Hindari `--clean` dan jangan uninstall/clear data instalasi yang menyimpan data pengguna.
+
+Firebase Authentication saja sudah cukup; tidak perlu Firestore atau Cloud Functions. Perubahan kode SQLite saja cukup dengan reload development build yang sudah memiliki SDK.
+
+### Verifikasi autentikasi
+
+Jalankan `npm test` dengan Node.js 26 untuk menjalankan kedua kelompok tes Auth yang juga diperiksa pada PR ke `development` dan `main`.
+
+- `npm run test:auth` menguji controller sesi dan penyimpanan profil di SQLite dalam memori.
+- `npm run test:ui` menguji interaksi Guest, Google, pemulihan sesi, akses layar, dan reset pabrik dengan Jest Expo dan React Native Testing Library. Gunakan `npm run test:ui -- factory-reset` untuk menjalankan skenario reset saja.
+
+Tes UI memakai Expo Router, controller, dan terjemahan aplikasi. Google, penyimpanan preferensi, serta komponen native tertentu disimulasikan. Skenario integrasi reset menggunakan SQLite dalam memori untuk memeriksa bahwa pembatalan mempertahankan transaksi dan konfirmasi menghapusnya. Tidak ada data perangkat yang digunakan. Periksa transisi animasi, keyboard, dan autentikasi Google native secara terpisah di perangkat.
+
+Gunakan development build dengan konfigurasi OAuth valid dan perangkat pengujian Android/iOS.
+
+- Guest: isi nama, batalkan sheet atau uji input kosong, selesaikan kuis/setup budget. Catat transaksi, kantong, dan Goals. Tutup paksa aplikasi lalu buka offline; data dan onboarding harus tetap sama.
+- Skema saat ini: versi 3. Migrasi 003 membatasi tabel `users` menjadi maksimal satu baris dan menghapus `local_session`. Migrasi menolak database yang memiliki beberapa profil tanpa menghapus datanya. Untuk perangkat development dengan data lama yang tidak diperlukan, uninstall atau clear data sesuai keputusan pengguna sebelum instalasi baru.
+- Google: batalkan pemilih akun, konfirmasi penautan, atau kembali dari layar Auth sebelum penautan dimulai; profil lokal tidak berubah. Saat transaksi penautan berlangsung, navigasi keluar dibatasi hingga operasi selesai. Hubungkan Google dari Guest; jumlah profil, UUID, nama lokal, data keuangan dan status onboarding harus tetap sama.
+- Putuskan koneksi Google dari Profil atau Pengaturan; data lokal harus tetap tersedia dan menu PIN/backup kembali meminta Google. Hubungkan kembali akun yang sama atau akun lain setelah koneksi sebelumnya diputus. Sesi Google dengan identitas native yang cocok dipulihkan offline; identitas yang tidak cocok atau SDK yang tidak tersedia tidak menghapus UID tersimpan. Login Google baru memerlukan koneksi. Pastikan tetap berada di layar Profil/Pengaturan setelah koneksi berubah, tanpa memuat ulang workspace finansial. Jika pemutusan tautan lokal berhasil tetapi sign-out native gagal, toast memperingatkan pengguna dan fitur Google tetap dinonaktifkan. Gunakan kembali opsi Putuskan koneksi Google untuk mencoba menutup sesi native; opsi tetap ada jika pembersihan belum berhasil.
+- Untuk menguji reset pabrik, gunakan profil uji yang berisi transaksi, kantong, Goals, dan preferensi yang sudah diubah. Buka **Pengaturan → Data aplikasi → Reset pabrik**. Pastikan **Hapus data** hanya muncul jika kolom berisi `RESET` persis. Ketik `RESET`, pilih **Batal**, lalu buka lagi dan periksa bahwa kolom kosong serta data uji masih tersedia. Ketik `RESET` lalu pilih **Hapus data**. Pastikan aplikasi kembali ke layar sambutan dengan preferensi awal, tombol kembali tidak membuka workspace lama, dan onboarding berikutnya membuat profil kosong dengan UUID baru. Ulangi dengan profil tertaut Google untuk memeriksa sign-out.
+- Onboarding: kembali dari intro kuis ke Welcome dan lanjutkan lagi. Profil, koneksi akun, serta nama harus tetap sama; tidak perlu mengisi nama ulang.
+- Pemulihan: buka aplikasi dengan profil tertaut saat SDK Google tidak tersedia atau identitas native berbeda. Data keuangan lokal tetap dapat digunakan, Profil menawarkan hubungkan ulang, dan kolom Firebase UID tidak berubah. Hanya kegagalan akses SQLite yang memblokir pemulihan sesi lokal dan menawarkan coba lagi.
+- Avatar dan email: periksa Dashboard, Profil, dan Pengaturan. Email Google terverifikasi ditampilkan di Profil; foto dan email lama tidak boleh tampil ketika identitas belum terverifikasi atau koneksi diputus.
+- Perangkat baru: identitas Google sama tidak berarti data finansial otomatis tersedia. Backup Drive, PIN, dan biometrik masih belum fungsional.
+
+**Periksa SQLite:** buka SQLite inspector atau salinan konsisten database `arthana.db` (sertakan WAL bila diperlukan). Jalankan query read-only:
+
+```sql
+PRAGMA user_version;      -- 3
+PRAGMA foreign_key_check; -- tidak ada baris
+SELECT id, display_name, firebase_uid FROM users;
+SELECT COUNT(*) AS profile_count FROM users; -- 0 sebelum setup, 1 setelah masuk
+SELECT name FROM sqlite_master
+WHERE type = 'table' AND name IN ('account_links', 'pending_account_links', 'profile_finance', 'local_session'); -- tidak ada baris
+SELECT id, user_id, name, balance_rp, reserved_savings_rp FROM pockets;
+SELECT id, user_id, type, amount_rp, occurred_on FROM transactions;
+SELECT id, user_id, name, target_rp FROM goals;
+```
+
+Database instalasi baru belum memiliki profil. Guest memiliki UID NULL; penautan Google mengisi UID pada UUID yang sama, dan pemutusan koneksi mengosongkannya kembali. Seluruh data finansial mempertahankan `user_id` yang sama. Jangan membagikan hasil query yang berisi UID atau informasi finansial.
+
+**Log error:** cari tag `[Auth]` di terminal Metro atau tekan `j` untuk membuka React Native DevTools. Untuk Android via ADB:
+
+```bash
+adb logcat -s ReactNativeJS:V | grep -F '[Auth]'
+```
+
+Jika `google-client-id-invalid`, periksa OAuth Web Client ID. Jika `sdkCode: "10"`, periksa package identifier dan SHA-1.
 
 ## 🗺️ Roadmap (V2)
 
@@ -251,14 +301,14 @@ arthana/
 
 ## 🚀 CI/CD & Rilis
 
-**GitHub Actions** menjalankan typecheck, ESLint, dan Prettier pada pull request ke `main` lewat [PR Quality Check](.github/workflows/pr-check.yml).
+**GitHub Actions** menjalankan typecheck, tes Auth, ESLint, dan Prettier pada pull request ke `main` lewat [PR Quality Check](.github/workflows/pr-check.yml). Pull request ke `development` menjalankan `npm test` lewat [Development PR Tests](.github/workflows/development-pr-tests.yml).
 
 **EAS Workflows** (`.eas/workflows/`) menangani OTA update serta build & submit produksi.
 
 - **OTA Update (`check-and-ota.yml`)**: Otomatis berjalan saat `push` ke branch `main`. Menjalankan `npx tsc --noEmit`, `npm run lint`, dan `npm run format:check`, lalu mengirim OTA update ke branch `production`.
 - **Production Build & Submit (`release-build.yml`)**: Otomatis berjalan saat `push` tag `v*` (contoh: `v1.0.0`). Menjalankan build Android & iOS (`profile: production`) dengan `autoIncrement` build number dari EAS, lalu submit ke Play Store & App Store.
 
-### Cara Test & Rilis
+### Pengecekan dan Rilis
 
 1. **Pengecekan lokal sebelum push:**
    ```bash
@@ -266,11 +316,11 @@ arthana/
    npm run lint
    npm run format:check
    ```
-2. **Test OTA Update:**
+2. **OTA Update:**
    ```bash
    git push origin main
    ```
-3. **Test Production Build & Submit:**
+3. **Production Build & Submit:**
    ```bash
    git tag v1.0.0
    git push origin v1.0.0

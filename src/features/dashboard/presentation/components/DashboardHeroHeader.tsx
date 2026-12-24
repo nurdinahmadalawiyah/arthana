@@ -10,6 +10,7 @@ import { DashboardTopBar } from "./DashboardTopBar";
 export interface DashboardHeroHeaderProps {
   userName: string;
   userInitial: string;
+  photoUrl: string | null;
   personaBadgeKey: string;
   monthlyRemainingBudget: number;
   monthlySpentAmount: number;
@@ -22,6 +23,7 @@ export interface DashboardHeroHeaderProps {
 export function DashboardHeroHeader({
   userName,
   userInitial,
+  photoUrl,
   personaBadgeKey,
   monthlyRemainingBudget,
   monthlySpentAmount,
@@ -48,6 +50,7 @@ export function DashboardHeroHeader({
           <DashboardTopBar
             userName={userName}
             userInitial={userInitial}
+            photoUrl={photoUrl}
             personaBadgeKey={personaBadgeKey}
             onPressProfileBadge={onPressProfileBadge}
             onPressNotifications={onPressNotifications}

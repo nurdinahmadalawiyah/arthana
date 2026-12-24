@@ -1,4 +1,4 @@
-import type { ArthanaIconName } from "@/shared/components/icons";
+import type { ArthanaIconName } from "@/shared/types/icon-name";
 
 export type DashboardPocketIconName = ArthanaIconName;
 
@@ -39,52 +39,5 @@ export interface DashboardSummary {
   weeklyInsight: DashboardWeeklyInsight;
   activePockets: readonly DashboardActivePocket[];
 }
-
-export const MOCK_DASHBOARD_SUMMARY: DashboardSummary = {
-  userName: "Raka",
-  userInitial: "R",
-  personaBadgeKey: "quiz.reveal.personas.rule_50_30_20.name",
-  monthlyRemainingBudget: 5_650_000,
-  monthlySpentAmount: 2_350_000,
-  highlightBudget: {
-    id: "monthly-budget",
-    pocketNameKey: "dashboard.highlight.monthly_budget_left",
-    remainingAmount: 5_650_000,
-    progressPercent: 71,
-    dailyLimitAmount: 188_000,
-    weeklyLimitAmount: 1_316_000,
-    impulsiveThisWeekAmount: 420_000,
-    impulsiveCount: 3,
-  },
-  weeklyInsight: {
-    topCategoryKey: "dashboard.insight.top_category_sample",
-    messageKey: "dashboard.insight.message_sample",
-    impulsiveCount: 3,
-    weeklySpendAmount: 650_000,
-  },
-  activePockets: [
-    {
-      id: "essential-needs",
-      nameKey: "dashboard.pockets.categories.needs",
-      iconName: "transactionsOutline",
-      amount: 2_800_000,
-      progressPercent: 70,
-    },
-    {
-      id: "lifestyle-wants",
-      nameKey: "dashboard.pockets.categories.lifestyle",
-      iconName: "shoppingBag",
-      amount: 1_250_000,
-      progressPercent: 52,
-    },
-    {
-      id: "saving-investing",
-      nameKey: "dashboard.pockets.categories.saving",
-      iconName: "trendingUp",
-      amount: 1_600_000,
-      progressPercent: 80,
-    },
-  ],
-};
 
 export { formatRupiahDisplay } from "@/core/utils/currency";

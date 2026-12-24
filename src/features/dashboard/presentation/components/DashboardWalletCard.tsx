@@ -4,23 +4,14 @@ import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
 import { formatRupiahDisplay } from "@/core/utils/currency";
 import { ArthanaIcon, ArthanaSectionHeader } from "@/shared/components/ui";
-import type { CategorySubPocket } from "../../domain/categoryDetailConfig";
-import { getPocketIcon } from "../../domain/categoryPocket";
-import { usePocketPreviewStore } from "../store/pocketPreviewStore";
-import { PocketIconBox } from "./PocketIconBox";
-
-const DEMO_PREVIEW_ORDER = ["bank-seabank", "bank-bri", "ewallet-gopay"];
-
-function getPreviewPriority(pocket: CategorySubPocket): number {
-  if (pocket.id.startsWith("custom-")) return 0;
-
-  const demoPosition = DEMO_PREVIEW_ORDER.indexOf(pocket.id);
-  return demoPosition < 0 ? DEMO_PREVIEW_ORDER.length + 1 : demoPosition + 1;
-}
+import type { PocketEntity } from "@/features/pockets/domain/entities/pocket-entity";
+import { getPocketIcon } from "@/features/pockets/domain/pocket-config";
+import { useFinanceStore } from "@/features/finance/presentation/store/finance-store";
+import { PocketIconBox } from "@/features/pockets/presentation/components/PocketIconBox";
 
 export interface DashboardWalletCardProps {
-  pockets: readonly CategorySubPocket[];
-  onPressPocket: (pocket: CategorySubPocket) => void;
+  pockets: readonly PocketEntity[];
+  onPressPocket: (pocket: PocketEntity) => void;
   onPressSeeAll: () => void;
   className?: string;
 }
@@ -33,16 +24,14 @@ export function DashboardWalletCard({
 }: DashboardWalletCardProps) {
   const { t } = useTranslation();
   const mutedColor = useThemeColor("muted");
-  const edits = usePocketPreviewStore((state) => state.edits);
-  const [primaryPocket, ...secondaryPockets] = [...pockets]
-    .sort((first, second) => getPreviewPriority(first) - getPreviewPriority(second))
-    .slice(0, 3);
+  const currentPockets = useFinanceStore((state) => state.pockets);
+  const [primaryPocket, ...secondaryPockets] = pockets.slice(0, 3);
   const currencyPrefix = t("dashboard.currency_prefix");
 
-  const renderPocket = (pocket: CategorySubPocket, isPrimary = false) => {
-    const pocketEdits = edits[pocket.id];
-    const name = pocketEdits?.name ?? pocket.name;
-    const balance = pocketEdits?.balance ?? pocket.balance;
+  const renderPocket = (pocket: PocketEntity, isPrimary = false) => {
+    const current = currentPockets[pocket.id] ?? pocket;
+    const name = current.name;
+    const balance = current.balance;
     const amount =
       balance == null
         ? t("dashboard.pocket_detail.balance_unavailable")
@@ -61,8 +50,8 @@ export function DashboardWalletCard({
         onPress={() => onPressPocket(pocket)}
       >
         <PocketIconBox
-          name={getPocketIcon(pocket.id, pocketEdits?.iconName ?? pocket.iconName)}
-          color={pocketEdits?.iconColor ?? pocket.iconColor}
+          name={getPocketIcon(pocket.id, current.iconName)}
+          color={current.iconColor}
           size={isPrimary ? 18 : 14}
           className={isPrimary ? "h-9 w-9 rounded-full" : "h-6.5 w-6.5 rounded-full"}
         />

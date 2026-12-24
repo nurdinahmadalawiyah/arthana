@@ -14,11 +14,18 @@ import {
 } from "@/shared/components/layout";
 import { SettingsRow, SettingsSection } from "@/shared/components/ui";
 import { TAB_BAR_VARIANTS, useTabBarVariant } from "@/shared/components/layout/tabBarVariantStore";
-import { secureStorage } from "@/core/storage/secureStorage";
-import { useAuthPreviewStore } from "@/features/auth/presentation/store/auth-preview-store";
-import { setThemeMode, setThemePersona } from "@/core/theme/themePreferences";
-import { DEFAULT_REVEAL_PERSONA } from "@/features/quiz/domain/quizRevealConfig";
+import { APP_PREFERENCE_KEYS, secureStorage } from "@/core/storage/secureStorage";
+import {
+  selectCanDisconnectGoogle,
+  useSessionStore,
+  selectIsGoogleConnected,
+  selectHasGoogleLink,
+  selectGooglePhoto,
+} from "@/features/auth/presentation/store/session-store";
+import { DisconnectGoogleDialog } from "@/features/auth/presentation/components/DisconnectGoogleDialog";
+import { setThemeMode } from "@/core/theme/themePreferences";
 import { usePersonaStore } from "@/features/quiz/presentation/usePersonaStore";
+import { FactoryResetDialog } from "../components/FactoryResetDialog";
 import { SettingsOptionPickerSheet } from "../components/SettingsOptionPickerSheet";
 import { SettingsProfileCard } from "../components/SettingsProfileCard";
 
@@ -26,10 +33,18 @@ export function SettingsScreen() {
   const router = useRouter();
   const { t, i18n } = useTranslation();
   const { theme } = useUniwind();
-  const isGoogleConnected = useAuthPreviewStore((state) => state.account === "google");
-  const setAccount = useAuthPreviewStore((state) => state.setAccount);
+  const photoUrl = useSessionStore(selectGooglePhoto);
+  const profileName = useSessionStore((state) => state.local.profile?.displayName);
+  const isGoogleConnected = useSessionStore(selectIsGoogleConnected);
+  const hasGoogleLink = useSessionStore(selectHasGoogleLink);
+  const canDisconnectGoogle = useSessionStore(selectCanDisconnectGoogle);
+  const googleRequired = hasGoogleLink
+    ? "settings.items.google_reconnect_required"
+    : "settings.items.google_required";
   const openLogin = () => router.push({ pathname: "/auth", params: { from: "settings" } });
 
+  const [isDisconnectOpen, setIsDisconnectOpen] = useState(false);
+  const [isFactoryResetOpen, setIsFactoryResetOpen] = useState(false);
   const [impulseAlertEnabled, setImpulseAlertEnabled] = useState(true);
   const selectedPersonaId = usePersonaStore((state) => state.personaId);
   const [isLanguageSheetOpen, setIsLanguageSheetOpen] = useState(false);
@@ -38,8 +53,10 @@ export function SettingsScreen() {
   const { variant: tabBarVariant, setVariant: setTabBarVariant } = useTabBarVariant();
 
   const handleSelectLanguage = async (nextLang: string) => {
-    await i18n.changeLanguage(nextLang);
-    await secureStorage.setItem("app_language", nextLang);
+    await Promise.all([
+      i18n.changeLanguage(nextLang),
+      secureStorage.setItem(APP_PREFERENCE_KEYS.language, nextLang),
+    ]);
   };
 
   const handleSelectTabBarVariant = async (nextVariant: string) => {
@@ -51,15 +68,6 @@ export function SettingsScreen() {
 
   const handleToggleTheme = (enabled: boolean) => {
     void setThemeMode(enabled ? "dark" : "light");
-  };
-
-  const handleResetSession = async () => {
-    setAccount("guest");
-    await Promise.all([
-      secureStorage.removeItem("has_onboarded"),
-      setThemePersona(DEFAULT_REVEAL_PERSONA),
-    ]);
-    router.replace("/welcome");
   };
 
   return (
@@ -74,8 +82,11 @@ export function SettingsScreen() {
     >
       <SettingsContainer>
         <SettingsProfileCard
-          userName={t(isGoogleConnected ? "dashboard.google_name" : "dashboard.guest_name")}
+          userName={
+            profileName || t(isGoogleConnected ? "dashboard.google_name" : "dashboard.guest_name")
+          }
           personaId={selectedPersonaId}
+          photoUrl={photoUrl}
           subtitle={t("settings.profile.view_profile")}
           accessibilityLabel={t("settings.profile.view_profile")}
           onPress={() => router.push("/profile")}
@@ -137,18 +148,14 @@ export function SettingsScreen() {
           <SettingsRow
             icon="lockClosed"
             title={t("security.app_lock.title")}
-            subtitle={t(
-              isGoogleConnected ? "security.app_lock.description" : "settings.items.google_required"
-            )}
+            subtitle={t(isGoogleConnected ? "security.app_lock.description" : googleRequired)}
             showChevron
             onPress={isGoogleConnected ? () => router.push("/app-lock-preview") : openLogin}
           />
           <SettingsRow
             icon="cloudBackup"
             title={t("settings.backup.title")}
-            subtitle={t(
-              isGoogleConnected ? "settings.backup.description" : "settings.items.google_required"
-            )}
+            subtitle={t(isGoogleConnected ? "settings.backup.description" : googleRequired)}
             showChevron
             isLast
             onPress={isGoogleConnected ? () => router.push("/backup") : openLogin}
@@ -177,17 +184,30 @@ export function SettingsScreen() {
         </SettingsSection>
 
         <SettingsSection title={t("settings.sections.data")}>
+          {canDisconnectGoogle && (
+            <SettingsRow
+              icon="logOut"
+              title={t("profile.account.disconnect_google")}
+              isDanger
+              onPress={() => setIsDisconnectOpen(true)}
+            />
+          )}
           <SettingsRow
-            icon="logOut"
-            title={t("settings.items.logout")}
-            accessibilityLabel={t("settings.items.logout_a11y")}
+            icon="trash"
+            title={t("settings.factory_reset.title")}
+            subtitle={t("settings.factory_reset.description")}
             isDanger
             isLast
-            onPress={handleResetSession}
+            onPress={() => setIsFactoryResetOpen(true)}
           />
         </SettingsSection>
       </SettingsContainer>
 
+      <DisconnectGoogleDialog isOpen={isDisconnectOpen} onOpenChange={setIsDisconnectOpen} />
+      <FactoryResetDialog
+        isOpen={isFactoryResetOpen}
+        onClose={() => setIsFactoryResetOpen(false)}
+      />
       <SettingsOptionPickerSheet
         isOpen={isLanguageSheetOpen}
         onOpenChange={setIsLanguageSheetOpen}

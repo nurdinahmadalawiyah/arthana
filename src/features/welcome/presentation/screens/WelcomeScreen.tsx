@@ -1,15 +1,17 @@
-import { BodyWrapper, FooterWrapper, HeroSplitLayout } from "@/shared/components/layout";
 import {
-  ArthanaButton,
-  ArthanaMascotIllustration,
-  ArthanaInlineActionText,
-} from "@/shared/components/ui";
+  selectIsGoogleConnected,
+  useSessionStore,
+} from "@/features/auth/presentation/store/session-store";
+import { GuestEntryButton } from "@/features/auth/presentation/components/GuestEntryButton";
+import { BodyWrapper, FooterWrapper, HeroSplitLayout } from "@/shared/components/layout";
+import { ArthanaMascotIllustration, ArthanaInlineActionText } from "@/shared/components/ui";
 import { useResponsive } from "@/shared/hooks/useResponsive";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 export function WelcomeScreen() {
   const router = useRouter();
+  const isGoogleConnected = useSessionStore(selectIsGoogleConnected);
   const { t } = useTranslation();
   const { isTabletLayout } = useResponsive();
   const mascotIllustration = {
@@ -21,19 +23,16 @@ export function WelcomeScreen() {
 
   const actions = (
     <>
-      <ArthanaButton
-        variant="primary"
-        size="md"
-        accessibilityLabel={t("welcome.cta_a11y")}
-        onPress={() => router.push({ pathname: "/app-lock-preview", params: { from: "welcome" } })}
-      >
+      <GuestEntryButton variant="primary" size="md" accessibilityLabel={t("welcome.cta_a11y")}>
         {t("welcome.cta_start")}
-      </ArthanaButton>
+      </GuestEntryButton>
 
       <ArthanaInlineActionText
         promptText={t("welcome.already_have_account")}
         actionLabel={t("welcome.login")}
-        onActionPress={() => router.push("/auth")}
+        onActionPress={() =>
+          isGoogleConnected ? router.replace("/quiz-intro") : router.push("/auth")
+        }
       />
     </>
   );

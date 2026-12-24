@@ -1,12 +1,12 @@
 import { useEffect, useSyncExternalStore } from "react";
-import { secureStorage } from "@/core/storage/secureStorage";
+import { APP_PREFERENCE_KEYS, secureStorage } from "@/core/storage/secureStorage";
 import type { TabBarDesignVariant } from "./FloatingTabBar";
 
-const STORAGE_KEY = "tab_bar_variant";
+const DEFAULT_VARIANT: TabBarDesignVariant = "split";
 export const TAB_BAR_VARIANTS: readonly TabBarDesignVariant[] = ["split", "monochrome", "docked"];
 
-let currentVariant: TabBarDesignVariant = "split";
-let hydrated = false;
+let currentVariant: TabBarDesignVariant = DEFAULT_VARIANT;
+let hydration: Promise<void> | undefined;
 const listeners = new Set<() => void>();
 
 function notify() {
@@ -24,28 +24,30 @@ function getSnapshot() {
   return currentVariant;
 }
 
-async function hydrateTabBarVariant() {
-  if (hydrated) return;
-  hydrated = true;
-  try {
-    const saved = await secureStorage.getItem(STORAGE_KEY);
+function hydrateTabBarVariant() {
+  hydration ??= secureStorage.getItem(APP_PREFERENCE_KEYS.tabBarVariant).then((saved) => {
     if (saved && TAB_BAR_VARIANTS.includes(saved as TabBarDesignVariant)) {
       currentVariant = saved as TabBarDesignVariant;
       notify();
     }
-  } catch {
-    // Ignore storage read errors and keep default
-  }
+  });
+  return hydration;
 }
 
 export async function setTabBarVariant(nextVariant: TabBarDesignVariant) {
   currentVariant = nextVariant;
   notify();
   try {
-    await secureStorage.setItem(STORAGE_KEY, nextVariant);
+    await secureStorage.setItem(APP_PREFERENCE_KEYS.tabBarVariant, nextVariant);
   } catch {
     // Ignore storage write errors
   }
+}
+
+export async function resetTabBarVariant() {
+  await hydrateTabBarVariant();
+  currentVariant = DEFAULT_VARIANT;
+  notify();
 }
 
 export function useTabBarVariant() {
