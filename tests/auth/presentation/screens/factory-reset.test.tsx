@@ -6,7 +6,7 @@ import i18n from "@/core/i18n";
 import { clearAppPreferences } from "@/core/storage/secureStorage";
 import { completeOnboardingSession } from "@/features/auth/presentation/controllers/session-controller";
 import { hydrateProfile } from "@/features/auth/presentation/services/session-profile-lifecycle";
-import { countOwnedRows, inspector, seedFinance } from "../../auth/sqlite-fixture";
+import { countOwnedRows, inspector, seedFinance } from "../../data/sqlite-fixture";
 import {
   button,
   finishLoading,
@@ -20,7 +20,7 @@ import {
   toast,
 } from "./app";
 
-jest.mock("expo-sqlite", () => jest.requireActual("../../auth/sqlite-fixture").sqlite);
+jest.mock("expo-sqlite", () => jest.requireActual("../../data/sqlite-fixture").sqlite);
 
 afterAll(() => inspector.close());
 

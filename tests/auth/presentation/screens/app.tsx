@@ -9,14 +9,14 @@ import type { LocalProfileEntity } from "@/features/auth/domain/entities/local-p
 import type { GoogleIdentityObservation } from "@/features/auth/domain/entities/google-identity-entity";
 import { useSessionStore } from "@/features/auth/presentation/store/session-store";
 import { hydrateProfile } from "@/features/auth/presentation/services/session-profile-lifecycle";
-import RootLayout from "../../../app/_layout";
-import IndexRoute from "../../../app/index";
-import WelcomeRoute from "../../../app/(onboarding)/welcome";
-import AuthRoute from "../../../app/(onboarding)/auth";
-import QuizIntroRoute from "../../../app/(onboarding)/quiz-intro";
-import ProfileRoute from "../../../app/profile";
-import SettingsRoute from "../../../app/settings";
-import BackupRoute from "../../../app/backup";
+import RootLayout from "../../../../app/_layout";
+import IndexRoute from "../../../../app/index";
+import WelcomeRoute from "../../../../app/(onboarding)/welcome";
+import AuthRoute from "../../../../app/(onboarding)/auth";
+import QuizIntroRoute from "../../../../app/(onboarding)/quiz-intro";
+import ProfileRoute from "../../../../app/profile";
+import SettingsRoute from "../../../../app/settings";
+import BackupRoute from "../../../../app/backup";
 
 export const profiles = jest.mocked(localProfileRepositoryImpl);
 export const google = jest.mocked(googleAuthRepositoryImpl);
@@ -35,7 +35,7 @@ export const guest = {
 };
 export const linked = { ...guest, firebaseUid: identity.uid };
 export const online = { status: "available", identity } as const;
-export { mockToast as toast } from "../setup";
+export { mockToast as toast } from "../../../jest-setup";
 
 const placeholder = () => null;
 const routes = {

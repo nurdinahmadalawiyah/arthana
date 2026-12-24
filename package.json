@@ -12,8 +12,9 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
-    "test": "npm run test:auth && npm run test:ui",
-    "test:auth": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-test-module-mocks --import ./tests/register-source.mjs --test \"tests/auth/*.test.ts\"",
+    "test": "npm run test:core && npm run test:auth && npm run test:ui",
+    "test:core": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-test-module-mocks --import ./tests/register-source.mjs --test \"tests/core/**/*.test.ts\"",
+    "test:auth": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-test-module-mocks --import ./tests/register-source.mjs --test \"tests/auth/**/*.test.ts\"",
     "test:ui": "jest --runInBand",
     "setup:google-auth": "npm install @react-native-firebase/auth@27.2.0 @react-native-google-signin/google-signin@^16"
   },

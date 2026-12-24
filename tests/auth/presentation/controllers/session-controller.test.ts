@@ -17,7 +17,7 @@ import {
   useSessionStore,
 } from "@/features/auth/presentation/store/session-store";
 
-const sourceRoot = new URL("../../src/", import.meta.url);
+const sourceRoot = new URL("../../../../src/", import.meta.url);
 const authUseCases: Partial<ReturnType<typeof createAuthUseCases>> = {};
 const clearProfileCaches = mock.fn();
 const hydrateProfile = mock.fn<
