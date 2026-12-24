@@ -248,6 +248,13 @@ Firebase Authentication saja sudah cukup; tidak perlu Firestore atau Cloud Funct
 
 ### Verifikasi autentikasi
 
+Jalankan `npm test` dengan Node.js 26 untuk menjalankan kedua kelompok tes Auth yang juga diperiksa pada PR ke `development` dan `main`.
+
+- `npm run test:auth` menguji controller sesi dan penyimpanan profil di SQLite dalam memori.
+- `npm run test:ui` menguji interaksi Guest, Google, pemulihan sesi, akses layar, dan reset pabrik dengan Jest Expo dan React Native Testing Library. Gunakan `npm run test:ui -- factory-reset` untuk menjalankan skenario reset saja.
+
+Tes UI memakai Expo Router, controller, dan terjemahan aplikasi. Google, penyimpanan preferensi, serta komponen native tertentu disimulasikan. Skenario integrasi reset menggunakan SQLite dalam memori untuk memeriksa bahwa pembatalan mempertahankan transaksi dan konfirmasi menghapusnya. Tidak ada data perangkat yang digunakan. Periksa transisi animasi, keyboard, dan autentikasi Google native secara terpisah di perangkat.
+
 Gunakan development build dengan konfigurasi OAuth valid dan perangkat pengujian Android/iOS.
 
 - Guest: isi nama, batalkan sheet atau uji input kosong, selesaikan kuis/setup budget. Catat transaksi, kantong, dan Goals. Tutup paksa aplikasi lalu buka offline; data dan onboarding harus tetap sama.
@@ -294,7 +301,7 @@ Jika `google-client-id-invalid`, periksa OAuth Web Client ID. Jika `sdkCode: "10
 
 ## 🚀 CI/CD & Rilis
 
-**GitHub Actions** menjalankan typecheck, ESLint, dan Prettier pada pull request ke `main` lewat [PR Quality Check](.github/workflows/pr-check.yml).
+**GitHub Actions** menjalankan typecheck, tes Auth, ESLint, dan Prettier pada pull request ke `main` lewat [PR Quality Check](.github/workflows/pr-check.yml). Pull request ke `development` menjalankan `npm test` lewat [Development PR Tests](.github/workflows/development-pr-tests.yml).
 
 **EAS Workflows** (`.eas/workflows/`) menangani OTA update serta build & submit produksi.
 

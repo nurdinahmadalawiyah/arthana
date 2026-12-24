@@ -92,8 +92,11 @@ export function AuthScreen() {
     request.current = controller;
     try {
       const connected = await loginWithGoogle(confirm, controller.signal);
-      if (connected) disablePrevention();
-      if (connected && profile && !returnTo) {
+      if (!connected) return;
+      disablePrevention();
+      if (returnTo) {
+        router.dismissTo(returnTo);
+      } else if (profile) {
         router.replace(profile.onboarded ? "/(tabs)/dashboard" : "/quiz-intro");
       }
     } catch (error) {

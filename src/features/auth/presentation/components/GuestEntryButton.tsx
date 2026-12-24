@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useRouter } from "expo-router";
+import { useCallback, useRef, useState } from "react";
+import { useFocusEffect, useRouter } from "expo-router";
 import { ArthanaButton, type ArthanaButtonProps } from "@/shared/components/ui";
 import { continueAsGuest } from "../controllers/session-controller";
 import { useAuthErrorToast } from "../hooks/useAuthErrorToast";
@@ -10,6 +10,15 @@ type GuestEntryButtonProps = Omit<ArthanaButtonProps, "onPress" | "isLoading">;
 
 export function GuestEntryButton({ isDisabled, ...props }: GuestEntryButtonProps) {
   const router = useRouter();
+  const focused = useRef(false);
+  useFocusEffect(
+    useCallback(() => {
+      focused.current = true;
+      return () => {
+        focused.current = false;
+      };
+    }, [])
+  );
   const profile = useSessionStore(selectProfile);
   const busy = useSessionStore(selectBusy);
   const saving = useSessionStore((state) => state.operation === "continue-as-guest");
@@ -28,8 +37,8 @@ export function GuestEntryButton({ isDisabled, ...props }: GuestEntryButtonProps
     try {
       await continueAsGuest(name);
       setIsSheetOpen(false);
-      // A new profile restarts the stack; only an existing one needs navigation.
-      if (profile) resume();
+      // Fast hydration can skip the loading screen and leave the entry route focused.
+      if (focused.current) resume();
     } catch (error) {
       showAuthError(error);
     }

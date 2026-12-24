@@ -3,7 +3,6 @@ import {
   AccessibilityInfo,
   KeyboardAvoidingView,
   Modal,
-  Platform,
   ScrollView,
   Text,
   View,
@@ -179,12 +178,7 @@ export function ArthanaDialog({
     panel
   );
   const content = avoidKeyboard ? (
-    <KeyboardAvoidingView
-      style={{ flex: 1 }}
-      enabled={Platform.OS === "ios"}
-      behavior="padding"
-      pointerEvents="box-none"
-    >
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" pointerEvents="box-none">
       {viewport}
     </KeyboardAvoidingView>
   ) : (
