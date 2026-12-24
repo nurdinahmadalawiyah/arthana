@@ -5,5 +5,6 @@ export interface LocalProfileRepository {
   saveGuestProfile(displayName: string): Promise<LocalProfileEntity>;
   connectGoogle(uid: string, displayName: string | null): Promise<LocalProfileEntity>;
   disconnectGoogle(profileId: string): Promise<LocalProfileEntity>;
+  deleteLocalProfile(profileId: string): Promise<void>;
   setActiveMethod(methodId: string): Promise<void>;
 }

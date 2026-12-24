@@ -25,13 +25,13 @@ export function ConnectGoogleDialog({ identity, onDecision }: ConnectGoogleDialo
         <View className="flex-row gap-3">
           <ArthanaButton
             variant="secondary"
-            size="md"
+            size="sm"
             className="flex-1"
             onPress={() => onDecision(false)}
           >
             {t("login.cancel")}
           </ArthanaButton>
-          <ArthanaButton size="md" className="flex-1" onPress={() => onDecision(true)}>
+          <ArthanaButton size="sm" className="flex-1" onPress={() => onDecision(true)}>
             {t("login.confirm")}
           </ArthanaButton>
         </View>

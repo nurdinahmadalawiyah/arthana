@@ -27,5 +27,7 @@ export const localProfileRepositoryImpl: LocalProfileRepository = {
     ),
   disconnectGoogle: (profileId) =>
     withProfileDatabase(async () => toLocalProfileEntity(await source.disconnectGoogle(profileId))),
+  deleteLocalProfile: (profileId) =>
+    withProfileDatabase(() => source.deleteLocalProfile(profileId)),
   setActiveMethod: (methodId) => withProfileDatabase(() => source.setActiveMethod(methodId)),
 };

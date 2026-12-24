@@ -1081,7 +1081,18 @@
       "preferences": "Appearance & preferences",
       "about": "About the app",
       "security_backup": "Security & backup",
-      "data": "Initial setup"
+      "data": "App data"
+    },
+    "factory_reset": {
+      "title": "Factory reset",
+      "description": "Delete data on this device and start over",
+      "confirm_title": "Reset Arthana to factory settings?",
+      "confirm_body": "Your Arthana profile, financial records, and settings on this device will be permanently deleted. You'll return to the welcome screen.",
+      "confirm_input": "Type {{word}} to confirm",
+      "confirm": "Delete data",
+      "in_progress": "Deleting data",
+      "failed": "The factory reset could not finish. Try again.",
+      "google_sign_out_warning": "Your Arthana data was deleted, but Google sign-out could not finish."
     },
     "backup": {
       "title": "Data backup",

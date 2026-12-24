@@ -1075,7 +1075,18 @@
       "preferences": "Tampilan & preferensi",
       "about": "Tentang aplikasi",
       "security_backup": "Keamanan & backup",
-      "data": "Pengaturan awal"
+      "data": "Data aplikasi"
+    },
+    "factory_reset": {
+      "title": "Reset pabrik",
+      "description": "Hapus data di perangkat ini dan mulai dari awal",
+      "confirm_title": "Reset pabrik Arthana?",
+      "confirm_body": "Profil, catatan keuangan, dan pengaturan Arthana di perangkat ini akan dihapus permanen. Kamu akan kembali ke layar sambutan.",
+      "confirm_input": "Ketik {{word}} untuk konfirmasi",
+      "confirm": "Hapus data",
+      "in_progress": "Sedang menghapus data",
+      "failed": "Reset pabrik belum selesai. Coba lagi.",
+      "google_sign_out_warning": "Data Arthana sudah dihapus, tapi sesi Google belum berhasil ditutup."
     },
     "backup": {
       "title": "Backup data",

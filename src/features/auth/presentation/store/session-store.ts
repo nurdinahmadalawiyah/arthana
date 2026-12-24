@@ -18,6 +18,7 @@ export type AuthOperation =
   | "sign-in-with-google"
   | "connect-google"
   | "disconnect-google"
+  | "reset-local-data"
   | "complete-onboarding"
   | "set-active-method";
 

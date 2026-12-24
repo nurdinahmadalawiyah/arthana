@@ -14,7 +14,7 @@ import {
 } from "@/shared/components/layout";
 import { SettingsRow, SettingsSection } from "@/shared/components/ui";
 import { TAB_BAR_VARIANTS, useTabBarVariant } from "@/shared/components/layout/tabBarVariantStore";
-import { secureStorage } from "@/core/storage/secureStorage";
+import { APP_PREFERENCE_KEYS, secureStorage } from "@/core/storage/secureStorage";
 import {
   selectCanDisconnectGoogle,
   useSessionStore,
@@ -25,6 +25,7 @@ import {
 import { DisconnectGoogleDialog } from "@/features/auth/presentation/components/DisconnectGoogleDialog";
 import { setThemeMode } from "@/core/theme/themePreferences";
 import { usePersonaStore } from "@/features/quiz/presentation/usePersonaStore";
+import { FactoryResetDialog } from "../components/FactoryResetDialog";
 import { SettingsOptionPickerSheet } from "../components/SettingsOptionPickerSheet";
 import { SettingsProfileCard } from "../components/SettingsProfileCard";
 
@@ -43,6 +44,7 @@ export function SettingsScreen() {
   const openLogin = () => router.push({ pathname: "/auth", params: { from: "settings" } });
 
   const [isDisconnectOpen, setIsDisconnectOpen] = useState(false);
+  const [isFactoryResetOpen, setIsFactoryResetOpen] = useState(false);
   const [impulseAlertEnabled, setImpulseAlertEnabled] = useState(true);
   const selectedPersonaId = usePersonaStore((state) => state.personaId);
   const [isLanguageSheetOpen, setIsLanguageSheetOpen] = useState(false);
@@ -51,8 +53,10 @@ export function SettingsScreen() {
   const { variant: tabBarVariant, setVariant: setTabBarVariant } = useTabBarVariant();
 
   const handleSelectLanguage = async (nextLang: string) => {
-    await i18n.changeLanguage(nextLang);
-    await secureStorage.setItem("app_language", nextLang);
+    await Promise.all([
+      i18n.changeLanguage(nextLang),
+      secureStorage.setItem(APP_PREFERENCE_KEYS.language, nextLang),
+    ]);
   };
 
   const handleSelectTabBarVariant = async (nextVariant: string) => {
@@ -179,20 +183,31 @@ export function SettingsScreen() {
           />
         </SettingsSection>
 
-        {canDisconnectGoogle && (
-          <SettingsSection title={t("settings.sections.data")}>
+        <SettingsSection title={t("settings.sections.data")}>
+          {canDisconnectGoogle && (
             <SettingsRow
               icon="logOut"
               title={t("profile.account.disconnect_google")}
               isDanger
-              isLast
               onPress={() => setIsDisconnectOpen(true)}
             />
-          </SettingsSection>
-        )}
+          )}
+          <SettingsRow
+            icon="trash"
+            title={t("settings.factory_reset.title")}
+            subtitle={t("settings.factory_reset.description")}
+            isDanger
+            isLast
+            onPress={() => setIsFactoryResetOpen(true)}
+          />
+        </SettingsSection>
       </SettingsContainer>
 
       <DisconnectGoogleDialog isOpen={isDisconnectOpen} onOpenChange={setIsDisconnectOpen} />
+      <FactoryResetDialog
+        isOpen={isFactoryResetOpen}
+        onClose={() => setIsFactoryResetOpen(false)}
+      />
       <SettingsOptionPickerSheet
         isOpen={isLanguageSheetOpen}
         onOpenChange={setIsLanguageSheetOpen}

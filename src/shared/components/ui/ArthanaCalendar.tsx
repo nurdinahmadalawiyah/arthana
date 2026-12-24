@@ -287,9 +287,7 @@ export function ArthanaCalendar({
       title={pickerTitle ?? title ?? t("calendar.choose_date")}
       cancelLabel={t("calendar.cancel")}
       cancelVariant={cancelVariant}
-      cancelSize="sm"
       confirmLabel={picker ? undefined : confirmation?.label}
-      confirmSize="sm"
       onConfirm={confirmation?.onConfirm}
       isConfirmDisabled={confirmation?.isDisabled}
     >

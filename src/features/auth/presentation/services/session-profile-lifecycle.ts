@@ -1,3 +1,6 @@
+import i18n, { initialLanguage } from "@/core/i18n";
+import { resetThemeMode } from "@/core/theme/themePreferences";
+import { resetTabBarVariant } from "@/shared/components/layout/tabBarVariantStore";
 import { restoreProfilePersona } from "@/features/quiz/presentation/store/profile-persona";
 import {
   clearFinancialState,
@@ -12,6 +15,11 @@ export function clearProfileCaches() {
   clearExpenseSubcategories();
   useNotificationPreviewStore.setState(useNotificationPreviewStore.getInitialState());
   restoreProfilePersona(null);
+}
+
+export async function resetAppPreferences() {
+  resetThemeMode();
+  await Promise.all([resetTabBarVariant(), i18n.changeLanguage(initialLanguage)]);
 }
 
 export async function hydrateProfile(profile: LocalProfileEntity, resetCaches: boolean) {

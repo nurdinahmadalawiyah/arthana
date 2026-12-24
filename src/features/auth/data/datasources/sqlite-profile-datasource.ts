@@ -124,6 +124,30 @@ export async function disconnectGoogle(profileId: string): Promise<LocalProfileM
   });
 }
 
+export async function deleteLocalProfile(profileId: string): Promise<void> {
+  await withDatabaseTransaction(async (database) => {
+    // Ledger adjustments, goal contributions and movements, and pocket links cascade.
+    for (const statement of [
+      "DELETE FROM transactions WHERE user_id=?",
+      "DELETE FROM goals WHERE user_id=?",
+      "DELETE FROM budget_limits WHERE user_id=?",
+      "DELETE FROM budget_periods WHERE user_id=?",
+      "DELETE FROM expense_subcategories WHERE user_id=?",
+      "DELETE FROM pockets WHERE user_id=?",
+      "DELETE FROM budget_categories WHERE user_id=?",
+    ]) {
+      await database.runAsync(statement, profileId);
+    }
+    const { changes } = await database.runAsync("DELETE FROM users WHERE id=?", profileId);
+    if (changes !== 1) throw new ConflictException("active-profile-changed");
+
+    // A successful reset leaves no profile in this single-profile database.
+    await database.execAsync(
+      "DELETE FROM sqlite_sequence WHERE name IN ('pockets', 'expense_subcategories')"
+    );
+  });
+}
+
 export async function setActiveMethod(methodId: string) {
   await withProfileTransaction(async ({ database, userId }) => {
     await database.runAsync(

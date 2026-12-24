@@ -1,10 +1,23 @@
-import React, { useEffect, useRef } from "react";
-import { AccessibilityInfo, Modal, Pressable, ScrollView, Text, View } from "react-native";
+import React, { useEffect, useRef, useState } from "react";
+import {
+  AccessibilityInfo,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  ScrollView,
+  Text,
+  View,
+} from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { useTranslation } from "react-i18next";
 import { useReducedMotion } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Dialog } from "heroui-native/dialog";
 import { ArthanaButton, type ArthanaButtonProps } from "./ArthanaButton";
+
+const DIALOG_MARGIN = "p-5";
+// Keep the native window mounted through HeroUI's 150 ms exit animation.
+const NATIVE_DIALOG_EXIT_WINDOW_MS = 180;
 
 export interface ArthanaDialogProps {
   isOpen: boolean;
@@ -15,13 +28,12 @@ export interface ArthanaDialogProps {
   footer?: React.ReactNode;
   cancelLabel?: string;
   cancelVariant?: ArthanaButtonProps["variant"];
-  cancelSize?: ArthanaButtonProps["size"];
   confirmLabel?: string;
   confirmVariant?: ArthanaButtonProps["variant"];
-  confirmSize?: ArthanaButtonProps["size"];
   isConfirmDisabled?: boolean;
   onCancel?: () => void;
   onConfirm?: () => void;
+  avoidKeyboard?: boolean;
   /**
    * - `"portal"` (default): renders via HeroUI Native `Dialog.Portal`.
    * - `"overlay"`: renders inline as an absolute-fill overlay, ideal for stacking
@@ -40,17 +52,22 @@ export function ArthanaDialog({
   footer,
   cancelLabel,
   cancelVariant = "secondary",
-  cancelSize,
   confirmLabel,
   confirmVariant = "primary",
-  confirmSize,
   isConfirmDisabled = false,
   onCancel,
   onConfirm,
+  avoidKeyboard = false,
   presentation = "portal",
 }: ArthanaDialogProps) {
+  const { t } = useTranslation();
+  const isPortal = presentation === "portal";
+  const isNativeModal = presentation === "modal";
+  const useScrollableBody = isNativeModal || avoidKeyboard;
   const reduceMotion = useReducedMotion();
   const titleRef = useRef<React.ComponentRef<typeof Text>>(null);
+  const [viewportHeight, setViewportHeight] = useState<number>();
+  const [nativeWindowShown, setNativeWindowShown] = useState(false);
 
   useEffect(() => {
     if (!isOpen || presentation !== "overlay") return;
@@ -60,6 +77,14 @@ export function ArthanaDialog({
     });
     return () => cancelAnimationFrame(frame);
   }, [isOpen, presentation]);
+
+  useEffect(() => {
+    if (!nativeWindowShown || (isNativeModal && isOpen)) return;
+
+    const delay = isNativeModal && !reduceMotion ? NATIVE_DIALOG_EXIT_WINDOW_MS : 0;
+    const timer = setTimeout(() => setNativeWindowShown(false), delay);
+    return () => clearTimeout(timer);
+  }, [isNativeModal, isOpen, nativeWindowShown, reduceMotion]);
 
   const handleCancel = () => {
     onOpenChange(false);
@@ -72,9 +97,6 @@ export function ArthanaDialog({
     onConfirm?.();
   };
 
-  const isNativeModal = presentation === "modal";
-  const actionClassName = isNativeModal ? "h-auto min-h-12 min-w-0 flex-1 px-2 py-2" : "flex-1";
-  const sizedActionClassName = isNativeModal ? "min-w-0 flex-1 self-center px-2" : actionClassName;
   const actionFooter =
     footer ??
     ((cancelLabel || confirmLabel) && (
@@ -82,8 +104,8 @@ export function ArthanaDialog({
         {cancelLabel && (
           <ArthanaButton
             variant={cancelVariant}
-            size={cancelSize ?? "md"}
-            className={cancelSize ? sizedActionClassName : actionClassName}
+            size="sm"
+            className="min-w-0 flex-1"
             onPress={handleCancel}
           >
             {cancelLabel}
@@ -93,8 +115,8 @@ export function ArthanaDialog({
         {confirmLabel && (
           <ArthanaButton
             variant={confirmVariant}
-            size={confirmSize ?? "md"}
-            className={confirmSize ? sizedActionClassName : actionClassName}
+            size="sm"
+            className="min-w-0 flex-1"
             isDisabled={isConfirmDisabled}
             onPress={handleConfirm}
           >
@@ -104,109 +126,133 @@ export function ArthanaDialog({
       </View>
     ));
 
-  if (presentation !== "portal") {
-    if (!isOpen && !isNativeModal) {
-      return null;
-    }
-
-    const body = (
-      <>
-        <View className="gap-2">
-          <Text
-            ref={titleRef}
-            accessible
-            accessibilityRole="header"
-            className="text-[20px] font-extrabold leading-7 tracking-tight text-foreground"
-          >
-            {title}
-          </Text>
-          {description && <Text className="text-[14px] leading-5 text-muted">{description}</Text>}
-        </View>
-
-        {children}
-      </>
-    );
-    const overlay = (
-      <View
-        role={isNativeModal ? undefined : "dialog"}
-        accessibilityViewIsModal={!isNativeModal}
-        onAccessibilityEscape={isNativeModal ? undefined : handleCancel}
-        className={
-          isNativeModal
-            ? "flex-1 items-center justify-center p-3"
-            : "absolute inset-0 items-center justify-center bg-black/60 px-6"
-        }
-      >
-        <Pressable
-          style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }}
-          onPress={handleCancel}
-          accessibilityRole="button"
-          accessibilityLabel={cancelLabel ?? "Close dialog"}
-        />
-
-        {isNativeModal ? (
-          <View
-            accessibilityViewIsModal
-            onAccessibilityEscape={handleCancel}
-            className="max-h-full w-full max-w-sm rounded-3xl bg-overlay"
-          >
-            <ScrollView bounces={false} className="shrink" contentContainerClassName="gap-4 p-4">
-              {body}
-            </ScrollView>
-            {actionFooter && <View className="px-4 pb-4">{actionFooter}</View>}
-          </View>
-        ) : (
-          <View className="w-full max-w-90 gap-5 rounded-3xl bg-overlay p-6">
-            {body}
-            {actionFooter}
-          </View>
+  const body = (
+    <>
+      <View className="gap-2">
+        <Dialog.Title
+          ref={titleRef}
+          className="text-[20px] font-extrabold leading-7 tracking-tight text-foreground"
+        >
+          {title}
+        </Dialog.Title>
+        {description && (
+          <Dialog.Description className="text-[14px] leading-5 text-muted">
+            {description}
+          </Dialog.Description>
         )}
       </View>
-    );
+      {children}
+    </>
+  );
+  const panel = isOpen && (
+    <Dialog.Content
+      className="w-full max-w-90 gap-5 self-center rounded-3xl bg-overlay p-6"
+      accessibilityViewIsModal
+      onAccessibilityEscape={handleCancel}
+      isSwipeable={isPortal && !avoidKeyboard}
+      style={useScrollableBody ? { maxHeight: viewportHeight } : undefined}
+    >
+      {useScrollableBody ? (
+        <ScrollView
+          bounces={false}
+          keyboardShouldPersistTaps={avoidKeyboard ? "handled" : undefined}
+          className="shrink"
+          contentContainerClassName="gap-5"
+        >
+          {body}
+        </ScrollView>
+      ) : (
+        body
+      )}
+      {actionFooter}
+    </Dialog.Content>
+  );
+  const viewport = useScrollableBody ? (
+    <View
+      className="flex-1 justify-center"
+      pointerEvents="box-none"
+      onLayout={({ nativeEvent }) => setViewportHeight(nativeEvent.layout.height)}
+    >
+      {panel}
+    </View>
+  ) : (
+    panel
+  );
+  const content = avoidKeyboard ? (
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      enabled={Platform.OS === "ios"}
+      behavior="padding"
+      pointerEvents="box-none"
+    >
+      {viewport}
+    </KeyboardAvoidingView>
+  ) : (
+    viewport
+  );
+  const backdrop = (
+    <Dialog.Overlay
+      isCloseOnPress={false}
+      onPress={handleCancel}
+      accessibilityRole="button"
+      accessibilityLabel={cancelLabel ?? t("calendar.cancel")}
+    />
+  );
 
-    return isNativeModal ? (
-      <Modal
-        visible={isOpen}
-        transparent
-        animationType={reduceMotion ? "none" : "fade"}
-        supportedOrientations={["portrait", "portrait-upside-down", "landscape"]}
-        statusBarTranslucent
-        navigationBarTranslucent
-        onRequestClose={handleCancel}
-      >
-        <GestureHandlerRootView style={{ flex: 1 }}>
-          <View className="flex-1 bg-black/60">
-            <SafeAreaView style={{ flex: 1 }}>{overlay}</SafeAreaView>
-          </View>
-        </GestureHandlerRootView>
-      </Modal>
-    ) : (
-      overlay
+  if (isPortal) {
+    return (
+      <Dialog isOpen={isOpen} onOpenChange={onOpenChange}>
+        <Dialog.Portal className={DIALOG_MARGIN}>
+          {backdrop}
+          {content}
+        </Dialog.Portal>
+      </Dialog>
+    );
+  }
+
+  if (!isNativeModal) {
+    return (
+      <Dialog asChild isOpen={isOpen} onOpenChange={onOpenChange}>
+        <View
+          aria-hidden={!isOpen}
+          className={`absolute inset-0 justify-center ${DIALOG_MARGIN}`}
+          pointerEvents={isOpen ? "box-none" : "none"}
+        >
+          {backdrop}
+          {content}
+        </View>
+      </Dialog>
     );
   }
 
   return (
-    <Dialog isOpen={isOpen} onOpenChange={onOpenChange}>
-      <Dialog.Portal>
-        <Dialog.Overlay />
-
-        <Dialog.Content className="w-full max-w-90 gap-5 self-center rounded-3xl bg-overlay p-6">
-          <View className="gap-2">
-            <Dialog.Title className="text-[20px] font-extrabold leading-7 tracking-tight text-foreground">
-              {title}
-            </Dialog.Title>
-            {description && (
-              <Dialog.Description className="text-[14px] leading-5 text-muted">
-                {description}
-              </Dialog.Description>
-            )}
+    <Modal
+      visible={isOpen || (nativeWindowShown && !reduceMotion)}
+      transparent
+      animationType="none"
+      supportedOrientations={["portrait", "portrait-upside-down", "landscape"]}
+      statusBarTranslucent
+      navigationBarTranslucent
+      onShow={() => {
+        if (isOpen) setNativeWindowShown(true);
+      }}
+      onRequestClose={() => {
+        if (isOpen) handleCancel();
+      }}
+    >
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <Dialog asChild isOpen={isOpen} onOpenChange={onOpenChange}>
+          <View className="flex-1" aria-hidden={!isOpen}>
+            {backdrop}
+            <SafeAreaView style={{ flex: 1 }} pointerEvents="box-none">
+              <View className={`flex-1 ${DIALOG_MARGIN}`} pointerEvents="box-none">
+                {content}
+              </View>
+            </SafeAreaView>
           </View>
-
-          {children}
-          {actionFooter}
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog>
+        </Dialog>
+      </GestureHandlerRootView>
+    </Modal>
   );
 }
 

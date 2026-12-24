@@ -10,9 +10,14 @@ import type { GoogleIdentityEntity } from "../../domain/entities/google-identity
 import type { LocalProfileEntity } from "../../domain/entities/local-profile-entity";
 import { verifiedGoogleIdentity } from "../../domain/entities/google-connection-entity";
 import { requiresGoogleLinkConfirmation } from "../../domain/usecases/sign-in-with-google-usecase";
-import { clearProfileCaches, hydrateProfile } from "../services/session-profile-lifecycle";
+import {
+  clearProfileCaches,
+  hydrateProfile,
+  resetAppPreferences,
+} from "../services/session-profile-lifecycle";
 import { restoreProfilePersona } from "@/features/quiz/presentation/store/profile-persona";
 import {
+  selectCanDisconnectGoogle,
   selectIsGoogleConnected,
   useSessionStore,
   type AuthOperation,
@@ -208,6 +213,36 @@ export function disconnectGoogle() {
       await clearNativeGoogle();
     } catch (cause) {
       throw new AuthenticationException("google-local-disconnected", undefined, cause);
+    }
+  });
+}
+
+export function resetLocalData(confirmation: string) {
+  return runExclusive("reset-local-data", async () => {
+    const profile = getState().local.profile;
+    if (!profile) throw new AuthenticationException("local-profile-required");
+
+    await authUseCases.resetLocalData(profile.id, confirmation);
+
+    const shouldSignOutGoogle =
+      selectCanDisconnectGoogle(getState()) || getState().observation.status === "checking";
+    setState({ local: { status: "loading", profile: null } });
+    try {
+      clearProfileCaches();
+      let googleSessionCleared = true;
+      if (shouldSignOutGoogle) {
+        try {
+          await clearNativeGoogle();
+        } catch (error) {
+          googleSessionCleared = false;
+          logException("[Auth] reset-local-data-google-sign-out", error, "warn");
+        }
+      }
+      await resetAppPreferences();
+      return { googleSessionCleared };
+    } finally {
+      // SQLite has committed. The root navigator now opens onboarding for the empty session.
+      setState({ local: { status: "ready", profile: null } });
     }
   });
 }
