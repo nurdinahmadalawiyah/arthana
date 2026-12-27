@@ -1,7 +1,13 @@
 {
+  "navigation": {
+    "back": "Kembali"
+  },
   "loading": {
     "a11y": "Sedang memuat",
     "message": "Sebentar, ya…"
+  },
+  "bottom_sheet": {
+    "close": "Tutup"
   },
   "search": {
     "close": "Tutup pencarian",
@@ -105,7 +111,8 @@
       "highlights": {
         "duration": "5 pertanyaan singkat",
         "persona": "Kenalan sama profil finansial",
-        "autobudget": "Mulai dari template budget"
+        "autobudget": "Mulai dari template budget",
+        "retake": "Budget bulan ini tetap aman"
       },
       "cta_start": "Mulai kuis",
       "cta_a11y": "Mulai Arthana Quiz sekarang",
@@ -121,7 +128,7 @@
     "finish": "Lihat hasil",
     "questions": {
       "q1": {
-        "question": "Gimana cara kamu biasanya ngatur pengeluaran?",
+        "question": "Biasanya kamu ngatur pengeluaran gimana?",
         "subtitle": "Pilih yang paling mirip kebiasaanmu tiap bulan.",
         "options": {
           "kakeibo": {
@@ -151,16 +158,16 @@
         "subtitle": "Jawab sesuai kebiasaanmu. Nggak ada jawaban salah, kok.",
         "options": {
           "kakeibo": {
-            "title": "Biasanya nggak tergoda",
-            "desc": "Aku jarang beli sesuatu cuma karena diskon."
+            "title": "Pikirin dulu perlu atau nggak",
+            "desc": "Aku pertimbangkan manfaatnya sebelum beli."
           },
           "rule_50_30_20": {
-            "title": "Kadang pengin checkout",
-            "desc": "Aku kadang tergoda, tapi masih bisa membatasi belanja."
+            "title": "Boleh, asal masih dalam batas",
+            "desc": "Aku kasih ruang buat belanja yang aku suka sambil tetap nabung."
           },
           "zero_based": {
-            "title": "Sering spontan belanja",
-            "desc": "Aku sering checkout spontan, jadi butuh catatan yang teratur."
+            "title": "Cek jatah belanja dulu",
+            "desc": "Aku lihat apakah uangnya sudah ada di pos yang sesuai."
           },
           "sinking_fund": {
             "title": "Pilih nabung buat target",
@@ -173,7 +180,7 @@
         }
       },
       "q3": {
-        "question": "Apa yang paling penting soal uang sekarang?",
+        "question": "Apa yang paling pengin kamu capai soal uang sekarang?",
         "subtitle": "Pilih yang jadi prioritasmu saat ini.",
         "options": {
           "kakeibo": {
@@ -199,7 +206,7 @@
         }
       },
       "q4": {
-        "question": "Cara budgeting seperti apa yang nyaman buat kamu?",
+        "question": "Cara ngatur uang seperti apa yang paling nyaman buat kamu?",
         "subtitle": "Pilih yang terasa paling mudah kamu jalani.",
         "options": {
           "rule_50_30_20": {
@@ -225,46 +232,46 @@
         }
       },
       "q5": {
-        "question": "Apa fokusmu saat mengatur uang?",
-        "subtitle": "Pertanyaan terakhir. Pilih satu yang paling sesuai denganmu.",
+        "question": "Kalau akhir bulan masih ada sisa uang, biasanya kamu apain?",
+        "subtitle": "Pertanyaan terakhir. Pilih yang paling mungkin kamu lakuin.",
         "options": {
           "kakeibo": {
-            "title": "Kurangi pengeluaran harian",
-            "desc": "Aku ingin lebih sadar mana pengeluaran yang perlu."
-          },
-          "sinking_fund": {
-            "title": "Nabung jangka pendek",
-            "desc": "Aku ingin siap buat kebutuhan dan target yang dekat."
+            "title": "Cek lagi pengeluaran bulan ini",
+            "desc": "Aku lihat kebiasaan belanja mana yang bisa aku atur lebih baik."
           },
           "rule_50_30_20": {
-            "title": "Nikmati hari ini, siap buat nanti",
-            "desc": "Aku ingin tetap menikmati hidup sambil menabung buat masa depan."
+            "title": "Bagi buat nabung dan self-reward",
+            "desc": "Aku ingin tetap menikmati hidup sambil siap buat nanti."
           },
           "zero_based": {
-            "title": "Tahu alokasi tiap rupiah",
-            "desc": "Aku ingin tahu ke mana setiap rupiah dialokasikan."
+            "title": "Bagi ke pos yang belum terpenuhi",
+            "desc": "Aku tentukan tujuan untuk semua uang yang tersisa."
+          },
+          "sinking_fund": {
+            "title": "Masukin ke tabungan target",
+            "desc": "Aku tambah tabungan buat sesuatu yang sudah aku rencanakan."
           },
           "fire_mode": {
-            "title": "Investasi buat pensiun dini",
-            "desc": "Aku memprioritaskan investasi untuk kebebasan finansial dan pensiun dini."
+            "title": "Tambah investasi jangka panjang",
+            "desc": "Aku sisihkan sisa uang buat tujuan finansial jangka panjang."
           }
         }
       }
     },
     "loading": {
       "headline": "Kuisnya selesai!",
-      "subtitle": "Sekarang, lihat contoh metode budgeting yang bisa kamu coba."
+      "subtitle": "Yuk, lihat metode budgeting yang cocok dengan jawabanmu."
     },
     "reveal": {
-      "chip": "Contoh profil finansial",
+      "chip": "Rekomendasi kamu",
       "cta_secondary": "Pilih metode lain",
       "cta_secondary_a11y": "Pilih metode budgeting lain",
       "cta_primary": "Pakai metode ini",
       "cta_primary_a11y": "Pakai metode ini dan lanjut ke pengaturan pemasukan",
       "method_picker": {
         "title": "Pilih metode yang cocok",
-        "subtitle": "Metode awal ditandai sebagai contoh. Pilih yang mau kamu coba.",
-        "recommended_tag": "Contoh awal",
+        "subtitle": "Metode dengan tanda rekomendasi paling sesuai dengan jawabanmu.",
+        "recommended_tag": "Rekomendasi",
         "cta_apply": "Pakai metode ini",
         "cta_apply_a11y": "Terapkan metode budgeting yang dipilih",
         "retake_action": "Ulangi kuis",
@@ -273,7 +280,8 @@
           "title": "Ulangi kuis dari awal?",
           "description": "Kamu akan menjawab 5 pertanyaan lagi dan kembali memilih metode.",
           "cancel": "Batal",
-          "confirm": "Ya, ulangi"
+          "confirm": "Ya, ulangi",
+          "retake_description": "Kamu akan menjawab kuis lagi. Budget bulan ini dan data keuanganmu tetap aman."
         },
         "methods": {
           "rule_50_30_20": {
@@ -296,7 +304,9 @@
             "title": "FIRE Mode",
             "desc": "Prioritaskan tabungan dan investasi jangka panjang."
           }
-        }
+        },
+        "active_tag": "Metode aktif",
+        "active_subtitle": "Pilih metode yang nyaman buat kamu. Budget bulan ini tetap sama."
       },
       "personas": {
         "rule_50_30_20": {
@@ -315,7 +325,8 @@
               "value": "20%",
               "label": "Masa depan"
             }
-          }
+          },
+          "reason": "Dari jawabanmu, kamu mungkin cocok dengan 50/30/20. Kamu bisa bagi uang untuk kebutuhan, gaya hidup, dan masa depan tanpa terlalu banyak aturan."
         },
         "kakeibo": {
           "name": "The Zen Accountant",
@@ -333,7 +344,8 @@
               "value": "Budaya",
               "label": "Pengalaman"
             }
-          }
+          },
+          "reason": "Dari jawabanmu, Kakeibo bisa bantu kamu lebih sadar soal kebiasaan belanja dengan mencatat dan merefleksikan pengeluaran."
         },
         "zero_based": {
           "name": "The Money Architect",
@@ -351,7 +363,8 @@
               "value": "1 tujuan",
               "label": "Tiap rupiah"
             }
-          }
+          },
+          "reason": "Dari jawabanmu, kamu mungkin nyaman dengan Zero-Based Budgeting. Setiap rupiah punya tujuan yang kamu tentukan sejak awal."
         },
         "sinking_fund": {
           "name": "The Goal Crusher",
@@ -369,7 +382,8 @@
               "value": "Berikutnya",
               "label": "Target"
             }
-          }
+          },
+          "reason": "Dari jawabanmu, Sinking Fund bisa cocok buat kamu. Sisihkan uang secara rutin untuk rencana yang ingin kamu wujudkan."
         },
         "fire_mode": {
           "name": "The Freedom Fighter",
@@ -387,12 +401,29 @@
               "value": "10%",
               "label": "Gaya hidup"
             }
-          }
+          },
+          "reason": "Dari jawabanmu, kamu tertarik pada tujuan jangka panjang. FIRE Mode bisa jadi pilihan kalau alokasi tabungan dan investasinya sesuai kemampuanmu."
         }
-      }
+      },
+      "selected_chip": "Metode pilihan kamu",
+      "cta_retake_a11y": "Simpan metode budgeting pilihan dan kembali ke profil"
+    },
+    "errors": {
+      "config": "Kuis belum bisa dimuat. Coba lagi setelah memperbarui aplikasi.",
+      "answer": "Cek lagi jawabanmu sebelum lanjut.",
+      "start": "Kuis belum bisa dimulai. Coba lagi, ya.",
+      "method": "Pilih lagi metode budgeting kamu, ya.",
+      "session": "Sesi kuis sudah berakhir. Mulai lagi, ya.",
+      "save": "Metode belum berhasil disimpan. Coba lagi, ya.",
+      "existing_budget": "Setup awal sudah tersimpan. Budget kamu tidak diubah."
     }
   },
   "budget": {
+    "monthly": {
+      "description": "Atur pemasukan dan alokasi bulan ini. Budget bulan lain dan saldo kantong tetap utuh.",
+      "save": "Simpan budget",
+      "month_changed": "Bulan sudah berganti. Buka lagi budget bulanan untuk mengatur bulan ini."
+    },
     "income": {
       "back_a11y": "Kembali ke hasil kuis",
       "title": "Berapa pemasukanmu tiap bulan?",
@@ -496,6 +527,7 @@
     },
     "gold": {
       "title": "Arthana Vault",
+      "preview_label": "Contoh",
       "preview_grams": "Contoh: {{grams}} g / {{target}} g",
       "preview_description": "Pelacak emas masih dalam tahap pengembangan."
     },
@@ -599,7 +631,7 @@
       "uncategorized_expenses": "Tanpa subkategori",
       "total_spent": "Total terpakai",
       "edit_allocation_title": "Ubah budget kategori",
-      "edit_allocation_desc": "Tentukan budget bulanan untuk kategori ini."
+      "edit_allocation_desc": "Pilih nominal awal, lalu sesuaikan pembagian budget bulan ini sebelum menyimpan."
     },
     "pockets": {
       "categories": {
@@ -791,6 +823,9 @@
     "next_month": "Bulan berikutnya"
   },
   "transactions": {
+    "subcategory_load_error": "Beberapa kategori belum berhasil dimuat.",
+    "subcategory_unavailable": "Kategori tidak tersedia",
+    "budget_period_unavailable": "Tanggal ini belum memiliki budget kategori. Pilih tanggal dengan budget yang tersedia.",
     "title": "Transaksi",
     "subtitle": "Lihat uang masuk dan keluar.",
     "add_a11y": "Tambah transaksi baru",
@@ -1048,6 +1083,7 @@
     }
   },
   "settings": {
+    "preference_save_error": "Preferensi belum tersimpan. Coba lagi.",
     "title": "Pengaturan",
     "back_a11y": "Kembali ke beranda",
     "navigation_style": {

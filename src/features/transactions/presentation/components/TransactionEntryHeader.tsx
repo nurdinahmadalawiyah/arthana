@@ -1,13 +1,16 @@
+import { useThemeColor } from "heroui-native/hooks";
+import { ArthanaFieldTrigger } from "@/shared/components/ui/ArthanaFieldLayout";
+import { formatCalendarDate, shiftCalendarDate } from "@/core/utils/date";
 import { useState } from "react";
-import { Pressable, Text, View, useWindowDimensions, type ColorValue } from "react-native";
+import { Text, View, useWindowDimensions, type ColorValue } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppBarWrapper } from "@/shared/components/layout";
 import {
+  ArthanaIconButton,
   ArthanaCalendar,
   ArthanaIcon,
   ArthanaTab,
-  formatCalendarDate,
 } from "@/shared/components/ui";
 import { TRANSACTION_TYPES, type TransactionType } from "../../domain/transactionConfig";
 
@@ -63,6 +66,7 @@ export function TransactionEntryHeader({
 }: TransactionTypeTabsProps & { onBack: () => void; tabletLayout: boolean; editing?: boolean }) {
   const { t } = useTranslation();
   const { top, left, right } = useSafeAreaInsets();
+  const accentForeground = useThemeColor("accent-foreground");
 
   return (
     <View
@@ -71,7 +75,7 @@ export function TransactionEntryHeader({
     >
       <AppBarWrapper
         title={t(editing ? "transactions.edit.title" : "transactions.add.title")}
-        titleColor={tabletLayout ? undefined : "#FFFFFF"}
+        titleColor={tabletLayout ? undefined : accentForeground}
         showLogo={false}
         onBackPress={onBack}
         backButtonVariant={tabletLayout ? undefined : "on-accent"}
@@ -110,7 +114,11 @@ export function TransactionDayPicker({
   function dayButton(step: -1 | 1) {
     const disabled = step === 1 && date >= today;
     return (
-      <Pressable
+      <ArthanaIconButton
+        icon={step < 0 ? "chevronLeft" : "chevronRight"}
+        variant="ghost"
+        size="lg"
+        iconColor={iconColor}
         accessibilityRole="button"
         accessibilityLabel={t(
           step < 0 ? "transactions.add.previous_day" : "transactions.add.next_day"
@@ -118,21 +126,18 @@ export function TransactionDayPicker({
         accessibilityState={{ disabled }}
         disabled={disabled}
         onPress={() => {
-          const next = new Date(`${date}T00:00:00Z`);
-          next.setUTCDate(next.getUTCDate() + step);
-          onDateChange(next.toISOString().slice(0, 10));
+          onDateChange(shiftCalendarDate(date, step));
         }}
-        className="h-11 w-11 items-center justify-center rounded-full active:opacity-70 disabled:opacity-35"
-      >
-        <ArthanaIcon name={step < 0 ? "chevronLeft" : "chevronRight"} color={iconColor} size={22} />
-      </Pressable>
+        className="active:bg-transparent active:opacity-70 disabled:opacity-35"
+      />
     );
   }
 
   return (
     <View className="w-full max-w-xl flex-row items-center justify-between self-center px-2 py-1">
       {dayButton(-1)}
-      <Pressable
+      <ArthanaFieldTrigger
+        variant="compact"
         accessibilityRole="button"
         accessibilityLabel={t("transactions.add.date")}
         accessibilityValue={{ text: formattedDate }}
@@ -142,7 +147,6 @@ export function TransactionDayPicker({
           setMonth(date.slice(0, 7));
           setCalendarOpen(true);
         }}
-        className="min-h-11 shrink flex-row items-center justify-center gap-2 rounded-full px-3 active:opacity-70"
       >
         <ArthanaIcon name="calendar" size={18} color={iconColor} />
         <Text
@@ -152,7 +156,7 @@ export function TransactionDayPicker({
         >
           {date === today ? t("transactions.add.today") : formattedDate}
         </Text>
-      </Pressable>
+      </ArthanaFieldTrigger>
       {dayButton(1)}
 
       {calendarOpen && (

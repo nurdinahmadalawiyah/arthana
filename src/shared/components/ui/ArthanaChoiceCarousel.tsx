@@ -1,6 +1,7 @@
+import { ArthanaSelectablePressable } from "@/shared/components/ui/ArthanaSelectablePressable";
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
-import { Label } from "heroui-native/label";
+import { ScrollView, Text, View } from "react-native";
+import { ArthanaFieldLayout } from "./ArthanaFieldLayout";
 
 interface CarouselChoice {
   value: string;
@@ -46,8 +47,7 @@ export function ArthanaChoiceCarousel({
   }, [cardWidth, selectedIndex, width]);
 
   return (
-    <View className="gap-2">
-      <Label isRequired={isRequired}>{label}</Label>
+    <ArthanaFieldLayout label={label} isRequired={isRequired}>
       <ScrollView
         ref={scroll}
         horizontal
@@ -71,12 +71,12 @@ export function ArthanaChoiceCarousel({
           {options.map((option) => {
             const selected = option.value === value;
             return (
-              <Pressable
+              <ArthanaSelectablePressable
                 key={option.value}
-                accessibilityRole="radio"
+                selectionRole="radio"
                 accessibilityLabel={option.label}
                 accessibilityValue={option.detail ? { text: option.detail } : undefined}
-                accessibilityState={{ checked: selected }}
+                isSelected={selected}
                 onPress={() => onValueChange(option.value)}
                 style={{ width: cardWidth }}
                 className={`min-h-13 flex-row items-center gap-2 rounded-full py-2 pl-2.5 pr-3 active:opacity-80 ${selected ? "bg-accent" : "bg-default/65"}`}
@@ -100,11 +100,11 @@ export function ArthanaChoiceCarousel({
                     </Text>
                   )}
                 </View>
-              </Pressable>
+              </ArthanaSelectablePressable>
             );
           })}
         </View>
       </ScrollView>
-    </View>
+    </ArthanaFieldLayout>
   );
 }

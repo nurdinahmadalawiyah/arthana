@@ -12,11 +12,14 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
-    "test": "npm run test:core && npm run test:auth && npm run test:ui",
+    "test": "npm run test:core && npm run test:auth && npm run test:quiz && npm run test:onboarding && npm run test:finance && npm run test:ui",
     "test:core": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-test-module-mocks --import ./tests/register-source.mjs --test \"tests/core/**/*.test.ts\"",
     "test:auth": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-test-module-mocks --import ./tests/register-source.mjs --test \"tests/auth/**/*.test.ts\"",
-    "test:ui": "jest --runInBand",
-    "setup:google-auth": "npm install @react-native-firebase/auth@27.2.0 @react-native-google-signin/google-signin@^16"
+    "test:quiz": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-test-module-mocks --import ./tests/register-source.mjs --test \"tests/quiz/**/*.test.ts\"",
+    "test:onboarding": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-test-module-mocks --import ./tests/register-source.mjs --test \"tests/onboarding/**/*.test.ts\"",
+    "test:ui": "jest --runInBand --no-watchman",
+    "setup:google-auth": "npm install @react-native-firebase/auth@27.2.0 @react-native-google-signin/google-signin@^16",
+    "test:finance": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-test-module-mocks --import ./tests/register-source.mjs --test \"tests/finance/**/*.test.ts\""
   },
   "dependencies": {
     "@expo/metro-runtime": "~58.0.17",

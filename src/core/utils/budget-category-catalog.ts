@@ -1,10 +1,7 @@
 import type { ArthanaIconName } from "@/shared/types/icon-name";
 
-export const BUDGET_CATEGORY_KEYS = [
-  "essential-needs",
-  "lifestyle-wants",
-  "saving-investing",
-] as const;
+export const SPENDING_CATEGORY_KEYS = ["essential-needs", "lifestyle-wants"] as const;
+export const BUDGET_CATEGORY_KEYS = [...SPENDING_CATEGORY_KEYS, "saving-investing"] as const;
 export type BudgetCategoryId = (typeof BUDGET_CATEGORY_KEYS)[number];
 
 export interface BudgetCategory {

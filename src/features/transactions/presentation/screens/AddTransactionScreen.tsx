@@ -1,24 +1,17 @@
-import { useEffect, useRef, useState, type ComponentRef } from "react";
-import {
-  Dimensions,
-  Keyboard,
-  KeyboardAvoidingView,
-  Pressable,
-  ScrollView,
-  Text,
-  useWindowDimensions,
-  View,
-} from "react-native";
+import { useAndroidKeyboardTop } from "@/shared/hooks/useAndroidKeyboardTop";
+import { useStableFormColumns } from "@/shared/hooks/useResponsive";
+import { ArthanaInlineFeedback } from "@/shared/components/ui/ArthanaInlineFeedback";
+import { PocketChoiceCarousel } from "@/features/pockets/presentation/components/PocketChoiceCarousel";
+import { ArthanaFieldTrigger } from "@/shared/components/ui/ArthanaFieldLayout";
+import { useRef, useState, type ComponentRef } from "react";
+import { Keyboard, KeyboardAvoidingView, Platform, ScrollView, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import { useThemeColor } from "heroui-native/hooks";
-import { Switch } from "heroui-native/switch";
 import { colorKit } from "heroui-native/utils";
 import { formatRupiahDisplay } from "@/core/utils/currency";
-import { getPocketIcon } from "@/features/pockets/domain/pocket-config";
-import { PocketIconBox } from "@/features/pockets/presentation/components/PocketIconBox";
 import { getPocketSavings, type GoalIcon } from "@/features/goals/domain/goal";
 import {
   ArthanaButton,
@@ -29,6 +22,7 @@ import {
   ArthanaIcon,
   ArthanaIconBox,
   ArthanaLinkButton,
+  ArthanaSwitch,
   ArthanaTextField,
   type ArthanaIconName,
 } from "@/shared/components/ui";
@@ -62,36 +56,18 @@ export function AddTransactionScreen({
   const { t } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
-  const screen = Dimensions.get("screen");
-  // The width limit accounts for split screen, while the screen size excludes short landscape phones.
-  const useTabletColumns = width >= 768 && Math.min(screen.width, screen.height) >= 600;
-  const useAndroidTabletInsets = useTabletColumns && process.env.EXPO_OS === "android";
-  const [keyboardTop, setKeyboardTop] = useState<number>();
+  const useTabletColumns = useStableFormColumns();
+  const useAndroidKeyboardInsets = Platform.OS === "android";
+  const keyboardTop = useAndroidKeyboardTop(useAndroidKeyboardInsets);
   const [formTop, setFormTop] = useState(0);
 
-  useEffect(() => {
-    if (!useAndroidTabletInsets) return;
-
-    const updateKeyboardTop = () => {
-      const frame = Keyboard.metrics();
-      setKeyboardTop(frame && frame.height > 0 && frame.screenY > 0 ? frame.screenY : undefined);
-    };
-    const show = Keyboard.addListener("keyboardDidShow", updateKeyboardTop);
-    const hide = Keyboard.addListener("keyboardDidHide", updateKeyboardTop);
-    updateKeyboardTop();
-    return () => {
-      show.remove();
-      hide.remove();
-    };
-  }, [useAndroidTabletInsets]);
-
-  const [foreground, muted, accent, warning, background] = useThemeColor([
+  const [foreground, muted, accent, warning, background, accentForeground] = useThemeColor([
     "foreground",
     "muted",
     "accent",
     "warning",
     "background",
+    "accent-foreground",
   ]);
   const statusBarBackground = useTabletColumns ? background : accent;
   const lightStatusBarContent = colorKit.contrastRatio(statusBarBackground, "#FFFFFF") >= 4.5;
@@ -144,6 +120,7 @@ export function AddTransactionScreen({
     goalExcess,
     subcategoryLabel,
     categorySummary,
+    missingBudget,
     overLimit,
     isImpulsive,
     hasUnsavedChanges,
@@ -159,25 +136,12 @@ export function AddTransactionScreen({
     goBack,
     save,
   } = useTransactionForm({ initialPocketId, initialType, transaction });
-  const pocketOptions = availablePockets.map((option) => {
-    const { id, name, iconName, iconColor } = option;
-    const balance = isGoal ? getPocketSavings(option, base.goals).available : option.balance;
-    return {
-      value: id,
-      label: name,
-      detail: balance == null ? undefined : formatRupiahDisplay(balance, currencyPrefix),
-      icon: (
-        <PocketIconBox
-          name={getPocketIcon(id, iconName)}
-          color={iconColor}
-          size={17}
-          className="h-8 w-8 rounded-full bg-overlay"
-        />
-      ),
-    };
-  });
+  const pocketOptions = availablePockets.map((pocket) => ({
+    pocket,
+    balance: isGoal ? getPocketSavings(pocket, base.goals).available : pocket.balance,
+  }));
 
-  function revealTabletNote() {
+  function revealFocusedNote() {
     const note = noteRef.current;
     const scrollView = scrollRef.current;
     const viewport = scrollView?.getNativeScrollRef();
@@ -219,10 +183,11 @@ export function AddTransactionScreen({
           {isLoading && availablePockets.length === 0 ? (
             <Text className="text-sm text-muted">{t("transactions.add.loading_pockets")}</Text>
           ) : (
-            <ArthanaChoiceCarousel
+            <PocketChoiceCarousel
               isRequired
               label={pocketLabel}
-              options={pocketOptions}
+              prefix={currencyPrefix}
+              entries={pocketOptions}
               value={pocketId}
               onValueChange={(value) => {
                 dismissInputs();
@@ -235,18 +200,19 @@ export function AddTransactionScreen({
           !sameFunding &&
           pocket &&
           (pocket.balance == null || (amount && amount > pocket.balance)) ? (
-            <Text accessibilityRole="alert" className="text-sm text-danger">
+            <ArthanaInlineFeedback variant="error">
               {t(
                 pocket.balance == null
                   ? "transactions.add.transfer_missing_balance"
                   : "transactions.add.transfer_insufficient_balance"
               )}
-            </Text>
+            </ArthanaInlineFeedback>
           ) : null}
           {isGoal && pocket && !sameFunding && (
-            <Text
+            <ArthanaInlineFeedback
+              accessibilityRole={undefined}
               accessibilityLiveRegion="polite"
-              className={goalExcess > 0 ? "text-sm text-danger" : "text-sm text-muted"}
+              variant={goalExcess > 0 ? "error" : "info"}
             >
               {pocketSavings?.available == null
                 ? t("goals.contribution.balance_unknown")
@@ -261,26 +227,30 @@ export function AddTransactionScreen({
                       ),
                     }
                   )}
-            </Text>
+            </ArthanaInlineFeedback>
           )}
           {hasLoadError && (
-            <View className="gap-2">
-              <Text accessibilityRole="alert" className="text-sm text-danger">
-                {t("transactions.add.pockets_load_error")}
-              </Text>
-              <ArthanaButton variant="secondary" size="md" onPress={retry}>
-                {t("transactions.add.retry")}
-              </ArthanaButton>
-            </View>
+            <ArthanaInlineFeedback
+              variant="error"
+              containerClassName="items-stretch gap-2"
+              action={
+                <ArthanaButton variant="secondary" size="md" onPress={retry}>
+                  {t("transactions.add.retry")}
+                </ArthanaButton>
+              }
+            >
+              {t("transactions.add.pockets_load_error")}
+            </ArthanaInlineFeedback>
           )}
         </View>
 
         {isTransfer && (
           <View className="gap-2">
-            <ArthanaChoiceCarousel
+            <PocketChoiceCarousel
               isRequired
               label={t("transactions.add.destination_pocket")}
-              options={pocketOptions.filter(({ value }) => value !== pocketId)}
+              prefix={currencyPrefix}
+              entries={pocketOptions.filter(({ pocket }) => pocket.id !== pocketId)}
               value={destination?.id ?? null}
               onValueChange={(value) => {
                 dismissInputs();
@@ -288,16 +258,16 @@ export function AddTransactionScreen({
               }}
             />
             {transferSavings > 0 && destination && (
-              <Text accessibilityLiveRegion="polite" className="text-sm text-muted">
+              <ArthanaInlineFeedback>
                 {t("transactions.add.transfer_savings", {
                   amount: formatRupiahDisplay(transferSavings, currencyPrefix),
                 })}
-              </Text>
+              </ArthanaInlineFeedback>
             )}
             {!transaction && hasSaveError && (
-              <Text accessibilityRole="alert" className="text-sm text-danger">
+              <ArthanaInlineFeedback variant="error">
                 {t("transactions.add.transfer_save_error")}
-              </Text>
+              </ArthanaInlineFeedback>
             )}
           </View>
         )}
@@ -350,21 +320,21 @@ export function AddTransactionScreen({
               </View>
             )}
             {hasSaveError && (
-              <Text accessibilityRole="alert" className="text-sm text-danger">
+              <ArthanaInlineFeedback variant="error">
                 {t("goals.contribution.save_error")}
-              </Text>
+              </ArthanaInlineFeedback>
             )}
           </View>
         )}
 
         {isExpense && (
-          <Pressable
-            accessibilityRole="button"
+          <ArthanaFieldTrigger
+            variant="outlined"
             accessibilityLabel={t("transactions.add.expense_category")}
             accessibilityValue={{
               text: categorySummary ? `${subcategoryLabel}, ${categorySummary}` : subcategoryLabel,
             }}
-            className="min-h-13 flex-row items-center gap-3 rounded-2xl border border-border px-4 py-2 active:bg-default/40"
+            className="flex-row items-center gap-3"
             onPress={() => {
               dismissInputs();
               setIsCategorySheetOpen(true);
@@ -380,7 +350,7 @@ export function AddTransactionScreen({
               {categorySummary && <Text className="text-xs text-muted">{categorySummary}</Text>}
             </View>
             <ArthanaIcon name="chevronDown" size={18} color={muted} />
-          </Pressable>
+          </ArthanaFieldTrigger>
         )}
 
         <ArthanaTextField
@@ -396,8 +366,8 @@ export function AddTransactionScreen({
           }}
           onFocus={() => {
             closeKeypad();
-            if (useTabletColumns) {
-              revealTabletNote();
+            if (useTabletColumns || useAndroidKeyboardInsets) {
+              revealFocusedNote();
             } else {
               scrollRef.current?.scrollToEnd();
             }
@@ -408,10 +378,15 @@ export function AddTransactionScreen({
           submitBehavior="newline"
         />
 
+        {missingBudget && (
+          <ArthanaInlineFeedback variant="error">
+            {t("transactions.budget_period_unavailable")}
+          </ArthanaInlineFeedback>
+        )}
         {hasSaveError && (transaction || (!isGoal && !isTransfer)) && (
-          <Text accessibilityRole="alert" className="text-sm text-danger">
+          <ArthanaInlineFeedback variant="error">
             {t(transaction ? "transactions.edit.error" : "transactions.add.save_error")}
-          </Text>
+          </ArthanaInlineFeedback>
         )}
 
         {isExpense && (
@@ -421,7 +396,7 @@ export function AddTransactionScreen({
               <Text className="flex-1 text-sm font-medium text-foreground">
                 {t("transactions.add.impulsive")}
               </Text>
-              <Switch
+              <ArthanaSwitch
                 accessibilityLabel={t("transactions.add.impulsive")}
                 isSelected={isImpulsive}
                 onSelectedChange={setImpulsiveOverride}
@@ -430,9 +405,9 @@ export function AddTransactionScreen({
             {overLimit && (
               <View className="flex-row items-start gap-2 rounded-xl bg-warning/10 p-3">
                 <ArthanaIcon name="alertCircle" size={16} color={warning} />
-                <Text accessibilityLiveRegion="polite" className="flex-1 text-sm text-foreground">
+                <ArthanaInlineFeedback variant="warning" className="flex-1 text-foreground">
                   {t("transactions.add.over_limit")}
-                </Text>
+                </ArthanaInlineFeedback>
               </View>
             )}
           </View>
@@ -449,7 +424,7 @@ export function AddTransactionScreen({
       keypad={{
         ...amountField,
         appearance: "prominent",
-        prominentForegroundColor: "#FFFFFF",
+        prominentForegroundColor: accentForeground,
         onOpen: () => {
           Keyboard.dismiss();
           setHasSaveError(false);
@@ -498,17 +473,17 @@ export function AddTransactionScreen({
         />
         <KeyboardAvoidingView
           behavior="padding"
-          enabled={!useAndroidTabletInsets}
+          enabled={!useAndroidKeyboardInsets}
           className="min-h-0 flex-1"
           onLayout={
-            useAndroidTabletInsets
+            useAndroidKeyboardInsets
               ? ({ nativeEvent }) => setFormTop(nativeEvent.layout.y)
               : undefined
           }
           // adjustResize can already shrink this view. A height cap handles edge-to-edge
           // overlap without applying the keyboard inset a second time.
           style={
-            useAndroidTabletInsets && keyboardTop !== undefined
+            useAndroidKeyboardInsets && keyboardTop !== undefined
               ? { maxHeight: Math.max(0, keyboardTop - formTop) }
               : undefined
           }
@@ -530,7 +505,7 @@ export function AddTransactionScreen({
                     <View className="min-h-28 grow justify-center">
                       <Text
                         aria-hidden
-                        className="px-4 text-center text-sm font-semibold text-white"
+                        className="px-4 text-center text-sm font-semibold text-accent-foreground"
                       >
                         {amountLabel}
                       </Text>
@@ -555,8 +530,8 @@ export function AddTransactionScreen({
                       bounces={false}
                       keyboardShouldPersistTaps="handled"
                       showsVerticalScrollIndicator={false}
-                      onLayout={revealTabletNote}
-                      onContentSizeChange={revealTabletNote}
+                      onLayout={revealFocusedNote}
+                      onContentSizeChange={revealFocusedNote}
                     >
                       {details}
                     </ScrollView>
@@ -576,11 +551,16 @@ export function AddTransactionScreen({
                 bounces={false}
                 showsVerticalScrollIndicator={false}
                 keyboardShouldPersistTaps="handled"
-                className="flex-1"
+                className="min-h-0 flex-1"
                 contentContainerStyle={{ flexGrow: 1 }}
                 onLayout={() => {
-                  if (noteRef.current?.isFocused()) scrollRef.current?.scrollToEnd();
+                  if (useAndroidKeyboardInsets) {
+                    revealFocusedNote();
+                  } else if (noteRef.current?.isFocused()) {
+                    scrollRef.current?.scrollToEnd();
+                  }
                 }}
+                onContentSizeChange={useAndroidKeyboardInsets ? revealFocusedNote : undefined}
               >
                 <View className="grow" style={horizontalInsets}>
                   <View className="w-full max-w-xl grow self-center">{amountInput}</View>
@@ -592,10 +572,15 @@ export function AddTransactionScreen({
                   {details}
                 </View>
               </ScrollView>
-              <View className="bg-overlay" style={horizontalInsets}>
+              <View className="shrink-0 bg-overlay" style={horizontalInsets}>
                 <View
                   className="w-full max-w-xl self-center px-5 pt-3"
-                  style={{ paddingBottom: Math.max(insets.bottom, 16) }}
+                  style={{
+                    paddingBottom:
+                      useAndroidKeyboardInsets && keyboardTop !== undefined
+                        ? 16
+                        : Math.max(insets.bottom, 16),
+                  }}
                 >
                   {amountKeypad ?? submitButton}
                 </View>

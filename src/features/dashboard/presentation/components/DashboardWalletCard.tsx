@@ -1,12 +1,12 @@
-import { Pressable, Text, View } from "react-native";
+import { ArthanaPressableSurface } from "@/shared/components/ui/ArthanaPressableSurface";
+import { Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
-import { formatRupiahDisplay } from "@/core/utils/currency";
+import { getPocketDisplay } from "@/features/pockets/presentation/models/pocket-display";
 import { ArthanaIcon, ArthanaSectionHeader } from "@/shared/components/ui";
 import type { PocketEntity } from "@/features/pockets/domain/entities/pocket-entity";
 import { getPocketIcon } from "@/features/pockets/domain/pocket-config";
-import { useFinanceStore } from "@/features/finance/presentation/store/finance-store";
 import { PocketIconBox } from "@/features/pockets/presentation/components/PocketIconBox";
 
 export interface DashboardWalletCardProps {
@@ -24,28 +24,24 @@ export function DashboardWalletCard({
 }: DashboardWalletCardProps) {
   const { t } = useTranslation();
   const mutedColor = useThemeColor("muted");
-  const currentPockets = useFinanceStore((state) => state.pockets);
   const [primaryPocket, ...secondaryPockets] = pockets.slice(0, 3);
   const currencyPrefix = t("dashboard.currency_prefix");
 
   const renderPocket = (pocket: PocketEntity, isPrimary = false) => {
-    const current = currentPockets[pocket.id] ?? pocket;
-    const name = current.name;
-    const balance = current.balance;
-    const amount =
-      balance == null
-        ? t("dashboard.pocket_detail.balance_unavailable")
-        : formatRupiahDisplay(balance, currencyPrefix);
+    const current = pocket;
+    const { name, amount } = getPocketDisplay(
+      current,
+      currencyPrefix,
+      t("dashboard.pocket_detail.balance_unavailable")
+    );
 
     return (
-      <Pressable
+      <ArthanaPressableSurface
         key={pocket.id}
         accessibilityRole="button"
         accessibilityLabel={`${name}, ${amount}`}
         className={`flex-row items-center rounded-full border border-border bg-surface active:bg-default/40 ${
-          isPrimary
-            ? "min-h-[70px] gap-2.5 px-3 py-2.5"
-            : "min-h-13 min-w-0 flex-1 gap-2 px-2.5 py-2"
+          isPrimary ? "min-h-17.5 gap-2.5 px-3 py-2.5" : "min-h-13 min-w-0 flex-1 gap-2 px-2.5 py-2"
         }`}
         onPress={() => onPressPocket(pocket)}
       >
@@ -82,7 +78,7 @@ export function DashboardWalletCard({
             <ArthanaIcon name="chevronRight" size={14} color={mutedColor} />
           </>
         )}
-      </Pressable>
+      </ArthanaPressableSurface>
     );
   };
 

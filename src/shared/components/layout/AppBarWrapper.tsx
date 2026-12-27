@@ -1,9 +1,8 @@
+import { useTranslation } from "react-i18next";
 import React from "react";
 import { Text, View, type ColorValue, type ViewProps } from "react-native";
 import { useRouter } from "expo-router";
-import { useThemeColor } from "heroui-native/hooks";
-import { ArthanaIcon, ArthanaLogo, Button } from "@/shared/components/ui";
-import { ArthanaHeaderIconButton } from "@/shared/components/ui/ArthanaHeaderIconButton";
+import { ArthanaIconButton, ArthanaLogo } from "@/shared/components/ui";
 
 export interface AppBarWrapperProps extends ViewProps {
   fullWidth?: boolean;
@@ -23,7 +22,7 @@ export function AppBarWrapper({
   showBackButton = true,
   showLogo = true,
   onBackPress,
-  backAccessibilityLabel = "Kembali",
+  backAccessibilityLabel,
   backButtonVariant = "secondary",
   title,
   titleColor,
@@ -33,7 +32,7 @@ export function AppBarWrapper({
   ...rest
 }: AppBarWrapperProps) {
   const router = useRouter();
-  const foregroundColor = useThemeColor("foreground");
+  const { t } = useTranslation();
   const widthClassName = fullWidth ? "" : "mx-auto max-w-5xl";
   const onAccent = backButtonVariant === "on-accent";
 
@@ -55,26 +54,15 @@ export function AppBarWrapper({
       ) : (
         <>
           <View className="h-9 min-w-9 items-start justify-center">
-            {showBackButton &&
-              (onAccent ? (
-                <ArthanaHeaderIconButton
-                  icon="back"
-                  size="sm"
-                  accessibilityLabel={backAccessibilityLabel}
-                  onPress={handleBack}
-                />
-              ) : (
-                <Button
-                  isIconOnly
-                  variant="secondary"
-                  size="sm"
-                  accessibilityLabel={backAccessibilityLabel}
-                  className="h-9 w-9 rounded-full"
-                  onPress={handleBack}
-                >
-                  <ArthanaIcon name="back" size={18} color={foregroundColor} />
-                </Button>
-              ))}
+            {showBackButton && (
+              <ArthanaIconButton
+                icon="back"
+                variant={onAccent ? "on-accent" : "secondary"}
+                size="sm"
+                accessibilityLabel={backAccessibilityLabel ?? t("navigation.back")}
+                onPress={handleBack}
+              />
+            )}
           </View>
 
           {title ? (

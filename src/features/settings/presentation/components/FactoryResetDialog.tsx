@@ -19,7 +19,7 @@ import {
 } from "@/shared/components/ui";
 import { RESET_CONFIRMATION_WORD } from "@/features/auth/domain/usecases/reset-local-data-usecase";
 import { resetLocalData } from "@/features/auth/presentation/controllers/session-controller";
-import { selectBusy, useSessionStore } from "@/features/auth/presentation/store/session-store";
+import { selectBusy, useSessionStore } from "@/features/auth/presentation/session-api";
 
 const FOOTER_BUTTON_GAP = 12;
 

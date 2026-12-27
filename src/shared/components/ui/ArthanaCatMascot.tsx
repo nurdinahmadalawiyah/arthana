@@ -1,6 +1,7 @@
 import React, { useEffect } from "react";
 import { Image } from "expo-image";
 import Animated, {
+  cancelAnimation,
   Easing,
   useAnimatedStyle,
   useSharedValue,
@@ -8,8 +9,8 @@ import Animated, {
   withSequence,
   withTiming,
 } from "react-native-reanimated";
-import { usePersonaStore } from "@/features/quiz/presentation/usePersonaStore";
-import type { BudgetingPersonaId } from "@/features/quiz/domain/quizConfig";
+import { useProfilePersona } from "@/shared/hooks/useProfilePersona";
+import type { BudgetingPersonaId } from "@/shared/types/budgeting-persona";
 import { mascotAssets } from "./mascotAssets";
 
 export type ArthanaCatPose = keyof typeof mascotAssets.kakeibo;
@@ -25,17 +26,20 @@ export interface ArthanaCatMascotProps {
   size?: number;
   pose?: ArthanaCatPose;
   personaId?: BudgetingPersonaId;
+  motion?: "float" | "static";
 }
 
 export function ArthanaCatMascot({
   size = 220,
   pose = "pose_01_halo",
   personaId,
+  motion = "float",
 }: ArthanaCatMascotProps) {
-  const selectedPersona = usePersonaStore((state) => state.personaId);
+  const selectedPersona = useProfilePersona();
   const floatY = useSharedValue(0);
 
   useEffect(() => {
+    if (motion === "static") return;
     floatY.set(
       withRepeat(
         withSequence(
@@ -46,11 +50,25 @@ export function ArthanaCatMascot({
         false
       )
     );
-  }, [floatY]);
+    return () => cancelAnimation(floatY);
+  }, [floatY, motion]);
 
   const floatingStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: floatY.get() }],
   }));
+
+  const source = mascotAssets[personaId ?? selectedPersona][pose];
+
+  if (motion === "static") {
+    return (
+      <Image
+        aria-hidden
+        source={source}
+        contentFit="contain"
+        style={{ width: size, height: size }}
+      />
+    );
+  }
 
   return (
     <Animated.View
@@ -58,11 +76,7 @@ export function ArthanaCatMascot({
       pointerEvents="none"
       style={[{ width: size, height: size }, floatingStyle]}
     >
-      <Image
-        source={mascotAssets[personaId ?? selectedPersona][pose]}
-        contentFit="contain"
-        style={{ width: size, height: size }}
-      />
+      <Image source={source} contentFit="contain" style={{ width: size, height: size }} />
     </Animated.View>
   );
 }

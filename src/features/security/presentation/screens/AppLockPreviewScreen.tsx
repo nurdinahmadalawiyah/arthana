@@ -1,10 +1,15 @@
 import { useEffect, useState } from "react";
 import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppBarWrapper, BodyWrapper } from "@/shared/components/layout";
-import { ArthanaIcon, ArthanaIconBox, ArthanaLinkButton } from "@/shared/components/ui";
+import {
+  ArthanaKeypadKey,
+  ArthanaIcon,
+  ArthanaIconBox,
+  ArthanaLinkButton,
+} from "@/shared/components/ui";
 
 const PIN_LENGTH = 6;
 const PIN_SLOTS = Array.from({ length: PIN_LENGTH }, (_, index) => index);
@@ -101,7 +106,7 @@ export function AppLockPreviewScreen({
                   isFingerprint ||
                   (isBackspace ? enteredDigits === 0 : enteredDigits === PIN_LENGTH);
                 return (
-                  <Pressable
+                  <ArthanaKeypadKey
                     key={key}
                     accessibilityRole="button"
                     accessibilityState={{ disabled }}
@@ -130,7 +135,7 @@ export function AppLockPreviewScreen({
                         {key}
                       </Text>
                     )}
-                  </Pressable>
+                  </ArthanaKeypadKey>
                 );
               })}
             </View>

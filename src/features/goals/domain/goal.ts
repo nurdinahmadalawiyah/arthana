@@ -1,3 +1,5 @@
+import { toLocalCalendarDate } from "@/core/utils/date";
+
 export const GOAL_ICONS = ["goalsOutline", "shieldOutline", "airplane", "heart", "laptop"] as const;
 
 export type GoalIcon = (typeof GOAL_ICONS)[number];
@@ -36,11 +38,7 @@ export interface Goal extends GoalSettings {
   movements?: readonly GoalFundMovement[];
 }
 
-export function getGoalDate(date = new Date()) {
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${date.getFullYear()}-${month}-${day}`;
-}
+export const getGoalDate = toLocalCalendarDate;
 
 export function getSavedAmount(goal: Goal) {
   const contributed = goal.contributions.reduce((sum, entry) => sum + entry.amount, 0);

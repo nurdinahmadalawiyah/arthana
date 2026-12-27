@@ -19,5 +19,3 @@ export function ArthanaLinkButton({
     </LinkButton>
   );
 }
-
-export { LinkButton };

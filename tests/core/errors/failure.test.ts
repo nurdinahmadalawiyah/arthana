@@ -25,7 +25,10 @@ test("toFailure extracts safe kind and code without exposing raw messages", () =
 
 test("withException returns operation result or normalizes thrown errors", async () => {
   assert.equal(
-    await withException(async () => 42, (cause) => new DatabaseException("db-failed", undefined, cause)),
+    await withException(
+      async () => 42,
+      (cause) => new DatabaseException("db-failed", undefined, cause)
+    ),
     42
   );
 

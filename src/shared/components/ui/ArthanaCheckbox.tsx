@@ -1,6 +1,6 @@
 import { Checkbox } from "heroui-native/checkbox";
 import { ControlField } from "heroui-native/control-field";
-import { Label } from "heroui-native/label";
+import { ArthanaFormField } from "./ArthanaFormField";
 
 export interface ArthanaCheckboxProps {
   label: string;
@@ -27,7 +27,7 @@ export function ArthanaCheckbox({
       accessibilityLabel={label}
       accessibilityState={{ checked: isSelected, disabled: isDisabled }}
     >
-      <Label className="flex-1">{label}</Label>
+      <ArthanaFormField.Label className="flex-1">{label}</ArthanaFormField.Label>
       <ControlField.Indicator
         pointerEvents="none"
         aria-hidden

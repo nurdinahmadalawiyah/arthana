@@ -1,24 +1,22 @@
+import { ArthanaSelectablePressable } from "@/shared/components/ui/ArthanaSelectablePressable";
+import { ArthanaSheetBody } from "@/shared/components/ui/ArthanaSheetBody";
+import { ArthanaInlineFeedback } from "@/shared/components/ui/ArthanaInlineFeedback";
 import { useRef, useState, type ComponentRef } from "react";
-import { Keyboard, Pressable, ScrollView, Text, View, processColor } from "react-native";
+import { Keyboard, ScrollView, Text, View, processColor } from "react-native";
 import { useThemeColor } from "heroui-native/hooks";
-import { Input } from "heroui-native/input";
-import { Label } from "heroui-native/label";
-import { ScrollShadow } from "heroui-native/scroll-shadow";
-import { TextField } from "heroui-native/text-field";
 import { useTranslation } from "react-i18next";
-import { log } from "@/core/logger/logger";
+import { logException } from "@/core/logger/logger";
 import { useArthanaAmountKeypad } from "@/shared/hooks/useArthanaAmountKeypad";
-import { useResponsive } from "@/shared/hooks/useResponsive";
-import { ArthanaIcon } from "@/shared/components/icons";
 import {
   ArthanaBottomSheet,
-  ArthanaSheetScrollView,
   ArthanaButton,
-  ArthanaChip,
   ArthanaCurrencyField,
-  ArthanaCurrencyKeypad,
+  ArthanaCurrencyActions,
+  ArthanaFormField,
+  ArthanaIconPicker,
   ArthanaSelect,
-  Chip,
+  ArthanaTextField,
+  ArthanaChoiceChip,
 } from "@/shared/components/ui";
 import { BUDGET_CATEGORY_CATALOG } from "@/core/utils/budget-category-catalog";
 import {
@@ -68,12 +66,7 @@ export function PocketFormSheet({
   onSaved,
 }: PocketFormSheetProps) {
   const { t } = useTranslation();
-  const { isTabletLayout } = useResponsive();
-  const [accentColor, foregroundColor, overlayColor] = useThemeColor([
-    "accent",
-    "foreground",
-    "overlay",
-  ]);
+  const accentColor = useThemeColor("accent");
   const accentRgb = processColor(accentColor);
   const accentHex =
     normalizePocketIconHex(accentColor) ??
@@ -157,7 +150,7 @@ export function PocketFormSheet({
         ...(showSettings && { iconColor }),
       });
     } catch (error) {
-      log.error("Failed to save pocket:", error);
+      logException("[Pockets] save", error);
       setHasSaveError(true);
       return;
     } finally {
@@ -191,44 +184,38 @@ export function PocketFormSheet({
       {showSettings && (
         <>
           <View className="gap-2">
-            <Label>{t("dashboard.create_pocket.type")}</Label>
+            <ArthanaFormField.Label>{t("dashboard.create_pocket.type")}</ArthanaFormField.Label>
             <View className="flex-row flex-wrap gap-2">
               {POCKET_TYPES.map((value) => (
-                <ArthanaChip
+                <ArthanaChoiceChip
                   key={value}
-                  variant={value === type ? "primary" : "secondary"}
-                  color={value === type ? "accent" : "default"}
+                  isSelected={value === type}
                   className="rounded-full px-3.5"
                   disabled={isSaving}
                   onPress={() => handleSelectType(value)}
-                  accessibilityRole="radio"
-                  accessibilityState={{ checked: value === type }}
                 >
-                  <Chip.Label className="text-[13px] font-semibold">
+                  <ArthanaChoiceChip.Label className="text-[13px] font-semibold">
                     {t(`dashboard.create_pocket.types.${value}`)}
-                  </Chip.Label>
-                </ArthanaChip>
+                  </ArthanaChoiceChip.Label>
+                </ArthanaChoiceChip>
               ))}
             </View>
           </View>
-          <TextField className="gap-2" isRequired isDisabled={isSaving}>
-            <Label>{nameLabel}</Label>
-            <Input
-              variant="secondary"
-              accessibilityLabel={nameLabel}
-              placeholder={t("dashboard.create_pocket.name_placeholder")}
-              value={name}
-              onChangeText={setName}
-              onFocus={closeBalanceKeypad}
-              maxLength={60}
-              autoCapitalize="sentences"
-            />
-          </TextField>
+          <ArthanaTextField
+            label={nameLabel}
+            isRequired
+            isDisabled={isSaving}
+            placeholder={t("dashboard.create_pocket.name_placeholder")}
+            value={name}
+            onChangeText={setName}
+            onFocus={closeBalanceKeypad}
+            maxLength={60}
+            autoCapitalize="sentences"
+          />
         </>
       )}
       {showBalance && (
-        <TextField className="gap-2" isRequired isDisabled={isSaving}>
-          <Label>{balanceLabel}</Label>
+        <ArthanaFormField isRequired isDisabled={isSaving} label={balanceLabel}>
           <ArthanaCurrencyField
             variant="secondary"
             amount={balance}
@@ -245,45 +232,29 @@ export function PocketFormSheet({
             }}
             inputClassName="text-[18px] font-extrabold tracking-tight text-foreground"
           />
-        </TextField>
+        </ArthanaFormField>
       )}
 
       {showSettings && (
         <>
-          <View className="gap-2">
-            <Label>{t("dashboard.create_pocket.icon")}</Label>
-            <View className="flex-row flex-wrap gap-2">
-              {POCKET_ICONS.map((icon) => {
-                const isSelected = icon === iconName;
-                return (
-                  <Pressable
-                    key={icon}
-                    accessibilityRole="radio"
-                    accessibilityState={{ checked: isSelected, disabled: isSaving }}
-                    accessibilityLabel={t(`dashboard.create_pocket.icons.${icon}`)}
-                    disabled={isSaving}
-                    onPress={() => {
-                      setIconName(icon);
-                      closeBalanceKeypad();
-                    }}
-                    className={`h-11 w-11 items-center justify-center rounded-2xl border ${
-                      isSelected ? "border-accent bg-accent-soft" : "border-border bg-default"
-                    }`}
-                  >
-                    <ArthanaIcon
-                      name={icon}
-                      size={21}
-                      color={isSelected ? accentColor : foregroundColor}
-                    />
-                  </Pressable>
-                );
-              })}
-            </View>
-          </View>
+          <ArthanaIconPicker
+            label={t("dashboard.create_pocket.icon")}
+            icons={POCKET_ICONS}
+            value={iconName}
+            getIconLabel={(icon) => t(`dashboard.create_pocket.icons.${icon}`)}
+            isDisabled={isSaving}
+            appearance="rounded"
+            onValueChange={(icon) => {
+              setIconName(icon);
+              closeBalanceKeypad();
+            }}
+          />
 
           <View className="gap-2">
             <View className="flex-row flex-wrap items-center justify-between gap-2">
-              <Label>{t("dashboard.pocket_detail.icon_color")}</Label>
+              <ArthanaFormField.Label>
+                {t("dashboard.pocket_detail.icon_color")}
+              </ArthanaFormField.Label>
               <Text className="text-[13px] font-medium text-muted">
                 {isPocketIconHex(iconColor)
                   ? iconColor
@@ -295,15 +266,15 @@ export function PocketFormSheet({
                 const isCustom = color === "custom";
                 const isSelected = isCustom ? customIconColor !== null : color === visibleIconColor;
                 return (
-                  <Pressable
+                  <ArthanaSelectablePressable
                     key={color}
-                    accessibilityRole="radio"
+                    selectionRole="radio"
                     accessibilityLabel={t(
                       isCustom
                         ? "dashboard.pocket_detail.color_picker.custom"
                         : `dashboard.pocket_detail.icon_colors.${color}`
                     )}
-                    accessibilityState={{ checked: isSelected, disabled: isSaving }}
+                    isSelected={isSelected}
                     disabled={isSaving}
                     onPress={() => {
                       if (isCustom) {
@@ -326,7 +297,7 @@ export function PocketFormSheet({
                         className="absolute inset-0 rounded-2xl border border-accent"
                       />
                     )}
-                  </Pressable>
+                  </ArthanaSelectablePressable>
                 );
               })}
             </View>
@@ -365,24 +336,11 @@ export function PocketFormSheet({
       )}
 
       {hasSaveError && (
-        <Text accessibilityRole="alert" className="text-sm text-danger">
+        <ArthanaInlineFeedback variant="error">
           {t("dashboard.create_pocket.save_error")}
-        </Text>
+        </ArthanaInlineFeedback>
       )}
     </View>
-  );
-
-  const scrollableForm = (
-    <ArthanaSheetScrollView
-      ref={scrollableRef}
-      nestedScrollEnabled
-      showsVerticalScrollIndicator={false}
-      keyboardShouldPersistTaps="handled"
-      className="shrink"
-      contentContainerClassName="pb-1"
-    >
-      {form}
-    </ArthanaSheetScrollView>
   );
 
   return (
@@ -390,6 +348,7 @@ export function PocketFormSheet({
       isOpen={isOpen}
       onOpenChange={handleOpenChange}
       title={title}
+      closeLabel={t("bottom_sheet.close")}
       description={
         mode === "balance" ? t("dashboard.pocket_detail.update_balance_desc") : undefined
       }
@@ -398,35 +357,31 @@ export function PocketFormSheet({
       withSideSheetScrollShadow={showSettings}
       scrollableRef={scrollableRef}
       footer={
-        keypad ? (
-          <ArthanaCurrencyKeypad {...keypad} />
-        ) : (
+        <ArthanaCurrencyActions keypad={keypad}>
           <ArthanaButton
             variant="primary"
             size="md"
-            isDisabled={isSaving || !canSave}
+            isDisabled={!canSave}
+            isLoading={isSaving}
             onPress={handleSave}
           >
             {t(
-              isSaving
-                ? "dashboard.create_pocket.saving"
-                : mode === "create"
-                  ? "dashboard.create_pocket.save"
-                  : "dashboard.pocket_detail.save_changes"
+              mode === "create"
+                ? "dashboard.create_pocket.save"
+                : "dashboard.pocket_detail.save_changes"
             )}
           </ArthanaButton>
-        )
+        </ArthanaCurrencyActions>
       }
     >
-      {isTabletLayout ? (
-        form
-      ) : showSettings ? (
-        <ScrollShadow className="shrink" color={overlayColor} size={36}>
-          {scrollableForm}
-        </ScrollShadow>
-      ) : (
-        scrollableForm
-      )}
+      <ArthanaSheetBody
+        ref={scrollableRef}
+        withScrollShadow={showSettings}
+        keyboardShouldPersistTaps="handled"
+        contentContainerClassName="pb-1"
+      >
+        {form}
+      </ArthanaSheetBody>
     </ArthanaBottomSheet>
   );
 }

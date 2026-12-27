@@ -1,11 +1,15 @@
 import React from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
+
+import { ArthanaLinkButton } from "./ArthanaLinkButton";
+import { arthanaTypography } from "./ArthanaTypography";
 
 export interface ArthanaSectionHeaderProps {
   title: string;
   actionLabel?: string;
   onPressAction?: () => void;
   className?: string;
+  variant?: "default" | "compact" | "group" | "field";
 }
 
 export function ArthanaSectionHeader({
@@ -13,19 +17,36 @@ export function ArthanaSectionHeader({
   actionLabel,
   onPressAction,
   className = "",
+  variant = "default",
 }: ArthanaSectionHeaderProps) {
+  const titleClassName = {
+    default: arthanaTypography.sectionTitle,
+    compact: arthanaTypography.compactSectionTitle,
+    group: arthanaTypography.groupTitle,
+    field: arthanaTypography.fieldSectionTitle,
+  }[variant];
+  if (variant !== "default" && !actionLabel && !className) {
+    return (
+      <Text accessibilityRole="header" className={titleClassName}>
+        {title}
+      </Text>
+    );
+  }
+
   return (
     <View className={`flex-row items-center justify-between ${className}`}>
-      <Text className="shrink text-[18px] font-bold tracking-tight text-foreground">{title}</Text>
+      <Text accessibilityRole="header" className={titleClassName}>
+        {title}
+      </Text>
 
       {actionLabel && onPressAction ? (
-        <Pressable
+        <ArthanaLinkButton
           onPress={onPressAction}
           accessibilityRole="button"
-          className="py-1 pl-2 active:opacity-70"
+          className="h-auto py-1 pl-2 pr-0 active:opacity-70"
         >
           <Text className="text-[14px] font-semibold text-accent">{actionLabel}</Text>
-        </Pressable>
+        </ArthanaLinkButton>
       ) : null}
     </View>
   );

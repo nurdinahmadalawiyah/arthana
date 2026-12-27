@@ -9,13 +9,15 @@ const fakeDataSource = {
 };
 
 mock.module(
-  new URL("../../../../src/features/auth/data/datasources/google-auth-datasource.ts", import.meta.url),
+  new URL(
+    "../../../../src/features/auth/data/datasources/google-auth-datasource.ts",
+    import.meta.url
+  ),
   { exports: { googleAuthDataSource: fakeDataSource } }
 );
 
-const { googleAuthRepositoryImpl } = await import(
-  "@/features/auth/data/repositories/google-auth-repository-impl"
-);
+const { googleAuthRepositoryImpl } =
+  await import("@/features/auth/data/repositories/google-auth-repository-impl");
 
 test("googleAuthRepositoryImpl delegates repository methods to googleAuthDataSource", async () => {
   const listener = () => {};

@@ -1,8 +1,8 @@
-import type { FinanceState, FinanceWorkspace } from "../entities/finance-state";
+import type { FinanceWorkspace } from "../entities/finance-state";
 
 export interface FinanceSession {
-  state: FinanceState;
-  save(value: FinanceWorkspace, previous: FinanceWorkspace): void;
+  state: FinanceWorkspace;
+  save(value: FinanceWorkspace, previous: FinanceWorkspace): Promise<void>;
 }
 
 export interface FinanceRepository {

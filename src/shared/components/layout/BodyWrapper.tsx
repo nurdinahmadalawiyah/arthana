@@ -1,7 +1,7 @@
 import React from "react";
 import { ScrollView, View, type ViewProps } from "react-native";
 import { StatusBar } from "expo-status-bar";
-import { ScrollShadow } from "heroui-native/scroll-shadow";
+import { ArthanaScrollShadow } from "../ui/ArthanaScrollShadow";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useUniwind } from "uniwind";
 
@@ -57,9 +57,9 @@ export function BodyWrapper({
 
       {scrollable ? (
         withScrollShadow ? (
-          <ScrollShadow size={36} className="flex-1">
+          <ArthanaScrollShadow size={36} className="flex-1">
             {scrollViewElement}
-          </ScrollShadow>
+          </ArthanaScrollShadow>
         ) : (
           scrollViewElement
         )

@@ -1,9 +1,12 @@
+import { formatCalendarDate } from "@/core/utils/date";
 import { useState, type ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useThemeColor } from "heroui-native/hooks";
-import { ArthanaIcon } from "../icons/ArthanaIcon";
+import { ArthanaIconButton } from "./ArthanaIconButton";
 import { ArthanaDialog, type ArthanaDialogProps } from "./ArthanaDialog";
+
+export { formatCalendarDate } from "@/core/utils/date";
 
 const MAX_DAY_MARKER_SIZE = 36;
 const YEARS_PER_PAGE = 12;
@@ -12,16 +15,6 @@ type CalendarPicker = { kind: "year"; page: number } | { kind: "month"; year: nu
 
 function formatYearMonth(year: number, month: number) {
   return `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}`;
-}
-
-export function formatCalendarDate(value: string, language: string, monthOnly = false) {
-  const date = new Date(monthOnly ? `${value}-01T00:00:00Z` : `${value}T00:00:00Z`);
-  return date.toLocaleDateString(language, {
-    day: monthOnly ? undefined : "numeric",
-    month: monthOnly ? "long" : "short",
-    year: "numeric",
-    timeZone: "UTC",
-  });
 }
 
 export interface ArthanaCalendarProps {
@@ -165,18 +158,17 @@ export function ArthanaCalendar({
     }
 
     return (
-      <Pressable
-        accessibilityRole="button"
+      <ArthanaIconButton
+        icon={step < 0 ? "chevronLeft" : "chevronRight"}
+        variant="ghost"
+        size="lg"
+        iconSize={18}
+        iconColor={foreground}
         accessibilityLabel={label}
         accessibilityState={{ disabled }}
         disabled={disabled}
-        className="h-11 w-11 items-center justify-center rounded-full active:bg-surface disabled:opacity-40"
         onPress={onPress}
-      >
-        <View style={{ transform: [{ rotate: step < 0 ? "180deg" : "0deg" }] }}>
-          <ArthanaIcon name="chevronRight" color={foreground} size={18} />
-        </View>
-      </Pressable>
+      />
     );
   }
 

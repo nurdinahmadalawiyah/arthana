@@ -1,7 +1,4 @@
-import {
-  selectIsGoogleConnected,
-  useSessionStore,
-} from "@/features/auth/presentation/store/session-store";
+import { selectIsGoogleConnected, useSessionStore } from "@/features/auth/presentation/session-api";
 import { GuestEntryButton } from "@/features/auth/presentation/components/GuestEntryButton";
 import { BodyWrapper, FooterWrapper, HeroSplitLayout } from "@/shared/components/layout";
 import { ArthanaMascotIllustration, ArthanaInlineActionText } from "@/shared/components/ui";

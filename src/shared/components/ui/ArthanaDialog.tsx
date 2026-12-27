@@ -12,6 +12,8 @@ import { useTranslation } from "react-i18next";
 import { useReducedMotion } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Dialog } from "heroui-native/dialog";
+import { arthanaTypography } from "./ArthanaTypography";
+import { ArthanaActionGroup } from "./ArthanaActionGroup";
 import { ArthanaButton, type ArthanaButtonProps } from "./ArthanaButton";
 
 const DIALOG_MARGIN = "p-5";
@@ -99,7 +101,7 @@ export function ArthanaDialog({
   const actionFooter =
     footer ??
     ((cancelLabel || confirmLabel) && (
-      <View className="flex-row gap-3">
+      <ArthanaActionGroup>
         {cancelLabel && (
           <ArthanaButton
             variant={cancelVariant}
@@ -122,20 +124,17 @@ export function ArthanaDialog({
             {confirmLabel}
           </ArthanaButton>
         )}
-      </View>
+      </ArthanaActionGroup>
     ));
 
   const body = (
     <>
       <View className="gap-2">
-        <Dialog.Title
-          ref={titleRef}
-          className="text-[20px] font-extrabold leading-7 tracking-tight text-foreground"
-        >
+        <Dialog.Title ref={titleRef} className={arthanaTypography.overlayTitle}>
           {title}
         </Dialog.Title>
         {description && (
-          <Dialog.Description className="text-[14px] leading-5 text-muted">
+          <Dialog.Description className={arthanaTypography.dialogDescription}>
             {description}
           </Dialog.Description>
         )}
@@ -249,5 +248,3 @@ export function ArthanaDialog({
     </Modal>
   );
 }
-
-export { Dialog };

@@ -1,58 +1,47 @@
 import { useEffect, useMemo, useState } from "react";
 import { useIsFocused } from "expo-router";
 import { logException } from "@/core/logger/logger";
-import { pocketUseCases } from "@/core/di/finance";
-import { useFinanceStore } from "@/features/finance/presentation/store/finance-store";
-import type { PocketEntity } from "../../domain/entities/pocket-entity";
+import { currentBudgetMonth } from "@/core/utils/date";
+import { refreshFinancialState, useFinanceStore } from "@/features/finance/presentation";
 
 export function useAllPockets() {
   return usePocketList(useIsFocused());
 }
 
-export function usePocketList(enabled: boolean) {
+// The profile workspace is the source of truth, including newly created and edited pockets.
+export function usePocketList(enabled: boolean, categoryId?: string) {
   const currentPockets = useFinanceStore((state) => state.pockets);
-  const [savedPockets, setSavedPockets] = useState<PocketEntity[]>([]);
+  const ready = useFinanceStore((state) => state.isHydrated);
+  const budgetMonth = useFinanceStore((state) => state.budgetMonth);
   const [hasLoadError, setHasLoadError] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
   const [attempt, setAttempt] = useState(0);
-
   useEffect(() => {
-    if (!enabled) return;
-    let active = true;
-
-    pocketUseCases
-      .listAllCategoryPockets()
-      .then((pockets) => {
-        if (active) {
-          useFinanceStore.getState().showPockets(pockets);
-          setSavedPockets(pockets);
-          setHasLoadError(false);
-        }
+    if (!enabled || !ready || (budgetMonth === currentBudgetMonth() && attempt === 0)) return;
+    let alive = true;
+    void refreshFinancialState()
+      .then(() => {
+        if (alive) setHasLoadError(false);
       })
       .catch((error) => {
-        logException("[Pockets] list", error);
-        if (active) setHasLoadError(true);
-      })
-      .finally(() => {
-        if (active) setIsLoading(false);
+        logException("[Finance] refresh", error);
+        if (alive) setHasLoadError(true);
       });
-
     return () => {
-      active = false;
+      alive = false;
     };
-  }, [enabled, attempt]);
+  }, [enabled, ready, budgetMonth, attempt]);
 
+  const pockets = useMemo(
+    () =>
+      Object.values(currentPockets)
+        .filter((pocket) => !categoryId || pocket.categoryIds?.includes(categoryId))
+        .sort((a, b) => b.id.localeCompare(a.id, undefined, { numeric: true })),
+    [categoryId, currentPockets]
+  );
   return {
-    pockets: useMemo(
-      () => savedPockets.map((pocket) => currentPockets[pocket.id] ?? pocket),
-      [savedPockets, currentPockets]
-    ),
+    pockets,
+    isLoading: enabled && !ready,
     hasLoadError,
-    isLoading,
-    retry: () => {
-      setHasLoadError(false);
-      setIsLoading(true);
-      setAttempt((current) => current + 1);
-    },
+    retry: () => setAttempt((value) => value + 1),
   };
 }

@@ -16,8 +16,9 @@ Fitur utama:
 - `welcome`
 - `auth`
 - `security`
-- `quiz`
-- `budget`
+- `quiz` (scoring, rekomendasi dan sesi kuis sementara)
+- `onboarding` (gate, lifecycle, layar setup awal dan koordinasi penyimpanan)
+- `budget` (aturan alokasi, limit dan persistensi budget)
 - `transactions`
 - `goals`
 - `finance` (ledger, operasi finansial atomik, state bersama)
@@ -25,7 +26,7 @@ Fitur utama:
 - `dashboard` (ringkasan, bukan pemilik ledger)
 - `profile`, `settings`, `achievements`, `notifications`
 
-`app/(onboarding)` adalah route group untuk mengelompokkan navigasi, bukan feature bisnis. Screen di dalamnya mengarah ke feature `welcome`, `auth`, dan `quiz`.
+`app/(onboarding)` adalah route group untuk mengelompokkan navigasi, bukan feature bisnis. Screen di dalamnya mengarah ke feature `welcome`, `auth`, `quiz`, dan `onboarding`. Route setup hanya mengekspor screen onboarding. Module `onboarding` memiliki domain dan presentation; tidak memiliki data layer karena memakai use case Budget serta kontrak sesi Auth dan Quiz. DI hanya merangkai dependency. Auth mempublikasikan status selesai dari data yang telah di-commit oleh Budget; Quiz tetap dimiliki profil yang aktif dan tidak disimpan ke database.
 
 Aturan dependensi:
 

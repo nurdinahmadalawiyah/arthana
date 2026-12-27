@@ -1,4 +1,4 @@
-import { pocketUseCases } from "@/core/di/finance";
+import { useFinanceStore } from "@/features/finance/presentation";
 import { getBudgetCategory, type BudgetCategory } from "@/core/utils/budget-category-catalog";
 import { POCKET_TYPE_ICONS } from "../../domain/pocket-config";
 import { PocketFormSheet } from "./PocketFormSheet";
@@ -16,6 +16,7 @@ export function CreatePocketSheet({
   onOpenChange,
   onCreated,
 }: CreatePocketSheetProps) {
+  const createPocket = useFinanceStore((state) => state.createPocket);
   return (
     <PocketFormSheet
       mode="create"
@@ -30,7 +31,7 @@ export function CreatePocketSheet({
       onOpenChange={onOpenChange}
       onSave={async ({ balance, ...values }) => {
         if (balance === null) return;
-        await pocketUseCases.createCategoryPocket({ ...values, balance });
+        await createPocket({ ...values, balance });
       }}
       onSaved={(ids) => onCreated(ids.map(getBudgetCategory))}
     />

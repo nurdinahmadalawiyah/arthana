@@ -1,8 +1,15 @@
+import { ArthanaResponsiveGrid } from "@/shared/components/layout/ArthanaResponsiveGrid";
 import { useState } from "react";
 import { ScrollView, View, useWindowDimensions } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useThemeColor } from "heroui-native/hooks";
-import { ArthanaChip, ArthanaIcon, ArthanaSectionHeader, Chip } from "@/shared/components/ui";
+import {
+  ArthanaIcon,
+  ArthanaSectionHeader,
+  ArthanaChoiceChip,
+  ArthanaInlineFeedback,
+  ArthanaLinkButton,
+} from "@/shared/components/ui";
 import {
   EXPENSE_CATEGORIES,
   getExpenseSubcategories,
@@ -25,7 +32,7 @@ type ExpenseSubcategoryPickerProps = {
 export function ExpenseSubcategoryPicker(props: ExpenseSubcategoryPickerProps) {
   const { categoryIds = EXPENSE_CATEGORIES, layout = "grid", onSelect, multiple } = props;
   const { t } = useTranslation();
-  const { customSubcategories, getLabel } = useExpenseSubcategories();
+  const { customSubcategories, getLabel, hasLoadError, retry } = useExpenseSubcategories();
   const [accentForeground, defaultSoftForeground] = useThemeColor([
     "accent-foreground",
     "default-soft-foreground",
@@ -48,14 +55,12 @@ export function ExpenseSubcategoryPicker(props: ExpenseSubcategoryPickerProps) {
 
     if (horizontal) {
       return (
-        <ArthanaChip
+        <ArthanaChoiceChip
           key={id}
-          variant={selected ? "primary" : "secondary"}
-          color={selected ? "accent" : "default"}
+          isSelected={selected}
           size="sm"
-          accessibilityRole={accessibilityRole}
+          selectionRole={accessibilityRole}
           accessibilityLabel={label}
-          accessibilityState={{ checked: selected }}
           hitSlop={{ top: 6, bottom: 6 }}
           onPress={() => onSelect(id)}
           className="min-h-8 shrink-0 gap-1.5 rounded-full px-2.5"
@@ -65,10 +70,10 @@ export function ExpenseSubcategoryPicker(props: ExpenseSubcategoryPickerProps) {
             size={14}
             color={selected ? accentForeground : defaultSoftForeground}
           />
-          <Chip.Label className="font-semibold" numberOfLines={1}>
+          <ArthanaChoiceChip.Label className="font-semibold" numberOfLines={1}>
             {label}
-          </Chip.Label>
-        </ArthanaChip>
+          </ArthanaChoiceChip.Label>
+        </ArthanaChoiceChip>
       );
     }
 
@@ -108,13 +113,13 @@ export function ExpenseSubcategoryPicker(props: ExpenseSubcategoryPickerProps) {
             {options.map(renderTile)}
           </ScrollView>
         ) : (
-          <View className="-mx-1 flex-row flex-wrap">
+          <ArthanaResponsiveGrid>
             {options.map((id) => (
-              <View key={id} className="px-1 pb-1.5" style={{ width: tileWidth }}>
+              <ArthanaResponsiveGrid.Item key={id} width={tileWidth}>
                 {renderTile(id)}
-              </View>
+              </ArthanaResponsiveGrid.Item>
             ))}
-          </View>
+          </ArthanaResponsiveGrid>
         )}
       </View>
     );
@@ -127,6 +132,16 @@ export function ExpenseSubcategoryPicker(props: ExpenseSubcategoryPickerProps) {
         horizontal ? undefined : ({ nativeEvent }) => setGridWidth(nativeEvent.layout.width)
       }
     >
+      {hasLoadError && (
+        <ArthanaInlineFeedback
+          variant="error"
+          action={
+            <ArthanaLinkButton onPress={retry}>{t("transactions.add.retry")}</ArthanaLinkButton>
+          }
+        >
+          {t("transactions.subcategory_load_error")}
+        </ArthanaInlineFeedback>
+      )}
       {groups}
     </View>
   );

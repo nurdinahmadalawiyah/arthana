@@ -1,19 +1,12 @@
-import React, {
-  useCallback,
-  useEffect,
-  useEffectEvent,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { useAndroidKeyboardTop } from "@/shared/hooks/useAndroidKeyboardTop";
+import React, { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import {
-  Keyboard,
   KeyboardAvoidingView,
   Modal,
   Platform,
   Pressable,
   ScrollView,
+  StyleSheet,
   Text,
   useWindowDimensions,
   View,
@@ -26,34 +19,43 @@ import Animated, {
   ReduceMotion,
   useAnimatedStyle,
   useReducedMotion,
-  useSharedValue,
   withSpring,
   withTiming,
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 import { BottomSheet, type BottomSheetRef } from "heroui-native/bottom-sheet";
-import { ScrollShadow } from "heroui-native/scroll-shadow";
-import { ArthanaIcon } from "../icons/ArthanaIcon";
+import { SHEET_SPRING, useModalSheetTransition } from "./sheet-modal-transition";
+import { ArthanaScrollShadow } from "./ArthanaScrollShadow";
+import { ArthanaIconButton } from "./ArthanaIconButton";
+import { arthanaTypography } from "./ArthanaTypography";
 import { useThemeColor } from "heroui-native/hooks";
+import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { log } from "@/core/logger/logger";
+import { logException } from "@/core/logger/logger";
 import { useResponsive } from "@/shared/hooks/useResponsive";
-import { ArthanaButton } from "./ArthanaButton";
-import { SheetDragContext, useSheetPanGesture } from "./ArthanaSheetScrollView";
+import {
+  ArthanaSheetScrollView,
+  SheetDragContext,
+  useSheetPanGesture,
+} from "./ArthanaSheetScrollView";
 
 export interface ArthanaBottomSheetProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   title?: string;
-  /** Use null to hide the close button, including on tablet side sheets. */
+  /** Omit for picker headers without a mobile close button; null hides it on all presentations. */
   closeLabel?: string | null;
-  compactCloseButton?: boolean;
   description?: string;
   children: React.ReactNode;
   footer?: React.ReactNode;
   /** Adjust modal layouts and keep the native footer above the keyboard on scrollable forms. */
   avoidKeyboard?: boolean;
+  /** Wrap plain content in a scroll view, keeping the header and footer outside it. */
+  scrollable?: boolean;
+  /** Provide this instead of scrollable when the caller owns its scroll view. */
   scrollableRef?: React.RefObject<React.ComponentRef<typeof ScrollView> | null>;
+  /** Opt simple Android pickers into native nested scrolling; keyboard-aware forms stay modal. */
+  androidScrollMode?: "native" | "modal";
   /**
    * Optional overlay rendered inside the sheet's modal tree (e.g. `ArthanaDialog`
    * with `presentation="overlay"`) so it stacks cleanly above the open sheet.
@@ -80,16 +82,33 @@ export interface ArthanaBottomSheetProps {
   withSideSheetScrollShadow?: boolean;
 }
 
-const SHEET_SPRING = {
-  damping: 34,
-  stiffness: 320,
-  mass: 0.9,
-  overshootClamping: true,
-};
-
 const KEYBOARD_FOOTER_TRANSITION = LinearTransition.duration(180)
   .easing(Easing.out(Easing.cubic))
   .reduceMotion(ReduceMotion.System);
+
+const SHEET_SPACING = {
+  section: 20,
+  top: 24,
+  nativeAndroidTop: 32,
+  bottom: 16,
+  sideInset: 24,
+  sideHorizontal: 28,
+};
+const SHEET_HORIZONTAL_INSETS = "px-6 tablet:px-8";
+const SHEET_TITLE = `${arthanaTypography.overlayTitle} tablet:text-[22px]`;
+const SHEET_DESCRIPTION = arthanaTypography.sheetDescription;
+
+const sheetStyles = StyleSheet.create({
+  sections: { gap: SHEET_SPACING.section },
+  nativeTop: {
+    paddingTop: Platform.OS === "android" ? SHEET_SPACING.nativeAndroidTop : SHEET_SPACING.top,
+  },
+  nativeBottom: { paddingBottom: SHEET_SPACING.bottom },
+  stickyHeader: { paddingBottom: SHEET_SPACING.section },
+  stickyFooter: { paddingTop: SHEET_SPACING.section, paddingBottom: SHEET_SPACING.bottom },
+  sideHeader: { marginBottom: SHEET_SPACING.section },
+  sideFooter: { paddingTop: SHEET_SPACING.section },
+});
 
 function isNativeTrueSheetAvailable(): boolean {
   try {
@@ -103,52 +122,87 @@ function isNativeTrueSheetAvailable(): boolean {
 
 export const HAS_NATIVE_BOTTOM_SHEET = isNativeTrueSheetAvailable();
 
-function SheetCloseButton({
-  label,
+function SheetBackdrop({
+  opacity,
+  isOverlayModal,
+  closeLabel,
   onClose,
-  compact = false,
+  side = false,
 }: {
-  label: string;
+  opacity: import("react-native-reanimated").SharedValue<number>;
+  isOverlayModal: boolean;
+  closeLabel: string;
   onClose: () => void;
-  compact?: boolean;
+  side?: boolean;
 }) {
-  const foreground = useThemeColor("foreground");
-  const icon = <ArthanaIcon name="close" size={compact ? 14 : 18} color={foreground} />;
+  const backdropStyle = useAnimatedStyle(() => ({ opacity: opacity.get() }));
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      onPress={onClose}
-      className={`h-11 w-11 items-center justify-center rounded-full active:opacity-70 ${compact ? "" : "bg-surface-secondary"}`}
+    <Animated.View
+      aria-hidden={isOverlayModal}
+      pointerEvents={isOverlayModal ? "none" : "auto"}
+      style={[backdropStyle, { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }]}
+      className={side ? "bg-black/55" : "bg-black/60"}
     >
-      {compact ? (
-        <View className="h-7 w-7 items-center justify-center rounded-full bg-surface-secondary">
-          {icon}
-        </View>
-      ) : (
-        icon
-      )}
-    </Pressable>
+      <Pressable
+        className="flex-1"
+        onPress={onClose}
+        accessibilityRole="button"
+        accessibilityLabel={closeLabel}
+      />
+    </Animated.View>
   );
 }
 
-function SheetTitleRow({
-  children,
+function SheetHeaderContent({
+  title,
+  description,
   closeLabel,
   onClose,
-  compactCloseButton,
+  side = false,
 }: {
-  children: React.ReactNode;
+  title?: React.ReactNode;
+  description?: React.ReactNode;
   closeLabel?: string | null;
   onClose: () => void;
-  compactCloseButton?: boolean;
+  side?: boolean;
 }) {
-  if (!closeLabel) return children;
+  const closeButton = closeLabel ? (
+    <ArthanaIconButton
+      icon="close"
+      variant="surface"
+      size="lg"
+      iconSize={18}
+      className="shrink-0"
+      accessibilityLabel={closeLabel}
+      onPress={onClose}
+    />
+  ) : null;
+
+  // On tablets the title and description sit together beside the close action.
+  if (side) {
+    return (
+      <>
+        <View className="flex-1 gap-1">
+          {title}
+          {description}
+        </View>
+        {closeButton}
+      </>
+    );
+  }
+
   return (
-    <View className="flex-row items-center justify-between gap-3">
-      <View className="flex-1">{children}</View>
-      <SheetCloseButton label={closeLabel} onClose={onClose} compact={compactCloseButton} />
-    </View>
+    <>
+      {title && closeButton ? (
+        <View className="flex-row items-center justify-between gap-3">
+          <View className="flex-1">{title}</View>
+          {closeButton}
+        </View>
+      ) : (
+        title
+      )}
+      {description}
+    </>
   );
 }
 
@@ -157,7 +211,6 @@ function NativeArthanaBottomSheet({
   onOpenChange,
   title,
   closeLabel,
-  compactCloseButton,
   description,
   children,
   footer,
@@ -190,7 +243,7 @@ function NativeArthanaBottomSheet({
   const reportPresentationFailure = useEffectEvent((error: unknown) => {
     if (!hasOpenRequest.current) return;
     hasOpenRequest.current = false;
-    log.error("Failed to present bottom sheet:", error);
+    logException("[Sheet] present", error);
     onOpenChange(false);
     onDismissed?.();
   });
@@ -211,7 +264,7 @@ function NativeArthanaBottomSheet({
       void sheetRef.current?.dismiss(!reduceMotion).then(
         () => finishRequestedDismissal(),
         (error) => {
-          log.error("Failed to dismiss bottom sheet:", error);
+          logException("[Sheet] dismiss", error);
           finishRequestedDismissal();
         }
       );
@@ -219,30 +272,34 @@ function NativeArthanaBottomSheet({
   }, [isOpen, reduceMotion]);
 
   const header = (title || description) && (
-    <BottomSheet.Header isSticky={!!scrollableRef} aria-hidden={isOverlayModal} className="gap-1">
-      {title && (
-        <SheetTitleRow
-          closeLabel={closeLabel}
-          compactCloseButton={compactCloseButton}
-          onClose={() => sheetRef.current?.dismiss(!reduceMotion)}
-        >
-          <BottomSheet.Title className="text-[20px] font-extrabold leading-7 tracking-tight text-foreground tablet:text-[22px]">
-            {title}
-          </BottomSheet.Title>
-        </SheetTitleRow>
-      )}
-      {description && (
-        <BottomSheet.Description className="text-[13px] leading-5 text-muted">
-          {description}
-        </BottomSheet.Description>
-      )}
+    <BottomSheet.Header
+      isSticky={!!scrollableRef}
+      aria-hidden={isOverlayModal}
+      className={scrollableRef ? `gap-1 ${SHEET_HORIZONTAL_INSETS}` : "gap-1"}
+      style={scrollableRef ? [sheetStyles.nativeTop, sheetStyles.stickyHeader] : undefined}
+    >
+      <SheetHeaderContent
+        title={
+          title ? <BottomSheet.Title className={SHEET_TITLE}>{title}</BottomSheet.Title> : null
+        }
+        description={
+          description ? (
+            <BottomSheet.Description className={SHEET_DESCRIPTION}>
+              {description}
+            </BottomSheet.Description>
+          ) : null
+        }
+        closeLabel={closeLabel}
+        onClose={() => sheetRef.current?.dismiss(!reduceMotion)}
+      />
     </BottomSheet.Header>
   );
   const footerContent = footer && (
     <BottomSheet.Footer
       isSticky={!!scrollableRef}
       aria-hidden={isOverlayModal}
-      className="gap-2 pt-1"
+      className={scrollableRef ? `gap-2 ${SHEET_HORIZONTAL_INSETS}` : "gap-2"}
+      style={scrollableRef ? sheetStyles.stickyFooter : undefined}
     >
       {footer}
     </BottomSheet.Footer>
@@ -254,6 +311,9 @@ function NativeArthanaBottomSheet({
         ref={sheetRef}
         detents={["auto"]}
         scrollableRef={scrollableRef}
+        scrollableOptions={
+          Platform.OS === "android" && scrollableRef ? { scrollingExpandsSheet: false } : undefined
+        }
         style={scrollableRef ? { flexShrink: 1 } : undefined}
         header={scrollableRef && header ? header : undefined}
         footer={
@@ -287,17 +347,26 @@ function NativeArthanaBottomSheet({
             pointerEvents={isOverlayModal ? "none" : "auto"}
             style={{ flexGrow: 1, flexShrink: 1 }}
           >
-            <BottomSheet.Body className="shrink px-6 py-3 tablet:px-8">{children}</BottomSheet.Body>
+            <BottomSheet.Body
+              className={`shrink ${SHEET_HORIZONTAL_INSETS}`}
+              style={[!header && sheetStyles.nativeTop, !footer && sheetStyles.nativeBottom]}
+            >
+              {children}
+            </BottomSheet.Body>
           </GestureHandlerRootView>
         ) : (
           <BottomSheet.Content
             aria-hidden={isOverlayModal}
             pointerEvents={isOverlayModal ? "none" : "auto"}
-            className="gap-5 px-6 pb-8 pt-3 tablet:px-8"
+            className={SHEET_HORIZONTAL_INSETS}
+            style={[sheetStyles.nativeTop, sheetStyles.nativeBottom]}
           >
-            {header}
-            <BottomSheet.Body>{children}</BottomSheet.Body>
-            {footerContent}
+            {/* HeroUI inserts a gesture root inside Content; the gap belongs on its children. */}
+            <View style={sheetStyles.sections}>
+              {header}
+              <BottomSheet.Body>{children}</BottomSheet.Body>
+              {footerContent}
+            </View>
           </BottomSheet.Content>
         )}
       </BottomSheet>
@@ -312,7 +381,6 @@ function TabletSideSheet({
   onOpenChange,
   title,
   closeLabel,
-  compactCloseButton,
   description,
   children,
   footer,
@@ -327,96 +395,33 @@ function TabletSideSheet({
   sideSheetSwipeToDismiss = true,
   withSideSheetScrollShadow = false,
 }: ArthanaBottomSheetProps) {
+  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { width: windowWidth } = useWindowDimensions();
-  const [foregroundColor, overlayColor] = useThemeColor(["foreground", "overlay"]);
+  const overlayColor = useThemeColor("overlay");
   const withNativeScrollShadow = withSideSheetScrollShadow && Platform.OS === "android";
   const [showTopScrollShadow, setShowTopScrollShadow] = useState(false);
   const trackAndroidKeyboard = avoidKeyboard && Platform.OS === "android";
-  const [keyboardTop, setKeyboardTop] = useState<number>();
+  const keyboardTop = useAndroidKeyboardTop(trackAndroidKeyboard && isOpen);
   const shouldPadForKeyboard = avoidKeyboard && Platform.OS === "ios";
-
-  useEffect(() => {
-    if (!trackAndroidKeyboard || !isOpen) return;
-    const updateBounds = () => {
-      const frame = Keyboard.metrics();
-      setKeyboardTop(frame && frame.height > 0 && frame.screenY > 0 ? frame.screenY : undefined);
-    };
-    const show = Keyboard.addListener("keyboardDidShow", updateBounds);
-    const hide = Keyboard.addListener("keyboardDidHide", updateBounds);
-    updateBounds();
-    return () => {
-      show.remove();
-      hide.remove();
-    };
-  }, [isOpen, trackAndroidKeyboard]);
 
   const panelWidth = Math.min(460, Math.max(380, Math.round(windowWidth * 0.44)));
 
-  const [mounted, setMounted] = useState(isOpen);
-  const [prevIsOpen, setPrevIsOpen] = useState(isOpen);
-
-  if (isOpen !== prevIsOpen) {
-    setPrevIsOpen(isOpen);
-    if (isOpen) {
-      setMounted(true);
-    }
-  }
-
-  const translateX = useSharedValue(panelWidth);
-  const backdropOpacity = useSharedValue(0);
-
-  const finishClose = useCallback(() => {
-    setShowTopScrollShadow(false);
-    setMounted(false);
-    onDismissed?.();
-  }, [onDismissed]);
-
-  const handleUserDismiss = useCallback(() => {
-    if (onBeforeDismiss?.() === false) {
-      translateX.set(withSpring(0, SHEET_SPRING));
-      backdropOpacity.set(withTiming(1, { duration: 180 }));
-      return;
-    }
-    onDismiss?.();
-    onOpenChange(false);
-  }, [onBeforeDismiss, onDismiss, onOpenChange, translateX, backdropOpacity]);
-
-  useEffect(() => {
-    if (isOpen) {
-      translateX.set(panelWidth);
-      backdropOpacity.set(0);
-
-      translateX.set(withSpring(0, SHEET_SPRING));
-      backdropOpacity.set(
-        withTiming(1, {
-          duration: 240,
-          easing: Easing.out(Easing.cubic),
-        })
-      );
-    } else if (mounted) {
-      backdropOpacity.set(
-        withTiming(0, {
-          duration: 200,
-          easing: Easing.in(Easing.cubic),
-        })
-      );
-      translateX.set(
-        withTiming(
-          panelWidth,
-          {
-            duration: 220,
-            easing: Easing.in(Easing.cubic),
-          },
-          (finished) => {
-            if (finished) {
-              scheduleOnRN(finishClose);
-            }
-          }
-        )
-      );
-    }
-  }, [isOpen, mounted, panelWidth, translateX, backdropOpacity, finishClose]);
+  const {
+    mounted,
+    translation: translateX,
+    backdropOpacity,
+    handleUserDismiss,
+  } = useModalSheetTransition({
+    isOpen,
+    distance: panelWidth,
+    restartOnDistanceChange: true,
+    onBeforeDismiss,
+    onDismiss,
+    onOpenChange,
+    onDismissed,
+    onClosed: () => setShowTopScrollShadow(false),
+  });
 
   const panGesture = useMemo(
     () =>
@@ -439,10 +444,6 @@ function TabletSideSheet({
         }),
     [backdropOpacity, handleUserDismiss, panelWidth, sideSheetSwipeToDismiss, translateX]
   );
-
-  const backdropStyle = useAnimatedStyle(() => ({
-    opacity: backdropOpacity.get(),
-  }));
 
   const panelStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: translateX.get() }],
@@ -468,7 +469,7 @@ function TabletSideSheet({
       showsVerticalScrollIndicator={false}
       bounces={false}
       keyboardShouldPersistTaps="handled"
-      contentContainerClassName="pb-4"
+      contentContainerStyle={sheetStyles.sections}
     >
       {children}
     </ScrollView>
@@ -493,19 +494,13 @@ function TabletSideSheet({
           behavior="padding"
           enabled={shouldPadForKeyboard}
         >
-          <Animated.View
-            aria-hidden={isOverlayModal}
-            pointerEvents={isOverlayModal ? "none" : "auto"}
-            style={[backdropStyle, { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }]}
-            className="bg-black/55"
-          >
-            <Pressable
-              className="flex-1"
-              onPress={handleUserDismiss}
-              accessibilityRole="button"
-              accessibilityLabel={closeLabel ?? "Close side sheet"}
-            />
-          </Animated.View>
+          <SheetBackdrop
+            opacity={backdropOpacity}
+            isOverlayModal={isOverlayModal}
+            closeLabel={closeLabel ?? t("bottom_sheet.close")}
+            onClose={handleUserDismiss}
+            side
+          />
 
           <GestureDetector gesture={panGesture}>
             <Animated.View
@@ -519,51 +514,36 @@ function TabletSideSheet({
                   // The panel starts at the top of the modal. Cap its height even when
                   // Android draws the dialog behind the IME, without subtracting an inset twice.
                   maxHeight: trackAndroidKeyboard ? keyboardTop : undefined,
-                  paddingTop: Math.max(insets.top, 24),
+                  paddingTop: Math.max(insets.top, SHEET_SPACING.sideInset),
                   paddingBottom:
-                    trackAndroidKeyboard && keyboardTop ? 24 : Math.max(insets.bottom, 24),
-                  paddingRight: Math.max(insets.right, 28),
-                  paddingLeft: 28,
+                    trackAndroidKeyboard && keyboardTop
+                      ? SHEET_SPACING.sideInset
+                      : Math.max(insets.bottom, SHEET_SPACING.sideInset),
+                  paddingRight: Math.max(insets.right, SHEET_SPACING.sideHorizontal),
+                  paddingLeft: SHEET_SPACING.sideHorizontal,
                 },
               ]}
               className="rounded-l-[28px] bg-overlay"
             >
-              <View className="mb-5 flex-row items-start justify-between gap-4">
-                <View className="flex-1 gap-1">
-                  {title && (
-                    <Text className="text-[22px] font-extrabold leading-7 tracking-tight text-foreground">
-                      {title}
-                    </Text>
-                  )}
-                  {description && (
-                    <Text className="text-[13px] leading-5 text-muted">{description}</Text>
-                  )}
-                </View>
-
-                {closeLabel === null ? null : compactCloseButton ? (
-                  <SheetCloseButton
-                    label={closeLabel ?? "Close"}
-                    onClose={handleUserDismiss}
-                    compact
-                  />
-                ) : (
-                  <ArthanaButton
-                    isIconOnly
-                    variant="secondary"
-                    size="sm"
-                    className="h-9 w-9 bg-surface-secondary"
-                    accessibilityLabel={closeLabel ?? "Close"}
-                    onPress={handleUserDismiss}
-                  >
-                    <ArthanaIcon name="close" size={18} color={foregroundColor} />
-                  </ArthanaButton>
-                )}
+              <View
+                className="flex-row items-start justify-between gap-4"
+                style={sheetStyles.sideHeader}
+              >
+                <SheetHeaderContent
+                  side
+                  title={title ? <Text className={SHEET_TITLE}>{title}</Text> : null}
+                  description={
+                    description ? <Text className={SHEET_DESCRIPTION}>{description}</Text> : null
+                  }
+                  closeLabel={closeLabel === null ? null : (closeLabel ?? t("bottom_sheet.close"))}
+                  onClose={handleUserDismiss}
+                />
               </View>
 
               {withSideSheetScrollShadow && Platform.OS !== "android" ? (
-                <ScrollShadow style={{ flex: 1 }} color={overlayColor} size={36}>
+                <ArthanaScrollShadow style={{ flex: 1 }} color={overlayColor} size={36}>
                   {scrollView}
-                </ScrollShadow>
+                </ArthanaScrollShadow>
               ) : (
                 scrollView
               )}
@@ -571,7 +551,8 @@ function TabletSideSheet({
               {footer && (
                 <Animated.View
                   layout={trackAndroidKeyboard ? KEYBOARD_FOOTER_TRANSITION : undefined}
-                  className="bg-overlay pt-4"
+                  className="bg-overlay"
+                  style={sheetStyles.sideFooter}
                 >
                   {footer}
                 </Animated.View>
@@ -591,7 +572,6 @@ function ModalArthanaBottomSheet({
   onOpenChange,
   title,
   closeLabel,
-  compactCloseButton,
   description,
   children,
   footer,
@@ -604,79 +584,26 @@ function ModalArthanaBottomSheet({
   onDismissed,
   onBackPress,
 }: ArthanaBottomSheetProps) {
+  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
 
-  const [mounted, setMounted] = useState(isOpen);
-  const [prevIsOpen, setPrevIsOpen] = useState(isOpen);
-
-  if (isOpen !== prevIsOpen) {
-    setPrevIsOpen(isOpen);
-    if (isOpen) {
-      setMounted(true);
-    }
-  }
-
-  const translateY = useSharedValue(windowHeight);
-  const backdropOpacity = useSharedValue(0);
-
-  const finishClose = useCallback(() => {
-    setMounted(false);
-    onDismissed?.();
-  }, [onDismissed]);
-
-  const handleUserDismiss = useCallback(() => {
-    if (onBeforeDismiss?.() === false) {
-      translateY.set(withSpring(0, SHEET_SPRING));
-      backdropOpacity.set(withTiming(1, { duration: 180 }));
-      return;
-    }
-    onDismiss?.();
-    onOpenChange(false);
-  }, [onBeforeDismiss, onDismiss, onOpenChange, translateY, backdropOpacity]);
-
-  // A gesture may finish with a UI callback from before the form changed.
-  const dismissOnRelease = useRef(handleUserDismiss);
-  useLayoutEffect(() => {
-    dismissOnRelease.current = handleUserDismiss;
-  }, [handleUserDismiss]);
-  const requestGestureDismiss = useCallback(() => dismissOnRelease.current(), []);
-
-  useEffect(() => {
-    if (isOpen) {
-      translateY.set(windowHeight);
-      backdropOpacity.set(0);
-
-      translateY.set(withSpring(0, SHEET_SPRING));
-      backdropOpacity.set(
-        withTiming(1, {
-          duration: 240,
-          easing: Easing.out(Easing.cubic),
-        })
-      );
-    } else if (mounted) {
-      backdropOpacity.set(
-        withTiming(0, {
-          duration: 200,
-          easing: Easing.in(Easing.cubic),
-        })
-      );
-      translateY.set(
-        withTiming(
-          windowHeight,
-          {
-            duration: 220,
-            easing: Easing.in(Easing.cubic),
-          },
-          (finished) => {
-            if (finished) {
-              scheduleOnRN(finishClose);
-            }
-          }
-        )
-      );
-    }
-  }, [isOpen, mounted, windowHeight, translateY, backdropOpacity, finishClose]);
+  const {
+    mounted,
+    translation: translateY,
+    backdropOpacity,
+    handleUserDismiss,
+  } = useModalSheetTransition({
+    isOpen,
+    distance: windowHeight,
+    onBeforeDismiss,
+    onDismiss,
+    onOpenChange,
+    onDismissed,
+  });
+  const trackAndroidKeyboard = avoidKeyboard && Platform.OS === "android";
+  const keyboardTop = useAndroidKeyboardTop(trackAndroidKeyboard && mounted);
+  const shouldPadForKeyboard = avoidKeyboard && Platform.OS === "ios";
 
   const drag = useMemo(
     () => ({
@@ -689,20 +616,16 @@ function ModalArthanaBottomSheet({
       release: (dismiss: boolean) => {
         "worklet";
         if (dismiss) {
-          scheduleOnRN(requestGestureDismiss);
+          scheduleOnRN(handleUserDismiss);
         } else {
           translateY.set(withSpring(0, SHEET_SPRING));
           backdropOpacity.set(withTiming(1, { duration: 180 }));
         }
       },
     }),
-    [backdropOpacity, requestGestureDismiss, translateY, windowHeight]
+    [backdropOpacity, handleUserDismiss, translateY, windowHeight]
   );
   const panGesture = useSheetPanGesture(drag);
-
-  const backdropStyle = useAnimatedStyle(() => ({
-    opacity: backdropOpacity.get(),
-  }));
 
   const sheetStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: translateY.get() }],
@@ -713,25 +636,21 @@ function ModalArthanaBottomSheet({
   }
 
   const header = (
-    <View className="gap-4">
-      <View className="-my-2 items-center py-2">
+    <View>
+      <View className="items-center pt-2" style={{ height: SHEET_SPACING.top }}>
         <View className="h-1 w-11 rounded-full bg-muted/50" />
       </View>
 
       {(title || description) && (
         <View className="gap-1">
-          {title && (
-            <SheetTitleRow
-              closeLabel={closeLabel}
-              onClose={handleUserDismiss}
-              compactCloseButton={compactCloseButton}
-            >
-              <Text className="text-[20px] font-extrabold leading-7 tracking-tight text-foreground tablet:text-[22px]">
-                {title}
-              </Text>
-            </SheetTitleRow>
-          )}
-          {description && <Text className="text-[13px] leading-5 text-muted">{description}</Text>}
+          <SheetHeaderContent
+            title={title ? <Text className={SHEET_TITLE}>{title}</Text> : null}
+            description={
+              description ? <Text className={SHEET_DESCRIPTION}>{description}</Text> : null
+            }
+            closeLabel={closeLabel}
+            onClose={handleUserDismiss}
+          />
         </View>
       )}
     </View>
@@ -740,8 +659,17 @@ function ModalArthanaBottomSheet({
     <Animated.View
       aria-hidden={isOverlayModal}
       pointerEvents={isOverlayModal ? "none" : "auto"}
-      style={[sheetStyle, { paddingBottom: Math.max(insets.bottom, 20) }]}
-      className="max-h-full w-full gap-5 rounded-t-[28px] bg-overlay px-6 pt-3 tablet:max-w-160 tablet:self-center tablet:px-8"
+      style={[
+        sheetStyle,
+        sheetStyles.sections,
+        {
+          paddingBottom:
+            trackAndroidKeyboard && keyboardTop !== undefined
+              ? SHEET_SPACING.bottom
+              : Math.max(insets.bottom, SHEET_SPACING.bottom),
+        },
+      ]}
+      className={`max-h-full w-full rounded-t-[28px] bg-overlay tablet:max-w-160 tablet:self-center ${SHEET_HORIZONTAL_INSETS}`}
     >
       {scrollableRef ? <GestureDetector gesture={panGesture}>{header}</GestureDetector> : header}
 
@@ -749,7 +677,7 @@ function ModalArthanaBottomSheet({
         {children}
       </SheetDragContext.Provider>
 
-      {footer && <View className="gap-2 pt-1">{footer}</View>}
+      {footer && <View className="gap-2">{footer}</View>}
     </Animated.View>
   );
 
@@ -766,23 +694,25 @@ function ModalArthanaBottomSheet({
         handleUserDismiss();
       }}
     >
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" enabled={avoidKeyboard}>
+      <KeyboardAvoidingView
+        style={{
+          flex: 1,
+          // Android's Modal already uses adjustResize. Cap the viewport when it
+          // extends behind the IME rather than subtracting keyboard height again.
+          maxHeight: trackAndroidKeyboard ? keyboardTop : undefined,
+        }}
+        behavior="padding"
+        enabled={shouldPadForKeyboard}
+      >
         <GestureHandlerRootView
           style={{ flex: 1, justifyContent: "flex-end", paddingTop: insets.top }}
         >
-          <Animated.View
-            aria-hidden={isOverlayModal}
-            pointerEvents={isOverlayModal ? "none" : "auto"}
-            style={[backdropStyle, { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }]}
-            className="bg-black/60"
-          >
-            <Pressable
-              className="flex-1"
-              onPress={handleUserDismiss}
-              accessibilityRole="button"
-              accessibilityLabel={closeLabel ?? "Close bottom sheet"}
-            />
-          </Animated.View>
+          <SheetBackdrop
+            opacity={backdropOpacity}
+            isOverlayModal={isOverlayModal}
+            closeLabel={closeLabel ?? t("bottom_sheet.close")}
+            onClose={handleUserDismiss}
+          />
 
           {scrollableRef ? sheet : <GestureDetector gesture={panGesture}>{sheet}</GestureDetector>}
 
@@ -795,24 +725,49 @@ function ModalArthanaBottomSheet({
 
 export function ArthanaBottomSheet({
   tabletPresentation = "side-sheet",
+  scrollable = false,
+  androidScrollMode = "modal",
   ...props
 }: ArthanaBottomSheetProps) {
   const { isTabletLayout } = useResponsive();
+  const internalScrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
 
   if (isTabletLayout && tabletPresentation === "side-sheet") {
     return <TabletSideSheet {...props} />;
   }
 
-  // The modal can intercept every close gesture, including taps on the backdrop.
-  if (
+  // The side sheet owns its scroll view; only wrap plain content on bottom sheets.
+  const shouldWrapContent = scrollable && !props.scrollableRef;
+  // Keep existing form/keyboard handling; simple pickers can opt into TrueSheet's nested scroll.
+  const useModal =
     props.onBeforeDismiss ||
     !HAS_NATIVE_BOTTOM_SHEET ||
-    (Platform.OS === "android" && props.scrollableRef)
-  ) {
-    return <ModalArthanaBottomSheet {...props} />;
+    (Platform.OS === "android" &&
+      (scrollable || props.scrollableRef) &&
+      (androidScrollMode !== "native" || props.avoidKeyboard));
+  const Sheet = useModal ? ModalArthanaBottomSheet : NativeArthanaBottomSheet;
+
+  if (shouldWrapContent) {
+    // Never attach the custom sheet pan to the native Android scrollable.
+    const nativeAndroidScroll = Platform.OS === "android" && !useModal;
+    const SheetScrollView = nativeAndroidScroll ? ScrollView : ArthanaSheetScrollView;
+    return (
+      <Sheet {...props} scrollableRef={internalScrollRef}>
+        <SheetScrollView
+          ref={internalScrollRef}
+          className="shrink"
+          contentContainerStyle={sheetStyles.sections}
+          nestedScrollEnabled={nativeAndroidScroll ? true : undefined}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          {props.children}
+        </SheetScrollView>
+      </Sheet>
+    );
   }
 
-  return <NativeArthanaBottomSheet {...props} />;
+  return <Sheet {...props} />;
 }
 
-export { BottomSheet, type BottomSheetRef };
+export type { BottomSheetRef };

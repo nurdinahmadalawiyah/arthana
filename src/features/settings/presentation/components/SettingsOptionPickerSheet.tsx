@@ -1,19 +1,17 @@
-import React, { useState } from "react";
+import { useDraftSelection } from "@/shared/hooks/useDraftSelection";
+import { ArthanaOptionPickerSheet } from "@/shared/components/ui/ArthanaOptionPickerSheet";
+import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ArthanaBottomSheet, ArthanaButton } from "@/shared/components/ui";
-import {
-  QuizOptionList,
-  type QuizOptionItem,
-} from "@/features/quiz/presentation/components/QuizOptionList";
+import { ArthanaButton, type ArthanaOptionItem } from "@/shared/components/ui";
 
 export interface SettingsOptionPickerSheetProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
   description?: string;
-  options: readonly QuizOptionItem[];
+  options: readonly ArthanaOptionItem[];
   selectedValue: string;
-  onSelect: (value: string) => void;
+  onSelect: (value: string) => void | Promise<void>;
   onPreviewChange?: (value: string) => void;
   onDismiss?: () => void;
   renderPreview?: (draftValue: string) => React.ReactNode;
@@ -34,45 +32,61 @@ export function SettingsOptionPickerSheet({
   confirmLabel,
 }: SettingsOptionPickerSheetProps) {
   const { t } = useTranslation();
-  const [draftValue, setDraftValue] = useState(selectedValue);
-  const [prevIsOpen, setPrevIsOpen] = useState(isOpen);
+  const [draftValue, setDraftValue] = useDraftSelection(selectedValue, isOpen);
 
-  if (isOpen !== prevIsOpen) {
-    setPrevIsOpen(isOpen);
-    if (isOpen) {
-      setDraftValue(selectedValue);
+  const applying = useRef(false);
+  const committed = useRef(false);
+  useEffect(() => {
+    if (isOpen && !applying.current) committed.current = false;
+  }, [isOpen]);
+  const [busy, setBusy] = useState(false);
+  const handleApply = async () => {
+    if (applying.current) return;
+    applying.current = true;
+    setBusy(true);
+    try {
+      await onSelect(draftValue);
+      committed.current = true;
+      onOpenChange(false);
+    } catch {
+      // The caller reports the typed preference failure; keep the sheet open for retry.
+    } finally {
+      applying.current = false;
+      setBusy(false);
     }
-  }
-
-  const handleApply = () => {
-    onSelect(draftValue);
-    onOpenChange(false);
   };
 
   return (
-    <ArthanaBottomSheet
+    <ArthanaOptionPickerSheet
       isOpen={isOpen}
       onOpenChange={onOpenChange}
       title={title}
       description={description}
-      onDismiss={onDismiss}
+      options={options}
+      selectedValue={draftValue}
+      onValueChange={(nextValue: string) => {
+        if (applying.current) return;
+        setDraftValue(nextValue);
+        onPreviewChange?.(nextValue);
+      }}
+      // A native sheet can be dismissed while the confirmed preference write completes.
+      // Do not use onBeforeDismiss here: that would select the modal renderer.
+      onDismiss={() => {
+        if (!applying.current && !committed.current) onDismiss?.();
+      }}
       footer={
-        <ArthanaButton variant="primary" size="md" onPress={handleApply}>
+        <ArthanaButton
+          variant="primary"
+          size="md"
+          isLoading={busy}
+          isDisabled={busy}
+          onPress={handleApply}
+        >
           {confirmLabel ?? t("settings.items.apply")}
         </ArthanaButton>
       }
     >
       {renderPreview ? renderPreview(draftValue) : null}
-
-      <QuizOptionList
-        options={[...options]}
-        selectedValue={draftValue}
-        itemSurface="surface-secondary"
-        onValueChange={(nextValue: string) => {
-          setDraftValue(nextValue);
-          onPreviewChange?.(nextValue);
-        }}
-      />
-    </ArthanaBottomSheet>
+    </ArthanaOptionPickerSheet>
   );
 }

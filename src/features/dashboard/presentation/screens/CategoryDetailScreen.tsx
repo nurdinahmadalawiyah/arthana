@@ -1,33 +1,32 @@
-import { useEffect, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import {
+  ArthanaMeasuredMascot,
+  ArthanaIconBox,
+  ArthanaProgressTrack,
+  ArthanaBottomSheet,
+  ArthanaButton,
+  ArthanaCard,
+  ArthanaCatMascot,
+  ArthanaLinkButton,
+  ArthanaIconButton,
+  ArthanaSectionHeader,
+} from "@/shared/components/ui";
+import { getCategoryBudgetSummary } from "../../domain/dashboard-summary";
+import { ArthanaInlineFeedback } from "@/shared/components/ui/ArthanaInlineFeedback";
+import { arthanaTypography } from "@/shared/components/ui/ArthanaTypography";
+import { useRef, useState } from "react";
+import { Text, View } from "react-native";
 import { useIsFocused, useRouter } from "expo-router";
-import { Card } from "heroui-native/card";
 import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { log } from "@/core/logger/logger";
 import { formatRupiahDisplay } from "@/core/utils/currency";
-import { getGoalContributionTotal } from "@/features/goals/domain/goal";
 import { GoalMonthlySummary } from "@/features/goals/presentation/components/goal-monthly-summary";
 import { EXPENSE_CATEGORIES } from "@/features/transactions/domain/transactionConfig";
-import {
-  getLocalTransactionDate,
-  getPreviewSpending,
-} from "@/features/transactions/domain/transactionEntry";
+import { getLocalTransactionDate } from "@/features/transactions/domain/transactionEntry";
 import { useExpenseSubcategories } from "@/features/transactions/presentation/hooks/useExpenseSubcategories";
 import { usePreviewTransactions } from "@/features/transactions/presentation/hooks/usePreviewTransactions";
-import { ArthanaIcon } from "@/shared/components/icons";
 import { AppBarWrapper, BodyWrapper } from "@/shared/components/layout";
-import {
-  ArthanaBottomSheet,
-  ArthanaButton,
-  ArthanaCatMascot,
-  ArthanaLinkButton,
-  ArthanaSectionHeader,
-} from "@/shared/components/ui";
 import { useResponsive } from "@/shared/hooks/useResponsive";
-import { pocketUseCases } from "@/core/di/finance";
-import type { PocketEntity } from "@/features/pockets/domain/entities/pocket-entity";
 import { getBudgetCategory, type BudgetCategory } from "@/core/utils/budget-category-catalog";
 import { getCategoryExpenseBreakdown } from "../../domain/categoryExpenseBreakdown";
 import { CategoryExpenseList } from "../components/CategoryExpenseList";
@@ -35,7 +34,8 @@ import { CategoryPocketList } from "@/features/pockets/presentation/components/C
 import { CategorySpendingChart } from "../components/CategorySpendingChart";
 import { CreatePocketSheet } from "@/features/pockets/presentation/components/CreatePocketSheet";
 import { useOpenPocketDetail } from "@/features/pockets/presentation/hooks/useOpenPocketDetail";
-import { useFinanceStore } from "@/features/finance/presentation/store/finance-store";
+import { usePocketList } from "@/features/pockets/presentation/hooks/useAllPockets";
+import { selectCurrentAllocations, useFinanceStore } from "@/features/finance/presentation";
 
 export interface CategoryDetailScreenProps {
   categoryId?: string;
@@ -51,11 +51,10 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
   const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
   const { isTabletLayout } = useResponsive();
-  const [accentColor, foregroundColor] = useThemeColor(["accent", "foreground"]);
+  const foregroundColor = useThemeColor("foreground");
 
   const category = getBudgetCategory(categoryId);
-  const allocations = useFinanceStore((state) => state.categoryAllocations);
-  const updateAllocation = useFinanceStore((state) => state.updateCategoryAllocation);
+  const allocations = useFinanceStore(selectCurrentAllocations);
   const transactions = useFinanceStore((state) => state.transactions);
   const allocatedAmount = allocations[category.id] ?? 0;
   const spendingId = EXPENSE_CATEGORIES.find((id) => id === category.id);
@@ -66,68 +65,32 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
   const expenseBreakdown = spendingId
     ? getCategoryExpenseBreakdown(previewTransactions, spendingId, month, customSubcategories)
     : undefined;
-  const spending = getPreviewSpending(transactions, allocations, today);
-  const impulsiveCount = transactions.filter(
-    (tx) =>
-      tx.type === "expense" &&
-      tx.categoryId === category.id &&
-      tx.isImpulsive &&
-      tx.date.startsWith(month)
-  ).length;
   const goals = useFinanceStore((state) => state.goals);
-  const spentAmount = spendingId
-    ? spending.spentByCategory[spendingId]
-    : goals.reduce((sum, goal) => sum + getGoalContributionTotal(goal, month), 0);
+  const categorySummary = getCategoryBudgetSummary(
+    category.id,
+    transactions,
+    goals,
+    allocations,
+    today
+  );
+  const impulsiveCount = categorySummary.impulsiveCount;
+  const spentAmount = categorySummary.amount;
+  const pendingAllocation = useRef<number | undefined>(undefined);
   const [isEditAllocationOpen, setIsEditAllocationOpen] = useState(false);
   const [isCreatePocketOpen, setIsCreatePocketOpen] = useState(false);
-  const [tabletMascotSize, setTabletMascotSize] = useState(0);
-  const [savedPockets, setSavedPockets] = useState<PocketEntity[]>([]);
-  const [hasLoadError, setHasLoadError] = useState(false);
-  const [pocketListVersion, setPocketListVersion] = useState(0);
+  const { pockets: savedPockets, hasLoadError } = usePocketList(isFocused, category.id);
   const [savedCategories, setSavedCategories] = useState<BudgetCategory[]>([]);
-
   const handlePocketCreated = (targetCategories: BudgetCategory[]) => {
-    if (targetCategories.some(({ id }) => id === category.id)) {
-      setSavedCategories([]);
-      setPocketListVersion((version) => version + 1);
-    } else {
-      setSavedCategories(targetCategories);
-    }
+    setSavedCategories(
+      targetCategories.some(({ id }) => id === category.id) ? [] : targetCategories
+    );
   };
 
-  useEffect(() => {
-    if (!isFocused) return;
-
-    let active = true;
-    pocketUseCases
-      .listCategoryPockets(category.id)
-      .then((pockets) => {
-        if (active) {
-          setSavedPockets(pockets);
-          setHasLoadError(false);
-        }
-      })
-      .catch((error) => {
-        log.error("Failed to load category pockets:", error);
-        if (active) setHasLoadError(true);
-      });
-    return () => {
-      active = false;
-    };
-  }, [category.id, isFocused, pocketListVersion]);
-
-  const remainingAmount = Math.max(0, allocatedAmount - spentAmount);
-  const progressPercent = Math.min(
-    100,
-    Math.round((spentAmount / Math.max(1, allocatedAmount)) * 100)
-  );
+  const { remaining: remainingAmount, progressPercent } = categorySummary;
   const summarySection = (
     <View className="gap-4">
-      <Card
-        variant="default"
-        className="w-full rounded-3xl border border-border bg-surface p-4 tablet:p-5"
-      >
-        <Card.Body className="gap-4">
+      <ArthanaCard className="w-full p-4 tablet:p-5">
+        <ArthanaCard.Body className="gap-4">
           <View className="flex-row items-center justify-between gap-3">
             <View className="flex-1 gap-1">
               <Text className="text-[12px] font-medium text-muted">
@@ -135,33 +98,26 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
               </Text>
               <Text
                 style={{ fontVariant: ["tabular-nums"] }}
-                className="text-[26px] font-extrabold tracking-tight text-foreground"
+                className={arthanaTypography.metricValue}
               >
-                {formatRupiahDisplay(remainingAmount, "Rp")}
+                {formatRupiahDisplay(remainingAmount, t("dashboard.currency_prefix"))}
               </Text>
             </View>
-            <View className="h-11 w-11 items-center justify-center rounded-2xl bg-accent-soft">
-              <ArthanaIcon name={category.iconName} size={22} color={accentColor} />
-            </View>
+            <ArthanaIconBox name={category.iconName} tone="accent" size={22} />
           </View>
 
           <View className="gap-1.5">
-            <View className="h-2 w-full overflow-hidden rounded-full bg-default">
-              <View
-                style={{ width: `${progressPercent}%` }}
-                className="h-full rounded-full bg-accent"
-              />
-            </View>
+            <ArthanaProgressTrack value={progressPercent} className="h-2 w-full" />
             <View className="flex-row items-center justify-between">
               <Text className="text-[12px] text-muted">
                 {t("dashboard.category_detail.spent_label", {
-                  amount: formatRupiahDisplay(spentAmount, "Rp"),
+                  amount: formatRupiahDisplay(spentAmount, t("dashboard.currency_prefix")),
                 })}
               </Text>
               <Text className="text-[12px] font-semibold text-foreground">
                 {t("dashboard.category_detail.of_total", {
                   percent: progressPercent,
-                  total: formatRupiahDisplay(allocatedAmount, "Rp"),
+                  total: formatRupiahDisplay(allocatedAmount, t("dashboard.currency_prefix")),
                 })}
               </Text>
             </View>
@@ -180,7 +136,7 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
               >
                 {formatRupiahDisplay(
                   Math.floor(spentAmount / Math.max(1, Number(today.slice(-2)))),
-                  "Rp"
+                  t("dashboard.currency_prefix")
                 )}
               </Text>
             </View>
@@ -202,8 +158,8 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
               </Text>
             </View>
           </View>
-        </Card.Body>
-      </Card>
+        </ArthanaCard.Body>
+      </ArthanaCard>
     </View>
   );
 
@@ -220,9 +176,9 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
         }
       />
       {hasLoadError && (
-        <Text accessibilityRole="alert" className="text-sm text-danger">
+        <ArthanaInlineFeedback variant="error">
           {t("dashboard.create_pocket.load_error")}
-        </Text>
+        </ArthanaInlineFeedback>
       )}
       {savedCategories.map((savedCategory) => (
         <ArthanaLinkButton
@@ -306,25 +262,11 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
               {summarySection}
               {goalSummary}
               {expenseList}
-              <View
-                className="mx-3 min-h-44 flex-1"
-                onLayout={({ nativeEvent }) => {
-                  const { width, height } = nativeEvent.layout;
-                  setTabletMascotSize(Math.floor(Math.min(width, height)));
-                }}
-              >
-                {tabletMascotSize > 0 && (
-                  <View
-                    pointerEvents="none"
-                    className="absolute inset-0 items-center justify-center"
-                  >
-                    <ArthanaCatMascot
-                      size={tabletMascotSize}
-                      pose={impulsiveCount > 0 ? "pose_04_cek_budget" : "pose_02_catat_dulu"}
-                    />
-                  </View>
-                )}
-              </View>
+              <ArthanaMeasuredMascot
+                absolute
+                containerClassName="mx-3 min-h-44 flex-1"
+                pose={impulsiveCount > 0 ? "pose_04_cek_budget" : "pose_02_catat_dulu"}
+              />
             </View>
 
             <View className="flex-1 gap-5">
@@ -348,8 +290,19 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
         <ArthanaBottomSheet
           isOpen={isEditAllocationOpen}
           onOpenChange={setIsEditAllocationOpen}
+          onDismissed={() => {
+            const amount = pendingAllocation.current;
+            pendingAllocation.current = undefined;
+            if (amount !== undefined)
+              router.push({
+                pathname: "/budget",
+                params: { category: category.id, amount: String(amount) },
+              });
+          }}
           title={t("dashboard.category_detail.edit_allocation_title")}
           description={t("dashboard.category_detail.edit_allocation_desc")}
+          scrollable
+          androidScrollMode="native"
         >
           <View className="gap-2.5">
             <View className="items-center">
@@ -363,11 +316,11 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
                   variant={isSelected ? "primary" : "secondary"}
                   size="md"
                   onPress={() => {
-                    updateAllocation(category.id, preset);
+                    pendingAllocation.current = preset;
                     setIsEditAllocationOpen(false);
                   }}
                 >
-                  {formatRupiahDisplay(preset, "Rp")}
+                  {formatRupiahDisplay(preset, t("dashboard.currency_prefix"))}
                 </ArthanaButton>
               );
             })}
@@ -391,14 +344,15 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
           bottom: Math.max(insets.bottom, 20),
         }}
       >
-        <Pressable
+        <ArthanaIconButton
+          icon="sliders"
+          iconSize={20}
+          iconColor={foregroundColor}
+          variant="surface"
           onPress={() => setIsEditAllocationOpen(true)}
-          accessibilityRole="button"
           accessibilityLabel={t("dashboard.category_detail.edit_allocation_title")}
-          className="h-12 w-12 items-center justify-center rounded-full border border-border bg-surface shadow-md active:opacity-85"
-        >
-          <ArthanaIcon name="sliders" size={20} color={foregroundColor} />
-        </Pressable>
+          className="h-12 w-12 border border-border bg-surface shadow-md active:opacity-85"
+        />
       </View>
     </View>
   );

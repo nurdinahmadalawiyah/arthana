@@ -1,3 +1,4 @@
+import { arthanaTypography } from "@/shared/components/ui/ArthanaTypography";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { ArthanaGroupedCard, ArthanaIconBox } from "@/shared/components/ui";
@@ -24,7 +25,7 @@ export function NotificationRow({ notification, isUnread, onRead }: Notification
           {title}
         </Text>
         <Text className="text-[13px] leading-5 text-muted">{description}</Text>
-        <Text className="text-[12px] text-muted">{time}</Text>
+        <Text className={arthanaTypography.caption}>{time}</Text>
       </View>
       <View className="w-2 items-center pt-1.5">
         {isUnread && <View className="size-2 rounded-full bg-danger" />}
@@ -45,5 +46,9 @@ export function NotificationRow({ notification, isUnread, onRead }: Notification
     );
   }
 
-  return <View className="px-4 py-4">{content}</View>;
+  return (
+    <ArthanaGroupedCard.Row className="flex-col items-stretch gap-0">
+      {content}
+    </ArthanaGroupedCard.Row>
+  );
 }

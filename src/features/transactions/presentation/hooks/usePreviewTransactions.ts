@@ -1,11 +1,8 @@
+import { getRecordedTransactionItems } from "../models/transaction-list-model";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { useFinanceStore } from "@/features/finance/presentation/store/finance-store";
-import {
-  compareTransactionDates,
-  getRecordedTransactionItems,
-  type TransactionRecord,
-} from "../../domain/transactionConfig";
+import { useFinanceStore } from "@/features/finance/presentation";
+import { compareTransactionDates, type TransactionRecord } from "../../domain/transactionConfig";
 
 export function usePreviewTransactions(language: string) {
   const pockets = useFinanceStore((state) => state.pockets);

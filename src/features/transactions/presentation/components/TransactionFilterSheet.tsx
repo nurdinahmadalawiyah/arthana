@@ -1,26 +1,25 @@
+import { type TransactionListItem } from "@/features/transactions/presentation/models/transaction-list-model";
+import { formatCalendarDate } from "@/core/utils/date";
+import { ArthanaSheetBody } from "@/shared/components/ui/ArthanaSheetBody";
+import { ArthanaSectionHeader } from "@/shared/components/ui/ArthanaSectionHeader";
 import { useRef, useState, type ComponentRef, type ReactNode } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useThemeColor } from "heroui-native/hooks";
-import { ScrollShadow } from "heroui-native/scroll-shadow";
-import { Switch } from "heroui-native/switch";
 import { BUDGET_CATEGORY_CATALOG } from "@/core/utils/budget-category-catalog";
 import { getPocketIcon } from "@/features/pockets/domain/pocket-config";
 import { usePocketList } from "@/features/pockets/presentation/hooks/useAllPockets";
-import { useFinanceStore } from "@/features/finance/presentation/store/finance-store";
+import { useFinanceStore } from "@/features/finance/presentation";
 import {
+  ArthanaActionGroup,
   ArthanaBottomSheet,
-  ArthanaSheetScrollView,
   ArthanaButton,
-  ArthanaChip,
   ArthanaIcon,
   ArthanaSelect,
-  Button,
-  Chip,
-  formatCalendarDate,
+  ArthanaSwitch,
   type ArthanaIconName,
+  ArthanaChoiceChip,
 } from "@/shared/components/ui";
-import { useResponsive } from "@/shared/hooks/useResponsive";
 import {
   DEFAULT_TRANSACTION_FILTERS,
   filterTransactions,
@@ -30,7 +29,6 @@ import {
   TRANSACTION_SHEET_TYPES,
   type ExpenseCategory,
   type TransactionFilters,
-  type TransactionListItem,
   type TransactionPeriod,
 } from "../../domain/transactionConfig";
 import { useExpenseSubcategories } from "../hooks/useExpenseSubcategories";
@@ -40,9 +38,7 @@ import { TransactionDateRange } from "./TransactionDateRange";
 function FilterSection({ label, children }: { label: string; children: ReactNode }) {
   return (
     <View className="gap-2 border-b border-border pb-4">
-      <Text accessibilityRole="header" className="text-[15px] font-bold text-foreground">
-        {label}
-      </Text>
+      <ArthanaSectionHeader variant="field" title={label} />
       {children}
     </View>
   );
@@ -60,7 +56,7 @@ function FilterToggle({
   return (
     <View className="flex-row items-center justify-between gap-3 py-1">
       <Text className="flex-1 text-[15px] font-semibold text-foreground">{label}</Text>
-      <Switch
+      <ArthanaSwitch
         accessibilityLabel={label}
         isSelected={selected}
         onSelectedChange={onSelectedChange}
@@ -82,19 +78,17 @@ function FilterChoiceChip({
 }) {
   const iconColor = useThemeColor(selected ? "accent-foreground" : "default-soft-foreground");
   return (
-    <ArthanaChip
-      variant={selected ? "primary" : "secondary"}
-      color={selected ? "accent" : "default"}
-      accessibilityRole="checkbox"
+    <ArthanaChoiceChip
+      isSelected={selected}
+      selectionRole="checkbox"
       accessibilityLabel={label}
-      accessibilityState={{ checked: selected }}
       className="min-h-8 max-w-full gap-1.5 rounded-full"
       hitSlop={{ top: 6, bottom: 6 }}
       onPress={onPress}
     >
       <ArthanaIcon name={iconName} size={14} color={iconColor} />
-      <Chip.Label className="shrink font-semibold">{label}</Chip.Label>
-    </ArthanaChip>
+      <ArthanaChoiceChip.Label className="shrink font-semibold">{label}</ArthanaChoiceChip.Label>
+    </ArthanaChoiceChip>
   );
 }
 
@@ -126,8 +120,6 @@ export function TransactionFilterSheet({
   const { pockets: availablePockets } = usePocketList(isOpen && includePockets);
   const pocketEdits = useFinanceStore((state) => state.pockets);
   const language = i18n.resolvedLanguage ?? "id";
-  const overlayColor = useThemeColor("overlay");
-  const { isTabletLayout } = useResponsive();
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const [draft, setDraft] = useState(initialFilter);
   const [periodMenuOpen, setPeriodMenuOpen] = useState(false);
@@ -275,7 +267,7 @@ export function TransactionFilterSheet({
       scrollableRef={scrollRef}
       withSideSheetScrollShadow
       footer={
-        <View className="flex-row items-stretch gap-2">
+        <ArthanaActionGroup className="items-stretch gap-2">
           <ArthanaButton
             variant="secondary"
             size="md"
@@ -291,9 +283,9 @@ export function TransactionFilterSheet({
               setPeriodMenuOpen(false);
             }}
           >
-            <Button.Label className="shrink text-center font-semibold text-default-foreground">
+            <ArthanaButton.Label className="shrink text-center font-semibold text-default-foreground">
               {t("transactions.filters.reset")}
-            </Button.Label>
+            </ArthanaButton.Label>
           </ArthanaButton>
           <ArthanaButton
             size="md"
@@ -305,31 +297,22 @@ export function TransactionFilterSheet({
               onOpenChange(false);
             }}
           >
-            <Button.Label className="shrink text-center font-semibold">
+            <ArthanaButton.Label className="shrink text-center font-semibold">
               {valid
                 ? t("transactions.filters.show", { count })
                 : t("transactions.filters.complete_range")}
-            </Button.Label>
+            </ArthanaButton.Label>
           </ArthanaButton>
-        </View>
+        </ArthanaActionGroup>
       }
     >
-      {isTabletLayout ? (
-        form
-      ) : (
-        <ScrollShadow className="shrink" color={overlayColor} size={36}>
-          <ArthanaSheetScrollView
-            ref={scrollRef}
-            nestedScrollEnabled
-            showsVerticalScrollIndicator={false}
-            keyboardShouldPersistTaps="handled"
-            className="shrink"
-            contentContainerClassName="pb-1"
-          >
-            {form}
-          </ArthanaSheetScrollView>
-        </ScrollShadow>
-      )}
+      <ArthanaSheetBody
+        ref={scrollRef}
+        keyboardShouldPersistTaps="handled"
+        contentContainerClassName="pb-1"
+      >
+        {form}
+      </ArthanaSheetBody>
     </ArthanaBottomSheet>
   );
 }

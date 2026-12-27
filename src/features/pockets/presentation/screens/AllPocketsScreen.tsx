@@ -1,10 +1,10 @@
-import { Text, View } from "react-native";
+import { ArthanaInlineFeedback } from "@/shared/components/ui/ArthanaInlineFeedback";
+import { View } from "react-native";
 import { useRouter } from "expo-router";
-import { Spinner } from "heroui-native/spinner";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppBarWrapper, BodyWrapper } from "@/shared/components/layout";
-import { ArthanaLinkButton } from "@/shared/components/ui";
+import { ArthanaLinkButton, ArthanaSpinner } from "@/shared/components/ui";
 import { CategoryPocketList } from "@/features/pockets/presentation/components/CategoryPocketList";
 import { PocketSearchButton } from "../components/PocketSearchButton";
 import { useAllPockets } from "../hooks/useAllPockets";
@@ -25,16 +25,21 @@ export function AllPocketsScreen() {
           accessibilityRole="progressbar"
           accessibilityLabel={t("dashboard.pocket_list.loading")}
         >
-          <Spinner size="sm" />
+          <ArthanaSpinner size="sm" />
         </View>
       )}
       {hasLoadError && (
-        <View className="items-start gap-1 px-1">
-          <Text accessibilityRole="alert" className="text-sm text-danger">
-            {t("dashboard.create_pocket.load_error")}
-          </Text>
-          <ArthanaLinkButton onPress={retry}>{t("dashboard.pocket_list.retry")}</ArthanaLinkButton>
-        </View>
+        <ArthanaInlineFeedback
+          variant="error"
+          containerClassName="px-1"
+          action={
+            <ArthanaLinkButton onPress={retry}>
+              {t("dashboard.pocket_list.retry")}
+            </ArthanaLinkButton>
+          }
+        >
+          {t("dashboard.create_pocket.load_error")}
+        </ArthanaInlineFeedback>
       )}
     </>
   );
@@ -52,7 +57,6 @@ export function AllPocketsScreen() {
             <PocketSearchButton
               pockets={pockets}
               onPressPocket={openPocketDetail}
-              showBalanceOnly
               status={status}
             />
           }
@@ -68,7 +72,7 @@ export function AllPocketsScreen() {
         style={{ paddingBottom: Math.max(insets.bottom, 24) }}
       >
         {status}
-        <CategoryPocketList pockets={pockets} onPressPocket={openPocketDetail} showBalanceOnly />
+        <CategoryPocketList pockets={pockets} onPressPocket={openPocketDetail} />
       </View>
     </BodyWrapper>
   );

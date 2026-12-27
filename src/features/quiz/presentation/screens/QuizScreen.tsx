@@ -1,62 +1,88 @@
-import React, { useMemo, useState } from "react";
-import { View } from "react-native";
-import { useRouter } from "expo-router";
+import { useCallback, useRef } from "react";
+import { BackHandler, View } from "react-native";
+import { Redirect, useFocusEffect, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { AppBarWrapper, BodyWrapper, FooterWrapper } from "@/shared/components/layout";
-import { ArthanaButton, ArthanaProgressBar, type ArthanaCatPose } from "@/shared/components/ui";
-import { QuizOptionList, type QuizOptionItem } from "../components/QuizOptionList";
+import {
+  ArthanaButton,
+  ArthanaOptionList,
+  type ArthanaOptionItem,
+  ArthanaProgressBar,
+  type ArthanaCatPose,
+} from "@/shared/components/ui";
 import { QuizSplitLayout } from "../components/QuizSplitLayout";
-import { BudgetingPersonaId, QUIZ_QUESTIONS } from "../../domain/quizConfig";
+import {
+  advanceQuiz,
+  previousQuizQuestion,
+  selectQuizAnswer,
+} from "../controllers/quiz-controller";
+import { useActiveQuizAttempt } from "../hooks/useActiveQuizAttempt";
+import { useQuizErrorToast } from "../hooks/useQuizErrorToast";
 
-const QUESTION_MASCOT_POSES = {
+const QUESTION_MASCOT_POSES: Readonly<Partial<Record<string, ArthanaCatPose>>> = {
   q1: "pose_02_catat_dulu",
   q2: "pose_22_jeda_dulu",
   q3: "pose_19_kejar_target",
   q4: "pose_18_rancang_budget",
   q5: "pose_03_mikir_dulu",
-} satisfies Record<(typeof QUIZ_QUESTIONS)[number]["key"], ArthanaCatPose>;
+};
 
 export function QuizScreen() {
   const router = useRouter();
   const { t } = useTranslation();
+  const showError = useQuizErrorToast();
+  const attempt = useActiveQuizAttempt();
+  const leaving = useRef(false);
+  const currentIndex = attempt?.currentIndex ?? 0;
 
-  const [currentStep, setCurrentStep] = useState(1);
-  const [answers, setAnswers] = useState<Record<string, BudgetingPersonaId>>({});
+  const handleBack = useCallback(() => {
+    if (leaving.current) return;
+    if (currentIndex > 0) {
+      previousQuizQuestion(currentIndex);
+    } else {
+      leaving.current = true;
+      router.dismissTo("/quiz-intro");
+    }
+  }, [currentIndex, router]);
 
-  const totalSteps = QUIZ_QUESTIONS.length;
-  const currentQuestion = QUIZ_QUESTIONS[currentStep - 1];
-  const selectedOption = answers[currentQuestion.key] ?? "";
-
-  const options: QuizOptionItem[] = useMemo(
-    () =>
-      currentQuestion.optionOrder.map((personaId) => ({
-        id: personaId,
-        title: t(`quiz.questions.${currentQuestion.key}.options.${personaId}.title`),
-        description: t(`quiz.questions.${currentQuestion.key}.options.${personaId}.desc`),
-      })),
-    [currentQuestion, t]
+  useFocusEffect(
+    useCallback(() => {
+      const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
+        handleBack();
+        return true;
+      });
+      return () => subscription.remove();
+    }, [handleBack])
   );
 
-  const handleSelectOption = (value: string) => {
-    setAnswers((prev) => ({
-      ...prev,
-      [currentQuestion.key]: value as BudgetingPersonaId,
-    }));
-  };
+  if (!attempt) return <Redirect href="/quiz-intro" />;
+  if (attempt.result) return <Redirect href="/quiz-loading" />;
+  const currentQuestion = attempt.config.questions[currentIndex];
+  if (!currentQuestion) return <Redirect href="/quiz-intro" />;
 
-  const handleBack = () => {
-    if (currentStep > 1) {
-      setCurrentStep((prev) => prev - 1);
-    } else if (router.canGoBack()) {
-      router.back();
+  const totalSteps = attempt.config.questions.length;
+  const currentStep = currentIndex + 1;
+  const selectedOption = attempt.answers[currentQuestion.id] ?? "";
+  const options: ArthanaOptionItem[] = currentQuestion.optionOrder.map((personaId) => ({
+    id: personaId,
+    title: t(`quiz.questions.${currentQuestion.id}.options.${personaId}.title`),
+    description: t(`quiz.questions.${currentQuestion.id}.options.${personaId}.desc`),
+  }));
+
+  const handleSelectOption = (value: string) => {
+    try {
+      selectQuizAnswer(currentQuestion.id, value);
+    } catch (error) {
+      showError(error, "answer");
     }
   };
 
   const handleNext = () => {
-    if (currentStep < totalSteps) {
-      setCurrentStep((prev) => prev + 1);
-    } else {
-      router.push("/quiz-loading");
+    if (leaving.current) return;
+    try {
+      advanceQuiz(currentIndex);
+    } catch (error) {
+      showError(error, "answer");
     }
   };
 
@@ -88,11 +114,11 @@ export function QuizScreen() {
       }
     >
       <QuizSplitLayout
-        question={t(`quiz.questions.${currentQuestion.key}.question`)}
-        subtitle={t(`quiz.questions.${currentQuestion.key}.subtitle`)}
-        mascotPose={QUESTION_MASCOT_POSES[currentQuestion.key]}
+        question={t(`quiz.questions.${currentQuestion.id}.question`)}
+        subtitle={t(`quiz.questions.${currentQuestion.id}.subtitle`)}
+        mascotPose={QUESTION_MASCOT_POSES[currentQuestion.id] ?? "pose_03_mikir_dulu"}
       >
-        <QuizOptionList
+        <ArthanaOptionList
           options={options}
           selectedValue={selectedOption}
           onValueChange={handleSelectOption}

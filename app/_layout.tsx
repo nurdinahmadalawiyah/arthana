@@ -1,3 +1,6 @@
+import { AppState, useWindowDimensions } from "react-native";
+import { refreshFinancialState, useFinanceStore } from "@/features/finance/presentation";
+import { currentBudgetMonth } from "@/core/utils/date";
 import "@/core/i18n";
 import { useEffect, useState } from "react";
 import { Stack } from "expo-router";
@@ -5,9 +8,9 @@ import * as SplashScreen from "expo-splash-screen";
 import { HeroUINativeProvider } from "heroui-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useWindowDimensions } from "react-native";
 import "../global.css";
 import { logException } from "@/core/logger/logger";
+import { restoreLanguagePreference } from "@/core/i18n/language-preferences";
 import { restoreThemePreferences } from "@/core/theme/themePreferences";
 import { GuestNameRecoverySheet } from "@/features/auth/presentation/components/GuestNameRecoverySheet";
 import { SessionErrorScreen } from "@/features/auth/presentation/screens/SessionErrorScreen";
@@ -15,15 +18,28 @@ import {
   selectGoogleSignIn,
   selectIsGoogleConnected,
   useSessionStore,
-} from "@/features/auth/presentation/store/session-store";
+} from "@/features/auth/presentation/session-api";
 import { initializeSession } from "@/features/auth/presentation/controllers/session-controller";
 import { FinanceSaveErrorToast } from "@/features/finance/presentation/components/FinanceSaveErrorToast";
 import { ArthanaLoadingScreen } from "@/shared/components/ui";
+import { useOnboardingBoundary } from "@/features/onboarding/presentation/hooks/useOnboardingBoundary";
+import { ProfilePersonaContext } from "@/shared/hooks/useProfilePersona";
+import { resolveProfilePersona } from "@/shared/types/budgeting-persona";
 import { useMinimumLoading } from "@/shared/hooks/useMinimumLoading";
 
 void SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
+  useOnboardingBoundary();
+  const persona = useSessionStore((state) => resolveProfilePersona(state.local.profile?.methodId));
+  return (
+    <ProfilePersonaContext.Provider value={persona}>
+      <AppNavigator />
+    </ProfilePersonaContext.Provider>
+  );
+}
+
+function AppNavigator() {
   const [isBooted, setIsBooted] = useState(false);
   const session = useSessionStore((state) => state.local);
   const isGoogleConnected = useSessionStore(selectIsGoogleConnected);
@@ -36,7 +52,11 @@ export default function RootLayout() {
 
   useEffect(() => {
     let active = true;
-    void Promise.allSettled([restoreThemePreferences(), initializeSession()]).then((results) => {
+    void Promise.allSettled([
+      restoreThemePreferences(),
+      restoreLanguagePreference(),
+      initializeSession(),
+    ]).then((results) => {
       for (const result of results) {
         if (result.status === "rejected") logException("[App] restore-startup", result.reason);
       }
@@ -50,6 +70,17 @@ export default function RootLayout() {
   useEffect(() => {
     if (isBooted) SplashScreen.hide();
   }, [isBooted]);
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener("change", (status) => {
+      const finance = useFinanceStore.getState();
+      if (status === "active" && finance.isHydrated && finance.budgetMonth !== currentBudgetMonth())
+        void refreshFinancialState().catch((error) =>
+          logException("[Finance] refresh-month", error)
+        );
+    });
+    return () => subscription.remove();
+  }, []);
 
   if (!isBooted) return null;
   const hasProfile = !!session.profile;
@@ -88,20 +119,30 @@ export default function RootLayout() {
             </Stack.Protected>
             <Stack.Protected guard={hasProfile}>
               <Stack.Screen name="(onboarding)/quiz-intro/index" />
-              <Stack.Screen name="(onboarding)/quiz/index" />
-              <Stack.Screen name="(onboarding)/quiz-loading/index" />
+              <Stack.Screen name="(onboarding)/quiz/index" options={{ gestureEnabled: false }} />
+              <Stack.Screen
+                name="(onboarding)/quiz-loading/index"
+                options={{ gestureEnabled: false }}
+              />
               <Stack.Screen
                 name="(onboarding)/reveal/index"
                 options={{ animation: "fade", animationDuration: 320, gestureEnabled: false }}
               />
               <Stack.Screen name="(onboarding)/income-setup/index" />
               <Stack.Screen name="(onboarding)/budget-preview/index" />
-              <Stack.Screen name="(onboarding)/cash-setup/index" />
+              <Stack.Screen
+                name="(onboarding)/cash-setup/index"
+                options={{ gestureEnabled: false }}
+              />
               <Stack.Protected guard={ready}>
-                <Stack.Screen name="(onboarding)/setup-complete/index" />
+                <Stack.Screen
+                  name="(onboarding)/setup-complete/index"
+                  options={{ gestureEnabled: false }}
+                />
                 <Stack.Screen name="(tabs)" />
                 <Stack.Screen name="profile/index" />
                 <Stack.Screen name="settings/index" />
+                <Stack.Screen name="budget/index" />
                 <Stack.Screen name="notifications/index" />
                 <Stack.Screen name="achievements/index" />
                 <Stack.Screen name="pockets/index" />

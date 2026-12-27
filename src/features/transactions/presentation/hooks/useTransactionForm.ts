@@ -1,27 +1,23 @@
+import { evaluateTransactionDraft } from "../../domain/transaction-draft";
 import { useRef, useState } from "react";
 import { Keyboard } from "react-native";
 import { usePreventRemove, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
+import { toLocalTimeLabel } from "@/core/utils/date";
 import { formatRupiahDisplay } from "@/core/utils/currency";
 import { BUDGET_CATEGORY_CATALOG } from "@/core/utils/budget-category-catalog";
 import { useAllPockets } from "@/features/pockets/presentation/hooks/useAllPockets";
-import { useFinanceStore } from "@/features/finance/presentation/store/finance-store";
+import { useFinanceStore } from "@/features/finance/presentation";
 import { getTransactionEditBase } from "@/features/finance/domain/usecases/finance-actions";
-import { getPocketSavings, getSavedAmount } from "@/features/goals/domain/goal";
+import { getSavedAmount } from "@/features/goals/domain/goal";
 import { useArthanaAmountKeypad } from "@/shared/hooks/useArthanaAmountKeypad";
 import {
-  getExpenseCategoryForSubcategory,
   getTransactionExpenseSubcategoryId,
   type SelectableExpenseSubcategory,
   type TransactionRecord,
   type TransactionType,
 } from "../../domain/transactionConfig";
-import {
-  canTransferFromBalance,
-  getLocalTransactionDate,
-  getPreviewSpending,
-  getSavingsUsed,
-} from "../../domain/transactionEntry";
+import { getLocalTransactionDate } from "../../domain/transactionEntry";
 import { getExpenseSubcategoryIcon } from "../expenseSubcategoryIcons";
 import { useExpenseSubcategories } from "./useExpenseSubcategories";
 
@@ -44,7 +40,7 @@ export function useTransactionForm({
   const transactions = useFinanceStore((state) => state.transactions);
   const knownPockets = useFinanceStore((state) => state.pockets);
   const transactionAdjustments = useFinanceStore((state) => state.transactionAdjustments);
-  const allocations = useFinanceStore((state) => state.categoryAllocations);
+  const budgetPeriods = useFinanceStore((state) => state.budgetPeriods);
   const recordTransaction = useFinanceStore((state) => state.recordTransaction);
   const recordTransfer = useFinanceStore((state) => state.recordTransfer);
   const goals = useFinanceStore((state) => state.goals);
@@ -115,22 +111,36 @@ export function useTransactionForm({
   const destination = availablePockets.find(({ id }) => id === destinationId && id !== pocketId);
   const activeGoals = goals.filter((goal) => getSavedAmount(goal) < goal.targetAmount);
   const selectedGoal = (transaction ? goals : activeGoals).find((goal) => goal.id === goalId);
-  const pocketSavings = pocket ? getPocketSavings(pocket, base.goals) : undefined;
-  const goalExcess =
-    pocketSavings?.available == null ? 0 : Math.max(0, (amount ?? 0) - pocketSavings.available);
-  const categoryId = isExpense
-    ? ((subcategoryId
-        ? getExpenseCategoryForSubcategory(subcategoryId, customSubcategories)
-        : null) ??
-      transaction?.categoryId ??
-      null)
-    : null;
-  const limits = getPreviewSpending(
-    transaction ? transactions.filter(({ id }) => id !== transaction.id) : transactions,
-    allocations,
-    date
-  );
-  const categoryLimit = categoryId ? limits.remainingByCategory[categoryId] : undefined;
+  const {
+    missingBudget,
+    sameFunding,
+    pocketSavings,
+    goalExcess,
+    categoryId,
+    categoryLimit,
+    overLimit,
+    savingsUsed,
+    goalSavingsUsed,
+    transferSavings,
+    canSave,
+  } = evaluateTransactionDraft({
+    type,
+    amount,
+    date,
+    pocket,
+    destination,
+    selectedGoal,
+    baseGoals: base.goals,
+    subcategoryId,
+    customSubcategories,
+    transactions,
+    allocations: budgetPeriods?.[date.slice(0, 7)]?.allocations ?? {},
+    transaction,
+    pocketId,
+    destinationId,
+    initialDestinationId,
+    editingSample: Boolean(editingSample),
+  });
   const subcategoryLabel = subcategoryId
     ? getLabel(subcategoryId)
     : t("transactions.add.expense_category_placeholder");
@@ -141,11 +151,6 @@ export function useTransactionForm({
           amount: formatRupiahDisplay(categoryLimit, currencyPrefix),
         })
       : undefined;
-  const overLimit =
-    isExpense &&
-    amount !== null &&
-    amount > 0 &&
-    (amount > limits.dailyRemaining || (categoryLimit !== undefined && amount > categoryLimit));
   const isImpulsive = isExpense && (impulsiveOverride ?? overLimit);
   const hasUnsavedChanges =
     amount !== (transaction?.amount ?? null) ||
@@ -157,32 +162,6 @@ export function useTransactionForm({
     subcategoryId !== initialSubcategoryId ||
     date !== initialDate ||
     isImpulsive !== (transaction?.isImpulsive ?? overLimit);
-  const sameFunding =
-    transaction &&
-    amount === transaction.amount &&
-    pocketId === transaction.pocketId &&
-    destinationId === initialDestinationId;
-  const savingsUsed =
-    isExpense && !editingSample && !sameFunding && amount !== null
-      ? getSavingsUsed(amount, pocket?.balance, pocketSavings?.reserved)
-      : 0;
-  const goalSavingsUsed = Math.max(0, savingsUsed - (pocket?.reservedSavings ?? 0));
-  const hasTransferBalance =
-    sameFunding || (amount !== null && canTransferFromBalance(amount, pocket?.balance));
-  const transferSavings =
-    isTransfer && !sameFunding && hasTransferBalance && amount !== null
-      ? getSavingsUsed(amount, pocket?.balance, pocketSavings?.reserved)
-      : 0;
-  const canSave = Boolean(
-    pocket &&
-    amount !== null &&
-    amount > 0 &&
-    (isGoal
-      ? selectedGoal && (sameFunding || canTransferFromBalance(amount, pocketSavings?.available))
-      : isTransfer
-        ? destination && hasTransferBalance
-        : !isExpense || categoryId || transaction)
-  );
   const amountLabel = t("transactions.add.amount");
   const pocketLabel = t(
     type === "income" ? "transactions.add.destination_pocket" : "transactions.add.source_pocket"
@@ -201,6 +180,7 @@ export function useTransactionForm({
   const disablePrevention = usePreventRemove(
     !leaving && (hasUnsavedChanges || !!keypad),
     ({ repeat }) => {
+      if (didSave.current) return;
       if (keypad) {
         closeKeypad();
         return;
@@ -218,7 +198,7 @@ export function useTransactionForm({
     else router.replace("/(tabs)/transactions");
   }
 
-  function save(confirmed = false) {
+  async function save(confirmed = false) {
     if (didSave.current || !canSave || !pocket || amount === null) return;
     const source = formPockets.find(({ id }) => id === pocket.id);
     const target = formPockets.find(({ id }) => id === destination?.id);
@@ -241,15 +221,13 @@ export function useTransactionForm({
         (expense && getLabel(expense.subcategoryId)) ||
         t(`transactions.summary.${type}`),
       date,
-      timeLabel:
-        transaction?.timeLabel ??
-        `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`,
+      timeLabel: transaction?.timeLabel ?? toLocalTimeLabel(now),
     };
     let saved = false;
     if (transaction) {
       const updated = { ...transaction, ...draft, pocketId: pocket.id, pocketLabel: pocket.name };
       if (updated.type === "transfer" && destination && target) {
-        saved = editTransaction(
+        saved = await editTransaction(
           {
             ...updated,
             destinationPocketId: destination.id,
@@ -259,9 +237,12 @@ export function useTransactionForm({
           target
         );
       } else if (updated.type === "goal") {
-        saved = editTransaction({ ...updated, title: draft.note || updated.goalName }, source);
+        saved = await editTransaction(
+          { ...updated, title: draft.note || updated.goalName },
+          source
+        );
       } else if (updated.type === "income" || updated.type === "expense") {
-        saved = editTransaction(
+        saved = await editTransaction(
           {
             ...updated,
             categoryId,
@@ -278,7 +259,7 @@ export function useTransactionForm({
     } else if (type === "goal") {
       saved =
         !!selectedGoal &&
-        recordContribution(
+        (await recordContribution(
           selectedGoal.id,
           {
             amount,
@@ -287,11 +268,11 @@ export function useTransactionForm({
             timeLabel: draft.timeLabel,
           },
           source
-        );
+        ));
     } else if (type === "transfer") {
-      saved = !!target && recordTransfer(draft, source, target);
+      saved = !!target && (await recordTransfer(draft, source, target));
     } else if (type === "income" || expense) {
-      saved = recordTransaction(
+      saved = await recordTransaction(
         {
           ...draft,
           ...(expense ?? { type: "income", isImpulsive: false }),
@@ -358,6 +339,7 @@ export function useTransactionForm({
     goalExcess,
     subcategoryLabel,
     categorySummary,
+    missingBudget,
     overLimit,
     isImpulsive,
     hasUnsavedChanges,

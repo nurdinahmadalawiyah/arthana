@@ -1,33 +1,29 @@
-import { useRef, useState, type ComponentRef } from "react";
-import { Label } from "heroui-native/label";
-import { TextField } from "heroui-native/text-field";
+import { ArthanaInlineFeedback } from "@/shared/components/ui/ArthanaInlineFeedback";
+import { PocketChoiceCarousel } from "@/features/pockets/presentation/components/PocketChoiceCarousel";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ScrollView, Text, View } from "react-native";
+import { View } from "react-native";
 import { formatRupiahDisplay } from "@/core/utils/currency";
 import type { PocketEntity } from "@/features/pockets/domain/entities/pocket-entity";
-import { getPocketIcon } from "@/features/pockets/domain/pocket-config";
-import { PocketIconBox } from "@/features/pockets/presentation/components/PocketIconBox";
 import { usePocketList } from "@/features/pockets/presentation/hooks/useAllPockets";
-import { useFinanceStore } from "@/features/finance/presentation/store/finance-store";
+import { useFinanceStore } from "@/features/finance/presentation";
 import { canTransferFromBalance } from "@/features/transactions/domain/transactionEntry";
 import {
   ArthanaBottomSheet,
   ArthanaButton,
-  ArthanaChoiceCarousel,
   ArthanaCurrencyField,
-  ArthanaCurrencyKeypad,
+  ArthanaCurrencyActions,
+  ArthanaFormField,
   ArthanaLinkButton,
-  ArthanaSheetScrollView,
 } from "@/shared/components/ui";
 import { useArthanaAmountKeypad } from "@/shared/hooks/useArthanaAmountKeypad";
-import { useResponsive } from "@/shared/hooks/useResponsive";
 import { getPocketSavings } from "../../domain/goal";
 
 interface GoalContributionSheetProps {
   goalName: string;
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
-  onSave: (amount: number, pocket: PocketEntity) => boolean;
+  onSave: (amount: number, pocket: PocketEntity) => boolean | Promise<boolean>;
 }
 
 export function GoalContributionSheet({
@@ -37,8 +33,6 @@ export function GoalContributionSheet({
   onSave,
 }: GoalContributionSheetProps) {
   const { t } = useTranslation();
-  const { isTabletLayout } = useResponsive();
-  const scrollableRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const didSave = useRef(false);
   const { amount, close: closeAmountKeypad, field: amountField, keypad } = useArthanaAmountKeypad();
   const [pocketId, setPocketId] = useState<string | null>(null);
@@ -56,11 +50,14 @@ export function GoalContributionSheet({
   const prefix = t("dashboard.currency_prefix");
   const label = t("goals.contribution.amount");
 
-  const handleSave = () => {
+  const [saving, setSaving] = useState(false);
+  const handleSave = async () => {
     if (!isOpen || !canSave || !amount || !selected || didSave.current) return;
     didSave.current = true;
-    if (!onSave(amount, selected.pocket)) {
+    setSaving(true);
+    if (!(await onSave(amount, selected.pocket))) {
       didSave.current = false;
+      setSaving(false);
       setHasSaveError(true);
       return;
     }
@@ -69,8 +66,7 @@ export function GoalContributionSheet({
 
   const form = (
     <View className="gap-4">
-      <TextField className="gap-2" isRequired>
-        <Label>{label}</Label>
+      <ArthanaFormField isRequired label={label}>
         <ArthanaCurrencyField
           variant="secondary"
           amount={amount}
@@ -85,24 +81,13 @@ export function GoalContributionSheet({
           inputClassName="font-bold tabular-nums"
           prefix={prefix}
         />
-      </TextField>
-      <ArthanaChoiceCarousel
+      </ArthanaFormField>
+      <PocketChoiceCarousel
         isRequired
         label={t("transactions.add.source_pocket")}
         value={pocketId}
-        options={fundingPockets.map(({ pocket, available }) => ({
-          value: pocket.id,
-          label: pocket.name,
-          detail: available === null ? undefined : formatRupiahDisplay(available, prefix),
-          icon: (
-            <PocketIconBox
-              name={getPocketIcon(pocket.id, pocket.iconName)}
-              color={pocket.iconColor}
-              size={17}
-              className="h-8 w-8 rounded-full bg-overlay"
-            />
-          ),
-        }))}
+        prefix={prefix}
+        entries={fundingPockets.map(({ pocket, available }) => ({ pocket, balance: available }))}
         onValueChange={(value) => {
           closeAmountKeypad();
           setHasSaveError(false);
@@ -110,29 +95,32 @@ export function GoalContributionSheet({
         }}
       />
       {selected && (
-        <Text
+        <ArthanaInlineFeedback
+          accessibilityRole={undefined}
           accessibilityLiveRegion="polite"
-          className={excess > 0 ? "text-sm text-danger" : "text-sm text-muted"}
+          variant={excess > 0 ? "error" : "info"}
         >
           {selected.available === null
             ? t("goals.contribution.balance_unknown")
             : t(excess > 0 ? "goals.contribution.insufficient" : "goals.contribution.available", {
                 amount: formatRupiahDisplay(excess > 0 ? excess : selected.available, prefix),
               })}
-        </Text>
+        </ArthanaInlineFeedback>
       )}
       {hasLoadError && (
-        <View className="items-start gap-1">
-          <Text accessibilityRole="alert" className="text-sm text-danger">
-            {t("transactions.add.pockets_load_error")}
-          </Text>
-          <ArthanaLinkButton onPress={retry}>{t("transactions.add.retry")}</ArthanaLinkButton>
-        </View>
+        <ArthanaInlineFeedback
+          variant="error"
+          action={
+            <ArthanaLinkButton onPress={retry}>{t("transactions.add.retry")}</ArthanaLinkButton>
+          }
+        >
+          {t("transactions.add.pockets_load_error")}
+        </ArthanaInlineFeedback>
       )}
       {hasSaveError && (
-        <Text accessibilityRole="alert" className="text-sm text-danger">
+        <ArthanaInlineFeedback variant="error">
           {t("goals.contribution.save_error")}
-        </Text>
+        </ArthanaInlineFeedback>
       )}
     </View>
   );
@@ -147,29 +135,16 @@ export function GoalContributionSheet({
       title={t("goals.contribution.add")}
       description={t("goals.contribution.subtitle", { name: goalName })}
       closeLabel={t("goals.close")}
-      scrollableRef={scrollableRef}
+      scrollable
       footer={
-        keypad ? (
-          <ArthanaCurrencyKeypad {...keypad} />
-        ) : (
-          <ArthanaButton size="md" isDisabled={!canSave} onPress={handleSave}>
+        <ArthanaCurrencyActions keypad={keypad}>
+          <ArthanaButton size="md" isDisabled={saving || !canSave} onPress={handleSave}>
             {t("goals.contribution.save")}
           </ArthanaButton>
-        )
+        </ArthanaCurrencyActions>
       }
     >
-      {isTabletLayout ? (
-        form
-      ) : (
-        <ArthanaSheetScrollView
-          ref={scrollableRef}
-          className="shrink"
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-        >
-          {form}
-        </ArthanaSheetScrollView>
-      )}
+      {form}
     </ArthanaBottomSheet>
   );
 }

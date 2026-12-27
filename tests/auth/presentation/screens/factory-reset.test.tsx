@@ -205,7 +205,7 @@ test("Guest transaction survives cancel, then a confirmed reset clears SQLite an
   seedFinance(profile.id);
   await db.setActiveMethod("method");
   profiles.getLocalProfile.mockImplementationOnce(db.getLocalProfile);
-  await act(async () => completeOnboardingSession());
+  await act(async () => completeOnboardingSession(profile.id));
   await testRouter.push("/settings");
   const before = countOwnedRows();
   expect(before.transactions).toBe(1);

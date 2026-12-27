@@ -91,6 +91,13 @@ export async function withProfileTransaction<T>(
   task: (context: ProfileDatabase) => Promise<T>
 ): Promise<T> {
   const { userId } = await getProfileDatabase();
+  return withOwnedProfileTransaction(userId, task);
+}
+
+export async function withOwnedProfileTransaction<T>(
+  userId: string,
+  task: (context: ProfileDatabase) => Promise<T>
+): Promise<T> {
   return withDatabaseTransaction(async (database) => {
     if ((await requireLocalUserId(database)) !== userId) {
       throw new ConflictException(

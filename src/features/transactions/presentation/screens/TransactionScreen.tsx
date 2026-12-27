@@ -1,10 +1,10 @@
+import { useTabContentInsets } from "@/shared/hooks/useTabContentInsets";
+import { ArthanaSplitLayout } from "@/shared/components/layout/ArthanaSplitLayout";
+import { ArthanaMeasuredMascot } from "@/shared/components/ui/ArthanaMeasuredMascot";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ScrollView, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { BodyWrapper, FLOATING_TAB_BAR_OFFSET } from "@/shared/components/layout";
-import { ArthanaCatMascot } from "@/shared/components/ui";
-import { useResponsive } from "@/shared/hooks/useResponsive";
+import { BodyWrapper } from "@/shared/components/layout";
 import { TransactionHeaderSummary } from "../components/TransactionHeaderSummary";
 import { DEFAULT_TRANSACTION_FILTERS } from "../../domain/transactionConfig";
 import { usePreviewTransactions } from "../hooks/usePreviewTransactions";
@@ -14,12 +14,8 @@ import { TransactionHistoryList } from "../components/TransactionHistoryList";
 import { TransactionSearchButton } from "../components/TransactionSearchButton";
 
 export function TransactionScreen() {
-  const insets = useSafeAreaInsets();
-  const { isTabletLayout } = useResponsive();
-  const bottomContentInset =
-    Math.max(insets.bottom, 14) + (isTabletLayout ? 0 : FLOATING_TAB_BAR_OFFSET);
+  const { isTabletLayout, bottomContentInset } = useTabContentInsets();
   const [selectedFilter, setSelectedFilter] = useState(DEFAULT_TRANSACTION_FILTERS);
-  const [tabletMascotSize, setTabletMascotSize] = useState(0);
   const { i18n } = useTranslation();
   const language = i18n.resolvedLanguage ?? "id";
   const transactions = usePreviewTransactions(language);
@@ -69,8 +65,8 @@ export function TransactionScreen() {
           />
         }
       >
-        <View className="mx-auto w-full max-w-5xl flex-1 flex-row items-stretch gap-6 px-8 pt-2">
-          <View className="w-[38%] gap-6" style={{ paddingBottom: bottomContentInset }}>
+        <ArthanaSplitLayout variant="summary" className="mx-auto w-full max-w-5xl px-8">
+          <ArthanaSplitLayout.Primary summary style={{ paddingBottom: bottomContentInset }}>
             <TransactionHeaderSummary
               totalIncome={totalIncome}
               totalExpense={totalExpense}
@@ -79,23 +75,12 @@ export function TransactionScreen() {
               className="w-full gap-4"
             />
 
-            <View
-              className="mx-3 min-h-0 flex-1 items-center justify-center"
-              onLayout={({ nativeEvent }) => {
-                const { width, height } = nativeEvent.layout;
-                setTabletMascotSize(Math.floor(Math.min(width, height)));
-              }}
-            >
-              {tabletMascotSize > 0 && (
-                <ArthanaCatMascot
-                  size={tabletMascotSize}
-                  pose={impulsiveCount > 0 ? "pose_22_jeda_dulu" : "pose_02_catat_dulu"}
-                />
-              )}
-            </View>
-          </View>
+            <ArthanaMeasuredMascot
+              pose={impulsiveCount > 0 ? "pose_22_jeda_dulu" : "pose_02_catat_dulu"}
+            />
+          </ArthanaSplitLayout.Primary>
 
-          <View className="flex-1">
+          <ArthanaSplitLayout.Secondary className="flex-1">
             <View className="bg-background pb-1">
               <TransactionFilterBar {...filterProps} layout="inline" />
             </View>
@@ -114,8 +99,8 @@ export function TransactionScreen() {
                 className="mt-3 w-full gap-4"
               />
             </ScrollView>
-          </View>
-        </View>
+          </ArthanaSplitLayout.Secondary>
+        </ArthanaSplitLayout>
       </BodyWrapper>
     );
   }

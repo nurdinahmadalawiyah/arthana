@@ -4,22 +4,22 @@ import {
   type CustomExpenseSubcategories,
   type ExpenseCategory,
   type SelectableExpenseSubcategory,
-  type TransactionListItem,
+  type TransactionRecord,
 } from "@/features/transactions/domain/transactionConfig";
 
-export interface ExpenseSummary {
+export interface ExpenseSummary<T extends TransactionRecord = TransactionRecord> {
   total: number;
-  transactions: TransactionListItem[];
+  transactions: T[];
 }
 
-export function getCategoryExpenseBreakdown(
-  transactions: readonly TransactionListItem[],
+export function getCategoryExpenseBreakdown<T extends TransactionRecord>(
+  transactions: readonly T[],
   categoryId: ExpenseCategory,
   month: string,
   customSubcategories: CustomExpenseSubcategories
 ) {
   const byPocket = new Map<string, { id: string; name: string; amount: number }>();
-  const bySubcategory = new Map<SelectableExpenseSubcategory, ExpenseSummary>();
+  const bySubcategory = new Map<SelectableExpenseSubcategory, ExpenseSummary<T>>();
   let uncategorizedAmount = 0;
 
   for (const transaction of transactions) {

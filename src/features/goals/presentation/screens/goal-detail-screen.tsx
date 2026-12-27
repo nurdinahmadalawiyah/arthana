@@ -1,13 +1,15 @@
+import { useSheetSession } from "@/shared/hooks/useSheetSession";
+import { toLocalTimeLabel, formatCalendarDate } from "@/core/utils/date";
 import { Fragment, useState } from "react";
 import { useRouter } from "expo-router";
 import { useThemeColor } from "heroui-native/hooks";
-import { Menu } from "heroui-native/menu";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { formatRupiahDisplay } from "@/core/utils/currency";
 import { AppBarWrapper, BodyWrapper, FooterWrapper } from "@/shared/components/layout";
 import {
+  ArthanaActionMenu,
   ArthanaButton,
   ArthanaCatMascot,
   ArthanaDialog,
@@ -16,8 +18,6 @@ import {
   ArthanaIcon,
   ArthanaIconBox,
   ArthanaSectionHeader,
-  Button,
-  formatCalendarDate,
 } from "@/shared/components/ui";
 import { useResponsive } from "@/shared/hooks/useResponsive";
 import { getGoalDate, getGoalProgress, getSavedAmount } from "../../domain/goal";
@@ -25,36 +25,31 @@ import { GoalContributionSheet } from "../components/goal-contribution-sheet";
 import { GoalFormSheet } from "../components/goal-form-sheet";
 import { GoalPlanCallout } from "../components/goal-plan-callout";
 import { GoalProgressCard } from "../components/goal-progress-card";
-import { useFinanceStore } from "@/features/finance/presentation/store/finance-store";
+import { useFinanceStore } from "@/features/finance/presentation";
 
 export function GoalDetailScreen({ goalId }: { goalId?: string }) {
   const router = useRouter();
   const { t, i18n } = useTranslation();
   const { isTabletLayout } = useResponsive();
   const insets = useSafeAreaInsets();
-  const [foreground, accentForeground, danger] = useThemeColor([
-    "foreground",
-    "accent-foreground",
-    "danger",
-  ]);
+  const accentForeground = useThemeColor("accent-foreground");
   const goal = useFinanceStore((state) => state.goals.find(({ id }) => id === goalId));
   const updateGoal = useFinanceStore((state) => state.updateGoal);
   const recordContribution = useFinanceStore((state) => state.recordContribution);
   const removeGoal = useFinanceStore((state) => state.removeGoal);
   const pocketEdits = useFinanceStore((state) => state.pockets);
-  const [sheet, setSheet] = useState<{
-    kind: "edit" | "contribution";
-    isOpen: boolean;
-    key: number;
-  }>();
+  const {
+    session: sheet,
+    open: openSession,
+    onOpenChange,
+  } = useSheetSession<{ kind: "edit" | "contribution" }>();
   const [deleteOpen, setDeleteOpen] = useState(false);
 
   const goBack = () => {
     if (router.canGoBack()) router.back();
     else router.replace("/(tabs)/goals");
   };
-  const openSheet = (kind: "edit" | "contribution") =>
-    setSheet((current) => ({ kind, isOpen: true, key: (current?.key ?? 0) + 1 }));
+  const openSheet = (kind: "edit" | "contribution") => openSession({ kind });
 
   const header = (
     <AppBarWrapper
@@ -64,33 +59,24 @@ export function GoalDetailScreen({ goalId }: { goalId?: string }) {
       onBackPress={goBack}
       rightElement={
         goal && (
-          <Menu>
-            <Menu.Trigger asChild>
-              <ArthanaButton
-                variant="secondary"
-                size="sm"
-                isIconOnly
-                className="h-9 w-9"
-                accessibilityLabel={t("goals.actions")}
-                hitSlop={4}
-              >
-                <ArthanaIcon name="moreVertical" size={18} color={foreground} />
-              </ArthanaButton>
-            </Menu.Trigger>
-            <Menu.Portal>
-              <Menu.Overlay />
-              <Menu.Content presentation="popover" align="end" width={176}>
-                <Menu.Item onPress={() => openSheet("edit")}>
-                  <ArthanaIcon name="edit" size={17} color={foreground} />
-                  <Menu.ItemTitle>{t("goals.edit")}</Menu.ItemTitle>
-                </Menu.Item>
-                <Menu.Item variant="danger" onPress={() => setDeleteOpen(true)}>
-                  <ArthanaIcon name="trash" size={17} color={danger} />
-                  <Menu.ItemTitle>{t("goals.delete.action")}</Menu.ItemTitle>
-                </Menu.Item>
-              </Menu.Content>
-            </Menu.Portal>
-          </Menu>
+          <ArthanaActionMenu
+            accessibilityLabel={t("goals.actions")}
+            items={[
+              {
+                id: "edit",
+                label: t("goals.edit"),
+                icon: "edit",
+                onPress: () => openSheet("edit"),
+              },
+              {
+                id: "delete",
+                label: t("goals.delete.action"),
+                icon: "trash",
+                danger: true,
+                onPress: () => setDeleteOpen(true),
+              },
+            ]}
+          />
         )
       }
     />
@@ -141,7 +127,9 @@ export function GoalDetailScreen({ goalId }: { goalId?: string }) {
       onPress={() => openSheet("contribution")}
     >
       <ArthanaIcon name="add" size={19} color={accentForeground} />
-      <Button.Label className="font-semibold">{t("goals.contribution.add")}</Button.Label>
+      <ArthanaButton.Label className="font-semibold">
+        {t("goals.contribution.add")}
+      </ArthanaButton.Label>
     </ArthanaButton>
   );
 
@@ -213,7 +201,7 @@ export function GoalDetailScreen({ goalId }: { goalId?: string }) {
                 {history.map((entry, index) => (
                   <Fragment key={entry.id}>
                     {index > 0 && <ArthanaGroupedCard.Divider />}
-                    <View className="flex-row items-center gap-3 px-4 py-3">
+                    <ArthanaGroupedCard.Row className="gap-3 py-3">
                       <ArthanaIconBox
                         name={entry.amount < 0 ? "expenseArrow" : "incomeArrow"}
                         tone={entry.amount < 0 ? "neutral" : "accent"}
@@ -234,7 +222,7 @@ export function GoalDetailScreen({ goalId }: { goalId?: string }) {
                           {formatRupiahDisplay(entry.amount, prefix)}
                         </Text>
                       </View>
-                    </View>
+                    </ArthanaGroupedCard.Row>
                   </Fragment>
                 ))}
               </ArthanaGroupedCard>
@@ -246,9 +234,7 @@ export function GoalDetailScreen({ goalId }: { goalId?: string }) {
         <GoalFormSheet
           key={sheet.key}
           isOpen={sheet.isOpen}
-          onOpenChange={(isOpen) =>
-            setSheet((current) => (current?.key === sheet.key ? { ...current, isOpen } : current))
-          }
+          onOpenChange={onOpenChange}
           initialValues={{ ...goal, name }}
           savedAmount={saved}
           onSave={(settings) => updateGoal(goal.id, settings)}
@@ -259,12 +245,10 @@ export function GoalDetailScreen({ goalId }: { goalId?: string }) {
           key={sheet.key}
           goalName={name}
           isOpen={sheet.isOpen}
-          onOpenChange={(isOpen) =>
-            setSheet((current) => (current?.key === sheet.key ? { ...current, isOpen } : current))
-          }
+          onOpenChange={onOpenChange}
           onSave={(amount, pocket) => {
             const now = new Date();
-            const timeLabel = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+            const timeLabel = toLocalTimeLabel(now);
             return recordContribution(
               goal.id,
               { amount, date: getGoalDate(now), timeLabel },
@@ -283,8 +267,8 @@ export function GoalDetailScreen({ goalId }: { goalId?: string }) {
         cancelVariant="primary"
         confirmLabel={t("goals.delete.action")}
         confirmVariant="danger-soft"
-        onConfirm={() => {
-          if (removeGoal(goal.id)) goBack();
+        onConfirm={async () => {
+          if (await removeGoal(goal.id)) goBack();
         }}
       />
     </BodyWrapper>

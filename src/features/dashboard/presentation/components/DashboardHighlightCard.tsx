@@ -1,11 +1,13 @@
+import { ArthanaPressableSurface } from "@/shared/components/ui/ArthanaPressableSurface";
+import { arthanaTypography } from "@/shared/components/ui/ArthanaTypography";
+import { ArthanaCard } from "@/shared/components/ui";
 import React from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
-import { Card } from "heroui-native/card";
 import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
 import { ArthanaIcon } from "@/shared/components/icons";
-import { formatRupiahDisplay, type DashboardHighlightBudget } from "../../domain/dashboardConfig";
+import { formatRupiahDisplay, type DashboardHighlightBudget } from "../models/dashboard-model";
 import { CircularProgressRing } from "./CircularProgressRing";
 
 export interface DashboardHighlightCardProps {
@@ -28,12 +30,9 @@ export function DashboardHighlightCard({
       entering={FadeInDown.duration(300).delay(60)}
       className={className ?? "mx-auto -mt-14 w-full max-w-2xl px-5"}
     >
-      <Pressable onPress={onPress} className="active:opacity-95">
-        <Card
-          variant="default"
-          className="w-full rounded-3xl border border-border bg-surface p-4 shadow-md tablet:p-5"
-        >
-          <Card.Body className="gap-4">
+      <ArthanaPressableSurface onPress={onPress} className="active:opacity-95">
+        <ArthanaCard className="w-full p-4 shadow-md tablet:p-5">
+          <ArthanaCard.Body className="gap-4">
             <View className="flex-row items-center justify-between gap-2">
               <View className="shrink-0 flex-row items-center gap-1.5 rounded-full bg-accent-soft px-2.5 py-1">
                 <ArthanaIcon name="shieldOutline" size={14} color={accentColor} />
@@ -65,7 +64,7 @@ export function DashboardHighlightCard({
                   numberOfLines={1}
                   adjustsFontSizeToFit
                   style={{ fontVariant: ["tabular-nums"] }}
-                  className="text-[26px] font-extrabold tracking-tight text-foreground"
+                  className={arthanaTypography.metricValue}
                 >
                   {formatRupiahDisplay(budget.remainingAmount, currencyPrefix)}
                 </Text>
@@ -99,9 +98,9 @@ export function DashboardHighlightCard({
                 {formatRupiahDisplay(budget.impulsiveThisWeekAmount, currencyPrefix)}
               </Text>
             </View>
-          </Card.Body>
-        </Card>
-      </Pressable>
+          </ArthanaCard.Body>
+        </ArthanaCard>
+      </ArthanaPressableSurface>
     </Animated.View>
   );
 }

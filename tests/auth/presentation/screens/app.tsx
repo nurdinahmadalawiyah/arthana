@@ -56,6 +56,7 @@ const routes = {
   "profile/index": ProfileRoute,
   "settings/index": SettingsRoute,
   "backup/index": BackupRoute,
+  "budget/index": placeholder,
   "app-lock-preview/index": placeholder,
   "notifications/index": placeholder,
   "achievements/index": placeholder,
@@ -88,14 +89,15 @@ beforeEach(async () => {
 export async function openApp(
   initialUrl = "/",
   profile: LocalProfileEntity | null = null,
-  observation: GoogleIdentityObservation = { status: "available", identity: null }
+  observation: GoogleIdentityObservation = { status: "available", identity: null },
+  routeOverrides: Record<string, React.ComponentType> = {}
 ) {
   profiles.getLocalProfile.mockResolvedValue(profile);
   google.subscribe.mockImplementation((listener) => {
     listener(observation);
     return () => {};
   });
-  return renderRouter(routes, { initialUrl });
+  return renderRouter({ ...routes, ...routeOverrides }, { initialUrl });
 }
 
 export function button(name: string) {

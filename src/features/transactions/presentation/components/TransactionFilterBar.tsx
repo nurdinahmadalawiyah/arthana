@@ -1,21 +1,15 @@
-import { useState } from "react";
+import { useSheetSession } from "@/shared/hooks/useSheetSession";
+import { type TransactionListItem } from "@/features/transactions/presentation/models/transaction-list-model";
+import { formatCalendarDate } from "@/core/utils/date";
 import { Keyboard, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useThemeColor } from "heroui-native/hooks";
-import {
-  formatCalendarDate,
-  ArthanaButton,
-  ArthanaChip,
-  ArthanaIcon,
-  ArthanaTab,
-  Chip,
-} from "@/shared/components/ui";
+import { ArthanaIconButton, ArthanaChip, ArthanaIcon, ArthanaTab } from "@/shared/components/ui";
 import {
   getTransactionPockets,
   selectTransactionKind,
   TRANSACTION_SHEET_TYPES,
   type TransactionFilters,
-  type TransactionListItem,
 } from "../../domain/transactionConfig";
 import { useExpenseSubcategories } from "../hooks/useExpenseSubcategories";
 import { TransactionFilterSheet } from "./TransactionFilterSheet";
@@ -41,7 +35,7 @@ export function TransactionFilterBar({
   const language = i18n.resolvedLanguage ?? "id";
   const { getLabel } = useExpenseSubcategories();
   const [foreground, accentForeground] = useThemeColor(["foreground", "accent-foreground"]);
-  const [sheet, setSheet] = useState({ open: false, key: 0 });
+  const { session: sheet, open: openSheet, onOpenChange } = useSheetSession<Record<never, never>>();
   const { type, period, categoryIds, subcategoryIds, pocketIds, impulsiveOnly } = selectedFilter;
   const chips: { key: string; label: string; clear: () => void }[] = [];
   if (TRANSACTION_SHEET_TYPES.some((value) => value === type)) {
@@ -129,24 +123,19 @@ export function TransactionFilterBar({
             {t("dashboard.pocket_detail.history")}
           </Text>
         )}
-        <ArthanaButton
-          isIconOnly
+        <ArthanaIconButton
+          icon={chips.length ? "filter" : "filterOutline"}
+          iconSize={16}
+          iconColor={foreground}
           size="sm"
-          variant="secondary"
-          className="h-9 w-9 shrink-0"
+          className="shrink-0"
           hitSlop={{ top: 4, bottom: 4, left: 8, right: 8 }}
           accessibilityLabel={buttonLabel}
           onPress={() => {
             Keyboard.dismiss();
-            setSheet(({ key }) => ({ open: true, key: key + 1 }));
+            openSheet({});
           }}
-        >
-          <ArthanaIcon
-            name={chips.length ? "filter" : "filterOutline"}
-            size={16}
-            color={foreground}
-          />
-        </ArthanaButton>
+        />
       </View>
       {!isInline && typeTabs}
       {chips.length > 0 && (
@@ -162,19 +151,17 @@ export function TransactionFilterBar({
               className="min-h-8 max-w-full gap-1.5 rounded-full"
               hitSlop={{ top: 6, bottom: 6 }}
             >
-              <Chip.Label className="shrink font-semibold">{label}</Chip.Label>
+              <ArthanaChip.Label className="shrink font-semibold">{label}</ArthanaChip.Label>
               <ArthanaIcon name="close" size={14} color={accentForeground} />
             </ArthanaChip>
           ))}
         </View>
       )}
-      {sheet.key > 0 && (
+      {sheet && (
         <TransactionFilterSheet
           key={sheet.key}
-          isOpen={sheet.open}
-          onOpenChange={(open) =>
-            setSheet((current) => (current.key === sheet.key ? { ...current, open } : current))
-          }
+          isOpen={sheet.isOpen}
+          onOpenChange={onOpenChange}
           initialFilter={selectedFilter}
           onApply={onSelectFilter}
           transactions={transactions}

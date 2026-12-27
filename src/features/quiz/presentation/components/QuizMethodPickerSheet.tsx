@@ -1,26 +1,36 @@
-import React, { useMemo, useState } from "react";
-import { View } from "react-native";
+import { useDraftSelection } from "@/shared/hooks/useDraftSelection";
+import { ArthanaOptionPickerSheet } from "@/shared/components/ui/ArthanaOptionPickerSheet";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { Platform } from "react-native";
 import { useTranslation } from "react-i18next";
-import { applyPersonaAccentTheme } from "@/core/theme/personaTheme";
-import { ArthanaBottomSheet, ArthanaButton, HAS_NATIVE_BOTTOM_SHEET } from "@/shared/components/ui";
+import {
+  ArthanaActionGroup,
+  ArthanaButton,
+  type ArthanaOptionItem,
+  HAS_NATIVE_BOTTOM_SHEET,
+} from "@/shared/components/ui";
 import { useResponsive } from "@/shared/hooks/useResponsive";
-import type { BudgetingPersonaId } from "../../domain/quizConfig";
-import { BUDGETING_METHOD_ORDER } from "../../domain/quizRevealConfig";
-import { QuizOptionList, type QuizOptionItem } from "./QuizOptionList";
+import {
+  BUDGETING_METHOD_ORDER,
+  isBudgetingPersonaId,
+  type BudgetingPersonaId,
+} from "@/shared/types/budgeting-persona";
 import { QuizRetakeConfirmDialog } from "./QuizRetakeConfirmDialog";
 
 export interface QuizMethodPickerSheetProps {
   isOpen: boolean;
+  isRetake: boolean;
   onOpenChange: (open: boolean) => void;
   selectedPersonaId: BudgetingPersonaId;
-  recommendedPersonaId: BudgetingPersonaId;
-  onPreviewChange?: (personaId: BudgetingPersonaId | null) => void;
+  recommendedPersonaId?: BudgetingPersonaId;
+  onPreviewChange: (personaId: BudgetingPersonaId | null) => void;
   onApply: (personaId: BudgetingPersonaId) => void;
   onRetakeQuiz: () => void;
 }
 
 export function QuizMethodPickerSheet({
   isOpen,
+  isRetake,
   onOpenChange,
   selectedPersonaId,
   recommendedPersonaId,
@@ -30,51 +40,60 @@ export function QuizMethodPickerSheet({
 }: QuizMethodPickerSheetProps) {
   const { t } = useTranslation();
   const { isTabletLayout } = useResponsive();
-  const [draftPersonaId, setDraftPersonaId] = useState<BudgetingPersonaId>(selectedPersonaId);
+  const [draftPersonaId, setDraftPersonaId] = useDraftSelection(selectedPersonaId, isOpen);
   const [prevIsOpen, setPrevIsOpen] = useState(isOpen);
   const [isRetakeConfirmOpen, setIsRetakeConfirmOpen] = useState(false);
+  const closingRef = useRef(false);
+
+  useEffect(() => {
+    if (isOpen) closingRef.current = false;
+  }, [isOpen]);
 
   if (isOpen !== prevIsOpen) {
     setPrevIsOpen(isOpen);
     if (isOpen) {
-      setDraftPersonaId(selectedPersonaId);
       setIsRetakeConfirmOpen(false);
     }
   }
 
-  const methodOptions: QuizOptionItem[] = useMemo(
+  const methodOptions: ArthanaOptionItem[] = useMemo(
     () =>
       BUDGETING_METHOD_ORDER.map((personaId) => ({
         id: personaId,
         title: t(`quiz.reveal.method_picker.methods.${personaId}.title`),
         description: t(`quiz.reveal.method_picker.methods.${personaId}.desc`),
-        badge:
-          personaId === recommendedPersonaId
+        badge: recommendedPersonaId
+          ? personaId === recommendedPersonaId
             ? t("quiz.reveal.method_picker.recommended_tag")
+            : undefined
+          : personaId === selectedPersonaId
+            ? t("quiz.reveal.method_picker.active_tag")
             : undefined,
       })),
-    [recommendedPersonaId, t]
+    [recommendedPersonaId, selectedPersonaId, t]
   );
 
   const handleSelectDraft = (next: string) => {
-    const nextPersonaId = next as BudgetingPersonaId;
-    setDraftPersonaId(nextPersonaId);
-    onPreviewChange?.(nextPersonaId);
-    applyPersonaAccentTheme(nextPersonaId);
+    if (closingRef.current || !isBudgetingPersonaId(next)) return;
+    setDraftPersonaId(next);
+    onPreviewChange(next);
   };
 
   const handleDismiss = () => {
-    onPreviewChange?.(null);
-    applyPersonaAccentTheme(selectedPersonaId);
+    onPreviewChange(null);
   };
 
   const handleApply = () => {
-    onPreviewChange?.(null);
+    if (closingRef.current) return;
+    closingRef.current = true;
+    onPreviewChange(null);
     onApply(draftPersonaId);
     onOpenChange(false);
   };
 
   const handleConfirmRetake = () => {
+    if (closingRef.current) return;
+    closingRef.current = true;
     handleDismiss();
     setIsRetakeConfirmOpen(false);
     onOpenChange(false);
@@ -82,11 +101,18 @@ export function QuizMethodPickerSheet({
   };
 
   return (
-    <ArthanaBottomSheet
+    <ArthanaOptionPickerSheet
       isOpen={isOpen}
       onOpenChange={onOpenChange}
       title={t("quiz.reveal.method_picker.title")}
-      description={t("quiz.reveal.method_picker.subtitle")}
+      description={t(
+        recommendedPersonaId
+          ? "quiz.reveal.method_picker.subtitle"
+          : "quiz.reveal.method_picker.active_subtitle"
+      )}
+      options={methodOptions}
+      selectedValue={draftPersonaId}
+      onValueChange={handleSelectDraft}
       onDismiss={handleDismiss}
       isOverlayModal={isOpen && isRetakeConfirmOpen}
       onBackPress={() => {
@@ -97,7 +123,7 @@ export function QuizMethodPickerSheet({
         return false;
       }}
       footer={
-        <View className="w-full flex-row gap-2 tablet:gap-3">
+        <ArthanaActionGroup className="w-full  gap-2 tablet:gap-3">
           <ArthanaButton
             variant="secondary"
             size="md"
@@ -117,23 +143,23 @@ export function QuizMethodPickerSheet({
           >
             {t("quiz.reveal.method_picker.cta_apply")}
           </ArthanaButton>
-        </View>
+        </ArthanaActionGroup>
       }
       overlay={
         <QuizRetakeConfirmDialog
           isOpen={isOpen && isRetakeConfirmOpen}
+          isRetake={isRetake}
           onOpenChange={setIsRetakeConfirmOpen}
           onConfirm={handleConfirmRetake}
-          presentation={HAS_NATIVE_BOTTOM_SHEET && !isTabletLayout ? "portal" : "overlay"}
+          presentation={
+            HAS_NATIVE_BOTTOM_SHEET && !isTabletLayout
+              ? Platform.OS === "android"
+                ? "modal"
+                : "portal"
+              : "overlay"
+          }
         />
       }
-    >
-      <QuizOptionList
-        options={methodOptions}
-        selectedValue={draftPersonaId}
-        onValueChange={handleSelectDraft}
-        itemSurface="surface-secondary"
-      />
-    </ArthanaBottomSheet>
+    />
   );
 }

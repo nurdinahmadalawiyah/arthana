@@ -35,7 +35,7 @@ mock.module(
     exports: { clearProfileCaches, hydrateProfile, resetAppPreferences },
   }
 );
-mock.module(new URL("features/quiz/presentation/store/profile-persona.ts", sourceRoot), {
+mock.module(new URL("core/theme/profile-persona.ts", sourceRoot), {
   exports: { restoreProfilePersona: () => {} },
 });
 
@@ -326,10 +326,21 @@ test("Completing onboarding updates the session from stored setup", async () => 
   const completed = { ...localProfile, methodId: "method", onboarded: true };
   fixture.setProfile(completed);
 
-  await session.completeOnboardingSession();
+  await session.completeOnboardingSession(localProfile.id);
 
   assert.deepEqual(getState().local.profile, completed);
   assert.deepEqual(hydrateProfile.mock.calls[1]?.arguments, [completed, false]);
+});
+
+test("Completing onboarding refuses an expected owner different from the active profile", async () => {
+  fixture.setProfile(localProfile);
+  await session.initializeSession();
+  const before = getState().local;
+  await assert.rejects(session.completeOnboardingSession("stale-profile"), {
+    code: "active-profile-changed",
+  });
+  assert.deepEqual(getState().local, before);
+  assert.equal(hydrateProfile.mock.callCount(), 1);
 });
 
 test("Reset rejects invalid confirmation before touching either storage", async () => {

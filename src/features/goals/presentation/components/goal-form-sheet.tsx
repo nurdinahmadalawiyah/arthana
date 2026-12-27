@@ -1,22 +1,22 @@
-import { useRef, useState, type ComponentRef } from "react";
+import { useRef, useState } from "react";
 import { useThemeColor } from "heroui-native/hooks";
-import { Label } from "heroui-native/label";
-import { TextField } from "heroui-native/text-field";
 import { useTranslation } from "react-i18next";
-import { Keyboard, Pressable, ScrollView, Text, View } from "react-native";
+import { Keyboard, Text, View } from "react-native";
 import {
   ArthanaBottomSheet,
   ArthanaButton,
   ArthanaCalendar,
   ArthanaCurrencyField,
-  ArthanaCurrencyKeypad,
+  ArthanaCurrencyActions,
+  ArthanaFormField,
+  ArthanaFieldLayout,
+  ArthanaFieldTrigger,
   ArthanaIcon,
+  ArthanaIconButton,
   ArthanaIconPicker,
-  ArthanaSheetScrollView,
   ArthanaTextField,
 } from "@/shared/components/ui";
 import { useArthanaAmountKeypad } from "@/shared/hooks/useArthanaAmountKeypad";
-import { useResponsive } from "@/shared/hooks/useResponsive";
 import {
   GOAL_ICONS,
   getGoalContributionAmount,
@@ -29,7 +29,7 @@ import { GoalPlanCallout } from "./goal-plan-callout";
 interface GoalFormSheetProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
-  onSave: (settings: GoalSettings) => boolean;
+  onSave: (settings: GoalSettings) => boolean | Promise<boolean>;
   initialValues?: GoalSettings;
   savedAmount?: number;
 }
@@ -42,9 +42,7 @@ export function GoalFormSheet({
   savedAmount = 0,
 }: GoalFormSheetProps) {
   const { t, i18n } = useTranslation();
-  const { isTabletLayout } = useResponsive();
   const muted = useThemeColor("muted");
-  const scrollableRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const didSave = useRef(false);
   const [name, setName] = useState(initialValues?.name ?? "");
   const {
@@ -77,12 +75,15 @@ export function GoalFormSheet({
       })
     : t("goals.form.choose_deadline");
 
-  const handleSave = () => {
+  const [saving, setSaving] = useState(false);
+  const handleSave = async () => {
     if (!isOpen || didSave.current || !name.trim() || !targetAmount) return;
     didSave.current = true;
+    setSaving(true);
     Keyboard.dismiss();
-    if (!onSave({ name: name.trim(), targetAmount, icon, deadline })) {
+    if (!(await onSave({ name: name.trim(), targetAmount, icon, deadline }))) {
       didSave.current = false;
+      setSaving(false);
       return;
     }
     onOpenChange(false);
@@ -100,8 +101,7 @@ export function GoalFormSheet({
         autoCapitalize="sentences"
         maxLength={60}
       />
-      <TextField className="gap-2" isRequired>
-        <Label>{t("goals.form.amount")}</Label>
+      <ArthanaFormField isRequired label={t("goals.form.amount")}>
         <ArthanaCurrencyField
           variant="secondary"
           amount={targetAmount}
@@ -116,11 +116,10 @@ export function GoalFormSheet({
           inputClassName="font-bold tabular-nums"
           prefix={t("dashboard.currency_prefix")}
         />
-      </TextField>
-      <View className="gap-2">
-        <Label>{deadlineLabel}</Label>
+      </ArthanaFormField>
+      <ArthanaFieldLayout label={deadlineLabel}>
         <View className="flex-row items-center gap-2">
-          <Pressable
+          <ArthanaFieldTrigger
             accessibilityRole="button"
             accessibilityLabel={deadlineLabel}
             accessibilityValue={deadline ? { text: deadlineValue } : undefined}
@@ -130,7 +129,7 @@ export function GoalFormSheet({
               setCalendarMonth((deadline && deadline >= today ? deadline : today).slice(0, 7));
               setCalendarOpen(true);
             }}
-            className="min-h-12 flex-1 flex-row items-center gap-3 rounded-field bg-default px-3 py-2 active:opacity-80"
+            className="flex-1 flex-row items-center gap-3 active:opacity-80"
           >
             <ArthanaIcon name="calendar" size={19} color={muted} />
             <Text
@@ -138,24 +137,22 @@ export function GoalFormSheet({
             >
               {deadlineValue}
             </Text>
-          </Pressable>
+          </ArthanaFieldTrigger>
           {deadline && (
-            <ArthanaButton
-              variant="secondary"
-              isIconOnly
-              size="md"
-              className="h-11 w-11"
+            <ArthanaIconButton
+              icon="close"
+              iconSize={18}
+              iconColor={muted}
+              size="lg"
               accessibilityLabel={t("goals.form.clear_deadline")}
               onPress={() => {
                 closeAmountKeypad();
                 setDeadline(null);
               }}
-            >
-              <ArthanaIcon name="close" size={18} color={muted} />
-            </ArthanaButton>
+            />
           )}
         </View>
-      </View>
+      </ArthanaFieldLayout>
       <ArthanaIconPicker
         label={t("goals.form.icon")}
         icons={GOAL_ICONS}
@@ -196,29 +193,20 @@ export function GoalFormSheet({
       title={t(initialValues ? "goals.edit" : "goals.create")}
       closeLabel={t("goals.close")}
       avoidKeyboard
-      scrollableRef={scrollableRef}
+      scrollable
       footer={
-        keypad ? (
-          <ArthanaCurrencyKeypad {...keypad} />
-        ) : (
-          <ArthanaButton size="md" isDisabled={!name.trim() || !targetAmount} onPress={handleSave}>
+        <ArthanaCurrencyActions keypad={keypad}>
+          <ArthanaButton
+            size="md"
+            isDisabled={saving || !name.trim() || !targetAmount}
+            onPress={handleSave}
+          >
             {t(initialValues ? "goals.save_changes" : "goals.form.save")}
           </ArthanaButton>
-        )
+        </ArthanaCurrencyActions>
       }
     >
-      {isTabletLayout ? (
-        form
-      ) : (
-        <ArthanaSheetScrollView
-          ref={scrollableRef}
-          className="shrink"
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-        >
-          {form}
-        </ArthanaSheetScrollView>
-      )}
+      {form}
     </ArthanaBottomSheet>
   );
 }

@@ -1,66 +1,57 @@
-import React, { useEffect, useMemo, useState } from "react";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { Redirect } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { applyPersonaAccentTheme, resetDefaultAccentTheme } from "@/core/theme/personaTheme";
-import { BodyWrapper, FooterWrapper } from "@/shared/components/layout";
+import { AppBarWrapper, BodyWrapper, FooterWrapper } from "@/shared/components/layout";
 import { ArthanaButton } from "@/shared/components/ui";
-import type { BudgetingPersonaId } from "../../domain/quizConfig";
-import { PERSONA_REVEAL_CONFIG, resolveBudgetingPersonaId } from "../../domain/quizRevealConfig";
 import { QuizMethodPickerSheet } from "../components/QuizMethodPickerSheet";
 import { QuizRevealView } from "../components/QuizRevealView";
 import type { QuizRevealMetricItem } from "../components/QuizRevealMetricCards";
+import { useActiveQuizAttempt } from "../hooks/useActiveQuizAttempt";
+import { useQuizReveal } from "../hooks/useQuizReveal";
+import type { CompletedQuizAttempt } from "../store/quiz-store";
+
+const REVEAL_METRIC_KEYS = ["m1", "m2", "m3"] as const;
 
 export function QuizRevealScreen() {
-  const router = useRouter();
+  const attempt = useActiveQuizAttempt();
+  if (!attempt) return <Redirect href="/quiz-intro" />;
+  if (!attempt.result) return <Redirect href="/quiz" />;
+
+  return <QuizResultContent attempt={attempt} />;
+}
+
+function QuizResultContent({ attempt }: { attempt: CompletedQuizAttempt }) {
+  const {
+    selectedPersonaId,
+    result: { recommendedPersonaId },
+  } = attempt;
+  const isRetake = attempt.mode === "retake";
   const { t } = useTranslation();
-  const { persona } = useLocalSearchParams<{ persona?: string }>();
+  const {
+    displayedPersonaId,
+    saving,
+    isMethodPickerOpen,
+    handlePickerChange,
+    handlePreview,
+    handleApply,
+    handleRetakeQuiz,
+    handleContinue,
+    handleBack,
+  } = useQuizReveal(attempt);
 
-  const recommendedPersonaId = resolveBudgetingPersonaId(persona);
-  const [selectedPersonaId, setSelectedPersonaId] =
-    useState<BudgetingPersonaId>(recommendedPersonaId);
-  const [previewPersonaId, setPreviewPersonaId] = useState<BudgetingPersonaId | null>(null);
-  const [isMethodPickerOpen, setIsMethodPickerOpen] = useState(false);
-
-  const displayedPersonaId = previewPersonaId ?? selectedPersonaId;
-
-  useEffect(() => {
-    applyPersonaAccentTheme(displayedPersonaId);
-  }, [displayedPersonaId]);
-
-  const config = PERSONA_REVEAL_CONFIG[displayedPersonaId];
-
-  const metrics: QuizRevealMetricItem[] = useMemo(
-    () =>
-      config.metricKeys.map((metricKey, index) => ({
-        id: metricKey,
-        value: t(`quiz.reveal.personas.${displayedPersonaId}.metrics.${metricKey}.value`),
-        label: t(`quiz.reveal.personas.${displayedPersonaId}.metrics.${metricKey}.label`),
-        highlighted: index === 0,
-      })),
-    [config.metricKeys, displayedPersonaId, t]
-  );
-
-  const handleChooseAnotherMethod = () => {
-    setIsMethodPickerOpen(true);
-  };
-
-  const handleContinueBudgetSetup = () => {
-    applyPersonaAccentTheme(selectedPersonaId);
-    router.push({
-      pathname: "/income-setup",
-      params: { persona: selectedPersonaId },
-    });
-  };
-
-  const handleRetakeQuiz = () => {
-    resetDefaultAccentTheme();
-    router.replace("/quiz");
-  };
+  const isRecommendation = displayedPersonaId === recommendedPersonaId;
+  const personaKey = `quiz.reveal.personas.${displayedPersonaId}`;
+  const metrics: QuizRevealMetricItem[] = REVEAL_METRIC_KEYS.map((metricKey, index) => ({
+    id: metricKey,
+    value: t(`${personaKey}.metrics.${metricKey}.value`),
+    label: t(`${personaKey}.metrics.${metricKey}.label`),
+    highlighted: index === 0,
+  }));
 
   return (
     <>
       <BodyWrapper
         scrollable
+        header={<AppBarWrapper backAccessibilityLabel={t("quiz.back")} onBackPress={handleBack} />}
         footer={
           <FooterWrapper direction="row" alignOnTablet="end" contentClassName="tablet:max-w-120">
             <ArthanaButton
@@ -68,7 +59,8 @@ export function QuizRevealScreen() {
               size="md"
               className="w-auto px-5"
               accessibilityLabel={t("quiz.reveal.cta_secondary_a11y")}
-              onPress={handleChooseAnotherMethod}
+              isDisabled={saving}
+              onPress={() => handlePickerChange(true)}
             >
               {t("quiz.reveal.cta_secondary")}
             </ArthanaButton>
@@ -77,8 +69,11 @@ export function QuizRevealScreen() {
               variant="primary"
               size="md"
               className="flex-1"
-              accessibilityLabel={t("quiz.reveal.cta_primary_a11y")}
-              onPress={handleContinueBudgetSetup}
+              accessibilityLabel={t(
+                isRetake ? "quiz.reveal.cta_retake_a11y" : "quiz.reveal.cta_primary_a11y"
+              )}
+              isLoading={saving}
+              onPress={() => void handleContinue()}
             >
               {t("quiz.reveal.cta_primary")}
             </ArthanaButton>
@@ -87,20 +82,21 @@ export function QuizRevealScreen() {
       >
         <QuizRevealView
           personaId={displayedPersonaId}
-          chipLabel={t("quiz.reveal.chip")}
-          personaName={t(`quiz.reveal.personas.${displayedPersonaId}.name`)}
-          subtitle={t(`quiz.reveal.personas.${displayedPersonaId}.subtitle`)}
+          chipLabel={t(isRecommendation ? "quiz.reveal.chip" : "quiz.reveal.selected_chip")}
+          personaName={t(`${personaKey}.name`)}
+          subtitle={t(`${personaKey}.${isRecommendation ? "reason" : "subtitle"}`)}
           metrics={metrics}
         />
       </BodyWrapper>
 
       <QuizMethodPickerSheet
         isOpen={isMethodPickerOpen}
-        onOpenChange={setIsMethodPickerOpen}
+        isRetake={isRetake}
+        onOpenChange={handlePickerChange}
         selectedPersonaId={selectedPersonaId}
         recommendedPersonaId={recommendedPersonaId}
-        onPreviewChange={setPreviewPersonaId}
-        onApply={setSelectedPersonaId}
+        onPreviewChange={handlePreview}
+        onApply={handleApply}
         onRetakeQuiz={handleRetakeQuiz}
       />
     </>

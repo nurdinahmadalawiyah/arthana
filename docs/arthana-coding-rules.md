@@ -79,6 +79,8 @@ Interaksi antarfitur dilakukan melalui kontrak domain atau use case yang relevan
 - Repository implementation memenuhi kontrak domain, memanggil data source, mengubah model menjadi entity, dan menormalisasi exception dari infrastruktur.
 - Jangan mengembalikan raw SQL row, Firebase user, ID token, atau respons HTTP kepada presentation.
 
+Batas import antar-layer dan penggunaan HeroUI diperiksa oleh ESLint. Gunakan public API presentation untuk akses state lintas fitur; jangan mengimpor repository implementation dari screen.
+
 ### Presentation
 
 - Screen/component fokus merender UI, mengelola interaksi, dan navigasi.
@@ -262,6 +264,13 @@ try {
 
 - Gunakan Expo Router dengan screen pada `app/<route>/index.tsx`; gunakan folder `[id]/index.tsx` untuk route dinamis, dan `_layout.tsx` untuk layout/guard. File route hanya menjadi entry point/navigation wrapper; implementasi screen ada di feature presentation.
 - Gunakan komponen bersama dari `@/shared/components/ui` dan `@/shared/components/layout`, terutama `ArthanaButton`, `ArthanaTextField`, `ArthanaCurrencyField`, `ArthanaDialog`, `BodyWrapper`, dan `AppBarWrapper` sesuai kebutuhan.
+- Screen dan komponen fitur serta route app tidak boleh mengimpor komponen visual HeroUI Native secara langsung. Gunakan `ArthanaCard` / `ArthanaSurface`, `ArthanaFormField`, `ArthanaScrollShadow`, `ArthanaSpinner`, `ArthanaSwitch`, dan `ArthanaActionMenu` sesuai kebutuhan; gunakan slot publik seperti `ArthanaButton.Label` dan `ArthanaChip.Label`.
+- ESLint menerapkan batas impor tersebut. Hook, utilitas, dan impor type-only HeroUI diperbolehkan; provider di `app/_layout.tsx` serta slider hue khusus di `PocketIconColorPicker.tsx` adalah pengecualian terbatas. Jangan menambah pengecualian umum untuk menghindari wrapper.
+- Wrapper shared harus mempertahankan props, ref, struktur native, portal, keyboard handling, dan gesture yang relevan; jangan menambah View pembungkus pada komponen scroll/gesture hanya untuk membungkus library.
+- Gunakan foundation sesuai anatomi: `ArthanaIconButton` untuk aksi ikon, `ArthanaChoiceChip` untuk pilihan, `ArthanaListRow` untuk row, `ArthanaProgressTrack` untuk progress, `ArthanaFieldLayout` / `ArthanaFieldTrigger` untuk field pemilih, dan `ArthanaActionGroup` untuk susunan aksi. Gunakan slot dan variant yang sudah tersedia sebelum menambah wrapper.
+- `ArthanaTextField` dan `ArthanaCurrencyField` berbagi input-group internal; pertahankan jalur editing teks dan nominal terformat yang berbeda. Untuk keypad dan aksi footer nominal, gunakan `ArthanaKeypadKey` dan `ArthanaCurrencyActions`.
+- Samakan konten header dan lifecycle modal antar sheet bila perilakunya sama, tetapi jangan menyatukan renderer native, modal form, dan tablet side sheet secara paksa. Pertahankan tanggung jawab scroll, gesture, keyboard, safe area, dan dismissal pada renderer masing-masing.
+- Gunakan `ArthanaSectionHeader`, token typography bersama, dan `ArthanaLoadingContent` untuk pola tampilan berulang; ekstrak helper privat bila hanya dipakai di dalam satu widget.
 - Gunakan `useArthanaToast().show({ variant, title, description })` untuk umpan balik sementara, termasuk success dan error. Untuk kegagalan yang memblokir sesi, pertahankan layar pemulihan; dialog tetap digunakan untuk tindakan yang membutuhkan keputusan.
 - Ikuti HeroUI Native, Uniwind, token tema, serta pola layout Arthana yang sudah ada. Jangan menulis ulang komponen serupa dengan style hardcoded tanpa alasan.
 - Gunakan `useResponsive` untuk layout tablet yang sudah ditetapkan. Periksa viewport mobile, tablet landscape, orientasi, safe area, keyboard, dan ruang app bar. Jangan mengubah layout mobile saat hanya diminta mengubah tablet.

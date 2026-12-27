@@ -1,25 +1,22 @@
+import { useSheetSession } from "@/shared/hooks/useSheetSession";
+import { useTabContentInsets } from "@/shared/hooks/useTabContentInsets";
+import { ArthanaSplitLayout } from "@/shared/components/layout/ArthanaSplitLayout";
+import { ArthanaMeasuredMascot } from "@/shared/components/ui/ArthanaMeasuredMascot";
+import { ArthanaEmptyState } from "@/shared/components/ui/ArthanaEmptyState";
+import { arthanaTypography } from "@/shared/components/ui/ArthanaTypography";
 import { useState } from "react";
 import { useRouter } from "expo-router";
-import { Card } from "heroui-native/card";
 import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
 import { ScrollView, Text, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { formatRupiahDisplay } from "@/core/utils/currency";
-import { BodyWrapper, FLOATING_TAB_BAR_OFFSET } from "@/shared/components/layout";
-import {
-  ArthanaButton,
-  ArthanaCatMascot,
-  ArthanaIcon,
-  ArthanaTab,
-  Button,
-} from "@/shared/components/ui";
-import { useResponsive } from "@/shared/hooks/useResponsive";
+import { BodyWrapper } from "@/shared/components/layout";
+import { ArthanaButton, ArthanaCard, ArthanaIcon, ArthanaTab } from "@/shared/components/ui";
 import { getGoalDate, getSavedAmount } from "../../domain/goal";
 import { GoalProgressCard } from "../components/goal-progress-card";
 import { GoalFormSheet } from "../components/goal-form-sheet";
 import { GoalSearchButton } from "../components/goal-search-button";
-import { useFinanceStore } from "@/features/finance/presentation/store/finance-store";
+import { useFinanceStore } from "@/features/finance/presentation";
 
 const GOAL_FILTERS = ["all", "active", "completed"] as const;
 type GoalFilter = (typeof GOAL_FILTERS)[number];
@@ -28,15 +25,17 @@ const SCREEN_WIDTH = "mx-auto w-full max-w-2xl px-5 tablet:max-w-5xl tablet:px-8
 export function GoalsScreen() {
   const router = useRouter();
   const { t } = useTranslation();
-  const { isTabletLayout } = useResponsive();
-  const insets = useSafeAreaInsets();
+  const { isTabletLayout, bottomContentInset: bottomInset } = useTabContentInsets(16);
+
   const [accentForeground, accent] = useThemeColor(["accent-foreground", "accent"]);
   const goals = useFinanceStore((state) => state.goals);
   const createGoal = useFinanceStore((state) => state.createGoal);
   const [filter, setFilter] = useState<GoalFilter>("all");
-  const [isCreating, setIsCreating] = useState(false);
-  const [formSession, setFormSession] = useState(0);
-  const [mascotSize, setMascotSize] = useState(0);
+  const {
+    session: formSession,
+    open: openSession,
+    onOpenChange,
+  } = useSheetSession<Record<never, never>>();
   const today = getGoalDate();
   const goalAmounts = goals.map((goal) => ({ goal, saved: getSavedAmount(goal) }));
   const total = goalAmounts.reduce((sum, item) => sum + item.saved, 0);
@@ -44,21 +43,17 @@ export function GoalsScreen() {
   const visibleGoals = goalAmounts.filter(
     ({ goal, saved }) => filter === "all" || saved >= goal.targetAmount === (filter === "completed")
   );
-  const bottomInset = Math.max(insets.bottom, 16) + (isTabletLayout ? 0 : FLOATING_TAB_BAR_OFFSET);
+
   const addLabel = t("goals.create");
 
   const openForm = () => {
-    setFormSession((session) => session + 1);
-    setIsCreating(true);
+    openSession({});
   };
 
   const header = (
     <View className={`${SCREEN_WIDTH} flex-row items-center justify-between gap-3 pb-3 pt-3`}>
       <View className="min-w-0 flex-1 gap-0.5">
-        <Text
-          accessibilityRole="header"
-          className="text-[26px] font-extrabold tracking-tight text-foreground"
-        >
+        <Text accessibilityRole="header" className={arthanaTypography.pageTitle}>
           {t("goals.title")}
         </Text>
         <Text className="text-[13px] leading-5 text-muted">{t("goals.subtitle")}</Text>
@@ -68,11 +63,8 @@ export function GoalsScreen() {
   );
 
   const summary = (
-    <Card
-      variant="default"
-      className="w-full overflow-hidden rounded-3xl border border-border bg-surface p-0"
-    >
-      <Card.Body className="gap-3 p-4 tablet:p-5">
+    <ArthanaCard className="w-full overflow-hidden p-0">
+      <ArthanaCard.Body className="gap-3 p-4 tablet:p-5">
         <View className="gap-1">
           <Text className="text-xs font-semibold text-muted">{t("goals.total_saved")}</Text>
           <Text className="text-[27px] font-extrabold tabular-nums tracking-tight text-foreground tablet:text-[30px]">
@@ -103,10 +95,10 @@ export function GoalsScreen() {
         </View>
         <ArthanaButton size="sm" onPress={openForm}>
           <ArthanaIcon name="add" size={16} color={accentForeground} />
-          <Button.Label className="shrink font-semibold">{addLabel}</Button.Label>
+          <ArthanaButton.Label className="shrink font-semibold">{addLabel}</ArthanaButton.Label>
         </ArthanaButton>
-      </Card.Body>
-    </Card>
+      </ArthanaCard.Body>
+    </ArthanaCard>
   );
 
   const filters = goals.length > 0 && (
@@ -132,44 +124,23 @@ export function GoalsScreen() {
         ))}
       </View>
     ) : (
-      <Card variant="default" className="rounded-3xl border border-border bg-surface px-5 py-6">
-        <Card.Body className="items-center gap-2">
-          <ArthanaIcon
-            name={filter === "completed" ? "checkCircle" : "goalsOutline"}
-            size={27}
-            color={accent}
-          />
-          <Text
-            accessibilityRole="header"
-            className="text-center text-base font-bold text-foreground"
-          >
-            {t(goals.length === 0 ? "goals.empty.all" : `goals.empty.${filter}`)}
-          </Text>
-          {goals.length === 0 && (
-            <Text className="text-center text-sm leading-5 text-muted">
-              {t("goals.empty.description")}
-            </Text>
-          )}
-        </Card.Body>
-      </Card>
+      <ArthanaEmptyState
+        variant="icon"
+        icon={filter === "completed" ? "checkCircle" : "goalsOutline"}
+        title={t(goals.length === 0 ? "goals.empty.all" : `goals.empty.${filter}`)}
+        description={goals.length === 0 ? t("goals.empty.description") : undefined}
+      />
     );
 
   return (
     <BodyWrapper noPadding scrollable={!isTabletLayout} header={header}>
       {isTabletLayout ? (
-        <View className={`${SCREEN_WIDTH} flex-1 flex-row items-stretch gap-6 pt-2`}>
-          <View className="w-[38%] gap-6" style={{ paddingBottom: bottomInset }}>
+        <ArthanaSplitLayout variant="summary" className={SCREEN_WIDTH}>
+          <ArthanaSplitLayout.Primary summary style={{ paddingBottom: bottomInset }}>
             {summary}
-            <View
-              className="mx-3 min-h-0 flex-1 items-center justify-center"
-              onLayout={({ nativeEvent: { layout } }) =>
-                setMascotSize(Math.floor(Math.min(layout.width, layout.height)))
-              }
-            >
-              {mascotSize > 0 && <ArthanaCatMascot pose="pose_19_kejar_target" size={mascotSize} />}
-            </View>
-          </View>
-          <View className="min-w-0 flex-1 gap-3">
+            <ArthanaMeasuredMascot pose="pose_19_kejar_target" />
+          </ArthanaSplitLayout.Primary>
+          <ArthanaSplitLayout.Secondary className="min-w-0 flex-1 gap-3">
             {filters}
             <ScrollView
               className="flex-1"
@@ -178,8 +149,8 @@ export function GoalsScreen() {
             >
               {list}
             </ScrollView>
-          </View>
-        </View>
+          </ArthanaSplitLayout.Secondary>
+        </ArthanaSplitLayout>
       ) : (
         <>
           <View className={SCREEN_WIDTH}>{summary}</View>
@@ -192,13 +163,13 @@ export function GoalsScreen() {
           </View>
         </>
       )}
-      {formSession > 0 && (
+      {formSession && (
         <GoalFormSheet
-          key={formSession}
-          isOpen={isCreating}
-          onOpenChange={setIsCreating}
-          onSave={(settings) => {
-            if (!createGoal(settings)) return false;
+          key={formSession.key}
+          isOpen={formSession.isOpen}
+          onOpenChange={onOpenChange}
+          onSave={async (settings) => {
+            if (!(await createGoal(settings))) return false;
             if (filter === "completed") setFilter("active");
             return true;
           }}
