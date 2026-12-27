@@ -113,7 +113,6 @@ export function GoalFormSheet({
             },
           }}
           accessibilityLabel={t("goals.form.amount")}
-          inputClassName="font-bold tabular-nums"
           prefix={t("dashboard.currency_prefix")}
         />
       </ArthanaFormField>

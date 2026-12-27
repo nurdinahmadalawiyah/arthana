@@ -89,6 +89,7 @@ export function ArthanaCurrencyField({
         returnKeyType="done"
         placeholder={placeholder}
         className={twMerge(
+          "text-[18px] font-bold tabular-nums tracking-tight text-foreground",
           inputClassName,
           isKeypadActive && "ios:outline-accent android:border-accent"
         )}

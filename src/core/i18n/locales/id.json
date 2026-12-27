@@ -432,7 +432,6 @@
       "back_a11y": "Kembali ke hasil kuis",
       "title": "Berapa pemasukanmu tiap bulan?",
       "field_label": "Pemasukan bulanan",
-      "field_placeholder": "Masukkan nominal",
       "currency_prefix": "Rp",
       "field_helper": "Isi pemasukan bersih. Kalau nggak tetap, pakai rata-ratanya.",
       "presets": {

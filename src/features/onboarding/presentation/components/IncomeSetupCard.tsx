@@ -30,8 +30,6 @@ export function IncomeSetupCard({ amount, onSelectPreset, keypad }: IncomeSetupC
               amount={amount}
               keypad={keypad}
               prefix={t("budget.income.currency_prefix")}
-              placeholder={t("budget.income.field_placeholder")}
-              inputClassName="text-[18px] font-extrabold tracking-tight text-foreground"
               accessibilityLabel={t("budget.income.field_label")}
             />
           </ArthanaFormField>

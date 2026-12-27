@@ -148,8 +148,6 @@ function BudgetPreviewContent({ personaId }: { personaId: BudgetingPersonaId }) 
         <ArthanaCurrencyField
           amount={incomeAmount}
           prefix={currencyPrefix}
-          prefixClassName="text-sm"
-          inputClassName="text-lg font-bold text-foreground"
           accessibilityLabel={t("budget.preview.income_label")}
           suffix={
             <ArthanaIconButton

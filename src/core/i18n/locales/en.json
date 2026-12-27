@@ -432,7 +432,6 @@
       "back_a11y": "Back to quiz results",
       "title": "What's your monthly income?",
       "field_label": "Monthly income",
-      "field_placeholder": "Enter an amount",
       "currency_prefix": "Rp",
       "field_helper": "Enter your take-home income. If it varies, use a monthly average.",
       "presets": {

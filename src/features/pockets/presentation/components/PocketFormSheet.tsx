@@ -230,7 +230,6 @@ export function PocketFormSheet({
                 balanceField.onOpen();
               },
             }}
-            inputClassName="text-[18px] font-extrabold tracking-tight text-foreground"
           />
         </ArthanaFormField>
       )}
