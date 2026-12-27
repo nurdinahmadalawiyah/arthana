@@ -505,7 +505,12 @@
     }
   },
   "dashboard": {
-    "greeting": "Hai,",
+    "greeting": {
+      "morning": "Pagi,",
+      "midday": "Siang,",
+      "afternoon": "Sore,",
+      "evening": "Malam,"
+    },
     "guest_name": "Tamu",
     "google_name": "Sobat Arthana",
     "total_balance_label": "Sisa budget (contoh)",
@@ -514,7 +519,7 @@
     "actions": {
       "notifications_a11y": "Buka notifikasi",
       "settings_a11y": "Buka pengaturan",
-      "profile_badge_a11y": "Buka profil kamu",
+      "profile_a11y": "Buka profil kamu",
       "add_transaction_a11y": "Tambah transaksi baru"
     },
     "highlight": {

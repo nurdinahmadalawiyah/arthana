@@ -505,7 +505,12 @@
     }
   },
   "dashboard": {
-    "greeting": "Hey,",
+    "greeting": {
+      "morning": "Morning,",
+      "midday": "Afternoon,",
+      "afternoon": "Afternoon,",
+      "evening": "Evening,"
+    },
     "guest_name": "Guest",
     "google_name": "Arthana friend",
     "total_balance_label": "Budget left (sample)",
@@ -514,7 +519,7 @@
     "actions": {
       "notifications_a11y": "Open notifications",
       "settings_a11y": "Open settings",
-      "profile_badge_a11y": "Open your profile",
+      "profile_a11y": "Open your profile",
       "add_transaction_a11y": "Add a new transaction"
     },
     "highlight": {

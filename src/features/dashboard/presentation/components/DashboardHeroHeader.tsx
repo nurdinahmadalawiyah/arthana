@@ -8,27 +8,27 @@ import { formatRupiahDisplay } from "../models/dashboard-model";
 import { DashboardTopBar } from "./DashboardTopBar";
 
 export interface DashboardHeroHeaderProps {
+  greeting: string;
   userName: string;
   userInitial: string;
   photoUrl: string | null;
-  personaBadgeKey: string;
   monthlyRemainingBudget: number;
   monthlySpentAmount: number;
   contentInsetLeft?: number;
-  onPressProfileBadge?: () => void;
+  onPressProfile?: () => void;
   onPressNotifications?: () => void;
   onPressSettings?: () => void;
 }
 
 export function DashboardHeroHeader({
+  greeting,
   userName,
   userInitial,
   photoUrl,
-  personaBadgeKey,
   monthlyRemainingBudget,
   monthlySpentAmount,
   contentInsetLeft,
-  onPressProfileBadge,
+  onPressProfile,
   onPressNotifications,
   onPressSettings,
 }: DashboardHeroHeaderProps) {
@@ -48,11 +48,11 @@ export function DashboardHeroHeader({
       >
         <View className="w-full max-w-2xl gap-5 tablet:max-w-5xl">
           <DashboardTopBar
+            greeting={greeting}
             userName={userName}
             userInitial={userInitial}
             photoUrl={photoUrl}
-            personaBadgeKey={personaBadgeKey}
-            onPressProfileBadge={onPressProfileBadge}
+            onPressProfile={onPressProfile}
             onPressNotifications={onPressNotifications}
             onPressSettings={onPressSettings}
           />
@@ -72,9 +72,9 @@ export function DashboardHeroHeader({
               </Text>
             </View>
 
-            <View className="flex-row items-center gap-1.5 self-start rounded-full border border-accent-foreground/15 bg-accent-foreground/15 px-3 py-1 tablet:self-auto tablet:px-3.5 tablet:py-1.5">
+            <View className="flex-row items-center gap-1.5 self-start rounded-full bg-on-primary-pill px-3 py-1 tablet:self-auto tablet:px-3.5 tablet:py-1.5">
               <ArthanaIcon name="transactionsOutline" size={13} color={accentForeground} />
-              <Text className="text-[12px] font-medium text-accent-foreground/85">
+              <Text className="text-[12px] font-medium text-accent-foreground">
                 {t("dashboard.monthly_spent_label")}
               </Text>
               <Text

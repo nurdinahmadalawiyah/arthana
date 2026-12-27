@@ -1,63 +1,53 @@
 import { ProfileIdentity } from "@/features/profile/presentation/components/ProfileIdentity";
-import React from "react";
+import React, { useState } from "react";
 import { Text, View } from "react-native";
-import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
 import { useNotificationPreviewStore } from "@/features/notifications/presentation/store/notification-preview-store";
-import { ArthanaIcon } from "@/shared/components/icons";
 import { ArthanaHeaderIconButton } from "@/shared/components/ui/ArthanaHeaderIconButton";
 
 export interface DashboardTopBarProps {
+  greeting: string;
   userName: string;
   userInitial: string;
   photoUrl: string | null;
-  personaBadgeKey: string;
-  onPressProfileBadge?: () => void;
+  onPressProfile?: () => void;
   onPressNotifications?: () => void;
   onPressSettings?: () => void;
 }
 
 export function DashboardTopBar({
+  greeting,
   userName,
   userInitial,
   photoUrl,
-  personaBadgeKey,
-  onPressProfileBadge,
+  onPressProfile,
   onPressNotifications,
   onPressSettings,
 }: DashboardTopBarProps) {
   const { t } = useTranslation();
-  const accentForeground = useThemeColor("accent-foreground");
+  const [profilePressed, setProfilePressed] = useState(false);
   const unreadCount = useNotificationPreviewStore((state) => state.unreadIds.length);
 
   return (
     <View className="flex-row items-center justify-between gap-3">
       <ProfileIdentity
         photoUrl={photoUrl}
-        avatarClassName="size-10 border-accent-foreground/20 bg-accent-foreground/15"
+        avatarClassName={`size-10 border-on-primary-border ${profilePressed ? "bg-on-primary-avatar-pressed" : "bg-on-primary-avatar"}`}
         fallback={
           <Text className="text-[15px] font-bold text-accent-foreground">{userInitial}</Text>
         }
-        onPress={onPressProfileBadge}
-        accessibilityLabel={t("dashboard.actions.profile_badge_a11y")}
-        className="flex-1 gap-3 active:opacity-80"
+        onPress={onPressProfile}
+        accessibilityLabel={t("dashboard.actions.profile_a11y")}
+        className="flex-1 gap-3"
+        onPressIn={() => setProfilePressed(true)}
+        onPressOut={() => setProfilePressed(false)}
       >
-        <View className="flex-1 gap-0.5">
-          <View className="flex-row items-center gap-1.5">
-            <Text className="text-[12px] font-medium leading-4 text-accent-foreground/80">
-              {t("dashboard.greeting")}
-            </Text>
-            <Text className="text-[13px] font-bold leading-4 text-accent-foreground">
-              {userName}
-            </Text>
-          </View>
-          <View className="flex-row items-center gap-1 self-start rounded-full bg-accent-foreground/15 px-2.5 py-0.5">
-            <ArthanaIcon name="badge" size={12} color={accentForeground} />
-            <Text numberOfLines={1} className="text-[11px] font-semibold text-accent-foreground">
-              {t(personaBadgeKey)}
-            </Text>
-          </View>
-        </View>
+        <Text
+          numberOfLines={2}
+          className="min-w-0 flex-1 text-[16px] font-medium leading-5 text-accent-foreground"
+        >
+          {greeting} <Text className="font-bold">{userName}</Text>
+        </Text>
       </ProfileIdentity>
 
       <View className="relative">

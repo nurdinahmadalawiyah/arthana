@@ -1,7 +1,6 @@
 import { useTabContentInsets } from "@/shared/hooks/useTabContentInsets";
 import { getDashboardSummary } from "../../domain/dashboard-summary";
 import { ArthanaScrollShadow } from "@/shared/components/ui";
-import { useProfilePersona } from "@/shared/hooks/useProfilePersona";
 import {
   useSessionStore,
   selectIsGoogleConnected,
@@ -27,6 +26,7 @@ import { DashboardHeroHeader } from "../components/DashboardHeroHeader";
 import { DashboardHighlightCard } from "../components/DashboardHighlightCard";
 import { DashboardInsightCard } from "../components/DashboardInsightCard";
 import { DashboardTopBar } from "../components/DashboardTopBar";
+import { useDashboardGreeting } from "../hooks/useDashboardGreeting";
 import { DashboardWalletCard } from "../components/DashboardWalletCard";
 import { useAllPockets } from "@/features/pockets/presentation/hooks/useAllPockets";
 import { useOpenPocketDetail } from "@/features/pockets/presentation/hooks/useOpenPocketDetail";
@@ -35,6 +35,8 @@ import { selectCurrentAllocations, useFinanceStore } from "@/features/finance/pr
 export function DashboardScreen() {
   const router = useRouter();
   const { t } = useTranslation();
+  const greetingKey = useDashboardGreeting();
+  const greeting = t(greetingKey);
   const { insets, isTabletLayout, floatingRailInset, bottomContentInset } = useTabContentInsets();
   const contentInsetStyle = floatingRailInset ? { paddingLeft: floatingRailInset } : undefined;
 
@@ -42,7 +44,8 @@ export function DashboardScreen() {
   const photoUrl = useSessionStore(selectGooglePhoto);
   const profileName = useSessionStore((state) => state.local.profile?.displayName);
   const userName =
-    profileName || t(isGoogleConnected ? "dashboard.google_name" : "dashboard.guest_name");
+    profileName?.trim().split(/\s+/)[0] ||
+    t(isGoogleConnected ? "dashboard.google_name" : "dashboard.guest_name");
   const userInitial = userName.charAt(0);
   const transactions = useFinanceStore((state) => state.transactions);
   const goals = useFinanceStore((state) => state.goals);
@@ -74,7 +77,6 @@ export function DashboardScreen() {
   }));
   const { pockets } = useAllPockets();
   const openPocketDetail = useOpenPocketDetail();
-  const personaId = useProfilePersona();
   const [isStickyVisible, setIsStickyVisible] = useState(false);
   const scrollY = useSharedValue(0);
   const heroHeight = useSharedValue(220);
@@ -128,11 +130,11 @@ export function DashboardScreen() {
         <View style={contentInsetStyle} className="items-center">
           <View className="w-full max-w-2xl tablet:max-w-5xl">
             <DashboardTopBar
+              greeting={greeting}
               userName={userName}
               userInitial={userInitial}
               photoUrl={photoUrl}
-              personaBadgeKey={`quiz.reveal.personas.${personaId}.name`}
-              onPressProfileBadge={handleOpenProfile}
+              onPressProfile={handleOpenProfile}
               onPressNotifications={handleOpenNotifications}
               onPressSettings={handleOpenSettings}
             />
@@ -159,14 +161,14 @@ export function DashboardScreen() {
             }}
           >
             <DashboardHeroHeader
+              greeting={greeting}
               userName={userName}
               userInitial={userInitial}
               photoUrl={photoUrl}
-              personaBadgeKey={`quiz.reveal.personas.${personaId}.name`}
               monthlyRemainingBudget={spending.remainingSpending}
               monthlySpentAmount={spending.totalExpense}
               contentInsetLeft={floatingRailInset}
-              onPressProfileBadge={handleOpenProfile}
+              onPressProfile={handleOpenProfile}
               onPressNotifications={handleOpenNotifications}
               onPressSettings={handleOpenSettings}
             />

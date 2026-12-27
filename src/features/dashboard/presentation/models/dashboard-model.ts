@@ -32,7 +32,6 @@ export interface DashboardActivePocket {
 export interface DashboardSummary {
   userName: string;
   userInitial: string;
-  personaBadgeKey: string;
   monthlyRemainingBudget: number;
   monthlySpentAmount: number;
   highlightBudget: DashboardHighlightBudget;
