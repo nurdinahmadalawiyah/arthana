@@ -89,17 +89,27 @@ const KEYBOARD_FOOTER_TRANSITION = LinearTransition.duration(180)
 const SHEET_SPACING = {
   section: 20,
   top: 24,
+  grabberTop: 10,
   nativeAndroidTop: 32,
   bottom: 16,
   sideInset: 24,
   sideHorizontal: 28,
 };
+const NATIVE_GRABBER_OPTIONS = Platform.select({
+  ios: {
+    topMargin: SHEET_SPACING.grabberTop,
+    // Keep the wider system-style pill on recent iOS when supplying custom spacing.
+    ...(Number.parseInt(String(Platform.Version), 10) >= 26 ? { width: 56, height: 4 } : {}),
+  },
+  android: { topMargin: SHEET_SPACING.grabberTop },
+});
 const SHEET_HORIZONTAL_INSETS = "px-6 tablet:px-8";
 const SHEET_TITLE = `${arthanaTypography.overlayTitle} tablet:text-[22px]`;
 const SHEET_DESCRIPTION = arthanaTypography.sheetDescription;
 
 const sheetStyles = StyleSheet.create({
   sections: { gap: SHEET_SPACING.section },
+  grabberArea: { height: SHEET_SPACING.top, paddingTop: SHEET_SPACING.grabberTop },
   nativeTop: {
     paddingTop: Platform.OS === "android" ? SHEET_SPACING.nativeAndroidTop : SHEET_SPACING.top,
   },
@@ -222,6 +232,7 @@ function NativeArthanaBottomSheet({
   onDismissed,
   onBackPress,
 }: ArthanaBottomSheetProps) {
+  const { t } = useTranslation();
   const sheetRef = useRef<BottomSheetRef>(null);
   const hasOpenRequest = useRef(false);
   const programmaticCloseRef = useRef(false);
@@ -325,6 +336,16 @@ function NativeArthanaBottomSheet({
         footerStyle={hasKeyboardAwareFooter ? { backgroundColor: overlayColor } : undefined}
         dismissThreshold="short"
         grabber
+        grabberOptions={NATIVE_GRABBER_OPTIONS}
+        accessibilityOptions={
+          Platform.OS === "ios"
+            ? {
+                grabberLabel: t("bottom_sheet.grabber_label"),
+                grabberHint: t("bottom_sheet.grabber_hint"),
+                expandedValue: t("bottom_sheet.grabber_expanded"),
+              }
+            : undefined
+        }
         dimmed
         cornerRadius={28}
         // TrueSheet handles Back by dismissing first whenever dismissible is true.
@@ -637,7 +658,7 @@ function ModalArthanaBottomSheet({
 
   const header = (
     <View>
-      <View className="items-center pt-2" style={{ height: SHEET_SPACING.top }}>
+      <View className="items-center" style={sheetStyles.grabberArea}>
         <View className="h-1 w-11 rounded-full bg-muted/50" />
       </View>
 

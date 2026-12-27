@@ -7,7 +7,10 @@
     "message": "Just a sec…"
   },
   "bottom_sheet": {
-    "close": "Close"
+    "close": "Close",
+    "grabber_label": "Sheet handle",
+    "grabber_hint": "Double-tap or swipe down to close",
+    "grabber_expanded": "Expanded"
   },
   "search": {
     "close": "Close search",
