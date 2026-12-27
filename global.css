@@ -13,12 +13,12 @@
   :root {
     @variant light {
       --accent: var(--success);
-      --accent-foreground: #000000;
+      --accent-foreground: #ffffff;
     }
 
     @variant dark {
       --accent: var(--success);
-      --accent-foreground: #000000;
+      --accent-foreground: #ffffff;
     }
   }
 }

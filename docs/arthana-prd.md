@@ -199,7 +199,7 @@ Aplikasi akan mengadopsi prinsip desain _Mobile-first_, _Clean_, _Aesthetic_, da
 - **Profile:** Halaman terpisah untuk identitas pengguna, Financial Profile dan maskot, ubah metode budgeting, ulangi kuis, koleksi pencapaian, serta penautan dan keluar dari akun Google. Diakses melalui avatar/badge pada Dashboard atau shortcut di bagian atas Settings.
 - **Settings:** Halaman terpisah untuk konfigurasi budget, preferensi, keamanan, backup, informasi aplikasi, dan pengaturan awal; dibuka melalui ikon gear pada Dashboard. Tamu diarahkan ke login untuk fitur yang membutuhkan akun; pengguna terhubung dapat membuka halaman kunci aplikasi dan Backup data (Google Drive, status cadangan, backup manual/otomatis, dan pemulihan).
   - **Bahasa aplikasi:** Ikuti sistem (default), Bahasa Indonesia, atau English. Pengguna dapat melihat preview dan menerapkan pilihan untuk menyimpannya secara lokal. Mode sistem mengikuti bahasa perangkat saat aplikasi dibuka atau kembali aktif, dengan fallback Bahasa Indonesia bila bahasa sistem tidak didukung.
-  - **Tema aplikasi:** Ikuti sistem (default), Terang, atau Gelap. Pilihan diterapkan dan disimpan secara lokal setelah konfirmasi; mode sistem mengikuti perubahan tema perangkat secara otomatis.
+  - **Tema aplikasi:** Ikuti sistem (default), Terang, atau Gelap. Tema langsung berubah untuk pratinjau; pilihan disimpan secara lokal setelah konfirmasi. Jika pemilih ditutup tanpa konfirmasi, kembalikan tema yang tersimpan. Mode sistem mengikuti perubahan tema perangkat secara otomatis.
 - **Insights:** Evaluasi mingguan melalui Arthana Pulse di Dashboard.
 
 ## 6. Release Roadmap

@@ -83,9 +83,15 @@ beforeEach(() => {
 
 function expectTheme(method: BudgetingPersonaId) {
   for (const theme of ["light", "dark"]) {
+    const palette = PERSONA_PALETTES[method];
     expect(Uniwind.updateCSSVariables).toHaveBeenCalledWith(
       theme,
-      expect.objectContaining({ "--accent": PERSONA_PALETTES[method].primary })
+      expect.objectContaining({
+        "--accent": palette.primary,
+        "--color-accent": palette.primary,
+        "--accent-foreground": palette.onPrimary,
+        "--color-accent-foreground": palette.onPrimary,
+      })
     );
   }
   expect(Uniwind.updateCSSVariables).toHaveBeenLastCalledWith(

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
@@ -29,7 +29,13 @@ import {
   selectGooglePhoto,
 } from "@/features/auth/presentation/session-api";
 import { DisconnectGoogleDialog } from "@/features/auth/presentation/components/DisconnectGoogleDialog";
-import { setThemeMode, THEME_MODES } from "@/core/theme/themePreferences";
+import {
+  THEME_MODES,
+  cancelThemePreview,
+  previewThemeMode,
+  setThemeMode,
+  useThemePreference,
+} from "@/core/theme/themePreferences";
 import { useProfilePersona } from "@/shared/hooks/useProfilePersona";
 import { FactoryResetDialog } from "../components/FactoryResetDialog";
 import { SettingsOptionPickerSheet } from "../components/SettingsOptionPickerSheet";
@@ -38,7 +44,7 @@ import { SettingsProfileCard } from "../components/SettingsProfileCard";
 export function SettingsScreen() {
   const router = useRouter();
   const { t } = useTranslation();
-  const { theme, hasAdaptiveThemes } = useUniwind();
+  const { theme } = useUniwind();
   const { show } = useArthanaToast();
   const reportPreferenceError = (error: unknown) => {
     logException("[Preferences] save", error);
@@ -63,7 +69,9 @@ export function SettingsScreen() {
   const [isThemeSheetOpen, setIsThemeSheetOpen] = useState(false);
   const [isNavBarSheetOpen, setIsNavBarSheetOpen] = useState(false);
   const { variant: tabBarVariant, setVariant: setTabBarVariant } = useTabBarVariant();
-  const themeMode = hasAdaptiveThemes ? "system" : theme === "dark" ? "dark" : "light";
+  const themeMode = useThemePreference();
+
+  useEffect(() => () => cancelThemePreview(), []);
 
   const handleSelectLanguage = async (nextLang: string) => {
     try {
@@ -251,6 +259,14 @@ export function SettingsScreen() {
           description: mode === "system" ? t("settings.items.theme_system_desc") : undefined,
         }))}
         selectedValue={themeMode}
+        onPreviewChange={(nextMode) => {
+          try {
+            previewThemeMode(nextMode);
+          } catch (error) {
+            reportPreferenceError(error);
+          }
+        }}
+        onDismiss={cancelThemePreview}
         onSelect={handleSelectTheme}
       />
 

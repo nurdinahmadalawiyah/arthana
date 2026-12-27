@@ -171,7 +171,7 @@ jest.mock("heroui-native/card", () => {
 });
 jest.mock("uniwind", () => ({
   useUniwind: jest.fn(() => ({ theme: "light", hasAdaptiveThemes: true })),
-  Uniwind: { updateCSSVariables: jest.fn() },
+  Uniwind: { updateCSSVariables: jest.fn(), setTheme: jest.fn() },
 }));
 jest.mock("@/shared/components/icons/ArthanaIcon", () => ({ ArthanaIcon: () => null }));
 jest.mock("@/shared/components/icons", () => ({ ArthanaIcon: () => null }));
