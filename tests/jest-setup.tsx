@@ -191,6 +191,7 @@ jest.mock("@/shared/components/layout", () => ({
   ...jest.requireActual("@/shared/components/layout/HeroSplitLayout"),
 }));
 jest.mock("@/shared/components/ui/ArthanaBottomSheet", () => {
+  const { useEffect, useRef } = jest.requireActual<typeof import("react")>("react");
   const { Pressable, Text, View } =
     jest.requireActual<typeof import("react-native")>("react-native");
   return {
@@ -207,11 +208,18 @@ jest.mock("@/shared/components/ui/ArthanaBottomSheet", () => {
       onDismissed,
       overlay,
     }: ArthanaBottomSheetProps) => {
+      const wasOpen = useRef(isOpen);
+      useEffect(() => {
+        const didClose = wasOpen.current && !isOpen;
+        wasOpen.current = isOpen;
+        if (didClose) onDismissed?.();
+      }, [isOpen, onDismissed]);
       if (!isOpen) return null;
       const dismiss = () => {
         if (onBeforeDismiss?.() === false) return;
         onDismiss?.();
         onOpenChange(false);
+        wasOpen.current = false;
         onDismissed?.();
       };
       return (

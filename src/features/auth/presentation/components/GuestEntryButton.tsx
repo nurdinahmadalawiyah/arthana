@@ -1,8 +1,9 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useRef } from "react";
 import { useFocusEffect, useRouter } from "expo-router";
 import { ArthanaButton, type ArthanaButtonProps } from "@/shared/components/ui";
 import { continueAsGuest } from "../controllers/session-controller";
 import { useAuthErrorToast } from "../hooks/useAuthErrorToast";
+import { useGuestNameSheet } from "../hooks/useGuestNameSheet";
 import { selectBusy, selectProfile, useSessionStore } from "../store/session-store";
 import { GuestNameSheet } from "./GuestNameSheet";
 
@@ -23,20 +24,19 @@ export function GuestEntryButton({ isDisabled, ...props }: GuestEntryButtonProps
   const busy = useSessionStore(selectBusy);
   const saving = useSessionStore((state) => state.operation === "continue-as-guest");
   const showAuthError = useAuthErrorToast();
-  const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const { isOpen, onOpenChange, onDismissed, closeAndWait } = useGuestNameSheet();
   const resume = () => router.replace(profile?.onboarded ? "/(tabs)/dashboard" : "/quiz-intro");
 
   const start = () => {
     if (busy) return;
     if (profile?.displayName?.trim()) resume();
-    else setIsSheetOpen(true);
+    else onOpenChange(true);
   };
 
   const submit = async (name: string) => {
     if (useSessionStore.getState().operation) return;
     try {
-      await continueAsGuest(name);
-      setIsSheetOpen(false);
+      await continueAsGuest(name, closeAndWait);
       // Fast hydration can skip the loading screen and leave the entry route focused.
       if (focused.current) resume();
     } catch (error) {
@@ -49,14 +49,15 @@ export function GuestEntryButton({ isDisabled, ...props }: GuestEntryButtonProps
       <ArthanaButton
         {...props}
         isDisabled={isDisabled || busy}
-        isLoading={saving && !isSheetOpen}
+        isLoading={saving && !isOpen}
         onPress={start}
       />
       <GuestNameSheet
-        isOpen={isSheetOpen}
+        isOpen={isOpen}
         initialName={profile?.displayName ?? ""}
         isLoading={saving}
-        onOpenChange={setIsSheetOpen}
+        onOpenChange={onOpenChange}
+        onDismissed={onDismissed}
         onSubmit={(name) => void submit(name)}
       />
     </>

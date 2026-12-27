@@ -13,6 +13,7 @@ interface GuestNameSheetProps {
   isLoading?: boolean;
   requireName?: boolean;
   onOpenChange?: (open: boolean) => void;
+  onDismissed?: () => void;
   onSubmit: (name: string) => void;
 }
 
@@ -22,6 +23,7 @@ export function GuestNameSheet({
   isLoading = false,
   requireName = false,
   onOpenChange,
+  onDismissed,
   onSubmit,
 }: GuestNameSheetProps) {
   const { t } = useTranslation();
@@ -56,6 +58,7 @@ export function GuestNameSheet({
       onOpenChange={(open) => {
         if (!requireName) onOpenChange?.(open);
       }}
+      onDismissed={onDismissed}
       onBeforeDismiss={requireName ? () => false : undefined}
       title={t("login.guest_name.title")}
       description={t("login.guest_name.description")}

@@ -146,9 +146,11 @@ export function initializeSession() {
   return initialization;
 }
 
-export function continueAsGuest(name: string) {
+export function continueAsGuest(name: string, beforeActivate?: () => Promise<void>) {
   return runExclusive("continue-as-guest", async () => {
     const profile = await authUseCases.continueAsGuest(name);
+    // Publishing a new profile can replace the navigator that owns the native name sheet.
+    await beforeActivate?.();
     await publishProfile(profile);
   });
 }

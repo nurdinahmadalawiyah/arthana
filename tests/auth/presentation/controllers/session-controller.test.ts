@@ -135,10 +135,25 @@ beforeEach(() => {
   resetAppPreferences.mock.resetCalls();
 });
 
-test("Guest trims the name and hydrates the profile", async () => {
-  await session.continueAsGuest("  Nara  ");
+test("Guest trims the name and hydrates the profile after dismissal", async () => {
+  const saved = Promise.withResolvers<void>();
+  const dismissal = Promise.withResolvers<void>();
+  const initialLocal = getState().local;
+  const creation = session.continueAsGuest("  Nara  ", () => {
+    saved.resolve();
+    return dismissal.promise;
+  });
 
-  assert.deepEqual(fixture.profiles.saveGuestProfile.mock.calls[0]?.arguments, ["Nara"]);
+  await saved.promise;
+  try {
+    assert.deepEqual(fixture.profiles.saveGuestProfile.mock.calls[0]?.arguments, ["Nara"]);
+    assert.deepEqual(getState().local, initialLocal);
+    assert.equal(hydrateProfile.mock.callCount(), 0);
+    assert.equal(getState().operation, "continue-as-guest");
+  } finally {
+    dismissal.resolve();
+    await creation;
+  }
   assert.deepEqual(getState().local, { status: "ready", profile: localProfile });
   assert.deepEqual(hydrateProfile.mock.calls[0]?.arguments, [localProfile, true]);
   assert.equal(getState().operation, null);
