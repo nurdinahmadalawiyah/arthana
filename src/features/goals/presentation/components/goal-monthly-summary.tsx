@@ -6,7 +6,7 @@ import { Text, View } from "react-native";
 import { formatRupiahDisplay } from "@/core/utils/currency";
 import { ArthanaGroupedCard, ArthanaSectionHeader } from "@/shared/components/ui";
 import { getGoalContributionTotal, getSavedAmount } from "../../domain/goal";
-import { useFinanceStore } from "@/features/finance/presentation/store/finance-store";
+import { useFinanceStore } from "@/features/finance/presentation";
 
 export function GoalMonthlySummary({
   month,

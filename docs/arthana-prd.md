@@ -58,6 +58,7 @@ Pantau persentase pengguna yang bebas dari crash per versi aplikasi dan platform
 ### 4.2. Auto Budget Setup (Smart Templates)
 
 - **Deskripsi:** Pembuatan kategori dan limit otomatis setelah kuis selesai pada onboarding pertama. Setup awal tidak boleh menimpa periode yang sudah ada.
+- **Budget bulanan:** Periode baru menggunakan rencana lampau terakhir jika valid, dengan template baru jika metode aktif berubah. Pengaturan menyediakan editor untuk periode berjalan; perubahan alokasi wajib seimbang dengan pemasukan rencana dan tidak mereset transaksi, saldo kantong, Goals, atau histori. Preset kategori membuka editor yang sama.
 - **Implementasi:** Module `onboarding` mengelola akses, lifecycle, pemasukan, preview, saldo awal, dan penyelesaian setup. Module `quiz` memberikan pilihan metode milik profil aktif, `budget` memvalidasi dan menyimpan alokasi secara atomik, dan `auth` memuat kembali status selesai untuk profil yang sama. Tidak ada penyimpanan baru khusus onboarding; route Expo Router tetap memakai path yang sama.
 - **Requirement:**
   - Sistem men-generate **kategori budget** berdasarkan metode yang terpilih dan mengatur proporsi limit sesuai persentase metode tersebut terhadap _income_ pengguna. Mencegah _blank state_.

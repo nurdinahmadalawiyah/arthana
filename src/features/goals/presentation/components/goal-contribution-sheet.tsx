@@ -6,7 +6,7 @@ import { View } from "react-native";
 import { formatRupiahDisplay } from "@/core/utils/currency";
 import type { PocketEntity } from "@/features/pockets/domain/entities/pocket-entity";
 import { usePocketList } from "@/features/pockets/presentation/hooks/useAllPockets";
-import { useFinanceStore } from "@/features/finance/presentation/store/finance-store";
+import { useFinanceStore } from "@/features/finance/presentation";
 import { canTransferFromBalance } from "@/features/transactions/domain/transactionEntry";
 import {
   ArthanaBottomSheet,
@@ -23,7 +23,7 @@ interface GoalContributionSheetProps {
   goalName: string;
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
-  onSave: (amount: number, pocket: PocketEntity) => boolean;
+  onSave: (amount: number, pocket: PocketEntity) => boolean | Promise<boolean>;
 }
 
 export function GoalContributionSheet({
@@ -50,11 +50,14 @@ export function GoalContributionSheet({
   const prefix = t("dashboard.currency_prefix");
   const label = t("goals.contribution.amount");
 
-  const handleSave = () => {
+  const [saving, setSaving] = useState(false);
+  const handleSave = async () => {
     if (!isOpen || !canSave || !amount || !selected || didSave.current) return;
     didSave.current = true;
-    if (!onSave(amount, selected.pocket)) {
+    setSaving(true);
+    if (!(await onSave(amount, selected.pocket))) {
       didSave.current = false;
+      setSaving(false);
       setHasSaveError(true);
       return;
     }
@@ -135,7 +138,7 @@ export function GoalContributionSheet({
       scrollable
       footer={
         <ArthanaCurrencyActions keypad={keypad}>
-          <ArthanaButton size="md" isDisabled={!canSave} onPress={handleSave}>
+          <ArthanaButton size="md" isDisabled={saving || !canSave} onPress={handleSave}>
             {t("goals.contribution.save")}
           </ArthanaButton>
         </ArthanaCurrencyActions>

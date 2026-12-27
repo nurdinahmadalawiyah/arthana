@@ -1,3 +1,6 @@
+import { AppState, useWindowDimensions } from "react-native";
+import { refreshFinancialState, useFinanceStore } from "@/features/finance/presentation";
+import { currentBudgetMonth } from "@/core/utils/date";
 import "@/core/i18n";
 import { useEffect, useState } from "react";
 import { Stack } from "expo-router";
@@ -5,9 +8,9 @@ import * as SplashScreen from "expo-splash-screen";
 import { HeroUINativeProvider } from "heroui-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useWindowDimensions } from "react-native";
 import "../global.css";
 import { logException } from "@/core/logger/logger";
+import { restoreLanguagePreference } from "@/core/i18n/language-preferences";
 import { restoreThemePreferences } from "@/core/theme/themePreferences";
 import { GuestNameRecoverySheet } from "@/features/auth/presentation/components/GuestNameRecoverySheet";
 import { SessionErrorScreen } from "@/features/auth/presentation/screens/SessionErrorScreen";
@@ -15,7 +18,7 @@ import {
   selectGoogleSignIn,
   selectIsGoogleConnected,
   useSessionStore,
-} from "@/features/auth/presentation/store/session-store";
+} from "@/features/auth/presentation/session-api";
 import { initializeSession } from "@/features/auth/presentation/controllers/session-controller";
 import { FinanceSaveErrorToast } from "@/features/finance/presentation/components/FinanceSaveErrorToast";
 import { ArthanaLoadingScreen } from "@/shared/components/ui";
@@ -49,7 +52,11 @@ function AppNavigator() {
 
   useEffect(() => {
     let active = true;
-    void Promise.allSettled([restoreThemePreferences(), initializeSession()]).then((results) => {
+    void Promise.allSettled([
+      restoreThemePreferences(),
+      restoreLanguagePreference(),
+      initializeSession(),
+    ]).then((results) => {
       for (const result of results) {
         if (result.status === "rejected") logException("[App] restore-startup", result.reason);
       }
@@ -63,6 +70,17 @@ function AppNavigator() {
   useEffect(() => {
     if (isBooted) SplashScreen.hide();
   }, [isBooted]);
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener("change", (status) => {
+      const finance = useFinanceStore.getState();
+      if (status === "active" && finance.isHydrated && finance.budgetMonth !== currentBudgetMonth())
+        void refreshFinancialState().catch((error) =>
+          logException("[Finance] refresh-month", error)
+        );
+    });
+    return () => subscription.remove();
+  }, []);
 
   if (!isBooted) return null;
   const hasProfile = !!session.profile;
@@ -124,6 +142,7 @@ function AppNavigator() {
                 <Stack.Screen name="(tabs)" />
                 <Stack.Screen name="profile/index" />
                 <Stack.Screen name="settings/index" />
+                <Stack.Screen name="budget/index" />
                 <Stack.Screen name="notifications/index" />
                 <Stack.Screen name="achievements/index" />
                 <Stack.Screen name="pockets/index" />

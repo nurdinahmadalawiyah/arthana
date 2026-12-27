@@ -43,7 +43,7 @@ Kuis interaktif saat _onboarding_ untuk menganalisis gaya _spending_, tingkat im
 
 **Status:** Kuis fungsional secara lokal dan offline. Sumber konfigurasi ada di `src/features/quiz/data/datasources/local-quiz-datasource.ts`, dengan copy di locale `id.json` dan `en.json`. Setiap opsi memberi satu poin ke metode terkait. Hasil seri ditentukan berdasarkan jawaban Q3, Q4, Q5, Q1, Q2 secara berurutan. Jawaban, skor, dan rekomendasi sementara berada di memori sesi saja; SQLite hanya menyimpan metode aktif dan data budget. Perubahan pertanyaan atau aturan scoring memerlukan kenaikan versi konfigurasi serta pembaruan aplikasi.
 
-Guest dan Google memakai alur kuis yang sama. Pengguna dapat mengganti pilihan rekomendasi sebelum membuat budget. Ulangi kuis dari Profil untuk menyimpan metode aktif baru tanpa menimpa limit bulan berjalan, transaksi, saldo kantong, atau Goals. Pembentukan periode baru mengikuti rancangan ERD dan belum menjadi bagian dari kuis. Event analytics kuis mengikuti PRD; SDK Analytics belum diintegrasikan.
+Guest dan Google memakai alur kuis yang sama. Pengguna dapat mengganti pilihan rekomendasi sebelum membuat budget. Ulangi kuis dari Profil untuk menyimpan metode aktif baru tanpa menimpa limit bulan berjalan, transaksi, saldo kantong, atau Goals. Saat workspace dimuat ulang dan bulan berganti, periode baru dibentuk dari periode lampau terakhir jika alokasinya valid. Metode aktif yang berubah memakai template baru untuk periode berikutnya. Jika rencana perlu ditinjau, pengguna dapat menyimpannya lewat **Pengaturan → Budget bulanan** tanpa mengulang onboarding. Event analytics kuis mengikuti PRD; SDK Analytics belum diintegrasikan.
 
 Sesi profil diekspos melalui `auth/presentation/services/profile-session.ts`, sedangkan pilihan metode untuk setup diekspos melalui `quiz/presentation/services/quiz-session.ts`. Maskot dan tampilan profil mengikuti metode aktif melalui `useProfilePersona`. Module [Onboarding](src/features/onboarding/) memeriksa kepemilikan sesi kuis dan mengoordinasikan setup awal.
 
@@ -263,7 +263,8 @@ Jalankan `npm test` dengan Node.js 26 untuk menjalankan semua tes otomatis yang 
 - `npm run test:auth` menguji controller sesi dan penyimpanan profil di SQLite dalam memori.
 - `npm run test:quiz` menguji konfigurasi lokal, scoring (termasuk seluruh 3.125 kombinasi jawaban), aturan seri, sesi kuis, pemilihan metode, dan pesan error.
 - `npm run test:onboarding` menguji gate, validasi kepemilikan, orkestrasi penyimpanan dan rollback setup menggunakan SQLite dalam memori.
-- `npm run test:ui` menguji interaksi Guest, Google, pemulihan sesi, akses layar, reset pabrik, quiz, dan alur setup awal dengan Jest Expo dan React Native Testing Library. Gunakan `npm run test:ui -- tests/onboarding` untuk skenario layar onboarding saja. Gunakan `npm run test:ui -- tests/quiz` untuk menjalankan skenario layar quiz saja. Gunakan `npm run test:ui -- factory-reset` untuk menjalankan skenario reset saja.
+- `npm run test:finance` menguji domain finansial, pembentukan periode, transaksi dan saldo, target tabungan, validasi model, konsistensi kepemilikan, rollback SQLite, serta konkurensi store.
+- `npm run test:ui` menguji interaksi Guest, Google, pemulihan sesi, akses layar, reset pabrik, quiz, editor budget bulanan, dan alur setup awal dengan Jest Expo dan React Native Testing Library. Gunakan `npm run test:ui -- tests/onboarding` untuk skenario layar onboarding saja. Gunakan `npm run test:ui -- tests/quiz` untuk menjalankan skenario layar quiz saja. Gunakan `npm run test:ui -- factory-reset` untuk menjalankan skenario reset saja.
 
 Tes UI memakai Expo Router, controller, dan terjemahan aplikasi. Google, penyimpanan preferensi, serta komponen native tertentu disimulasikan. Skenario integrasi reset menggunakan SQLite dalam memori untuk memeriksa bahwa pembatalan mempertahankan transaksi dan konfirmasi menghapusnya. Tidak ada data perangkat yang digunakan. Periksa transisi animasi, keyboard, dan autentikasi Google native secara terpisah di perangkat.
 
@@ -288,6 +289,14 @@ Gunakan development build dengan konfigurasi OAuth valid dan perangkat pengujian
 - Jika penyimpanan kuis ulang gagal, pastikan pilihan dan warna pratinjau tetap sesuai. Coba simpan lagi, lalu periksa metode aktif di Profil. Jika pengguna membatalkan, tema harus kembali ke metode yang tersimpan.
 - Buka halaman loading, hasil, atau setup tanpa sesi kuis yang sah. Aplikasi harus mengarahkan ke alur kuis atau dashboard tanpa menyimpan metode fallback. Reset profil harus membuang sesi kuis sementara.
 - Periksa tampilan pada mobile/tablet, bahasa ID/EN, dan mode terang/gelap.
+
+### Verifikasi workspace finansial dan foundation UI
+
+- Buka Pengaturan → Budget bulanan. Ubah alokasi hingga jumlahnya sesuai pemasukan rencana, simpan, lalu periksa dashboard. Limit bulan lain, saldo kantong dan Goals tidak berubah. Preset dari detail kategori membuka editor yang sama untuk ditinjau.
+- Pada profil uji, periksa pergantian bulan: periode berjalan yang sudah ada tetap utuh; periode baru menyalin plan lampau terakhir untuk metode yang sama atau menggunakan template metode aktif baru. Jika plan memerlukan peninjauan, konfirmasi melalui editor.
+- Uji transaksi pada bulan dengan limit tersedia, lalu tanggal yang belum memiliki periode atau limit kategori; penolakan tidak boleh mengubah saldo, transaksi atau dana target. Uji transfer, edit, hapus, serta setoran target dan buka ulang aplikasi.
+- Uji pilihan bahasa, tema dan tab awal dalam kondisi sukses/gagal, lalu buka ulang aplikasi. Gunakan Android/iOS HP dan tablet: buka ketiga picker Settings; scroll panjang, geser untuk menutup, batal/konfirmasi, fokus dan backspace pada input, keyboard terbuka/tertutup, serta sheet samping tablet.
+- Jalankan `npm run typecheck`, `npm run lint`, `npm run format:check`, dan `npm test`. ESLint memeriksa batas layer dan pemakaian foundation HeroUI selain aturan TypeScript/Expo.
 
 **Periksa SQLite:** buka SQLite inspector atau salinan konsisten database `arthana.db` (sertakan WAL bila diperlukan). Jalankan query read-only:
 

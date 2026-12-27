@@ -79,6 +79,8 @@ Interaksi antarfitur dilakukan melalui kontrak domain atau use case yang relevan
 - Repository implementation memenuhi kontrak domain, memanggil data source, mengubah model menjadi entity, dan menormalisasi exception dari infrastruktur.
 - Jangan mengembalikan raw SQL row, Firebase user, ID token, atau respons HTTP kepada presentation.
 
+Batas import antar-layer dan penggunaan HeroUI diperiksa oleh ESLint. Gunakan public API presentation untuk akses state lintas fitur; jangan mengimpor repository implementation dari screen.
+
 ### Presentation
 
 - Screen/component fokus merender UI, mengelola interaksi, dan navigasi.

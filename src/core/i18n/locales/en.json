@@ -1,4 +1,7 @@
 {
+  "navigation": {
+    "back": "Back"
+  },
   "loading": {
     "a11y": "Loading",
     "message": "Just a sec…"
@@ -416,6 +419,11 @@
     }
   },
   "budget": {
+    "monthly": {
+      "description": "Set this month’s income and allocations. Other months and pocket balances stay unchanged.",
+      "save": "Save budget",
+      "month_changed": "The month has changed. Reopen monthly budget to edit the current month."
+    },
     "income": {
       "back_a11y": "Back to quiz results",
       "title": "What's your monthly income?",
@@ -519,6 +527,7 @@
     },
     "gold": {
       "title": "Arthana Vault",
+      "preview_label": "Preview",
       "preview_grams": "Sample: {{grams}} g / {{target}} g",
       "preview_description": "Gold tracking is still in development."
     },
@@ -622,7 +631,7 @@
       "uncategorized_expenses": "Uncategorized",
       "total_spent": "Total spent",
       "edit_allocation_title": "Edit category budget",
-      "edit_allocation_desc": "Set a monthly budget for this category."
+      "edit_allocation_desc": "Choose a starting amount, then rebalance this month’s budget before saving."
     },
     "pockets": {
       "categories": {
@@ -814,6 +823,9 @@
     "next_month": "Next month"
   },
   "transactions": {
+    "subcategory_load_error": "Some categories could not be loaded.",
+    "subcategory_unavailable": "Category unavailable",
+    "budget_period_unavailable": "There is no category budget for this date. Choose a date with an available budget.",
     "title": "Transactions",
     "subtitle": "See what's coming in and going out.",
     "add_a11y": "Add new transaction",
@@ -1077,6 +1089,7 @@
     }
   },
   "settings": {
+    "preference_save_error": "Preferences could not be saved. Try again.",
     "title": "Settings",
     "back_a11y": "Back to home",
     "navigation_style": {

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useDraftSelection } from "@/shared/hooks/useDraftSelection";
 import { Keyboard } from "react-native";
 import { useTranslation } from "react-i18next";
 import { ArthanaBottomSheet, ArthanaButton, ArthanaTextField } from "@/shared/components/ui";
@@ -25,12 +25,7 @@ export function GuestNameSheet({
   onSubmit,
 }: GuestNameSheetProps) {
   const { t } = useTranslation();
-  const [name, setName] = useState(initialName);
-  const [wasOpen, setWasOpen] = useState(isOpen);
-  if (wasOpen !== isOpen) {
-    setWasOpen(isOpen);
-    if (isOpen) setName(initialName);
-  }
+  const [name, setName] = useDraftSelection(initialName, isOpen);
   const valid = isValidGuestName(name);
   const submit = () => {
     if (!valid || isLoading || !isOpen) return;

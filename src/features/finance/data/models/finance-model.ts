@@ -1,6 +1,16 @@
+import { decodePocketId } from "@/core/storage/pocket-id";
+import { isCalendarDate } from "@/core/utils/date";
 import { DatabaseException } from "@/core/errors";
-import type { Goal, GoalContribution, GoalFundMovement } from "@/features/goals/domain/goal";
-import type { TransactionRecord } from "@/features/transactions/domain/transactionConfig";
+import {
+  GOAL_ICONS,
+  type Goal,
+  type GoalContribution,
+  type GoalFundMovement,
+} from "@/features/goals/domain/goal";
+import {
+  EXPENSE_CATEGORIES,
+  type TransactionRecord,
+} from "@/features/transactions/domain/transactionConfig";
 import type { ArthanaIconName } from "@/shared/types/icon-name";
 import type { TransactionAdjustments } from "../../domain/transaction-balances";
 
@@ -23,6 +33,17 @@ export interface TransactionRow {
 }
 
 export function toTransaction(row: TransactionRow): TransactionRecord {
+  if (
+    !["expense", "income", "transfer"].includes(row.type) ||
+    !Number.isSafeInteger(row.amount) ||
+    row.amount <= 0 ||
+    !decodePocketId(row.pocketId) ||
+    !isCalendarDate(row.date) ||
+    !row.id ||
+    (row.categoryId !== null && !EXPENSE_CATEGORIES.includes(row.categoryId)) ||
+    ![0, 1].includes(row.isImpulsive)
+  )
+    throw new DatabaseException("invalid-stored-transaction");
   const {
     type,
     destinationPocketId,
@@ -34,7 +55,13 @@ export function toTransaction(row: TransactionRow): TransactionRecord {
     ...base
   } = row;
   const fields = { ...base, note: note ?? undefined };
-  if (type === "transfer" && destinationPocketId !== null && destinationPocketLabel !== null) {
+  if (
+    type === "transfer" &&
+    destinationPocketId !== null &&
+    decodePocketId(destinationPocketId) &&
+    destinationPocketId !== row.pocketId &&
+    destinationPocketLabel !== null
+  ) {
     return {
       ...fields,
       type,
@@ -62,6 +89,23 @@ export interface GoalRow {
   deadline: string | null;
 }
 
+export function toGoal(
+  row: GoalRow,
+  contributions: GoalContribution[],
+  movements: GoalFundMovement[]
+): Goal {
+  if (
+    !row.id ||
+    !row.name.trim() ||
+    !GOAL_ICONS.includes(row.icon) ||
+    !Number.isSafeInteger(row.targetAmount) ||
+    row.targetAmount <= 0 ||
+    (row.deadline !== null && !isCalendarDate(row.deadline))
+  )
+    throw new DatabaseException("invalid-stored-goal");
+  return { ...row, contributions, movements };
+}
+
 export interface ContributionRow {
   goalId: string;
   id: string;
@@ -74,6 +118,15 @@ export interface ContributionRow {
 }
 
 export function toContribution(row: ContributionRow): GoalContribution {
+  if (
+    !row.id ||
+    !Number.isSafeInteger(row.amount) ||
+    row.amount <= 0 ||
+    !isCalendarDate(row.date) ||
+    (row.pocketId === null) !== (row.pocketLabel === null) ||
+    (row.pocketId !== null && !decodePocketId(row.pocketId))
+  )
+    throw new DatabaseException("invalid-stored-contribution");
   return {
     id: row.id,
     amount: row.amount,
@@ -93,6 +146,16 @@ export interface MovementRow extends Omit<GoalFundMovement, "toPocketId"> {
 }
 
 export function toMovement(row: MovementRow): GoalFundMovement {
+  if (
+    !row.id ||
+    !Number.isSafeInteger(row.amount) ||
+    row.amount <= 0 ||
+    !isCalendarDate(row.date) ||
+    !decodePocketId(row.fromPocketId) ||
+    (row.toPocketId !== null &&
+      (!decodePocketId(row.toPocketId) || row.toPocketId === row.fromPocketId))
+  )
+    throw new DatabaseException("invalid-stored-goal-movement");
   return {
     id: row.id,
     amount: row.amount,
@@ -111,13 +174,37 @@ export interface AdjustmentRow {
 }
 
 export function toAdjustments(rows: AdjustmentRow[]): Record<string, TransactionAdjustments> {
-  const adjustments: Record<string, TransactionAdjustments> = {};
+  const adjustments = new Map<string, TransactionAdjustments>();
   for (const row of rows) {
-    (adjustments[row.transactionId] ??= {})[row.pocketId] = {
+    if (
+      !row.transactionId ||
+      !decodePocketId(row.pocketId) ||
+      !Number.isSafeInteger(row.balance) ||
+      !Number.isSafeInteger(row.savings) ||
+      ![0, 1].includes(row.balanceWasUnknown)
+    )
+      throw new DatabaseException("invalid-stored-transaction-adjustment");
+    const transaction = adjustments.get(row.transactionId) ?? {};
+    transaction[row.pocketId] = {
       balance: row.balance,
       savings: row.savings,
       balanceWasUnknown: row.balanceWasUnknown === 1,
     };
+    adjustments.set(row.transactionId, transaction);
   }
-  return adjustments;
+  return Object.fromEntries(adjustments);
+}
+
+export type PocketWriteModel = Pick<
+  import("@/features/pockets/domain/entities/pocket-entity").PocketEntity,
+  "id" | "name" | "type" | "balance" | "reservedSavings" | "iconName" | "iconColor" | "categoryIds"
+>;
+
+export interface FinanceWorkspaceModel {
+  transactionSequence: number;
+  goalSequence: number;
+  transactions: readonly TransactionRecord[];
+  transactionAdjustments: Record<string, TransactionAdjustments>;
+  goals: readonly Goal[];
+  pockets: Record<string, PocketWriteModel>;
 }

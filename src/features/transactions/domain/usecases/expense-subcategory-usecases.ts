@@ -9,12 +9,16 @@ import type { ExpenseSubcategoryRepository } from "../repositories/expense-subca
 export function createExpenseSubcategoryUseCases(repository: ExpenseSubcategoryRepository) {
   return {
     listCustomExpenseSubcategories: () => repository.listCustomExpenseSubcategories(),
-    async createCustomExpenseSubcategory(categoryId: ExpenseCategory, value: string) {
+    async createCustomExpenseSubcategory(
+      categoryId: ExpenseCategory,
+      value: string,
+      profileId?: string
+    ) {
       const name = value.trim();
       if (!getExpenseSubcategoryNameKey(name) || name.length > EXPENSE_SUBCATEGORY_NAME_LIMIT) {
         throw new ValidationException("invalid-expense-subcategory-name");
       }
-      return repository.createCustomExpenseSubcategory(categoryId, name);
+      return repository.createCustomExpenseSubcategory(categoryId, name, profileId);
     },
   };
 }

@@ -1,5 +1,6 @@
+import { useSheetSession } from "@/shared/hooks/useSheetSession";
+import { type TransactionListItem } from "@/features/transactions/presentation/models/transaction-list-model";
 import { formatCalendarDate } from "@/core/utils/date";
-import { useState } from "react";
 import { Keyboard, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useThemeColor } from "heroui-native/hooks";
@@ -9,7 +10,6 @@ import {
   selectTransactionKind,
   TRANSACTION_SHEET_TYPES,
   type TransactionFilters,
-  type TransactionListItem,
 } from "../../domain/transactionConfig";
 import { useExpenseSubcategories } from "../hooks/useExpenseSubcategories";
 import { TransactionFilterSheet } from "./TransactionFilterSheet";
@@ -35,7 +35,7 @@ export function TransactionFilterBar({
   const language = i18n.resolvedLanguage ?? "id";
   const { getLabel } = useExpenseSubcategories();
   const [foreground, accentForeground] = useThemeColor(["foreground", "accent-foreground"]);
-  const [sheet, setSheet] = useState({ open: false, key: 0 });
+  const { session: sheet, open: openSheet, onOpenChange } = useSheetSession<Record<never, never>>();
   const { type, period, categoryIds, subcategoryIds, pocketIds, impulsiveOnly } = selectedFilter;
   const chips: { key: string; label: string; clear: () => void }[] = [];
   if (TRANSACTION_SHEET_TYPES.some((value) => value === type)) {
@@ -133,7 +133,7 @@ export function TransactionFilterBar({
           accessibilityLabel={buttonLabel}
           onPress={() => {
             Keyboard.dismiss();
-            setSheet(({ key }) => ({ open: true, key: key + 1 }));
+            openSheet({});
           }}
         />
       </View>
@@ -157,13 +157,11 @@ export function TransactionFilterBar({
           ))}
         </View>
       )}
-      {sheet.key > 0 && (
+      {sheet && (
         <TransactionFilterSheet
           key={sheet.key}
-          isOpen={sheet.open}
-          onOpenChange={(open) =>
-            setSheet((current) => (current.key === sheet.key ? { ...current, open } : current))
-          }
+          isOpen={sheet.isOpen}
+          onOpenChange={onOpenChange}
           initialFilter={selectedFilter}
           onApply={onSelectFilter}
           transactions={transactions}

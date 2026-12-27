@@ -43,6 +43,11 @@ function restrictUIImports({ allowProvider = false, allowHueSlider = false } = {
 module.exports = [
   ...expoConfig,
   {
+    files: ["src/**/*.{ts,tsx}"],
+    plugins: { arthana: { rules: { architecture: require("./scripts/architecture-rule.cjs") } } },
+    rules: { "arthana/architecture": "error" },
+  },
+  {
     ignores: ["dist/*", ".expo/*", "node_modules/*", "expo-env.d.ts", "uniwind-types.d.ts"],
   },
   {

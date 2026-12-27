@@ -3,7 +3,13 @@ import { useState } from "react";
 import { ScrollView, View, useWindowDimensions } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useThemeColor } from "heroui-native/hooks";
-import { ArthanaIcon, ArthanaSectionHeader, ArthanaChoiceChip } from "@/shared/components/ui";
+import {
+  ArthanaIcon,
+  ArthanaSectionHeader,
+  ArthanaChoiceChip,
+  ArthanaInlineFeedback,
+  ArthanaLinkButton,
+} from "@/shared/components/ui";
 import {
   EXPENSE_CATEGORIES,
   getExpenseSubcategories,
@@ -26,7 +32,7 @@ type ExpenseSubcategoryPickerProps = {
 export function ExpenseSubcategoryPicker(props: ExpenseSubcategoryPickerProps) {
   const { categoryIds = EXPENSE_CATEGORIES, layout = "grid", onSelect, multiple } = props;
   const { t } = useTranslation();
-  const { customSubcategories, getLabel } = useExpenseSubcategories();
+  const { customSubcategories, getLabel, hasLoadError, retry } = useExpenseSubcategories();
   const [accentForeground, defaultSoftForeground] = useThemeColor([
     "accent-foreground",
     "default-soft-foreground",
@@ -126,6 +132,16 @@ export function ExpenseSubcategoryPicker(props: ExpenseSubcategoryPickerProps) {
         horizontal ? undefined : ({ nativeEvent }) => setGridWidth(nativeEvent.layout.width)
       }
     >
+      {hasLoadError && (
+        <ArthanaInlineFeedback
+          variant="error"
+          action={
+            <ArthanaLinkButton onPress={retry}>{t("transactions.add.retry")}</ArthanaLinkButton>
+          }
+        >
+          {t("transactions.subcategory_load_error")}
+        </ArthanaInlineFeedback>
+      )}
       {groups}
     </View>
   );

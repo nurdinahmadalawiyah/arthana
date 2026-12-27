@@ -56,6 +56,7 @@ const routes = {
   "profile/index": ProfileRoute,
   "settings/index": SettingsRoute,
   "backup/index": BackupRoute,
+  "budget/index": placeholder,
   "app-lock-preview/index": placeholder,
   "notifications/index": placeholder,
   "achievements/index": placeholder,

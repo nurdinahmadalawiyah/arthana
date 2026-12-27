@@ -1,3 +1,5 @@
+import { useSheetSession } from "@/shared/hooks/useSheetSession";
+import { useTabContentInsets } from "@/shared/hooks/useTabContentInsets";
 import { ArthanaSplitLayout } from "@/shared/components/layout/ArthanaSplitLayout";
 import { ArthanaMeasuredMascot } from "@/shared/components/ui/ArthanaMeasuredMascot";
 import { ArthanaEmptyState } from "@/shared/components/ui/ArthanaEmptyState";
@@ -7,16 +9,14 @@ import { useRouter } from "expo-router";
 import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
 import { ScrollView, Text, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { formatRupiahDisplay } from "@/core/utils/currency";
-import { BodyWrapper, FLOATING_TAB_BAR_OFFSET } from "@/shared/components/layout";
+import { BodyWrapper } from "@/shared/components/layout";
 import { ArthanaButton, ArthanaCard, ArthanaIcon, ArthanaTab } from "@/shared/components/ui";
-import { useResponsive } from "@/shared/hooks/useResponsive";
 import { getGoalDate, getSavedAmount } from "../../domain/goal";
 import { GoalProgressCard } from "../components/goal-progress-card";
 import { GoalFormSheet } from "../components/goal-form-sheet";
 import { GoalSearchButton } from "../components/goal-search-button";
-import { useFinanceStore } from "@/features/finance/presentation/store/finance-store";
+import { useFinanceStore } from "@/features/finance/presentation";
 
 const GOAL_FILTERS = ["all", "active", "completed"] as const;
 type GoalFilter = (typeof GOAL_FILTERS)[number];
@@ -25,14 +25,17 @@ const SCREEN_WIDTH = "mx-auto w-full max-w-2xl px-5 tablet:max-w-5xl tablet:px-8
 export function GoalsScreen() {
   const router = useRouter();
   const { t } = useTranslation();
-  const { isTabletLayout } = useResponsive();
-  const insets = useSafeAreaInsets();
+  const { isTabletLayout, bottomContentInset: bottomInset } = useTabContentInsets(16);
+
   const [accentForeground, accent] = useThemeColor(["accent-foreground", "accent"]);
   const goals = useFinanceStore((state) => state.goals);
   const createGoal = useFinanceStore((state) => state.createGoal);
   const [filter, setFilter] = useState<GoalFilter>("all");
-  const [isCreating, setIsCreating] = useState(false);
-  const [formSession, setFormSession] = useState(0);
+  const {
+    session: formSession,
+    open: openSession,
+    onOpenChange,
+  } = useSheetSession<Record<never, never>>();
   const today = getGoalDate();
   const goalAmounts = goals.map((goal) => ({ goal, saved: getSavedAmount(goal) }));
   const total = goalAmounts.reduce((sum, item) => sum + item.saved, 0);
@@ -40,12 +43,11 @@ export function GoalsScreen() {
   const visibleGoals = goalAmounts.filter(
     ({ goal, saved }) => filter === "all" || saved >= goal.targetAmount === (filter === "completed")
   );
-  const bottomInset = Math.max(insets.bottom, 16) + (isTabletLayout ? 0 : FLOATING_TAB_BAR_OFFSET);
+
   const addLabel = t("goals.create");
 
   const openForm = () => {
-    setFormSession((session) => session + 1);
-    setIsCreating(true);
+    openSession({});
   };
 
   const header = (
@@ -161,13 +163,13 @@ export function GoalsScreen() {
           </View>
         </>
       )}
-      {formSession > 0 && (
+      {formSession && (
         <GoalFormSheet
-          key={formSession}
-          isOpen={isCreating}
-          onOpenChange={setIsCreating}
-          onSave={(settings) => {
-            if (!createGoal(settings)) return false;
+          key={formSession.key}
+          isOpen={formSession.isOpen}
+          onOpenChange={onOpenChange}
+          onSave={async (settings) => {
+            if (!(await createGoal(settings))) return false;
             if (filter === "completed") setFilter("active");
             return true;
           }}

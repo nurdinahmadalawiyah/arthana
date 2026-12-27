@@ -1,3 +1,7 @@
+import {
+  type TransactionListItem,
+  groupTransactionsByDate,
+} from "@/features/transactions/presentation/models/transaction-list-model";
 import React, { useMemo } from "react";
 import { useRouter } from "expo-router";
 import { Text, View } from "react-native";
@@ -12,12 +16,7 @@ import {
   ArthanaIconBox,
   type ArthanaEmptyStateProps,
 } from "@/shared/components/ui";
-import {
-  filterTransactions,
-  groupTransactionsByDate,
-  type TransactionFilters,
-  type TransactionListItem,
-} from "../../domain/transactionConfig";
+import { filterTransactions, type TransactionFilters } from "../../domain/transactionConfig";
 import { useExpenseSubcategories } from "../hooks/useExpenseSubcategories";
 
 export interface TransactionHistoryListProps {

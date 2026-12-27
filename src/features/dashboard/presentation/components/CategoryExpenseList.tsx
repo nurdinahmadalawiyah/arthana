@@ -1,3 +1,4 @@
+import type { TransactionListItem } from "@/features/transactions/presentation/models/transaction-list-model";
 import { formatCalendarDate } from "@/core/utils/date";
 import { ArthanaSheetBody } from "@/shared/components/ui/ArthanaSheetBody";
 import { ArthanaResponsiveGrid } from "@/shared/components/layout/ArthanaResponsiveGrid";
@@ -47,7 +48,7 @@ export function CategoryExpenseList({
   month: string;
   customSubcategories: CustomExpenseSubcategories;
   getLabel: (id: SelectableExpenseSubcategory) => string;
-  expenseSummaries: ReadonlyMap<SelectableExpenseSubcategory, ExpenseSummary>;
+  expenseSummaries: ReadonlyMap<SelectableExpenseSubcategory, ExpenseSummary<TransactionListItem>>;
 }) {
   const { t, i18n } = useTranslation();
   const language = i18n.resolvedLanguage ?? "id";

@@ -10,6 +10,7 @@ interface BudgetSetupFooterProps {
   label: string;
   onPress: () => void;
   isDisabled: boolean;
+  isLoading?: boolean;
   accessibilityLabel?: string;
   keypad?: ComponentProps<typeof ArthanaCurrencyKeypad>;
 }
@@ -18,6 +19,7 @@ export function BudgetSetupFooter({
   label,
   onPress,
   isDisabled,
+  isLoading,
   accessibilityLabel,
   keypad,
 }: BudgetSetupFooterProps) {
@@ -29,6 +31,7 @@ export function BudgetSetupFooter({
           size="md"
           className="tablet:w-80"
           isDisabled={isDisabled}
+          isLoading={isLoading}
           accessibilityLabel={accessibilityLabel}
           onPress={onPress}
         >

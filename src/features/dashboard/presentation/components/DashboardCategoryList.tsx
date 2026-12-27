@@ -9,7 +9,7 @@ import {
   ArthanaIconBox,
   ArthanaSectionHeader,
 } from "@/shared/components/ui";
-import type { DashboardActivePocket } from "../../domain/dashboardConfig";
+import type { DashboardActivePocket } from "../models/dashboard-model";
 
 export interface DashboardCategoryListProps {
   categories: readonly DashboardActivePocket[];

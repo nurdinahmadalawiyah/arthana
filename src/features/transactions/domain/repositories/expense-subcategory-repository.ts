@@ -4,6 +4,7 @@ export interface ExpenseSubcategoryRepository {
   listCustomExpenseSubcategories(): Promise<CustomExpenseSubcategory[]>;
   createCustomExpenseSubcategory(
     categoryId: ExpenseCategory,
-    value: string
+    value: string,
+    profileId?: string
   ): Promise<CustomExpenseSubcategory | null>;
 }

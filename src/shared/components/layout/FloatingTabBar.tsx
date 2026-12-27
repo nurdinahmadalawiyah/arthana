@@ -1,7 +1,15 @@
 import { ArthanaSelectablePressable } from "../ui/ArthanaSelectablePressable";
 import { ArthanaIconButton } from "../ui/ArthanaIconButton";
 import React, { useEffect, useRef, useState, type ComponentProps } from "react";
-import { Platform, Pressable, ScrollView, Text, View, type LayoutChangeEvent } from "react-native";
+import {
+  Platform,
+  Pressable,
+  ScrollView,
+  Text,
+  View,
+  type LayoutChangeEvent,
+  type ColorValue,
+} from "react-native";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -220,17 +228,108 @@ function VariantPreviewSwitcher({ selectedVariant, onSelectVariant }: VariantPre
   );
 }
 
+interface TabBarItem {
+  key: string;
+  label: string;
+  icon?: (props: { focused: boolean; color: ColorValue; size: number }) => React.ReactNode;
+  accessibilityLabel?: string;
+  testID?: string;
+  onPress: () => void;
+  onLongPress?: () => void;
+}
+interface TabBarSurfaceProps {
+  items: readonly TabBarItem[];
+  index: number;
+  inSidebar?: boolean;
+  insets: FloatingTabBarProps["insets"];
+  onCtaPress: () => void;
+  variant?: TabBarDesignVariant;
+  showVariantPreview?: boolean;
+  inline?: boolean;
+}
+
 export function FloatingTabBar({
   state,
   descriptors,
   emitter,
   navigateToTab,
   insets,
+  variant,
+  showVariantPreview,
+  inline,
+}: FloatingTabBarProps) {
+  const router = useRouter();
+  const items = state.routes.map((route, index): TabBarItem => {
+    const { options } = descriptors[route.key];
+    return {
+      key: route.key,
+      label:
+        typeof options.tabBarLabel === "string"
+          ? options.tabBarLabel
+          : typeof options.title === "string"
+            ? options.title
+            : route.name,
+      icon: options.tabBarIcon,
+      accessibilityLabel: options.tabBarAccessibilityLabel,
+      testID: options.tabBarButtonTestID,
+      onPress: () => {
+        const event = emitter.emit({
+          type: "tabPress",
+          target: route.key,
+          canPreventDefault: true,
+        });
+        if (index !== state.index && !event.defaultPrevented) navigateToTab(route.key);
+      },
+      onLongPress: () => {
+        emitter.emit({ type: "tabLongPress", target: route.key });
+      },
+    };
+  });
+  return (
+    <FloatingTabBarSurface
+      items={items}
+      index={state.index}
+      inSidebar={
+        !inline && descriptors[state.routes[state.index].key].options.tabBarPosition === "left"
+      }
+      insets={insets}
+      onCtaPress={() => router.push("/add-transaction")}
+      variant={variant}
+      showVariantPreview={showVariantPreview}
+      inline={inline}
+    />
+  );
+}
+
+export function FloatingTabBarPreview({
+  items,
+  variant,
+}: {
+  items: readonly Pick<TabBarItem, "key" | "label" | "icon">[];
+  variant: TabBarDesignVariant;
+}) {
+  return (
+    <FloatingTabBarSurface
+      items={items.map((item) => ({ ...item, onPress: () => {} }))}
+      index={0}
+      insets={{ top: 0, bottom: 0, left: 0, right: 0 }}
+      onCtaPress={() => {}}
+      variant={variant}
+      inline
+    />
+  );
+}
+
+function FloatingTabBarSurface({
+  items,
+  index: activeIndex,
+  inSidebar = false,
+  insets,
+  onCtaPress,
   variant = "split",
   showVariantPreview = false,
   inline = false,
-}: FloatingTabBarProps) {
-  const router = useRouter();
+}: TabBarSurfaceProps) {
   const { t } = useTranslation();
   const [accentColor, accentForeground, mutedColor] = useThemeColor([
     "accent",
@@ -243,8 +342,6 @@ export function FloatingTabBar({
     null
   );
   const activeVariant = showVariantPreview ? (previewVariantOverride ?? variant) : variant;
-  const inSidebar =
-    !inline && descriptors[state.routes[state.index].key].options.tabBarPosition === "left";
   const isDocked = activeVariant === "docked";
   const placement: TabBarPlacement = inSidebar
     ? isDocked
@@ -262,8 +359,8 @@ export function FloatingTabBar({
   const indicatorHeight = useSharedValue(0);
 
   const bottomPadding = Math.max(insets.bottom, isDocked ? 10 : 14);
-  const activeTab = tabMeasurements[barLayout]?.[state.index];
-  const splitIndex = Math.ceil(state.routes.length / 2);
+  const activeTab = tabMeasurements[barLayout]?.[activeIndex];
+  const splitIndex = Math.ceil(items.length / 2);
 
   useEffect(() => {
     if (!activeTab) {
@@ -314,59 +411,29 @@ export function FloatingTabBar({
     });
   };
 
-  const handleCtaPress = () => router.push("/add-transaction");
+  const handleCtaPress = onCtaPress;
 
   const tabGroupClassName = `relative w-full items-center ${inSidebar ? "flex-col" : "flex-row"}`;
   const pillPositionClassName = inSidebar ? "left-0 right-0 top-0" : "bottom-0 left-0 top-0";
   const floatingRailFrameClassName = "rounded-full p-[7px]";
   const railCtaSize = "h-16 w-16";
 
-  const renderTab = (route: (typeof state.routes)[number], index: number) => {
-    const { options } = descriptors[route.key];
-    const isFocused = state.index === index;
-
-    const label =
-      typeof options.tabBarLabel === "string"
-        ? options.tabBarLabel
-        : typeof options.title === "string"
-          ? options.title
-          : route.name;
-
-    const handlePress = () => {
-      const event = emitter.emit({
-        type: "tabPress",
-        target: route.key,
-        canPreventDefault: true,
-      });
-
-      if (!isFocused && !event.defaultPrevented) {
-        navigateToTab(route.key);
-      }
-    };
-
-    const handleLongPress = () => {
-      emitter.emit({
-        type: "tabLongPress",
-        target: route.key,
-      });
-    };
-
-    const iconColor = isFocused ? activeIconColor : mutedColor;
-
+  const renderTab = (item: TabBarItem, index: number) => {
+    const isFocused = activeIndex === index;
     return (
       <FloatingTabItem
-        key={route.key}
-        label={label}
+        key={item.key}
+        label={item.label}
         isFocused={isFocused}
         placement={placement}
-        accessibilityLabel={options.tabBarAccessibilityLabel}
-        testID={options.tabBarButtonTestID}
-        onPress={handlePress}
-        onLongPress={handleLongPress}
+        accessibilityLabel={item.accessibilityLabel}
+        testID={item.testID}
+        onPress={item.onPress}
+        onLongPress={item.onLongPress ?? (() => {})}
         onLayout={(event) => handleTabLayout(index, event)}
-        icon={options.tabBarIcon?.({
+        icon={item.icon?.({
           focused: isFocused,
-          color: iconColor,
+          color: isFocused ? activeIconColor : mutedColor,
           size: 20,
         })}
       />
@@ -395,7 +462,7 @@ export function FloatingTabBar({
                 />
               ) : null}
 
-              {state.routes.map(renderTab)}
+              {items.map(renderTab)}
             </View>
           </View>
 
@@ -431,7 +498,7 @@ export function FloatingTabBar({
               </Animated.View>
             ) : null}
 
-            {state.routes.slice(0, splitIndex).map((route, idx) => renderTab(route, idx))}
+            {items.slice(0, splitIndex).map((route, idx) => renderTab(route, idx))}
 
             <FloatingCtaButton
               accessibilityLabel={t("dashboard.actions.add_transaction_a11y")}
@@ -440,7 +507,7 @@ export function FloatingTabBar({
               onPress={handleCtaPress}
             />
 
-            {state.routes.slice(splitIndex).map((route, idx) => renderTab(route, splitIndex + idx))}
+            {items.slice(splitIndex).map((route, idx) => renderTab(route, splitIndex + idx))}
           </View>
         </View>
       );
@@ -463,7 +530,7 @@ export function FloatingTabBar({
               />
             ) : null}
 
-            {state.routes.slice(0, splitIndex).map((route, idx) => renderTab(route, idx))}
+            {items.slice(0, splitIndex).map((route, idx) => renderTab(route, idx))}
 
             <FloatingCtaButton
               accessibilityLabel={t("dashboard.actions.add_transaction_a11y")}
@@ -474,7 +541,7 @@ export function FloatingTabBar({
               onPress={handleCtaPress}
             />
 
-            {state.routes.slice(splitIndex).map((route, idx) => renderTab(route, splitIndex + idx))}
+            {items.slice(splitIndex).map((route, idx) => renderTab(route, splitIndex + idx))}
           </View>
         </View>
       </View>

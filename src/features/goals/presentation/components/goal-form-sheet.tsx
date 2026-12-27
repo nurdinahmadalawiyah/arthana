@@ -29,7 +29,7 @@ import { GoalPlanCallout } from "./goal-plan-callout";
 interface GoalFormSheetProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
-  onSave: (settings: GoalSettings) => boolean;
+  onSave: (settings: GoalSettings) => boolean | Promise<boolean>;
   initialValues?: GoalSettings;
   savedAmount?: number;
 }
@@ -75,12 +75,15 @@ export function GoalFormSheet({
       })
     : t("goals.form.choose_deadline");
 
-  const handleSave = () => {
+  const [saving, setSaving] = useState(false);
+  const handleSave = async () => {
     if (!isOpen || didSave.current || !name.trim() || !targetAmount) return;
     didSave.current = true;
+    setSaving(true);
     Keyboard.dismiss();
-    if (!onSave({ name: name.trim(), targetAmount, icon, deadline })) {
+    if (!(await onSave({ name: name.trim(), targetAmount, icon, deadline }))) {
       didSave.current = false;
+      setSaving(false);
       return;
     }
     onOpenChange(false);
@@ -193,7 +196,11 @@ export function GoalFormSheet({
       scrollable
       footer={
         <ArthanaCurrencyActions keypad={keypad}>
-          <ArthanaButton size="md" isDisabled={!name.trim() || !targetAmount} onPress={handleSave}>
+          <ArthanaButton
+            size="md"
+            isDisabled={saving || !name.trim() || !targetAmount}
+            onPress={handleSave}
+          >
             {t(initialValues ? "goals.save_changes" : "goals.form.save")}
           </ArthanaButton>
         </ArthanaCurrencyActions>

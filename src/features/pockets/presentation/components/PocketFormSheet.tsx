@@ -5,7 +5,7 @@ import { useRef, useState, type ComponentRef } from "react";
 import { Keyboard, ScrollView, Text, View, processColor } from "react-native";
 import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
-import { log } from "@/core/logger/logger";
+import { logException } from "@/core/logger/logger";
 import { useArthanaAmountKeypad } from "@/shared/hooks/useArthanaAmountKeypad";
 import {
   ArthanaBottomSheet,
@@ -150,7 +150,7 @@ export function PocketFormSheet({
         ...(showSettings && { iconColor }),
       });
     } catch (error) {
-      log.error("Failed to save pocket:", error);
+      logException("[Pockets] save", error);
       setHasSaveError(true);
       return;
     } finally {

@@ -5,5 +5,5 @@ export interface PocketRepository {
   listAllCategoryPockets(): Promise<PocketEntity[]>;
   listCategoryPockets(categoryId: string): Promise<PocketEntity[]>;
   getCategoryPocket(id: string): Promise<PocketEntity | null>;
-  createCategoryPocket(pocket: NewCategoryPocket): Promise<string>;
+  createCategoryPocket(pocket: NewCategoryPocket, profileId?: string): Promise<string>;
 }

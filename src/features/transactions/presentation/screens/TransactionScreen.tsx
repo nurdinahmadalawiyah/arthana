@@ -1,11 +1,10 @@
+import { useTabContentInsets } from "@/shared/hooks/useTabContentInsets";
 import { ArthanaSplitLayout } from "@/shared/components/layout/ArthanaSplitLayout";
 import { ArthanaMeasuredMascot } from "@/shared/components/ui/ArthanaMeasuredMascot";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ScrollView, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { BodyWrapper, FLOATING_TAB_BAR_OFFSET } from "@/shared/components/layout";
-import { useResponsive } from "@/shared/hooks/useResponsive";
+import { BodyWrapper } from "@/shared/components/layout";
 import { TransactionHeaderSummary } from "../components/TransactionHeaderSummary";
 import { DEFAULT_TRANSACTION_FILTERS } from "../../domain/transactionConfig";
 import { usePreviewTransactions } from "../hooks/usePreviewTransactions";
@@ -15,10 +14,7 @@ import { TransactionHistoryList } from "../components/TransactionHistoryList";
 import { TransactionSearchButton } from "../components/TransactionSearchButton";
 
 export function TransactionScreen() {
-  const insets = useSafeAreaInsets();
-  const { isTabletLayout } = useResponsive();
-  const bottomContentInset =
-    Math.max(insets.bottom, 14) + (isTabletLayout ? 0 : FLOATING_TAB_BAR_OFFSET);
+  const { isTabletLayout, bottomContentInset } = useTabContentInsets();
   const [selectedFilter, setSelectedFilter] = useState(DEFAULT_TRANSACTION_FILTERS);
   const { i18n } = useTranslation();
   const language = i18n.resolvedLanguage ?? "id";

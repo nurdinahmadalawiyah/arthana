@@ -1,15 +1,7 @@
 import { ValidationException } from "@/core/errors";
-import { BUDGET_CATEGORY_KEYS } from "@/core/utils/budget-category-catalog";
+import { PERSONA_BUDGET_BUCKETS } from "../autoBudgetConfig";
 import { isBudgetingPersonaId, type BudgetingPersonaId } from "@/shared/types/budgeting-persona";
 import type { BudgetRepository } from "../repositories/budget-repository";
-
-const CATEGORY_ORDER: Record<BudgetingPersonaId, readonly string[]> = {
-  rule_50_30_20: BUDGET_CATEGORY_KEYS,
-  kakeibo: BUDGET_CATEGORY_KEYS,
-  zero_based: BUDGET_CATEGORY_KEYS,
-  sinking_fund: ["essential-needs", "saving-investing", "lifestyle-wants"],
-  fire_mode: ["saving-investing", "essential-needs", "lifestyle-wants"],
-};
 
 export function validSetup(income: number, allocations: readonly number[], cash: number) {
   return (
@@ -34,12 +26,12 @@ export function createBudgetUseCases(repository: BudgetRepository) {
     ) {
       if (!profileId || !isBudgetingPersonaId(method) || !validSetup(income, allocations, cash))
         throw new ValidationException("invalid-budget-setup");
-      const limits = CATEGORY_ORDER[method].map((key, index) => ({
+      const limits = PERSONA_BUDGET_BUCKETS[method].map(({ categoryId: key }, index) => ({
         key,
         amount: allocations[index],
       }));
       return repository.saveSetup({ profileId, method, income, limits, cash });
     },
-    loadBudgetAllocations: () => repository.loadBudgetAllocations(),
+    loadBudgetAllocations: (month?: string) => repository.loadBudgetAllocations(month),
   };
 }

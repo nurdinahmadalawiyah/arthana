@@ -245,6 +245,7 @@ jest.mock("@/shared/components/ui", () => {
     ...jest.requireActual("@/shared/components/ui/ArthanaSocialButton"),
     ...jest.requireActual("@/shared/components/ui/ArthanaDialog"),
     ...jest.requireActual("@/shared/components/ui/ArthanaInlineActionText"),
+    ...jest.requireActual("@/shared/components/ui/ArthanaInlineFeedback"),
     ...jest.requireActual("@/shared/components/ui/ArthanaAvatar"),
     ...jest.requireActual("@/shared/components/ui/SettingsSection"),
     ...jest.requireActual("@/shared/components/ui/ArthanaOptionList"),

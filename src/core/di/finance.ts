@@ -9,11 +9,7 @@ import { createExpenseSubcategoryUseCases } from "@/features/transactions/domain
 
 export const budgetUseCases = createBudgetUseCases(budgetRepositoryImpl);
 export const pocketUseCases = createPocketUseCases(pocketRepositoryImpl);
-export const financeUseCases = createFinanceUseCases(
-  financeRepositoryImpl,
-  pocketRepositoryImpl,
-  budgetRepositoryImpl
-);
+export const financeUseCases = createFinanceUseCases(financeRepositoryImpl);
 export const expenseSubcategoryUseCases = createExpenseSubcategoryUseCases(
   expenseSubcategoryRepositoryImpl
 );

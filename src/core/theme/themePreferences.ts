@@ -12,9 +12,9 @@ export function restoreThemePreferences() {
   return restoration;
 }
 
-export function setThemeMode(mode: "light" | "dark") {
+export async function setThemeMode(mode: "light" | "dark") {
+  await secureStorage.setItem(APP_PREFERENCE_KEYS.themeMode, mode);
   Uniwind.setTheme(mode);
-  return secureStorage.setItem(APP_PREFERENCE_KEYS.themeMode, mode);
 }
 
 export function resetThemeMode() {

@@ -1,15 +1,16 @@
+import { useSheetSession } from "@/shared/hooks/useSheetSession";
+import { getRecordedTransactionItems } from "@/features/transactions/presentation/models/transaction-list-model";
 import { ArthanaInlineFeedback } from "@/shared/components/ui/ArthanaInlineFeedback";
 import { arthanaTypography } from "@/shared/components/ui/ArthanaTypography";
 import { GoalAmountRow } from "@/features/goals/presentation/components/GoalAmountRow";
 import { DatabaseException } from "@/core/errors";
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useState } from "react";
 import { Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { formatRupiahDisplay } from "@/core/utils/currency";
-import { log } from "@/core/logger/logger";
 import { getGoalPocketAmount, getPocketSavings } from "@/features/goals/domain/goal";
 import { DEFAULT_TRANSACTION_FILTERS } from "@/features/transactions/domain/transactionConfig";
 import { TransactionFilterBar } from "@/features/transactions/presentation/components/TransactionFilterBar";
@@ -29,14 +30,13 @@ import {
   ArthanaSpinner,
 } from "@/shared/components/ui";
 import { useResponsive } from "@/shared/hooks/useResponsive";
-import { pocketUseCases } from "@/core/di/finance";
-import type { PocketEntity, PocketDetailEdits } from "../../domain/entities/pocket-entity";
+import type { PocketDetailEdits } from "../../domain/entities/pocket-entity";
 import { BUDGET_CATEGORY_CATALOG } from "@/core/utils/budget-category-catalog";
 import { getPocketIcon, POCKET_TYPE_ICONS } from "../../domain/pocket-config";
 import { getPocketDetail } from "../../domain/pocket-detail";
 import { PocketFormSheet } from "../components/PocketFormSheet";
 import { PocketIconBox } from "../components/PocketIconBox";
-import { useFinanceStore } from "@/features/finance/presentation/store/finance-store";
+import { useFinanceStore } from "@/features/finance/presentation";
 
 type PocketActionMode = "balance" | "edit";
 const TRANSACTION_FAB_SIZE = 56;
@@ -60,48 +60,22 @@ export function PocketDetailScreen({
     "accent-soft-foreground",
   ]);
   const [selectedFilter, setSelectedFilter] = useState(DEFAULT_TRANSACTION_FILTERS);
-  const [action, setAction] = useState<{ mode: PocketActionMode; isOpen: boolean; key: number }>();
+  const {
+    session: action,
+    open: openSession,
+    onOpenChange,
+  } = useSheetSession<{ mode: PocketActionMode }>();
   const isCustomPocket = pocketId?.startsWith("custom-") ?? false;
-  const [savedPocket, setSavedPocket] = useState<PocketEntity | null>();
-  const [hasLoadError, setHasLoadError] = useState(false);
-  const [loadAttempt, setLoadAttempt] = useState(0);
-
-  useEffect(() => {
-    if (!pocketId || !isCustomPocket) return;
-    let active = true;
-    pocketUseCases
-      .getCategoryPocket(pocketId)
-      .then((result) => {
-        if (!active) return;
-        setSavedPocket(result);
-        if (result) useFinanceStore.getState().showPocket(result);
-      })
-      .catch((error) => {
-        log.error("Failed to load pocket:", error);
-        if (active) {
-          setHasLoadError(true);
-          setSavedPocket(null);
-        }
-      });
-    return () => {
-      active = false;
-    };
-  }, [pocketId, isCustomPocket, loadAttempt]);
   const currentPockets = useFinanceStore((state) => state.pockets);
+  const ready = useFinanceStore((state) => state.isHydrated);
+  const savedPocket = pocketId ? (currentPockets[pocketId] ?? (ready ? null : undefined)) : null;
   const updatePocket = useFinanceStore((state) => state.updatePocket);
   const transactions = usePreviewTransactionRecords();
   const goals = useFinanceStore((state) => state.goals);
-  const data =
-    isCustomPocket && !savedPocket
-      ? null
-      : getPocketDetail(
-          pocketId,
-          language,
-          savedPocket ?? undefined,
-          categoryId,
-          currentPockets,
-          transactions
-        );
+  const data = getPocketDetail(pocketId, currentPockets, transactions, categoryId);
+  const history = data
+    ? getRecordedTransactionItems(data.transactions, language, (id) => currentPockets[id]?.name)
+    : [];
   const pocket = data?.pocket;
   const savings = pocket ? getPocketSavings(pocket, goals) : undefined;
   const linkedGoals = pocket
@@ -118,7 +92,7 @@ export function PocketDetailScreen({
     data?.categoryIds.includes(id)
   );
   const openAction = (mode: PocketActionMode) => {
-    setAction((current) => ({ mode, isOpen: true, key: (current?.key ?? 0) + 1 }));
+    openSession({ mode });
   };
 
   const content = (
@@ -134,7 +108,7 @@ export function PocketDetailScreen({
             data && (
               <TransactionSearchButton
                 pocketId={pocketId}
-                transactions={data.transactions}
+                transactions={history}
                 selectedFilter={selectedFilter}
                 onSelectFilter={setSelectedFilter}
               />
@@ -308,13 +282,13 @@ export function PocketDetailScreen({
 
             <View className={isTabletLayout ? "flex-1 gap-3" : "gap-3"}>
               <TransactionFilterBar
-                transactions={data.transactions}
+                transactions={history}
                 selectedFilter={selectedFilter}
                 onSelectFilter={setSelectedFilter}
               />
               <TransactionHistoryList
                 pocketId={pocketId}
-                transactions={data.transactions}
+                transactions={history}
                 filter={selectedFilter}
                 className="w-full gap-4"
               />
@@ -327,26 +301,11 @@ export function PocketDetailScreen({
                 <ArthanaSpinner size="sm" accessibilityLabel={t("loading.a11y")} />
               ) : (
                 <ArthanaInlineFeedback
-                  variant={hasLoadError ? "error" : "info"}
+                  variant="info"
                   className="text-center text-[14px] font-medium text-muted"
                 >
-                  {t(
-                    hasLoadError
-                      ? "dashboard.create_pocket.load_error"
-                      : "dashboard.pocket_detail.not_found"
-                  )}
+                  {t("dashboard.pocket_detail.not_found")}
                 </ArthanaInlineFeedback>
-              )}
-              {hasLoadError && (
-                <ArthanaButton
-                  onPress={() => {
-                    setHasLoadError(false);
-                    setSavedPocket(undefined);
-                    setLoadAttempt((attempt) => attempt + 1);
-                  }}
-                >
-                  {t("dashboard.pocket_list.retry")}
-                </ArthanaButton>
               )}
             </ArthanaCard.Body>
           </ArthanaCard>
@@ -365,9 +324,7 @@ export function PocketDetailScreen({
             iconColor: pocket.iconColor,
           }}
           isOpen={action.isOpen}
-          onOpenChange={(isOpen) =>
-            setAction((current) => (current?.key === action.key ? { ...current, isOpen } : current))
-          }
+          onOpenChange={onOpenChange}
           onSave={async ({ balance, type, iconName, ...values }) => {
             const changes: PocketDetailEdits =
               action.mode === "balance"
@@ -377,7 +334,7 @@ export function PocketDetailScreen({
                     type: type === formType ? pocket.type : type,
                     iconName: iconName === formIcon ? pocket.iconName : iconName,
                   };
-            if (!updatePocket(pocket.id, changes))
+            if (!(await updatePocket(pocket.id, changes)))
               throw new DatabaseException("finance-save-failed");
           }}
         />

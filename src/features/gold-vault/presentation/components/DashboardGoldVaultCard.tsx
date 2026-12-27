@@ -10,22 +10,19 @@ import { formatRupiahDisplay } from "@/core/utils/currency";
 import { ArthanaIcon } from "@/shared/components/icons";
 
 export interface DashboardGoldVaultCardProps {
-  grams: number;
-  estimatedValue: number;
-  targetGrams: number;
   onPress?: () => void;
   className?: string;
 }
 
-export function DashboardGoldVaultCard({
-  grams,
-  estimatedValue,
-  targetGrams,
-  onPress,
-  className,
-}: DashboardGoldVaultCardProps) {
+export function DashboardGoldVaultCard({ onPress, className }: DashboardGoldVaultCardProps) {
   const { t } = useTranslation();
   const mutedColor = useThemeColor("muted");
+  // Demonstration data only, never read as a balance or valuation of the local profile.
+  const { grams, estimatedValue, targetGrams } = {
+    grams: 1.45,
+    estimatedValue: 1850000,
+    targetGrams: 2,
+  };
   const progressPercent = Math.min(100, Math.max(0, Math.round((grams / targetGrams) * 100)));
 
   return (
@@ -42,6 +39,8 @@ export function DashboardGoldVaultCard({
                 <View className="min-w-0 flex-1">
                   <Text className="text-[14px] font-bold text-foreground">
                     {t("dashboard.gold.title")}
+                    {" · "}
+                    {t("dashboard.gold.preview_label")}
                   </Text>
                   <Text className="text-[12px] text-muted">
                     {t("dashboard.gold.preview_grams", {

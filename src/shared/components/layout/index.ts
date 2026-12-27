@@ -4,6 +4,7 @@ export {
   FLOATING_TAB_BAR_OFFSET,
   NAVIGATION_RAIL_WIDTH,
   FloatingTabBar,
+  FloatingTabBarPreview,
   type FloatingTabBarProps,
   type TabBarDesignVariant,
 } from "./FloatingTabBar";

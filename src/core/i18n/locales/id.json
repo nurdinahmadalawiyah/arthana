@@ -1,4 +1,7 @@
 {
+  "navigation": {
+    "back": "Kembali"
+  },
   "loading": {
     "a11y": "Sedang memuat",
     "message": "Sebentar, ya…"
@@ -416,6 +419,11 @@
     }
   },
   "budget": {
+    "monthly": {
+      "description": "Atur pemasukan dan alokasi bulan ini. Budget bulan lain dan saldo kantong tetap utuh.",
+      "save": "Simpan budget",
+      "month_changed": "Bulan sudah berganti. Buka lagi budget bulanan untuk mengatur bulan ini."
+    },
     "income": {
       "back_a11y": "Kembali ke hasil kuis",
       "title": "Berapa pemasukanmu tiap bulan?",
@@ -519,6 +527,7 @@
     },
     "gold": {
       "title": "Arthana Vault",
+      "preview_label": "Contoh",
       "preview_grams": "Contoh: {{grams}} g / {{target}} g",
       "preview_description": "Pelacak emas masih dalam tahap pengembangan."
     },
@@ -622,7 +631,7 @@
       "uncategorized_expenses": "Tanpa subkategori",
       "total_spent": "Total terpakai",
       "edit_allocation_title": "Ubah budget kategori",
-      "edit_allocation_desc": "Tentukan budget bulanan untuk kategori ini."
+      "edit_allocation_desc": "Pilih nominal awal, lalu sesuaikan pembagian budget bulan ini sebelum menyimpan."
     },
     "pockets": {
       "categories": {
@@ -814,6 +823,9 @@
     "next_month": "Bulan berikutnya"
   },
   "transactions": {
+    "subcategory_load_error": "Beberapa kategori belum berhasil dimuat.",
+    "subcategory_unavailable": "Kategori tidak tersedia",
+    "budget_period_unavailable": "Tanggal ini belum memiliki budget kategori. Pilih tanggal dengan budget yang tersedia.",
     "title": "Transaksi",
     "subtitle": "Lihat uang masuk dan keluar.",
     "add_a11y": "Tambah transaksi baru",
@@ -1071,6 +1083,7 @@
     }
   },
   "settings": {
+    "preference_save_error": "Preferensi belum tersimpan. Coba lagi.",
     "title": "Pengaturan",
     "back_a11y": "Kembali ke beranda",
     "navigation_style": {

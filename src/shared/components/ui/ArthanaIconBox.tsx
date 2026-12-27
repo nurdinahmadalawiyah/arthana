@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import React from "react";
 import { View, type ColorValue } from "react-native";
 import { useThemeColor } from "heroui-native/hooks";
@@ -6,15 +7,16 @@ import { ArthanaIcon, type ArthanaIconName } from "../icons/ArthanaIcon";
 
 export type ArthanaIconBoxTone = "neutral" | "accent" | "warning";
 
-export interface ArthanaIconBoxProps {
-  name: ArthanaIconName;
+export type ArthanaIconBoxProps = (
+  { name: ArthanaIconName; children?: never } | { name?: never; children: ReactNode }
+) & {
   tone?: ArthanaIconBoxTone;
   size?: number;
   boxSize?: number;
   className?: string;
   iconColor?: ColorValue;
   backgroundColor?: ColorValue;
-}
+};
 
 const TONE_BG_CLASS: Record<ArthanaIconBoxTone, string> = {
   neutral: "bg-default/70",
@@ -24,6 +26,7 @@ const TONE_BG_CLASS: Record<ArthanaIconBoxTone, string> = {
 
 export function ArthanaIconBox({
   name,
+  children,
   tone = "neutral",
   size = 20,
   boxSize,
@@ -52,7 +55,7 @@ export function ArthanaIconBox({
         backgroundColor ? { backgroundColor } : undefined,
       ]}
     >
-      <ArthanaIcon name={name} size={size} color={iconColor ?? toneColor} />
+      {name ? <ArthanaIcon name={name} size={size} color={iconColor ?? toneColor} /> : children}
     </View>
   );
 }

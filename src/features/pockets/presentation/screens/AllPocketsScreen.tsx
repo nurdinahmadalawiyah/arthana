@@ -57,7 +57,6 @@ export function AllPocketsScreen() {
             <PocketSearchButton
               pockets={pockets}
               onPressPocket={openPocketDetail}
-              showBalanceOnly
               status={status}
             />
           }
@@ -73,7 +72,7 @@ export function AllPocketsScreen() {
         style={{ paddingBottom: Math.max(insets.bottom, 24) }}
       >
         {status}
-        <CategoryPocketList pockets={pockets} onPressPocket={openPocketDetail} showBalanceOnly />
+        <CategoryPocketList pockets={pockets} onPressPocket={openPocketDetail} />
       </View>
     </BodyWrapper>
   );

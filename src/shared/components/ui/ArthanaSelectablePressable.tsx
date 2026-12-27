@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { View, type PressableProps, type ViewProps } from "react-native";
+import type { PressableProps } from "react-native";
 import { ArthanaPressableSurface } from "./ArthanaPressableSurface";
 
 export type SelectionRole = "radio" | "checkbox" | "button";
@@ -32,7 +32,7 @@ export function ArthanaSelectablePressable({
   isSelected?: boolean;
   children: ReactNode;
 }) {
-  if (!onPress) return <View {...(props as ViewProps)}>{children}</View>;
+  if (!onPress) return <ArthanaPressableSurface {...props}>{children}</ArthanaPressableSurface>;
   return (
     <ArthanaPressableSurface
       {...props}

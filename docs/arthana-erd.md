@@ -114,7 +114,7 @@ Gunakan tanggal pertama bulan untuk `month_start`. Terapkan `UNIQUE(user_id, mon
 
 Untuk pembagian proporsional, gunakan bobot `limit_rp` terakhir dibagi jumlah seluruh limit periode tersebut. Bulatkan batas kumulatif ke Rupiah terdekat lalu ambil selisih antarbatas. Saat menyalin periode yang memiliki kategori arsip dengan limit positif atau total alokasi nol, tampilkan pembagian untuk ditinjau sebelum menyimpan. Semua limit harus nonnegatif dan jumlahnya sama dengan pemasukan rencana saat dikonfirmasi.
 
-Simpan periode, kategori baru, dan limit dalam satu transaksi SQLite. Jika permintaan lain sudah membuat periode itu, batalkan percobaan kedua dan baca periode yang berhasil tersimpan. Edit limit hanya berlaku pada periode yang dipilih. Pengeluaran, sisa limit, dan pemasukan aktual dihitung ulang dari transaksi bulan terkait. Saldo kantong dan dana tersisih berlanjut lintas bulan.
+Simpan periode, kategori baru, dan limit dalam satu transaksi SQLite. Jika permintaan lain sudah membuat periode itu, batalkan percobaan kedua dan baca periode yang berhasil tersimpan. Editor budget bulanan dan preset detail kategori hanya mengubah periode berjalan setelah total limit sesuai pemasukan rencana. Periode historis dan yang akan datang tetap utuh. Pengeluaran, sisa limit, dan pemasukan aktual dihitung ulang dari transaksi bulan terkait. Saldo kantong dan dana tersisih berlanjut lintas bulan.
 
 ### Sumber dan versi pertanyaan kuis
 
@@ -127,7 +127,7 @@ Simpan periode, kategori baru, dan limit dalam satu transaksi SQLite. Jika permi
 1. Mulai kelima metode dari nol. Ambil satu jawaban terakhir per pertanyaan. Setiap jawaban memberi satu poin kepada `method_id` opsi tersebut. Hitung ulang dari jawaban akhir setelah semua pertanyaan terisi.
 2. Ambil metode dengan skor tertinggi. Jika seri, telusuri pertanyaan menurut `tieBreakOrder` dan pilih metode pertama yang termasuk dalam kelompok skor tertinggi. Urutan bawaan adalah `["q3", "q4", "q5", "q1", "q2"]`, dengan prioritas pada tujuan finansial dan kenyamanan budgeting. Validasi bahwa daftar ini memuat semua ID pertanyaan tepat sekali saat memuat konfigurasi lokal.
 3. Tampilkan rekomendasi dan izinkan pengguna memilih metode lain. Pertahankan rekomendasi asli selama sesi agar pemilihan metode lain dapat dibedakan.
-4. Pada onboarding, simpan pilihan akhir di `USERS.active_method_id` bersama setup budget awal dalam satu transaksi SQLite. Tolak setup awal jika periode budget sudah ada. Kuis ulang hanya memperbarui metode aktif setelah pengguna mengonfirmasi. Periode dan limit yang sudah ada, transaksi, kantong, saldo, dan Goals tetap utuh. Template metode baru digunakan saat pembentukan periode berikutnya diimplementasikan. Jawaban, skor, dan riwayat kuis tidak disimpan.
+4. Pada onboarding, simpan pilihan akhir di `USERS.active_method_id` bersama setup budget awal dalam satu transaksi SQLite. Tolak setup awal jika periode budget sudah ada. Kuis ulang hanya memperbarui metode aktif setelah pengguna mengonfirmasi. Periode dan limit yang sudah ada, transaksi, kantong, saldo, dan Goals tetap utuh. Template metode baru digunakan saat pembentukan periode berikutnya. Jawaban, skor, dan riwayat kuis tidak disimpan.
 
 Misalnya, Kakeibo dan Sinking Fund masing-masing mendapat dua poin, sedangkan FIRE satu poin. Jika jawaban `q3` mengarah ke FIRE dan `q4` ke Kakeibo, aplikasi merekomendasikan Kakeibo.
 

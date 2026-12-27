@@ -1,15 +1,15 @@
+import { ArthanaPressableSurface } from "@/shared/components/ui/ArthanaPressableSurface";
 import { normalizeSearchText } from "@/core/utils/search";
 import { ArthanaResponsiveGrid } from "@/shared/components/layout/ArthanaResponsiveGrid";
 import { ArthanaEmptyState } from "@/shared/components/ui/ArthanaEmptyState";
 import { Fragment, useState } from "react";
-import { Pressable, Text, View, useWindowDimensions } from "react-native";
+import { Text, View, useWindowDimensions } from "react-native";
 import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
-import { formatRupiahDisplay } from "@/core/utils/currency";
+import { getPocketDisplay } from "../models/pocket-display";
 import { ArthanaGroupedCard, ArthanaIcon } from "@/shared/components/ui";
 import type { PocketEntity } from "@/features/pockets/domain/entities/pocket-entity";
 import { getPocketIcon } from "@/features/pockets/domain/pocket-config";
-import { useFinanceStore } from "@/features/finance/presentation/store/finance-store";
 import { PocketIconBox } from "@/features/pockets/presentation/components/PocketIconBox";
 
 export function CategoryPocketList({
@@ -17,14 +17,12 @@ export function CategoryPocketList({
   onPressPocket,
   onAddPocket,
   layout = "list",
-  showBalanceOnly = false,
   query = "",
 }: {
   pockets: readonly PocketEntity[];
   onPressPocket: (pocket: PocketEntity) => void;
   onAddPocket?: () => void;
   layout?: "list" | "grid";
-  showBalanceOnly?: boolean;
   query?: string;
 }) {
   const { t } = useTranslation();
@@ -50,12 +48,9 @@ export function CategoryPocketList({
   const titleClassName = `text-center font-semibold text-foreground ${compactGrid ? "text-[11px] leading-[14px]" : "text-sm"}`;
   const mutedColor = useThemeColor("muted");
   const currencyPrefix = t("dashboard.currency_prefix");
-  const currentPockets = useFinanceStore((state) => state.pockets);
   const term = normalizeSearchText(query);
   const visiblePockets = term
-    ? pockets.filter((pocket) =>
-        normalizeSearchText(currentPockets[pocket.id]?.name ?? pocket.name).includes(term)
-      )
+    ? pockets.filter((pocket) => normalizeSearchText(pocket.name).includes(term))
     : pockets;
 
   if (term && visiblePockets.length === 0) {
@@ -70,15 +65,14 @@ export function CategoryPocketList({
   }
 
   const items = visiblePockets.map((pocket, index) => {
-    const current = currentPockets[pocket.id] ?? pocket;
-    const name = current.name;
+    const current = pocket;
+    const { name, amount } = getPocketDisplay(
+      current,
+      currencyPrefix,
+      t("dashboard.pocket_detail.balance_unavailable")
+    );
     const type = current.type;
     const meta = type ? t(`dashboard.create_pocket.types.${type}`) : pocket.fundingSource;
-    const balance = current.balance;
-    const amount =
-      showBalanceOnly && balance == null
-        ? t("dashboard.pocket_detail.balance_unavailable")
-        : formatRupiahDisplay(balance ?? pocket.spent, currencyPrefix);
     const openPocket = () => onPressPocket(pocket);
     const icon = (
       <PocketIconBox
@@ -104,7 +98,7 @@ export function CategoryPocketList({
     if (isGrid) {
       return (
         <ArthanaResponsiveGrid.Item key={pocket.id} width={tileWidth} className="pb-2">
-          <Pressable
+          <ArthanaPressableSurface
             accessibilityRole="button"
             accessibilityLabel={`${name}, ${amount}`}
             style={cardSize}
@@ -124,7 +118,7 @@ export function CategoryPocketList({
             </View>
             <View className={`h-px bg-border ${compactGrid ? "mx-2" : "mx-3"}`} />
             <View className={compactGrid ? "px-1 py-1.5" : "px-3 py-2.5"}>{amountText}</View>
-          </Pressable>
+          </ArthanaPressableSurface>
         </ArthanaResponsiveGrid.Item>
       );
     }
@@ -156,7 +150,7 @@ export function CategoryPocketList({
       {items}
       {onAddPocket && (
         <ArthanaResponsiveGrid.Item width={tileWidth} className="pb-2">
-          <Pressable
+          <ArthanaPressableSurface
             accessibilityRole="button"
             accessibilityLabel={addLabel}
             style={cardSize}
@@ -170,7 +164,7 @@ export function CategoryPocketList({
               className={iconClassName}
             />
             <Text className={titleClassName}>{addLabel}</Text>
-          </Pressable>
+          </ArthanaPressableSurface>
         </ArthanaResponsiveGrid.Item>
       )}
     </ArthanaResponsiveGrid>

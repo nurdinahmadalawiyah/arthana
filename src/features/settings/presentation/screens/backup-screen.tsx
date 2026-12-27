@@ -2,10 +2,7 @@ import { useState } from "react";
 import { Text, View } from "react-native";
 import { Redirect } from "expo-router";
 import { useTranslation } from "react-i18next";
-import {
-  useSessionStore,
-  selectIsGoogleConnected,
-} from "@/features/auth/presentation/store/session-store";
+import { useSessionStore, selectIsGoogleConnected } from "@/features/auth/presentation/session-api";
 import { AppBarWrapper, BodyWrapper, SettingsContainer } from "@/shared/components/layout";
 import {
   ArthanaButton,

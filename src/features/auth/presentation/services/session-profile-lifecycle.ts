@@ -2,12 +2,9 @@ import i18n, { initialLanguage } from "@/core/i18n";
 import { resetThemeMode } from "@/core/theme/themePreferences";
 import { resetTabBarVariant } from "@/shared/components/layout/tabBarVariantStore";
 import { restoreProfilePersona } from "@/core/theme/profile-persona";
-import {
-  clearFinancialState,
-  hydrateFinancialState,
-} from "@/features/finance/presentation/store/finance-store";
+import { clearFinancialState, hydrateFinancialState } from "@/features/finance/presentation";
 import { useNotificationPreviewStore } from "@/features/notifications/presentation/store/notification-preview-store";
-import { clearExpenseSubcategories } from "@/features/transactions/presentation/store/expenseSubcategoryStore";
+import { clearExpenseSubcategories } from "@/features/transactions/presentation/expense-subcategory-api";
 import type { LocalProfileEntity } from "../../domain/entities/local-profile-entity";
 
 export function clearProfileCaches() {

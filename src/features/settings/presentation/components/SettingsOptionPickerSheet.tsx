@@ -1,6 +1,6 @@
 import { useDraftSelection } from "@/shared/hooks/useDraftSelection";
 import { ArthanaOptionPickerSheet } from "@/shared/components/ui/ArthanaOptionPickerSheet";
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ArthanaButton, type ArthanaOptionItem } from "@/shared/components/ui";
 
@@ -11,7 +11,7 @@ export interface SettingsOptionPickerSheetProps {
   description?: string;
   options: readonly ArthanaOptionItem[];
   selectedValue: string;
-  onSelect: (value: string) => void;
+  onSelect: (value: string) => void | Promise<void>;
   onPreviewChange?: (value: string) => void;
   onDismiss?: () => void;
   renderPreview?: (draftValue: string) => React.ReactNode;
@@ -34,9 +34,26 @@ export function SettingsOptionPickerSheet({
   const { t } = useTranslation();
   const [draftValue, setDraftValue] = useDraftSelection(selectedValue, isOpen);
 
-  const handleApply = () => {
-    onSelect(draftValue);
-    onOpenChange(false);
+  const applying = useRef(false);
+  const committed = useRef(false);
+  useEffect(() => {
+    if (isOpen && !applying.current) committed.current = false;
+  }, [isOpen]);
+  const [busy, setBusy] = useState(false);
+  const handleApply = async () => {
+    if (applying.current) return;
+    applying.current = true;
+    setBusy(true);
+    try {
+      await onSelect(draftValue);
+      committed.current = true;
+      onOpenChange(false);
+    } catch {
+      // The caller reports the typed preference failure; keep the sheet open for retry.
+    } finally {
+      applying.current = false;
+      setBusy(false);
+    }
   };
 
   return (
@@ -48,12 +65,23 @@ export function SettingsOptionPickerSheet({
       options={options}
       selectedValue={draftValue}
       onValueChange={(nextValue: string) => {
+        if (applying.current) return;
         setDraftValue(nextValue);
         onPreviewChange?.(nextValue);
       }}
-      onDismiss={onDismiss}
+      // A native sheet can be dismissed while the confirmed preference write completes.
+      // Do not use onBeforeDismiss here: that would select the modal renderer.
+      onDismiss={() => {
+        if (!applying.current && !committed.current) onDismiss?.();
+      }}
       footer={
-        <ArthanaButton variant="primary" size="md" onPress={handleApply}>
+        <ArthanaButton
+          variant="primary"
+          size="md"
+          isLoading={busy}
+          isDisabled={busy}
+          onPress={handleApply}
+        >
           {confirmLabel ?? t("settings.items.apply")}
         </ArthanaButton>
       }

@@ -1,3 +1,4 @@
+import { type TransactionListItem } from "@/features/transactions/presentation/models/transaction-list-model";
 import { formatCalendarDate } from "@/core/utils/date";
 import { ArthanaSheetBody } from "@/shared/components/ui/ArthanaSheetBody";
 import { ArthanaSectionHeader } from "@/shared/components/ui/ArthanaSectionHeader";
@@ -8,7 +9,7 @@ import { useThemeColor } from "heroui-native/hooks";
 import { BUDGET_CATEGORY_CATALOG } from "@/core/utils/budget-category-catalog";
 import { getPocketIcon } from "@/features/pockets/domain/pocket-config";
 import { usePocketList } from "@/features/pockets/presentation/hooks/useAllPockets";
-import { useFinanceStore } from "@/features/finance/presentation/store/finance-store";
+import { useFinanceStore } from "@/features/finance/presentation";
 import {
   ArthanaActionGroup,
   ArthanaBottomSheet,
@@ -28,7 +29,6 @@ import {
   TRANSACTION_SHEET_TYPES,
   type ExpenseCategory,
   type TransactionFilters,
-  type TransactionListItem,
   type TransactionPeriod,
 } from "../../domain/transactionConfig";
 import { useExpenseSubcategories } from "../hooks/useExpenseSubcategories";

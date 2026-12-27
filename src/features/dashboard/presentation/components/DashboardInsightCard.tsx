@@ -2,7 +2,7 @@ import React from "react";
 import { Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 
-import { ArthanaCard, ArthanaCatMascot } from "@/shared/components/ui";
+import { ArthanaCard, ArthanaCatMascot, ArthanaIconBox } from "@/shared/components/ui";
 
 export interface DashboardInsightCardProps {
   title: string;
@@ -18,9 +18,9 @@ export function DashboardInsightCard({ title, message, className }: DashboardIns
     >
       <ArthanaCard className="w-full p-4 tablet:p-5">
         <ArthanaCard.Body className="flex-row items-start gap-3">
-          <View className="h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-accent-soft">
+          <ArthanaIconBox tone="accent" boxSize={36} className="shrink-0">
             <ArthanaCatMascot pose="pose_23_intip_minggu_ini" size={36} />
-          </View>
+          </ArthanaIconBox>
           <View className="flex-1 gap-1">
             <Text className="text-[14px] font-bold text-foreground">{title}</Text>
             <Text className="text-[12px] leading-4 text-muted">{message}</Text>

@@ -14,7 +14,7 @@ import {
   selectGoogleConnection,
   selectGoogleEmail,
   selectGooglePhoto,
-} from "@/features/auth/presentation/store/session-store";
+} from "@/features/auth/presentation/session-api";
 import { DisconnectGoogleDialog } from "@/features/auth/presentation/components/DisconnectGoogleDialog";
 import { previewQuizTheme } from "@/features/quiz/presentation/services/quiz-preview-theme";
 import { QuizMethodPickerSheet } from "@/features/quiz/presentation/components/QuizMethodPickerSheet";

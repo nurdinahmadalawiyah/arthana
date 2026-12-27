@@ -1,3 +1,4 @@
+import { SPENDING_CATEGORY_KEYS } from "@/core/utils/budget-category-catalog";
 import { normalizeSearchText } from "@/core/utils/search";
 import type { ArthanaIconName } from "@/shared/types/icon-name";
 
@@ -8,7 +9,7 @@ export const TRANSACTION_SHEET_TYPES = [
   "transfer",
   "goal",
 ] as const satisfies readonly TransactionType[];
-export const EXPENSE_CATEGORIES = ["essential-needs", "lifestyle-wants"] as const;
+export const EXPENSE_CATEGORIES = SPENDING_CATEGORY_KEYS;
 export type ExpenseCategory = (typeof EXPENSE_CATEGORIES)[number];
 export const EXPENSE_SUBCATEGORIES = {
   "food-and-drinks": "essential-needs",
@@ -145,13 +146,6 @@ export type GoalContributionTransaction = TransactionFields & {
 export type RecordedTransaction =
   CashflowTransaction | TransferTransaction | GoalContributionTransaction;
 export type TransactionRecord = RecordedTransaction & { id: string };
-export type TransactionListItem = TransactionRecord & { dateGroupLabel: string };
-
-export interface TransactionDateGroup {
-  dateGroupLabel: string;
-  items: TransactionListItem[];
-}
-
 export function getTransactionPockets(transaction: RecordedTransaction): [string, string][] {
   const source: [string, string] = [transaction.pocketId, transaction.pocketLabel];
   return transaction.type === "transfer"
@@ -174,44 +168,17 @@ export function getTransactionExpenseSubcategoryId(
   return subcategoryId;
 }
 
-export function getRecordedTransactionItems(
-  records: readonly TransactionRecord[],
-  language: string,
-  getPocketName?: (id: string) => string | undefined
-): TransactionListItem[] {
-  const dateFormat = new Intl.DateTimeFormat(language, {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  });
-  return records.map((record) => {
-    const item = {
-      ...record,
-      pocketLabel: getPocketName?.(record.pocketId) ?? record.pocketLabel,
-      dateGroupLabel: dateFormat.format(new Date(`${record.date}T00:00:00Z`)),
-    };
-    return item.type === "transfer"
-      ? {
-          ...item,
-          destinationPocketLabel:
-            getPocketName?.(item.destinationPocketId) ?? item.destinationPocketLabel,
-        }
-      : item;
-  });
-}
-
-export function compareTransactionDates(a: TransactionListItem, b: TransactionListItem) {
+export function compareTransactionDates(a: TransactionRecord, b: TransactionRecord) {
   return b.date.localeCompare(a.date) || b.timeLabel.localeCompare(a.timeLabel);
 }
 
-export function filterTransactions(
-  transactions: readonly TransactionListItem[],
+export function filterTransactions<T extends TransactionRecord>(
+  transactions: readonly T[],
   { type, period, categoryIds, subcategoryIds, pocketIds, impulsiveOnly }: TransactionFilters,
   query = "",
   searchPocketNames = false,
   getSubcategoryLabel?: (id: ExpenseSubcategory) => string
-): readonly TransactionListItem[] {
+): readonly T[] {
   const term = normalizeSearchText(query);
   const hasSubcategoryFilter = categoryIds.length > 0 && subcategoryIds.length > 0;
   return transactions.filter((tx) => {
@@ -236,22 +203,4 @@ export function filterTransactions(
         (searchPocketNames && pockets.some(([, name]) => normalizeSearchText(name).includes(term))))
     );
   });
-}
-
-export function groupTransactionsByDate(
-  transactions: readonly TransactionListItem[]
-): TransactionDateGroup[] {
-  const groups = new Map<string, TransactionListItem[]>();
-  for (const tx of transactions) {
-    const existing = groups.get(tx.dateGroupLabel);
-    if (existing) {
-      existing.push(tx);
-    } else {
-      groups.set(tx.dateGroupLabel, [tx]);
-    }
-  }
-  return Array.from(groups.entries()).map(([dateGroupLabel, items]) => ({
-    dateGroupLabel,
-    items,
-  }));
 }

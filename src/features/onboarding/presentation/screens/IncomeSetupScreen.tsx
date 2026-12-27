@@ -10,7 +10,7 @@ import { AppBarWrapper, BodyWrapper } from "@/shared/components/layout";
 import { ArthanaCatMascot } from "@/shared/components/ui";
 import { useResponsive } from "@/shared/hooks/useResponsive";
 import { IncomeSetupCard } from "../components/IncomeSetupCard";
-import { BudgetSetupFooter } from "../components/BudgetSetupFooter";
+import { BudgetSetupFooter } from "@/features/budget/presentation/components/BudgetSetupFooter";
 import { useSetupAmountKeypad } from "../hooks/useSetupAmountKeypad";
 
 export function IncomeSetupScreen() {

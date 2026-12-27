@@ -1,4 +1,4 @@
-import type { TransactionListItem } from "@/features/transactions/domain/transactionConfig";
+import type { TransactionRecord } from "@/features/transactions/domain/transactionConfig";
 import type { PocketIcon, PocketIconColor, PocketType } from "../pocket-config";
 
 export interface PocketEntity {
@@ -18,11 +18,11 @@ export interface PocketEntity {
 export interface PocketDetailData {
   pocket: PocketEntity;
   categoryIds: readonly string[];
-  transactions: readonly TransactionListItem[];
+  transactions: readonly TransactionRecord[];
 }
 
 export type PocketDetailEdits = Partial<
-  Pick<PocketEntity, "name" | "type" | "iconName" | "iconColor" | "balance" | "reservedSavings"> & {
+  Pick<PocketEntity, "name" | "type" | "iconName" | "iconColor" | "balance"> & {
     categoryIds: readonly string[];
   }
 >;

@@ -32,8 +32,8 @@ import { parseRupiahParam } from "../utils/budget-setup-params";
 import {
   AutoBudgetBucketCard,
   type AutoBudgetBucketItem,
-} from "../components/AutoBudgetBucketCard";
-import { BudgetSetupFooter } from "../components/BudgetSetupFooter";
+} from "@/features/budget/presentation/components/AutoBudgetBucketCard";
+import { BudgetSetupFooter } from "@/features/budget/presentation/components/BudgetSetupFooter";
 import { BUDGET_CATEGORY_ICONS } from "../utils/budget-category-icons";
 
 export function BudgetPreviewScreen() {

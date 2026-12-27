@@ -1,39 +1,4 @@
-import { getMonthlyBudget } from "@/features/budget/domain/monthlyBudget";
-import type { RecordedTransaction } from "./transactionConfig";
-
-export function getLocalTransactionDate(date: Date) {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-}
-
-export function getPreviewSpending(
-  records: readonly RecordedTransaction[],
-  allocations: Partial<Record<string, number>>,
-  date: string
-) {
-  const month = date.slice(0, 7);
-  const budget = getMonthlyBudget(records, allocations, month);
-  const { budgetBalance, remainingSpending } = budget;
-  let spentThatDay = 0;
-  for (const record of records) {
-    if (record.type === "expense" && record.categoryId && record.date === date) {
-      spentThatDay += record.amount;
-    }
-  }
-
-  const [year, monthNumber, day] = date.split("-").map(Number);
-  const daysRemaining = new Date(year, monthNumber, 0).getDate() - day + 1;
-  const openingDailyLimit = Math.floor((budgetBalance + spentThatDay) / daysRemaining);
-
-  return {
-    ...budget,
-    dailyLimit: Math.floor(remainingSpending / daysRemaining),
-    dailyRemaining: Math.max(0, openingDailyLimit - spentThatDay),
-    weeklyLimit: Math.floor((remainingSpending * Math.min(7, daysRemaining)) / daysRemaining),
-  };
-}
+export { toLocalCalendarDate as getLocalTransactionDate } from "@/core/utils/date";
 
 export function getSavingsUsed(amount: number, balance: number | null | undefined, reserved = 0) {
   if (balance == null || reserved <= 0) return 0;

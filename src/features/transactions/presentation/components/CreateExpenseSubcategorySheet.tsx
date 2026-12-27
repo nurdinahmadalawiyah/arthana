@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { Keyboard } from "react-native";
 import { useTranslation } from "react-i18next";
-import { log } from "@/core/logger/logger";
+import { logException } from "@/core/logger/logger";
 import {
   EXPENSE_SUBCATEGORY_NAME_LIMIT,
   getExpenseSubcategories,
@@ -53,7 +53,7 @@ export function CreateExpenseSubcategorySheet({
       if (created) setIsOpen(false);
       else setError("duplicate_name");
     } catch (error) {
-      log.error("Failed to create expense category:", error);
+      logException("[Transactions] create-subcategory", error);
       setError("save_error");
     } finally {
       savingRef.current = false;

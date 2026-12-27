@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React from "react";
 import { Text, View, type ColorValue, type ViewProps } from "react-native";
 import { useRouter } from "expo-router";
@@ -21,7 +22,7 @@ export function AppBarWrapper({
   showBackButton = true,
   showLogo = true,
   onBackPress,
-  backAccessibilityLabel = "Kembali",
+  backAccessibilityLabel,
   backButtonVariant = "secondary",
   title,
   titleColor,
@@ -31,6 +32,7 @@ export function AppBarWrapper({
   ...rest
 }: AppBarWrapperProps) {
   const router = useRouter();
+  const { t } = useTranslation();
   const widthClassName = fullWidth ? "" : "mx-auto max-w-5xl";
   const onAccent = backButtonVariant === "on-accent";
 
@@ -57,7 +59,7 @@ export function AppBarWrapper({
                 icon="back"
                 variant={onAccent ? "on-accent" : "secondary"}
                 size="sm"
-                accessibilityLabel={backAccessibilityLabel}
+                accessibilityLabel={backAccessibilityLabel ?? t("navigation.back")}
                 onPress={handleBack}
               />
             )}

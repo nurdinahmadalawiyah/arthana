@@ -4,7 +4,7 @@ import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ArthanaIcon } from "@/shared/components/icons";
-import { formatRupiahDisplay } from "../../domain/dashboardConfig";
+import { formatRupiahDisplay } from "../models/dashboard-model";
 import { DashboardTopBar } from "./DashboardTopBar";
 
 export interface DashboardHeroHeaderProps {

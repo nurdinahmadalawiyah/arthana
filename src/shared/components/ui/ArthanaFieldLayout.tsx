@@ -1,4 +1,6 @@
-import { Pressable, View, type PressableProps, type ViewProps } from "react-native";
+import { View, type PressableProps, type ViewProps } from "react-native";
+import type { ReactNode } from "react";
+import { ArthanaPressableSurface } from "./ArthanaPressableSurface";
 import { twMerge } from "tailwind-merge";
 import { ArthanaFormField } from "./ArthanaFormField";
 
@@ -31,15 +33,21 @@ export function ArthanaFieldTrigger({
   className,
   variant = "filled",
   ...props
-}: PressableProps & { variant?: "filled" | "outlined" }) {
+}: Omit<PressableProps, "children"> & {
+  children: ReactNode;
+  variant?: "filled" | "outlined" | "compact";
+}) {
   return (
-    <Pressable
+    <ArthanaPressableSurface
+      pressable
       accessibilityRole="button"
       {...props}
       className={twMerge(
         variant === "outlined"
           ? "min-h-13 rounded-2xl border border-border px-4 py-2 active:bg-default/40"
-          : "min-h-12 rounded-field bg-default px-3 py-2",
+          : variant === "compact"
+            ? "min-h-11 shrink flex-row items-center justify-center gap-2 rounded-full px-3 active:opacity-70"
+            : "min-h-12 rounded-field bg-default px-3 py-2",
         className
       )}
     />

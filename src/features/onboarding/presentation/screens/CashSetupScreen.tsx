@@ -20,7 +20,7 @@ import {
 import { useResponsive } from "@/shared/hooks/useResponsive";
 import type { BudgetingPersonaId } from "@/shared/types/budgeting-persona";
 import { PERSONA_BUDGET_BUCKETS } from "@/features/budget/domain/autoBudgetConfig";
-import { BudgetSetupFooter } from "../components/BudgetSetupFooter";
+import { BudgetSetupFooter } from "@/features/budget/presentation/components/BudgetSetupFooter";
 import { useSetupAmountKeypad } from "../hooks/useSetupAmountKeypad";
 import { BUDGET_CATEGORY_ICONS } from "../utils/budget-category-icons";
 import { useBudgetSetupSubmission } from "../hooks/useBudgetSetupSubmission";

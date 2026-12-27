@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { Pressable, View, type PressableProps, type ViewProps } from "react-native";
+import type { PressableProps } from "react-native";
+import { ArthanaPressableSurface } from "./ArthanaPressableSurface";
 import { twMerge } from "tailwind-merge";
 
 export const LIST_ROW_INSETS = "gap-3.5 px-4 py-4";
@@ -23,20 +24,17 @@ export function ArthanaListRow({
   ...props
 }: ArthanaListRowProps) {
   const layout = twMerge("flex-row items-center", LIST_ROW_INSETS, className);
-  if (pressable ?? Boolean(props.onPress)) {
-    return (
-      <Pressable
-        accessibilityRole="button"
-        {...(props as PressableProps)}
-        className={twMerge(feedback === "background" && "active:bg-default/40", layout)}
-      >
-        {children}
-      </Pressable>
-    );
-  }
+  const interactive = pressable ?? Boolean(props.onPress);
   return (
-    <View {...(props as ViewProps)} className={layout}>
+    <ArthanaPressableSurface
+      {...props}
+      pressable={interactive}
+      className={twMerge(
+        interactive && feedback === "background" && "active:bg-default/40",
+        layout
+      )}
+    >
       {children}
-    </View>
+    </ArthanaPressableSurface>
   );
 }

@@ -61,12 +61,13 @@ export function AddTransactionScreen({
   const keyboardTop = useAndroidKeyboardTop(useAndroidKeyboardInsets);
   const [formTop, setFormTop] = useState(0);
 
-  const [foreground, muted, accent, warning, background] = useThemeColor([
+  const [foreground, muted, accent, warning, background, accentForeground] = useThemeColor([
     "foreground",
     "muted",
     "accent",
     "warning",
     "background",
+    "accent-foreground",
   ]);
   const statusBarBackground = useTabletColumns ? background : accent;
   const lightStatusBarContent = colorKit.contrastRatio(statusBarBackground, "#FFFFFF") >= 4.5;
@@ -119,6 +120,7 @@ export function AddTransactionScreen({
     goalExcess,
     subcategoryLabel,
     categorySummary,
+    missingBudget,
     overLimit,
     isImpulsive,
     hasUnsavedChanges,
@@ -376,6 +378,11 @@ export function AddTransactionScreen({
           submitBehavior="newline"
         />
 
+        {missingBudget && (
+          <ArthanaInlineFeedback variant="error">
+            {t("transactions.budget_period_unavailable")}
+          </ArthanaInlineFeedback>
+        )}
         {hasSaveError && (transaction || (!isGoal && !isTransfer)) && (
           <ArthanaInlineFeedback variant="error">
             {t(transaction ? "transactions.edit.error" : "transactions.add.save_error")}
@@ -417,7 +424,7 @@ export function AddTransactionScreen({
       keypad={{
         ...amountField,
         appearance: "prominent",
-        prominentForegroundColor: "#FFFFFF",
+        prominentForegroundColor: accentForeground,
         onOpen: () => {
           Keyboard.dismiss();
           setHasSaveError(false);
@@ -498,7 +505,7 @@ export function AddTransactionScreen({
                     <View className="min-h-28 grow justify-center">
                       <Text
                         aria-hidden
-                        className="px-4 text-center text-sm font-semibold text-white"
+                        className="px-4 text-center text-sm font-semibold text-accent-foreground"
                       >
                         {amountLabel}
                       </Text>

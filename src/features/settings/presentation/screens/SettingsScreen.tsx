@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
@@ -7,21 +7,21 @@ import { ArthanaIcon } from "@/shared/components/icons";
 import {
   AppBarWrapper,
   BodyWrapper,
-  FloatingTabBar,
+  FloatingTabBarPreview,
   SettingsContainer,
-  type FloatingTabBarProps,
   type TabBarDesignVariant,
 } from "@/shared/components/layout";
-import { SettingsRow, SettingsSection } from "@/shared/components/ui";
+import { SettingsRow, SettingsSection, useArthanaToast } from "@/shared/components/ui";
 import { TAB_BAR_VARIANTS, useTabBarVariant } from "@/shared/components/layout/tabBarVariantStore";
-import { APP_PREFERENCE_KEYS, secureStorage } from "@/core/storage/secureStorage";
+import { saveLanguagePreference } from "@/core/i18n/language-preferences";
+import { logException } from "@/core/logger/logger";
 import {
   selectCanDisconnectGoogle,
   useSessionStore,
   selectIsGoogleConnected,
   selectHasGoogleLink,
   selectGooglePhoto,
-} from "@/features/auth/presentation/store/session-store";
+} from "@/features/auth/presentation/session-api";
 import { DisconnectGoogleDialog } from "@/features/auth/presentation/components/DisconnectGoogleDialog";
 import { setThemeMode } from "@/core/theme/themePreferences";
 import { useProfilePersona } from "@/shared/hooks/useProfilePersona";
@@ -33,6 +33,11 @@ export function SettingsScreen() {
   const router = useRouter();
   const { t, i18n } = useTranslation();
   const { theme } = useUniwind();
+  const { show } = useArthanaToast();
+  const reportPreferenceError = (error: unknown) => {
+    logException("[Preferences] save", error);
+    show({ variant: "danger", title: t("settings.preference_save_error") });
+  };
   const photoUrl = useSessionStore(selectGooglePhoto);
   const profileName = useSessionStore((state) => state.local.profile?.displayName);
   const isGoogleConnected = useSessionStore(selectIsGoogleConnected);
@@ -47,27 +52,35 @@ export function SettingsScreen() {
   const [isFactoryResetOpen, setIsFactoryResetOpen] = useState(false);
   const [impulseAlertEnabled, setImpulseAlertEnabled] = useState(true);
   const selectedPersonaId = useProfilePersona();
+  const languageBeforePreview = useRef<"id" | "en">("id");
   const [isLanguageSheetOpen, setIsLanguageSheetOpen] = useState(false);
-  const [initialLang, setInitialLang] = useState<"id" | "en">("id");
   const [isNavBarSheetOpen, setIsNavBarSheetOpen] = useState(false);
   const { variant: tabBarVariant, setVariant: setTabBarVariant } = useTabBarVariant();
 
   const handleSelectLanguage = async (nextLang: string) => {
-    await Promise.all([
-      i18n.changeLanguage(nextLang),
-      secureStorage.setItem(APP_PREFERENCE_KEYS.language, nextLang),
-    ]);
+    try {
+      await saveLanguagePreference(nextLang);
+    } catch (error) {
+      await i18n.changeLanguage(languageBeforePreview.current);
+      reportPreferenceError(error);
+      throw error;
+    }
   };
 
   const handleSelectTabBarVariant = async (nextVariant: string) => {
-    await setTabBarVariant(nextVariant as TabBarDesignVariant);
+    try {
+      await setTabBarVariant(nextVariant as TabBarDesignVariant);
+    } catch (error) {
+      reportPreferenceError(error);
+      throw error;
+    }
   };
 
   const isDarkMode = theme === "dark";
   const currentLang = i18n.language?.startsWith("en") ? "en" : "id";
 
   const handleToggleTheme = (enabled: boolean) => {
-    void setThemeMode(enabled ? "dark" : "light");
+    void setThemeMode(enabled ? "dark" : "light").catch(reportPreferenceError);
   };
 
   return (
@@ -99,9 +112,7 @@ export function SettingsScreen() {
             subtitle={t("settings.items.monthly_budget_desc")}
             showChevron
             isLast
-            onPress={() =>
-              router.push({ pathname: "/budget-preview", params: { persona: selectedPersonaId } })
-            }
+            onPress={() => router.push("/budget")}
           />
         </SettingsSection>
 
@@ -116,7 +127,7 @@ export function SettingsScreen() {
             }
             showChevron
             onPress={() => {
-              setInitialLang(currentLang);
+              languageBeforePreview.current = currentLang;
               setIsLanguageSheetOpen(true);
             }}
           />
@@ -221,7 +232,7 @@ export function SettingsScreen() {
           void i18n.changeLanguage(nextLang);
         }}
         onDismiss={() => {
-          void i18n.changeLanguage(initialLang);
+          void i18n.changeLanguage(languageBeforePreview.current);
         }}
         onSelect={handleSelectLanguage}
       />
@@ -237,34 +248,22 @@ export function SettingsScreen() {
         }))}
         selectedValue={tabBarVariant}
         onSelect={handleSelectTabBarVariant}
-        renderPreview={(draftVariant) => {
-          const previewProps: FloatingTabBarProps = {
-            state: {
-              index: 0,
-              routeNames: ["dashboard", "transactions", "goals", "gold-vault"],
-              routes: [
-                { key: "dashboard", name: "dashboard" },
-                { key: "transactions", name: "transactions" },
-                { key: "goals", name: "goals" },
-                { key: "gold-vault", name: "gold-vault" },
-              ],
-              stale: false,
-              type: "tab",
-              history: [],
-            } as unknown as FloatingTabBarProps["state"],
-            descriptors: {
-              dashboard: {
-                options: {
-                  title: t("dashboard.tabs.dashboard"),
-                  tabBarIcon: ({ color, focused }: { color: string; focused: boolean }) => (
+        renderPreview={(draftVariant) => (
+          <View className="mb-3 overflow-hidden rounded-2xl border border-border bg-background py-3">
+            <FloatingTabBarPreview
+              variant={draftVariant as TabBarDesignVariant}
+              items={[
+                {
+                  key: "dashboard",
+                  label: t("dashboard.tabs.dashboard"),
+                  icon: ({ color, focused }) => (
                     <ArthanaIcon name={focused ? "home" : "homeOutline"} size={20} color={color} />
                   ),
                 },
-              },
-              transactions: {
-                options: {
-                  title: t("dashboard.tabs.transactions"),
-                  tabBarIcon: ({ color, focused }: { color: string; focused: boolean }) => (
+                {
+                  key: "transactions",
+                  label: t("dashboard.tabs.transactions"),
+                  icon: ({ color, focused }) => (
                     <ArthanaIcon
                       name={focused ? "transactions" : "transactionsOutline"}
                       size={20}
@@ -272,11 +271,10 @@ export function SettingsScreen() {
                     />
                   ),
                 },
-              },
-              goals: {
-                options: {
-                  title: t("dashboard.tabs.goals"),
-                  tabBarIcon: ({ color, focused }: { color: string; focused: boolean }) => (
+                {
+                  key: "goals",
+                  label: t("dashboard.tabs.goals"),
+                  icon: ({ color, focused }) => (
                     <ArthanaIcon
                       name={focused ? "goals" : "goalsOutline"}
                       size={20}
@@ -284,31 +282,17 @@ export function SettingsScreen() {
                     />
                   ),
                 },
-              },
-              "gold-vault": {
-                options: {
-                  title: t("dashboard.tabs.gold_vault"),
-                  tabBarIcon: ({ color, focused }: { color: string; focused: boolean }) => (
+                {
+                  key: "gold-vault",
+                  label: t("dashboard.tabs.gold_vault"),
+                  icon: ({ color, focused }) => (
                     <ArthanaIcon name={focused ? "gold" : "goldOutline"} size={20} color={color} />
                   ),
                 },
-              },
-            } as unknown as FloatingTabBarProps["descriptors"],
-            emitter: {
-              emit: () => ({ defaultPrevented: false }),
-            } as unknown as FloatingTabBarProps["emitter"],
-            navigateToTab: () => {},
-            insets: { top: 0, right: 0, bottom: 0, left: 0 },
-            variant: draftVariant as TabBarDesignVariant,
-            inline: true,
-          };
-
-          return (
-            <View className="mb-3 overflow-hidden rounded-2xl border border-border bg-background py-3">
-              <FloatingTabBar {...previewProps} />
-            </View>
-          );
-        }}
+              ]}
+            />
+          </View>
+        )}
       />
     </BodyWrapper>
   );

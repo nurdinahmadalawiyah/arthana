@@ -1,12 +1,12 @@
 import { arthanaTypography } from "@/shared/components/ui/ArthanaTypography";
 import { GoalProgressCard } from "@/features/goals/presentation/components/goal-progress-card";
-import { useState } from "react";
+import { useSheetSession } from "@/shared/hooks/useSheetSession";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import { getGoalDate, getSavedAmount } from "@/features/goals/domain/goal";
 import { GoalFormSheet } from "@/features/goals/presentation/components/goal-form-sheet";
-import { useFinanceStore } from "@/features/finance/presentation/store/finance-store";
+import { useFinanceStore } from "@/features/finance/presentation";
 import { ArthanaButton, ArthanaCard, ArthanaLinkButton } from "@/shared/components/ui";
 
 export function DashboardGoalsCard({ className }: { className?: string }) {
@@ -14,7 +14,7 @@ export function DashboardGoalsCard({ className }: { className?: string }) {
   const { t } = useTranslation();
   const goals = useFinanceStore((state) => state.goals);
   const createGoal = useFinanceStore((state) => state.createGoal);
-  const [form, setForm] = useState({ key: 0, open: false });
+  const { session: form, open: openForm, onOpenChange } = useSheetSession<Record<never, never>>();
   const featured = goals.find((goal) => getSavedAmount(goal) < goal.targetAmount);
 
   return (
@@ -39,22 +39,18 @@ export function DashboardGoalsCard({ className }: { className?: string }) {
           ) : (
             <View className="gap-2">
               <Text className="text-sm text-muted">{t("goals.empty.active")}</Text>
-              <ArthanaButton
-                className="w-auto self-start"
-                size="sm"
-                onPress={() => setForm(({ key }) => ({ key: key + 1, open: true }))}
-              >
+              <ArthanaButton className="w-auto self-start" size="sm" onPress={() => openForm({})}>
                 {t("goals.form.save")}
               </ArthanaButton>
             </View>
           )}
         </ArthanaCard.Body>
       </ArthanaCard>
-      {form.key > 0 && (
+      {form && (
         <GoalFormSheet
           key={form.key}
-          isOpen={form.open}
-          onOpenChange={(open) => setForm((current) => ({ ...current, open }))}
+          isOpen={form.isOpen}
+          onOpenChange={onOpenChange}
           onSave={createGoal}
         />
       )}

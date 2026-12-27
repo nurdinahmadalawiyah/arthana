@@ -1,5 +1,4 @@
 import * as SecureStore from "expo-secure-store";
-import { log } from "@core/logger/logger";
 import { StorageException, withException } from "@/core/errors";
 
 export const APP_PREFERENCE_KEYS = {
@@ -16,34 +15,22 @@ function queueMutation(mutate: () => Promise<void>): Promise<void> {
   return result;
 }
 
+const withStorage = <T>(operation: () => Promise<T>) =>
+  withException(
+    operation,
+    (cause) => new StorageException("app-preference-storage-failed", undefined, cause)
+  );
+
 export const secureStorage = {
   setItem(key: string, value: string): Promise<void> {
-    return queueMutation(async () => {
-      try {
-        await SecureStore.setItemAsync(key, value);
-      } catch (error) {
-        log.error(`SecureStore setItem error [${key}]:`, error);
-      }
-    });
+    return queueMutation(() => withStorage(() => SecureStore.setItemAsync(key, value)));
   },
-
   async getItem(key: string): Promise<string | null> {
-    try {
-      return await SecureStore.getItemAsync(key);
-    } catch (error) {
-      log.error(`SecureStore getItem error [${key}]:`, error);
-      return null;
-    }
+    await pendingMutation;
+    return withStorage(() => SecureStore.getItemAsync(key));
   },
-
   removeItem(key: string): Promise<void> {
-    return queueMutation(async () => {
-      try {
-        await SecureStore.deleteItemAsync(key);
-      } catch (error) {
-        log.error(`SecureStore removeItem error [${key}]:`, error);
-      }
-    });
+    return queueMutation(() => withStorage(() => SecureStore.deleteItemAsync(key)));
   },
 };
 

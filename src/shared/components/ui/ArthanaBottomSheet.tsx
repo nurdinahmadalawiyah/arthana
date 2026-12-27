@@ -31,7 +31,7 @@ import { arthanaTypography } from "./ArthanaTypography";
 import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { log } from "@/core/logger/logger";
+import { logException } from "@/core/logger/logger";
 import { useResponsive } from "@/shared/hooks/useResponsive";
 import {
   ArthanaSheetScrollView,
@@ -243,7 +243,7 @@ function NativeArthanaBottomSheet({
   const reportPresentationFailure = useEffectEvent((error: unknown) => {
     if (!hasOpenRequest.current) return;
     hasOpenRequest.current = false;
-    log.error("Failed to present bottom sheet:", error);
+    logException("[Sheet] present", error);
     onOpenChange(false);
     onDismissed?.();
   });
@@ -264,7 +264,7 @@ function NativeArthanaBottomSheet({
       void sheetRef.current?.dismiss(!reduceMotion).then(
         () => finishRequestedDismissal(),
         (error) => {
-          log.error("Failed to dismiss bottom sheet:", error);
+          logException("[Sheet] dismiss", error);
           finishRequestedDismissal();
         }
       );

@@ -1,4 +1,4 @@
-import { NotFoundException } from "@/core/errors";
+import { NotFoundException, ValidationException } from "@/core/errors";
 import {
   applyGoalFundMovement,
   getGoalPocketAmount,
@@ -121,6 +121,11 @@ function adjustPockets(
   for (const [id, adjustment] of Object.entries(adjustments)) {
     const pocket = getLedgerPocket(state, id);
     const balance = (pocket.balance ?? 0) + sign * adjustment.balance;
+    if (
+      !Number.isSafeInteger(balance) ||
+      !Number.isSafeInteger((pocket.reservedSavings ?? 0) + sign * adjustment.savings)
+    )
+      throw new ValidationException("invalid-pocket-balance");
     pockets[id] = {
       ...pocket,
       balance: reverse && adjustment.balanceWasUnknown && balance === 0 ? null : balance,

@@ -1,4 +1,5 @@
-import { formatCalendarDate } from "@/core/utils/date";
+import { useSheetSession } from "@/shared/hooks/useSheetSession";
+import { toLocalTimeLabel, formatCalendarDate } from "@/core/utils/date";
 import { Fragment, useState } from "react";
 import { useRouter } from "expo-router";
 import { useThemeColor } from "heroui-native/hooks";
@@ -24,7 +25,7 @@ import { GoalContributionSheet } from "../components/goal-contribution-sheet";
 import { GoalFormSheet } from "../components/goal-form-sheet";
 import { GoalPlanCallout } from "../components/goal-plan-callout";
 import { GoalProgressCard } from "../components/goal-progress-card";
-import { useFinanceStore } from "@/features/finance/presentation/store/finance-store";
+import { useFinanceStore } from "@/features/finance/presentation";
 
 export function GoalDetailScreen({ goalId }: { goalId?: string }) {
   const router = useRouter();
@@ -37,19 +38,18 @@ export function GoalDetailScreen({ goalId }: { goalId?: string }) {
   const recordContribution = useFinanceStore((state) => state.recordContribution);
   const removeGoal = useFinanceStore((state) => state.removeGoal);
   const pocketEdits = useFinanceStore((state) => state.pockets);
-  const [sheet, setSheet] = useState<{
-    kind: "edit" | "contribution";
-    isOpen: boolean;
-    key: number;
-  }>();
+  const {
+    session: sheet,
+    open: openSession,
+    onOpenChange,
+  } = useSheetSession<{ kind: "edit" | "contribution" }>();
   const [deleteOpen, setDeleteOpen] = useState(false);
 
   const goBack = () => {
     if (router.canGoBack()) router.back();
     else router.replace("/(tabs)/goals");
   };
-  const openSheet = (kind: "edit" | "contribution") =>
-    setSheet((current) => ({ kind, isOpen: true, key: (current?.key ?? 0) + 1 }));
+  const openSheet = (kind: "edit" | "contribution") => openSession({ kind });
 
   const header = (
     <AppBarWrapper
@@ -234,9 +234,7 @@ export function GoalDetailScreen({ goalId }: { goalId?: string }) {
         <GoalFormSheet
           key={sheet.key}
           isOpen={sheet.isOpen}
-          onOpenChange={(isOpen) =>
-            setSheet((current) => (current?.key === sheet.key ? { ...current, isOpen } : current))
-          }
+          onOpenChange={onOpenChange}
           initialValues={{ ...goal, name }}
           savedAmount={saved}
           onSave={(settings) => updateGoal(goal.id, settings)}
@@ -247,12 +245,10 @@ export function GoalDetailScreen({ goalId }: { goalId?: string }) {
           key={sheet.key}
           goalName={name}
           isOpen={sheet.isOpen}
-          onOpenChange={(isOpen) =>
-            setSheet((current) => (current?.key === sheet.key ? { ...current, isOpen } : current))
-          }
+          onOpenChange={onOpenChange}
           onSave={(amount, pocket) => {
             const now = new Date();
-            const timeLabel = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+            const timeLabel = toLocalTimeLabel(now);
             return recordContribution(
               goal.id,
               { amount, date: getGoalDate(now), timeLabel },
@@ -271,8 +267,8 @@ export function GoalDetailScreen({ goalId }: { goalId?: string }) {
         cancelVariant="primary"
         confirmLabel={t("goals.delete.action")}
         confirmVariant="danger-soft"
-        onConfirm={() => {
-          if (removeGoal(goal.id)) goBack();
+        onConfirm={async () => {
+          if (await removeGoal(goal.id)) goBack();
         }}
       />
     </BodyWrapper>

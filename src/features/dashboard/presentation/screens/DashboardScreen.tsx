@@ -1,20 +1,12 @@
+import { useTabContentInsets } from "@/shared/hooks/useTabContentInsets";
+import { getDashboardSummary } from "../../domain/dashboard-summary";
 import { ArthanaScrollShadow } from "@/shared/components/ui";
 import { useProfilePersona } from "@/shared/hooks/useProfilePersona";
 import {
   useSessionStore,
   selectIsGoogleConnected,
   selectGooglePhoto,
-} from "@/features/auth/presentation/store/session-store";
-import {
-  getGoalDate,
-  getGoalReachedDate,
-  getGoalContributionTotal,
-} from "@/features/goals/domain/goal";
-import { EXPENSE_CATEGORIES } from "@/features/transactions/domain/transactionConfig";
-import {
-  getLocalTransactionDate,
-  getPreviewSpending,
-} from "@/features/transactions/domain/transactionEntry";
+} from "@/features/auth/presentation/session-api";
 import React, { useState } from "react";
 import { View } from "react-native";
 import { useRouter } from "expo-router";
@@ -26,14 +18,10 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from "react-native-reanimated";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { FLOATING_TAB_BAR_OFFSET, NAVIGATION_RAIL_WIDTH } from "@/shared/components/layout";
-import { useTabBarVariant } from "@/shared/components/layout/tabBarVariantStore";
-import { useResponsive } from "@/shared/hooks/useResponsive";
 import { BUDGET_CATEGORY_CATALOG } from "@/core/utils/budget-category-catalog";
-import type { DashboardActivePocket } from "../../domain/dashboardConfig";
+import type { DashboardActivePocket } from "../models/dashboard-model";
 import { DashboardCategoryList } from "../components/DashboardCategoryList";
-import { DashboardGoldVaultCard } from "../components/DashboardGoldVaultCard";
+import { DashboardGoldVaultCard } from "@/features/gold-vault/presentation/components/DashboardGoldVaultCard";
 import { DashboardGoalsCard } from "../components/DashboardGoalsCard";
 import { DashboardHeroHeader } from "../components/DashboardHeroHeader";
 import { DashboardHighlightCard } from "../components/DashboardHighlightCard";
@@ -42,19 +30,13 @@ import { DashboardTopBar } from "../components/DashboardTopBar";
 import { DashboardWalletCard } from "../components/DashboardWalletCard";
 import { useAllPockets } from "@/features/pockets/presentation/hooks/useAllPockets";
 import { useOpenPocketDetail } from "@/features/pockets/presentation/hooks/useOpenPocketDetail";
-import { useFinanceStore } from "@/features/finance/presentation/store/finance-store";
+import { selectCurrentAllocations, useFinanceStore } from "@/features/finance/presentation";
 
 export function DashboardScreen() {
   const router = useRouter();
   const { t } = useTranslation();
-  const insets = useSafeAreaInsets();
-  const { isTabletLayout } = useResponsive();
-  const { variant } = useTabBarVariant();
-  const floatingRailInset =
-    isTabletLayout && variant !== "docked" ? NAVIGATION_RAIL_WIDTH + insets.left : 0;
+  const { insets, isTabletLayout, floatingRailInset, bottomContentInset } = useTabContentInsets();
   const contentInsetStyle = floatingRailInset ? { paddingLeft: floatingRailInset } : undefined;
-  const bottomContentInset =
-    Math.max(insets.bottom, 14) + (isTabletLayout ? 0 : FLOATING_TAB_BAR_OFFSET);
 
   const isGoogleConnected = useSessionStore(selectIsGoogleConnected);
   const photoUrl = useSessionStore(selectGooglePhoto);
@@ -64,30 +46,17 @@ export function DashboardScreen() {
   const userInitial = userName.charAt(0);
   const transactions = useFinanceStore((state) => state.transactions);
   const goals = useFinanceStore((state) => state.goals);
-  const allocations = useFinanceStore((state) => state.categoryAllocations);
-  const today = getLocalTransactionDate(new Date());
-  const recent = new Date();
-  recent.setDate(recent.getDate() - 6);
-  const weekStart = getGoalDate(recent);
-  const milestone = goals
-    .map((goal) => ({ goal, date: getGoalReachedDate(goal) }))
-    .filter(({ date }) => date !== null && weekStart <= date && date <= today)
-    .sort((first, second) => (second.date ?? "").localeCompare(first.date ?? ""))[0]?.goal;
+  const allocations = useFinanceStore(selectCurrentAllocations);
+  const summary = getDashboardSummary(transactions, goals, allocations);
+  const { milestone, spending } = summary;
   const insightMessage = milestone
     ? t("goals.dashboard.milestone", { name: milestone.name || t(`goals.samples.${milestone.id}`) })
     : t("dashboard.insight.fallback");
-  const spending = getPreviewSpending(transactions, allocations, today);
   const highlightBudget = {
     id: "monthly-budget",
     pocketNameKey: "dashboard.highlight.monthly_budget_left",
-    impulsiveCount: transactions.filter(
-      (tx) => tx.type === "expense" && tx.isImpulsive && tx.date >= weekStart && tx.date <= today
-    ).length,
-    impulsiveThisWeekAmount: transactions
-      .filter(
-        (tx) => tx.type === "expense" && tx.isImpulsive && tx.date >= weekStart && tx.date <= today
-      )
-      .reduce((sum, tx) => sum + tx.amount, 0),
+    impulsiveCount: summary.impulsiveCount,
+    impulsiveThisWeekAmount: summary.impulsiveThisWeekAmount,
     dailyLimitAmount: spending.dailyLimit,
     weeklyLimitAmount: spending.weeklyLimit,
     remainingAmount: spending.remainingSpending,
@@ -96,31 +65,13 @@ export function DashboardScreen() {
         ? Math.round((spending.remainingSpending / spending.totalAllocated) * 100)
         : 0,
   };
-  const categories = Object.values(BUDGET_CATEGORY_CATALOG).map((entry) => {
-    const category = { id: entry.id, nameKey: entry.titleKey, iconName: entry.iconName };
-    const id = EXPENSE_CATEGORIES.find((id) => id === category.id);
-    if (!id) {
-      const amount = goals.reduce(
-        (sum, goal) => sum + getGoalContributionTotal(goal, today.slice(0, 7)),
-        0
-      );
-      return {
-        ...category,
-        amount,
-        progressPercent: Math.min(
-          100,
-          Math.round((amount / Math.max(1, allocations[category.id] ?? 0)) * 100)
-        ),
-      };
-    }
-    const spent = spending.spentByCategory[id];
-    const allocated = spending.allocatedByCategory[id];
-    return {
-      ...category,
-      amount: spent,
-      progressPercent: Math.min(100, Math.round((spent / Math.max(1, allocated)) * 100)),
-    };
-  });
+  const categories = summary.categories.map(({ id, amount, progressPercent }) => ({
+    id,
+    amount,
+    progressPercent,
+    nameKey: BUDGET_CATEGORY_CATALOG[id].titleKey,
+    iconName: BUDGET_CATEGORY_CATALOG[id].iconName,
+  }));
   const { pockets } = useAllPockets();
   const openPocketDetail = useOpenPocketDetail();
   const personaId = useProfilePersona();
@@ -239,9 +190,6 @@ export function DashboardScreen() {
                   />
 
                   <DashboardGoldVaultCard
-                    grams={1.45}
-                    estimatedValue={1850000}
-                    targetGrams={2}
                     onPress={() => router.push("/(tabs)/gold-vault")}
                     className="w-full"
                   />
@@ -281,12 +229,7 @@ export function DashboardScreen() {
 
                 <DashboardGoalsCard />
 
-                <DashboardGoldVaultCard
-                  grams={1.45}
-                  estimatedValue={1850000}
-                  targetGrams={2}
-                  onPress={() => router.push("/(tabs)/gold-vault")}
-                />
+                <DashboardGoldVaultCard onPress={() => router.push("/(tabs)/gold-vault")} />
 
                 <DashboardInsightCard title="Arthana Pulse" message={insightMessage} />
               </>

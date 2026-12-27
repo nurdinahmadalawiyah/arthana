@@ -1,3 +1,4 @@
+import { logException } from "@/core/logger/logger";
 import { useEffect, useSyncExternalStore } from "react";
 import { APP_PREFERENCE_KEYS, secureStorage } from "@/core/storage/secureStorage";
 import type { TabBarDesignVariant } from "./FloatingTabBar";
@@ -35,17 +36,14 @@ function hydrateTabBarVariant() {
 }
 
 export async function setTabBarVariant(nextVariant: TabBarDesignVariant) {
+  await hydrateTabBarVariant().catch((error) => logException("[Preferences] navigation", error));
+  await secureStorage.setItem(APP_PREFERENCE_KEYS.tabBarVariant, nextVariant);
   currentVariant = nextVariant;
   notify();
-  try {
-    await secureStorage.setItem(APP_PREFERENCE_KEYS.tabBarVariant, nextVariant);
-  } catch {
-    // Ignore storage write errors
-  }
 }
 
 export async function resetTabBarVariant() {
-  await hydrateTabBarVariant();
+  await hydrateTabBarVariant().catch((error) => logException("[Preferences] navigation", error));
   currentVariant = DEFAULT_VARIANT;
   notify();
 }
@@ -54,7 +52,7 @@ export function useTabBarVariant() {
   const variant = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 
   useEffect(() => {
-    void hydrateTabBarVariant();
+    void hydrateTabBarVariant().catch((error) => logException("[Preferences] navigation", error));
   }, []);
 
   return {

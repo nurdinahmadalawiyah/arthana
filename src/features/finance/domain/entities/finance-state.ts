@@ -1,3 +1,4 @@
+import type { BudgetPeriods } from "@/features/budget/domain/entities/budget-period";
 import type { PocketEntity } from "@/features/pockets/domain/entities/pocket-entity";
 import type { Goal } from "@/features/goals/domain/goal";
 import type { TransactionRecord } from "@/features/transactions/domain/transactionConfig";
@@ -23,5 +24,6 @@ export function emptyFinanceState(): FinanceState {
 
 export interface FinanceWorkspace extends FinanceState {
   pockets: Record<string, PocketEntity>;
-  categoryAllocations: Partial<Record<string, number>>;
+  budgetPeriods: BudgetPeriods;
+  budgetMonth: string;
 }
