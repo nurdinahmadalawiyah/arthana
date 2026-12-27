@@ -1,3 +1,6 @@
+import { formatCalendarDate } from "@/core/utils/date";
+import { ArthanaSheetBody } from "@/shared/components/ui/ArthanaSheetBody";
+import { ArthanaSectionHeader } from "@/shared/components/ui/ArthanaSectionHeader";
 import { useRef, useState, type ComponentRef, type ReactNode } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -11,15 +14,11 @@ import {
   ArthanaBottomSheet,
   ArthanaButton,
   ArthanaIcon,
-  ArthanaScrollShadow,
   ArthanaSelect,
-  ArthanaSheetScrollView,
   ArthanaSwitch,
-  formatCalendarDate,
   type ArthanaIconName,
   ArthanaChoiceChip,
 } from "@/shared/components/ui";
-import { useResponsive } from "@/shared/hooks/useResponsive";
 import {
   DEFAULT_TRANSACTION_FILTERS,
   filterTransactions,
@@ -39,9 +38,7 @@ import { TransactionDateRange } from "./TransactionDateRange";
 function FilterSection({ label, children }: { label: string; children: ReactNode }) {
   return (
     <View className="gap-2 border-b border-border pb-4">
-      <Text accessibilityRole="header" className="text-[15px] font-bold text-foreground">
-        {label}
-      </Text>
+      <ArthanaSectionHeader variant="field" title={label} />
       {children}
     </View>
   );
@@ -123,8 +120,6 @@ export function TransactionFilterSheet({
   const { pockets: availablePockets } = usePocketList(isOpen && includePockets);
   const pocketEdits = useFinanceStore((state) => state.pockets);
   const language = i18n.resolvedLanguage ?? "id";
-  const overlayColor = useThemeColor("overlay");
-  const { isTabletLayout } = useResponsive();
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const [draft, setDraft] = useState(initialFilter);
   const [periodMenuOpen, setPeriodMenuOpen] = useState(false);
@@ -311,22 +306,13 @@ export function TransactionFilterSheet({
         </ArthanaActionGroup>
       }
     >
-      {isTabletLayout ? (
-        form
-      ) : (
-        <ArthanaScrollShadow className="shrink" color={overlayColor} size={36}>
-          <ArthanaSheetScrollView
-            ref={scrollRef}
-            nestedScrollEnabled
-            showsVerticalScrollIndicator={false}
-            keyboardShouldPersistTaps="handled"
-            className="shrink"
-            contentContainerClassName="pb-1"
-          >
-            {form}
-          </ArthanaSheetScrollView>
-        </ArthanaScrollShadow>
-      )}
+      <ArthanaSheetBody
+        ref={scrollRef}
+        keyboardShouldPersistTaps="handled"
+        contentContainerClassName="pb-1"
+      >
+        {form}
+      </ArthanaSheetBody>
     </ArthanaBottomSheet>
   );
 }

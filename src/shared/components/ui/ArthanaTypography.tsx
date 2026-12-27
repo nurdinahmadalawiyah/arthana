@@ -3,6 +3,13 @@ import { Text, type TextProps } from "react-native";
 import { twMerge } from "tailwind-merge";
 
 export const arthanaTypography = {
+  pageTitle: "text-[26px] font-extrabold tracking-tight text-foreground",
+  metricValue: "text-[26px] font-extrabold tracking-tight text-foreground",
+  amount: "text-sm font-semibold tabular-nums text-foreground",
+  caption: "text-[12px] text-muted",
+  cardTitle: "shrink text-base font-bold text-foreground",
+  groupTitle: "px-1 text-[13px] font-bold text-muted",
+  fieldSectionTitle: "text-[15px] font-bold text-foreground",
   sectionTitle: "shrink text-[18px] font-bold tracking-tight text-foreground",
   compactSectionTitle: "px-1 text-[12px] font-bold text-muted",
   rowTitle: "text-[15px] font-semibold",

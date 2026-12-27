@@ -1,7 +1,9 @@
+import { formatCalendarDate } from "@/core/utils/date";
+import { ArthanaSheetBody } from "@/shared/components/ui/ArthanaSheetBody";
+import { ArthanaResponsiveGrid } from "@/shared/components/layout/ArthanaResponsiveGrid";
 import { useCallback, useRef, useState, type ComponentRef } from "react";
 import { ScrollView, Text, View, useWindowDimensions } from "react-native";
 import { useTranslation } from "react-i18next";
-import { useThemeColor } from "heroui-native/hooks";
 import { formatRupiahDisplay } from "@/core/utils/currency";
 import {
   DEFAULT_TRANSACTION_FILTERS,
@@ -14,16 +16,9 @@ import {
 import { ExpenseSubcategoryCard } from "@/features/transactions/presentation/components/ExpenseSubcategoryCard";
 import { TransactionHistoryList } from "@/features/transactions/presentation/components/TransactionHistoryList";
 import { getExpenseSubcategoryIcon } from "@/features/transactions/presentation/expenseSubcategoryIcons";
-import {
-  ArthanaBottomSheet,
-  ArthanaScrollShadow,
-  ArthanaSectionHeader,
-  ArthanaSheetScrollView,
-  formatCalendarDate,
-} from "@/shared/components/ui";
-import { useResponsive } from "@/shared/hooks/useResponsive";
+import { ArthanaBottomSheet, ArthanaSectionHeader } from "@/shared/components/ui";
 import type { ExpenseSummary } from "../../domain/categoryExpenseBreakdown";
-import { CreateExpenseSubcategorySheet } from "./CreateExpenseSubcategorySheet";
+import { CreateExpenseSubcategorySheet } from "@/features/transactions/presentation/components/CreateExpenseSubcategorySheet";
 
 type ExpenseSheet =
   | { kind: "create" }
@@ -57,10 +52,8 @@ export function CategoryExpenseList({
   const { t, i18n } = useTranslation();
   const language = i18n.resolvedLanguage ?? "id";
   const subcategories = getExpenseSubcategories(categoryId, customSubcategories);
-  const { isTabletLayout } = useResponsive();
   const { width, fontScale } = useWindowDimensions();
   const tileWidth = width < 320 || fontScale >= 1.6 ? "100%" : "50%";
-  const overlayColor = useThemeColor("overlay");
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const afterHistoryDismiss = useRef<() => void>(undefined);
   const [sheet, setSheet] = useState<ExpenseSheet | null>(null);
@@ -141,24 +134,24 @@ export function CategoryExpenseList({
         <ArthanaSectionHeader title={t("dashboard.category_detail.expense_categories")} />
         <Text className="text-xs text-muted">{monthLabel}</Text>
       </View>
-      <View className="-mx-1 flex-row flex-wrap">
+      <ArthanaResponsiveGrid>
         {[...cards, ...previewCards].map(({ key, label, total, icon, onPress }) => {
           const amount = formatRupiahDisplay(total, currencyPrefix);
           return (
-            <View key={key} className="px-1 pb-1.5" style={{ width: tileWidth }}>
+            <ArthanaResponsiveGrid.Item key={key} width={tileWidth}>
               <ExpenseSubcategoryCard label={label} icon={icon} amount={amount} onPress={onPress} />
-            </View>
+            </ArthanaResponsiveGrid.Item>
           );
         })}
-        <View className="px-1 pb-1.5" style={{ width: tileWidth }}>
+        <ArthanaResponsiveGrid.Item width={tileWidth}>
           <ExpenseSubcategoryCard
             label={addCategoryLabel}
             icon="add"
             dashed
             onPress={() => setSheet((current) => current ?? { kind: "create" })}
           />
-        </View>
-      </View>
+        </ArthanaResponsiveGrid.Item>
+      </ArthanaResponsiveGrid>
       {sheet?.kind === "create" && (
         <CreateExpenseSubcategorySheet categoryId={categoryId} onDismissed={finishClose} />
       )}
@@ -175,20 +168,7 @@ export function CategoryExpenseList({
           withSideSheetScrollShadow
           scrollableRef={scrollRef}
         >
-          {isTabletLayout ? (
-            historyContent
-          ) : (
-            <ArthanaScrollShadow className="shrink" color={overlayColor} size={36}>
-              <ArthanaSheetScrollView
-                ref={scrollRef}
-                nestedScrollEnabled
-                showsVerticalScrollIndicator={false}
-                className="shrink"
-              >
-                {historyContent}
-              </ArthanaSheetScrollView>
-            </ArthanaScrollShadow>
-          )}
+          <ArthanaSheetBody ref={scrollRef}>{historyContent}</ArthanaSheetBody>
         </ArthanaBottomSheet>
       )}
     </View>

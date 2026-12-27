@@ -1,5 +1,7 @@
+import { ArthanaSplitLayout } from "@/shared/components/layout/ArthanaSplitLayout";
+import { ArthanaMascotHalo } from "@/shared/components/ui/ArthanaMascotHalo";
 import React from "react";
-import { Text, View } from "react-native";
+import { Text } from "react-native";
 import { ArthanaCatMascot, type ArthanaCatPose } from "@/shared/components/ui";
 import { useResponsive } from "@/shared/hooks/useResponsive";
 
@@ -19,13 +21,15 @@ export function QuizSplitLayout({
   const { isTabletLayout } = useResponsive();
 
   return (
-    <View className="w-full pt-4 tablet:my-auto tablet:flex-row tablet:items-center tablet:justify-between tablet:gap-14 tablet:pt-0">
-      <View className="mb-6 w-full tablet:mb-0 tablet:w-[46%] tablet:max-w-110">
+    <ArthanaSplitLayout
+      variant="responsive"
+      className="pt-4 tablet:my-auto tablet:justify-between tablet:pt-0"
+    >
+      <ArthanaSplitLayout.Primary className="mb-6 w-full tablet:mb-0 tablet:w-[46%] tablet:max-w-110">
         {isTabletLayout && (
-          <View className="relative mb-6 items-center justify-center">
-            <View pointerEvents="none" className="absolute h-48 w-48 rounded-full bg-accent-soft" />
+          <ArthanaMascotHalo className="relative mb-6 items-center justify-center">
             <ArthanaCatMascot pose={mascotPose} size={188} />
-          </View>
+          </ArthanaMascotHalo>
         )}
         <Text className="mb-3 text-[28px] font-extrabold leading-8.5 tracking-tight text-foreground tablet:text-center tablet:text-[34px] tablet:leading-10">
           {question}
@@ -33,9 +37,11 @@ export function QuizSplitLayout({
         <Text className="text-[14px] leading-5 text-muted tablet:text-center tablet:text-[16px] tablet:leading-6">
           {subtitle}
         </Text>
-      </View>
+      </ArthanaSplitLayout.Primary>
 
-      <View className="w-full tablet:flex-1 tablet:max-w-135">{children}</View>
-    </View>
+      <ArthanaSplitLayout.Secondary className="w-full tablet:flex-1 tablet:max-w-135">
+        {children}
+      </ArthanaSplitLayout.Secondary>
+    </ArthanaSplitLayout>
   );
 }

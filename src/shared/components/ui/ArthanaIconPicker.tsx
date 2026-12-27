@@ -1,4 +1,5 @@
-import { Pressable, View } from "react-native";
+import { ArthanaSelectablePressable } from "@/shared/components/ui/ArthanaSelectablePressable";
+import { View } from "react-native";
 import { ArthanaFieldLayout } from "./ArthanaFieldLayout";
 import type { ArthanaIconName } from "../icons/ArthanaIcon";
 import { ArthanaIconBox } from "./ArthanaIconBox";
@@ -28,11 +29,11 @@ export function ArthanaIconPicker<TIcon extends ArthanaIconName>({
         {icons.map((icon) => {
           const isSelected = icon === value;
           return (
-            <Pressable
+            <ArthanaSelectablePressable
               key={icon}
-              accessibilityRole="radio"
+              selectionRole="radio"
               accessibilityLabel={getIconLabel(icon)}
-              accessibilityState={{ checked: isSelected, disabled: isDisabled }}
+              isSelected={isSelected}
               disabled={isDisabled}
               onPress={() => onValueChange(icon)}
               className="active:opacity-80 disabled:opacity-disabled"
@@ -43,7 +44,7 @@ export function ArthanaIconPicker<TIcon extends ArthanaIconName>({
                 tone={isSelected ? "accent" : "neutral"}
                 className={`border ${appearance === "rounded" ? "rounded-2xl" : "rounded-xl"} ${isSelected ? "border-accent" : appearance === "rounded" ? "border-border bg-default" : "border-border"}`}
               />
-            </Pressable>
+            </ArthanaSelectablePressable>
           );
         })}
       </View>

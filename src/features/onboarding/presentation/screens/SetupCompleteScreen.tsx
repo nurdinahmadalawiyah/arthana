@@ -1,3 +1,4 @@
+import { ArthanaMascotHalo } from "@/shared/components/ui/ArthanaMascotHalo";
 import React, { useCallback, useRef } from "react";
 import { BackHandler, View } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
@@ -55,17 +56,16 @@ export function SetupCompleteScreen() {
       }
     >
       <View className="grow items-center justify-center gap-6 py-8 tablet:gap-8">
-        <View className="items-center justify-center">
-          <View
-            pointerEvents="none"
-            className="absolute h-48 w-48 rounded-full bg-accent-soft tablet:h-56 tablet:w-56"
-          />
+        <ArthanaMascotHalo
+          className="items-center justify-center"
+          haloClassName="tablet:h-56 tablet:w-56"
+        >
           <ArthanaCatMascot
             personaId={personaId}
             pose="pose_10_beres"
             size={isTabletLayout ? 248 : 216}
           />
-        </View>
+        </ArthanaMascotHalo>
 
         <View className="w-full max-w-115 gap-3">
           <ArthanaHeadline

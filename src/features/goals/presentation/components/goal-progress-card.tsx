@@ -1,23 +1,30 @@
+import { formatCalendarDate } from "@/core/utils/date";
+import { ArthanaPressableSurface } from "@/shared/components/ui/ArthanaPressableSurface";
 import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { formatRupiahDisplay } from "@/core/utils/currency";
 import {
   ArthanaProgressTrack,
   ArthanaCard,
   ArthanaIcon,
   ArthanaIconBox,
-  formatCalendarDate,
 } from "@/shared/components/ui";
 import { getGoalProgress, getSavedAmount, type Goal } from "../../domain/goal";
 
 interface GoalProgressCardProps {
   goal: Goal;
   today: string;
+  variant?: "full" | "compact";
   onPress?: () => void;
 }
 
-export function GoalProgressCard({ goal, today, onPress }: GoalProgressCardProps) {
+export function GoalProgressCard({
+  goal,
+  today,
+  onPress,
+  variant = "full",
+}: GoalProgressCardProps) {
   const { t, i18n } = useTranslation();
   const [accent, muted, warning] = useThemeColor(["accent", "muted", "warning"]);
   const name = goal.name || t(`goals.samples.${goal.id}`);
@@ -31,6 +38,31 @@ export function GoalProgressCard({ goal, today, onPress }: GoalProgressCardProps
   const prefix = t("dashboard.currency_prefix");
   const savedLabel = formatRupiahDisplay(savedAmount, prefix);
   const targetLabel = formatRupiahDisplay(goal.targetAmount, prefix);
+
+  if (variant === "compact") {
+    return (
+      <ArthanaPressableSurface
+        onPress={onPress}
+        className="gap-2.5 rounded-2xl bg-surface-secondary p-3 active:opacity-80"
+      >
+        <View className="flex-row items-center gap-2.5">
+          <ArthanaIconBox name={goal.icon} tone="accent" boxSize={36} size={18} />
+          <View className="min-w-0 flex-1 gap-0.5">
+            <Text className="text-sm font-bold text-foreground">{name}</Text>
+            <Text className="text-xs text-muted">
+              {t("goals.dashboard.progress_amount", { saved: savedLabel, target: targetLabel })}
+            </Text>
+          </View>
+          {onPress && <ArthanaIcon name="chevronRight" size={16} color={muted} />}
+        </View>
+        <View className="flex-row items-center gap-2">
+          <ArthanaProgressTrack value={percent} className="flex-1" />
+          <Text className="text-xs font-bold tabular-nums text-foreground">{percent}%</Text>
+        </View>
+      </ArthanaPressableSurface>
+    );
+  }
+
   const deadline = goal.deadline
     ? formatCalendarDate(goal.deadline, i18n.resolvedLanguage ?? "id")
     : t("goals.no_deadline");
@@ -84,7 +116,7 @@ export function GoalProgressCard({ goal, today, onPress }: GoalProgressCardProps
   if (!onPress) return card;
 
   return (
-    <Pressable
+    <ArthanaPressableSurface
       accessibilityRole="button"
       accessibilityLabel={t("goals.open_goal", {
         name,
@@ -97,6 +129,6 @@ export function GoalProgressCard({ goal, today, onPress }: GoalProgressCardProps
       className="rounded-3xl active:opacity-80"
     >
       {card}
-    </Pressable>
+    </ArthanaPressableSurface>
   );
 }

@@ -1,9 +1,15 @@
 import { Fragment, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppBarWrapper, BodyWrapper } from "@/shared/components/layout";
-import { ArthanaEmptyState, ArthanaGroupedCard, ArthanaTab } from "@/shared/components/ui";
+import {
+  ArthanaEmptyState,
+  ArthanaGroupedCard,
+  ArthanaTab,
+  ArthanaLinkButton,
+  ArthanaSectionHeader,
+} from "@/shared/components/ui";
 import { NotificationRow } from "../components/notification-row";
 import {
   NOTIFICATION_GROUPS,
@@ -51,15 +57,15 @@ export function NotificationScreen() {
                   : t("notifications.all_read")}
               </Text>
               {unreadIds.length > 0 && (
-                <Pressable
+                <ArthanaLinkButton
                   accessibilityRole="button"
                   onPress={markAllAsRead}
-                  className="min-h-10 justify-center py-2 active:opacity-70"
+                  className="h-auto min-h-10 justify-center px-0 py-2 active:opacity-70"
                 >
                   <Text className="text-right text-[13px] font-semibold text-accent">
                     {t("notifications.mark_all_read")}
                   </Text>
-                </Pressable>
+                </ArthanaLinkButton>
               )}
             </View>
           </View>
@@ -84,9 +90,7 @@ export function NotificationScreen() {
 
             return (
               <View key={group} className="gap-2">
-                <Text accessibilityRole="header" className="px-1 text-[13px] font-bold text-muted">
-                  {t(`notifications.groups.${group}`)}
-                </Text>
+                <ArthanaSectionHeader variant="group" title={t(`notifications.groups.${group}`)} />
                 <ArthanaGroupedCard>
                   {notifications.map((notification, index) => (
                     <Fragment key={notification.id}>

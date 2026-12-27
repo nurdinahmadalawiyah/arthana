@@ -1,3 +1,4 @@
+import { ProfileIdentity } from "../components/ProfileIdentity";
 import { useState } from "react";
 import { Text, View } from "react-native";
 import { useRouter } from "expo-router";
@@ -20,12 +21,7 @@ import { QuizMethodPickerSheet } from "@/features/quiz/presentation/components/Q
 import { QuizRetakeConfirmDialog } from "@/features/quiz/presentation/components/QuizRetakeConfirmDialog";
 import { useProfilePersona } from "@/shared/hooks/useProfilePersona";
 import { AppBarWrapper, BodyWrapper, SettingsContainer } from "@/shared/components/layout";
-import {
-  ArthanaAvatar,
-  ArthanaSurface,
-  SettingsRow,
-  SettingsSection,
-} from "@/shared/components/ui";
+import { ArthanaSurface, SettingsRow, SettingsSection } from "@/shared/components/ui";
 import { ArthanaCatMascot, profilePose } from "@/shared/components/ui/ArthanaCatMascot";
 
 export function ProfileScreen() {
@@ -69,18 +65,15 @@ export function ProfileScreen() {
     >
       <SettingsContainer>
         <ArthanaSurface className="p-4">
-          <View className="flex-row items-center gap-3.5">
-            <ArthanaAvatar photoUrl={photoUrl}>
+          <ProfileIdentity
+            photoUrl={photoUrl}
+            fallback={
               <Text className="text-[21px] font-bold text-accent">{userName.charAt(0)}</Text>
-            </ArthanaAvatar>
-            <View className="flex-1 gap-0.5">
-              <Text className="text-[17px] font-bold text-foreground">{userName}</Text>
-              <Text className="text-[13px] leading-4 text-muted">{t(accountLabel)}</Text>
-              {googleEmail && (
-                <Text className="text-[13px] leading-4 text-muted">{googleEmail}</Text>
-              )}
-            </View>
-          </View>
+            }
+            title={userName}
+            subtitle={t(accountLabel)}
+            detail={googleEmail}
+          />
         </ArthanaSurface>
 
         <SettingsSection title={t("profile.financial_profile")}>

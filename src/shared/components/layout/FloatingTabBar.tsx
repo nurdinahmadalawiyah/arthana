@@ -1,3 +1,5 @@
+import { ArthanaSelectablePressable } from "../ui/ArthanaSelectablePressable";
+import { ArthanaIconButton } from "../ui/ArthanaIconButton";
 import React, { useEffect, useRef, useState, type ComponentProps } from "react";
 import { Platform, Pressable, ScrollView, Text, View, type LayoutChangeEvent } from "react-native";
 import Animated, {
@@ -10,7 +12,6 @@ import { useRouter, type Tabs } from "expo-router";
 import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
 import { useResolveClassNames } from "uniwind";
-import { ArthanaIcon } from "@/shared/components/icons";
 import { TAB_BAR_VARIANTS } from "./tabBarVariantStore";
 
 export type TabBarDesignVariant = "split" | "monochrome" | "docked";
@@ -166,17 +167,18 @@ function FloatingCtaButton({
 
   return (
     <Animated.View style={animatedStyle} className={containerClassName}>
-      <Pressable
-        accessibilityRole="button"
+      <ArthanaIconButton
+        variant="primary"
+        icon="add"
+        iconSize={iconSize}
+        iconColor={iconColor}
         accessibilityLabel={accessibilityLabel}
         onPress={onPress}
         onPressIn={() => setIsPressed(true)}
         onPressOut={() => setIsPressed(false)}
         style={elevated ? FLOATING_SHADOW_STYLE : undefined}
-        className={`${sizeClassName} items-center justify-center rounded-full bg-accent`}
-      >
-        <ArthanaIcon name="add" size={iconSize} color={iconColor} />
-      </Pressable>
+        className={sizeClassName}
+      />
     </Animated.View>
   );
 }
@@ -197,10 +199,10 @@ function VariantPreviewSwitcher({ selectedVariant, onSelectVariant }: VariantPre
       {TAB_BAR_VARIANTS.map((variant) => {
         const isSelected = selectedVariant === variant;
         return (
-          <Pressable
+          <ArthanaSelectablePressable
             key={variant}
-            accessibilityRole="button"
-            accessibilityState={{ selected: isSelected }}
+            selectionRole="button"
+            isSelected={isSelected}
             onPress={() => onSelectVariant(variant)}
             className={`rounded-full px-3 py-1 ${isSelected ? "bg-foreground" : ""}`}
           >
@@ -211,7 +213,7 @@ function VariantPreviewSwitcher({ selectedVariant, onSelectVariant }: VariantPre
             >
               {t(`settings.navigation_style.variants.${variant}.title`)}
             </Text>
-          </Pressable>
+          </ArthanaSelectablePressable>
         );
       })}
     </View>

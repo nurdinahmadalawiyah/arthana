@@ -1,6 +1,8 @@
+import { ArthanaIconBox } from "@/shared/components/ui/ArthanaIconBox";
+import { ArthanaPressableSurface } from "@/shared/components/ui/ArthanaPressableSurface";
 import { ArthanaProgressTrack, ArthanaCard } from "@/shared/components/ui";
 import React from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
@@ -23,7 +25,7 @@ export function DashboardGoldVaultCard({
   className,
 }: DashboardGoldVaultCardProps) {
   const { t } = useTranslation();
-  const [accentColor, mutedColor] = useThemeColor(["accent", "muted"]);
+  const mutedColor = useThemeColor("muted");
   const progressPercent = Math.min(100, Math.max(0, Math.round((grams / targetGrams) * 100)));
 
   return (
@@ -31,14 +33,12 @@ export function DashboardGoldVaultCard({
       entering={FadeInDown.duration(300).delay(180)}
       className={className ?? "mx-auto mt-4 w-full max-w-2xl px-5"}
     >
-      <Pressable onPress={onPress} className="active:opacity-95">
+      <ArthanaPressableSurface onPress={onPress} className="active:opacity-95">
         <ArthanaCard className="w-full p-4 tablet:p-5">
           <ArthanaCard.Body className="gap-3">
             <View className="flex-row items-center justify-between gap-3">
               <View className="min-w-0 flex-1 flex-row items-center gap-2.5">
-                <View className="h-9 w-9 items-center justify-center rounded-2xl bg-accent-soft">
-                  <ArthanaIcon name="gold" size={18} color={accentColor} />
-                </View>
+                <ArthanaIconBox name="gold" tone="accent" boxSize={36} size={18} />
                 <View className="min-w-0 flex-1">
                   <Text className="text-[14px] font-bold text-foreground">
                     {t("dashboard.gold.title")}
@@ -69,7 +69,7 @@ export function DashboardGoldVaultCard({
             </View>
           </ArthanaCard.Body>
         </ArthanaCard>
-      </Pressable>
+      </ArthanaPressableSurface>
     </Animated.View>
   );
 }

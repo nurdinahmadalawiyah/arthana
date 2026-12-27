@@ -1,10 +1,12 @@
+import { ArthanaSelectablePressable } from "@/shared/components/ui/ArthanaSelectablePressable";
+import { ArthanaSheetBody } from "@/shared/components/ui/ArthanaSheetBody";
+import { ArthanaInlineFeedback } from "@/shared/components/ui/ArthanaInlineFeedback";
 import { useRef, useState, type ComponentRef } from "react";
-import { Keyboard, Pressable, ScrollView, Text, View, processColor } from "react-native";
+import { Keyboard, ScrollView, Text, View, processColor } from "react-native";
 import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
 import { log } from "@/core/logger/logger";
 import { useArthanaAmountKeypad } from "@/shared/hooks/useArthanaAmountKeypad";
-import { useResponsive } from "@/shared/hooks/useResponsive";
 import {
   ArthanaBottomSheet,
   ArthanaButton,
@@ -12,9 +14,7 @@ import {
   ArthanaCurrencyActions,
   ArthanaFormField,
   ArthanaIconPicker,
-  ArthanaScrollShadow,
   ArthanaSelect,
-  ArthanaSheetScrollView,
   ArthanaTextField,
   ArthanaChoiceChip,
 } from "@/shared/components/ui";
@@ -66,8 +66,7 @@ export function PocketFormSheet({
   onSaved,
 }: PocketFormSheetProps) {
   const { t } = useTranslation();
-  const { isTabletLayout } = useResponsive();
-  const [accentColor, overlayColor] = useThemeColor(["accent", "overlay"]);
+  const accentColor = useThemeColor("accent");
   const accentRgb = processColor(accentColor);
   const accentHex =
     normalizePocketIconHex(accentColor) ??
@@ -267,15 +266,15 @@ export function PocketFormSheet({
                 const isCustom = color === "custom";
                 const isSelected = isCustom ? customIconColor !== null : color === visibleIconColor;
                 return (
-                  <Pressable
+                  <ArthanaSelectablePressable
                     key={color}
-                    accessibilityRole="radio"
+                    selectionRole="radio"
                     accessibilityLabel={t(
                       isCustom
                         ? "dashboard.pocket_detail.color_picker.custom"
                         : `dashboard.pocket_detail.icon_colors.${color}`
                     )}
-                    accessibilityState={{ checked: isSelected, disabled: isSaving }}
+                    isSelected={isSelected}
                     disabled={isSaving}
                     onPress={() => {
                       if (isCustom) {
@@ -298,7 +297,7 @@ export function PocketFormSheet({
                         className="absolute inset-0 rounded-2xl border border-accent"
                       />
                     )}
-                  </Pressable>
+                  </ArthanaSelectablePressable>
                 );
               })}
             </View>
@@ -337,24 +336,11 @@ export function PocketFormSheet({
       )}
 
       {hasSaveError && (
-        <Text accessibilityRole="alert" className="text-sm text-danger">
+        <ArthanaInlineFeedback variant="error">
           {t("dashboard.create_pocket.save_error")}
-        </Text>
+        </ArthanaInlineFeedback>
       )}
     </View>
-  );
-
-  const scrollableForm = (
-    <ArthanaSheetScrollView
-      ref={scrollableRef}
-      nestedScrollEnabled
-      showsVerticalScrollIndicator={false}
-      keyboardShouldPersistTaps="handled"
-      className="shrink"
-      contentContainerClassName="pb-1"
-    >
-      {form}
-    </ArthanaSheetScrollView>
   );
 
   return (
@@ -388,15 +374,14 @@ export function PocketFormSheet({
         </ArthanaCurrencyActions>
       }
     >
-      {isTabletLayout ? (
-        form
-      ) : showSettings ? (
-        <ArthanaScrollShadow className="shrink" color={overlayColor} size={36}>
-          {scrollableForm}
-        </ArthanaScrollShadow>
-      ) : (
-        scrollableForm
-      )}
+      <ArthanaSheetBody
+        ref={scrollableRef}
+        withScrollShadow={showSettings}
+        keyboardShouldPersistTaps="handled"
+        contentContainerClassName="pb-1"
+      >
+        {form}
+      </ArthanaSheetBody>
     </ArthanaBottomSheet>
   );
 }

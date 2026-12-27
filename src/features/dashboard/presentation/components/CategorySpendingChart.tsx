@@ -1,3 +1,4 @@
+import { ArthanaEmptyState } from "@/shared/components/ui/ArthanaEmptyState";
 import { useState } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -137,9 +138,10 @@ export function CategorySpendingChart({
               ))}
             </View>
           ) : (
-            <Text className="text-center text-sm text-muted">
-              {t("dashboard.category_detail.no_expenses_this_month")}
-            </Text>
+            <ArthanaEmptyState
+              variant="inline"
+              title={t("dashboard.category_detail.no_expenses_this_month")}
+            />
           )}
         </ArthanaCard.Body>
       </ArthanaCard>

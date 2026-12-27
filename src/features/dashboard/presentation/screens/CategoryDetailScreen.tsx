@@ -1,3 +1,5 @@
+import { ArthanaInlineFeedback } from "@/shared/components/ui/ArthanaInlineFeedback";
+import { arthanaTypography } from "@/shared/components/ui/ArthanaTypography";
 import { useEffect, useState } from "react";
 import { Text, View } from "react-native";
 import { useIsFocused, useRouter } from "expo-router";
@@ -134,7 +136,7 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
               </Text>
               <Text
                 style={{ fontVariant: ["tabular-nums"] }}
-                className="text-[26px] font-extrabold tracking-tight text-foreground"
+                className={arthanaTypography.metricValue}
               >
                 {formatRupiahDisplay(remainingAmount, "Rp")}
               </Text>
@@ -214,9 +216,9 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
         }
       />
       {hasLoadError && (
-        <Text accessibilityRole="alert" className="text-sm text-danger">
+        <ArthanaInlineFeedback variant="error">
           {t("dashboard.create_pocket.load_error")}
-        </Text>
+        </ArthanaInlineFeedback>
       )}
       {savedCategories.map((savedCategory) => (
         <ArthanaLinkButton

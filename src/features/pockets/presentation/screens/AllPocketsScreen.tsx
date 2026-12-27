@@ -1,4 +1,5 @@
-import { Text, View } from "react-native";
+import { ArthanaInlineFeedback } from "@/shared/components/ui/ArthanaInlineFeedback";
+import { View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -28,12 +29,17 @@ export function AllPocketsScreen() {
         </View>
       )}
       {hasLoadError && (
-        <View className="items-start gap-1 px-1">
-          <Text accessibilityRole="alert" className="text-sm text-danger">
-            {t("dashboard.create_pocket.load_error")}
-          </Text>
-          <ArthanaLinkButton onPress={retry}>{t("dashboard.pocket_list.retry")}</ArthanaLinkButton>
-        </View>
+        <ArthanaInlineFeedback
+          variant="error"
+          containerClassName="px-1"
+          action={
+            <ArthanaLinkButton onPress={retry}>
+              {t("dashboard.pocket_list.retry")}
+            </ArthanaLinkButton>
+          }
+        >
+          {t("dashboard.create_pocket.load_error")}
+        </ArthanaInlineFeedback>
       )}
     </>
   );

@@ -51,7 +51,9 @@ export function DashboardCategoryList({
 
           return (
             <React.Fragment key={category.id}>
-              <ArthanaGroupedCard.Row onPress={() => onPressCategory?.(category)}>
+              <ArthanaGroupedCard.Row
+                onPress={onPressCategory ? () => onPressCategory(category) : undefined}
+              >
                 <ArthanaIconBox name={category.iconName} tone="neutral" />
 
                 <View className="flex-1 gap-2">

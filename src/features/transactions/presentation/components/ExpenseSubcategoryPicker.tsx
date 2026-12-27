@@ -1,3 +1,4 @@
+import { ArthanaResponsiveGrid } from "@/shared/components/layout/ArthanaResponsiveGrid";
 import { useState } from "react";
 import { ScrollView, View, useWindowDimensions } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -106,13 +107,13 @@ export function ExpenseSubcategoryPicker(props: ExpenseSubcategoryPickerProps) {
             {options.map(renderTile)}
           </ScrollView>
         ) : (
-          <View className="-mx-1 flex-row flex-wrap">
+          <ArthanaResponsiveGrid>
             {options.map((id) => (
-              <View key={id} className="px-1 pb-1.5" style={{ width: tileWidth }}>
+              <ArthanaResponsiveGrid.Item key={id} width={tileWidth}>
                 {renderTile(id)}
-              </View>
+              </ArthanaResponsiveGrid.Item>
             ))}
-          </View>
+          </ArthanaResponsiveGrid>
         )}
       </View>
     );

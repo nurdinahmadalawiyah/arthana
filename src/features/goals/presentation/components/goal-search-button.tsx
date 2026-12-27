@@ -1,12 +1,9 @@
+import { normalizeSearchText } from "@/core/utils/search";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { ArthanaEmptyState, ArthanaSearch } from "@/shared/components/ui";
 import type { Goal } from "../../domain/goal";
 import { GoalProgressCard } from "./goal-progress-card";
-
-function normalizeSearchText(value: string) {
-  return value.normalize("NFKC").trim().toLocaleLowerCase();
-}
 
 export function GoalSearchButton({
   goals,

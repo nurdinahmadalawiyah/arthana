@@ -1,3 +1,7 @@
+import { ArthanaSplitLayout } from "@/shared/components/layout/ArthanaSplitLayout";
+import { ArthanaMeasuredMascot } from "@/shared/components/ui/ArthanaMeasuredMascot";
+import { ArthanaEmptyState } from "@/shared/components/ui/ArthanaEmptyState";
+import { arthanaTypography } from "@/shared/components/ui/ArthanaTypography";
 import { useState } from "react";
 import { useRouter } from "expo-router";
 import { useThemeColor } from "heroui-native/hooks";
@@ -6,13 +10,7 @@ import { ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { formatRupiahDisplay } from "@/core/utils/currency";
 import { BodyWrapper, FLOATING_TAB_BAR_OFFSET } from "@/shared/components/layout";
-import {
-  ArthanaButton,
-  ArthanaCard,
-  ArthanaCatMascot,
-  ArthanaIcon,
-  ArthanaTab,
-} from "@/shared/components/ui";
+import { ArthanaButton, ArthanaCard, ArthanaIcon, ArthanaTab } from "@/shared/components/ui";
 import { useResponsive } from "@/shared/hooks/useResponsive";
 import { getGoalDate, getSavedAmount } from "../../domain/goal";
 import { GoalProgressCard } from "../components/goal-progress-card";
@@ -35,7 +33,6 @@ export function GoalsScreen() {
   const [filter, setFilter] = useState<GoalFilter>("all");
   const [isCreating, setIsCreating] = useState(false);
   const [formSession, setFormSession] = useState(0);
-  const [mascotSize, setMascotSize] = useState(0);
   const today = getGoalDate();
   const goalAmounts = goals.map((goal) => ({ goal, saved: getSavedAmount(goal) }));
   const total = goalAmounts.reduce((sum, item) => sum + item.saved, 0);
@@ -54,10 +51,7 @@ export function GoalsScreen() {
   const header = (
     <View className={`${SCREEN_WIDTH} flex-row items-center justify-between gap-3 pb-3 pt-3`}>
       <View className="min-w-0 flex-1 gap-0.5">
-        <Text
-          accessibilityRole="header"
-          className="text-[26px] font-extrabold tracking-tight text-foreground"
-        >
+        <Text accessibilityRole="header" className={arthanaTypography.pageTitle}>
           {t("goals.title")}
         </Text>
         <Text className="text-[13px] leading-5 text-muted">{t("goals.subtitle")}</Text>
@@ -128,44 +122,23 @@ export function GoalsScreen() {
         ))}
       </View>
     ) : (
-      <ArthanaCard className="px-5 py-6">
-        <ArthanaCard.Body className="items-center gap-2">
-          <ArthanaIcon
-            name={filter === "completed" ? "checkCircle" : "goalsOutline"}
-            size={27}
-            color={accent}
-          />
-          <Text
-            accessibilityRole="header"
-            className="text-center text-base font-bold text-foreground"
-          >
-            {t(goals.length === 0 ? "goals.empty.all" : `goals.empty.${filter}`)}
-          </Text>
-          {goals.length === 0 && (
-            <Text className="text-center text-sm leading-5 text-muted">
-              {t("goals.empty.description")}
-            </Text>
-          )}
-        </ArthanaCard.Body>
-      </ArthanaCard>
+      <ArthanaEmptyState
+        variant="icon"
+        icon={filter === "completed" ? "checkCircle" : "goalsOutline"}
+        title={t(goals.length === 0 ? "goals.empty.all" : `goals.empty.${filter}`)}
+        description={goals.length === 0 ? t("goals.empty.description") : undefined}
+      />
     );
 
   return (
     <BodyWrapper noPadding scrollable={!isTabletLayout} header={header}>
       {isTabletLayout ? (
-        <View className={`${SCREEN_WIDTH} flex-1 flex-row items-stretch gap-6 pt-2`}>
-          <View className="w-[38%] gap-6" style={{ paddingBottom: bottomInset }}>
+        <ArthanaSplitLayout variant="summary" className={SCREEN_WIDTH}>
+          <ArthanaSplitLayout.Primary summary style={{ paddingBottom: bottomInset }}>
             {summary}
-            <View
-              className="mx-3 min-h-0 flex-1 items-center justify-center"
-              onLayout={({ nativeEvent: { layout } }) =>
-                setMascotSize(Math.floor(Math.min(layout.width, layout.height)))
-              }
-            >
-              {mascotSize > 0 && <ArthanaCatMascot pose="pose_19_kejar_target" size={mascotSize} />}
-            </View>
-          </View>
-          <View className="min-w-0 flex-1 gap-3">
+            <ArthanaMeasuredMascot pose="pose_19_kejar_target" />
+          </ArthanaSplitLayout.Primary>
+          <ArthanaSplitLayout.Secondary className="min-w-0 flex-1 gap-3">
             {filters}
             <ScrollView
               className="flex-1"
@@ -174,8 +147,8 @@ export function GoalsScreen() {
             >
               {list}
             </ScrollView>
-          </View>
-        </View>
+          </ArthanaSplitLayout.Secondary>
+        </ArthanaSplitLayout>
       ) : (
         <>
           <View className={SCREEN_WIDTH}>{summary}</View>

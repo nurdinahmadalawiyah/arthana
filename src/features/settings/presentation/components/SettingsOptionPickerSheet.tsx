@@ -1,11 +1,8 @@
-import React, { useState } from "react";
+import { useDraftSelection } from "@/shared/hooks/useDraftSelection";
+import { ArthanaOptionPickerSheet } from "@/shared/components/ui/ArthanaOptionPickerSheet";
+import React from "react";
 import { useTranslation } from "react-i18next";
-import {
-  ArthanaBottomSheet,
-  ArthanaButton,
-  ArthanaOptionList,
-  type ArthanaOptionItem,
-} from "@/shared/components/ui";
+import { ArthanaButton, type ArthanaOptionItem } from "@/shared/components/ui";
 
 export interface SettingsOptionPickerSheetProps {
   isOpen: boolean;
@@ -35,15 +32,7 @@ export function SettingsOptionPickerSheet({
   confirmLabel,
 }: SettingsOptionPickerSheetProps) {
   const { t } = useTranslation();
-  const [draftValue, setDraftValue] = useState(selectedValue);
-  const [prevIsOpen, setPrevIsOpen] = useState(isOpen);
-
-  if (isOpen !== prevIsOpen) {
-    setPrevIsOpen(isOpen);
-    if (isOpen) {
-      setDraftValue(selectedValue);
-    }
-  }
+  const [draftValue, setDraftValue] = useDraftSelection(selectedValue, isOpen);
 
   const handleApply = () => {
     onSelect(draftValue);
@@ -51,13 +40,17 @@ export function SettingsOptionPickerSheet({
   };
 
   return (
-    <ArthanaBottomSheet
+    <ArthanaOptionPickerSheet
       isOpen={isOpen}
       onOpenChange={onOpenChange}
       title={title}
       description={description}
-      scrollable
-      androidScrollMode="native"
+      options={options}
+      selectedValue={draftValue}
+      onValueChange={(nextValue: string) => {
+        setDraftValue(nextValue);
+        onPreviewChange?.(nextValue);
+      }}
       onDismiss={onDismiss}
       footer={
         <ArthanaButton variant="primary" size="md" onPress={handleApply}>
@@ -66,16 +59,6 @@ export function SettingsOptionPickerSheet({
       }
     >
       {renderPreview ? renderPreview(draftValue) : null}
-
-      <ArthanaOptionList
-        options={options}
-        selectedValue={draftValue}
-        itemSurface="surface-secondary"
-        onValueChange={(nextValue: string) => {
-          setDraftValue(nextValue);
-          onPreviewChange?.(nextValue);
-        }}
-      />
-    </ArthanaBottomSheet>
+    </ArthanaOptionPickerSheet>
   );
 }

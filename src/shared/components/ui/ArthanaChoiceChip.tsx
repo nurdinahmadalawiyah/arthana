@@ -1,24 +1,28 @@
+import { getSelectionAccessibilityState, type SelectionRole } from "./ArthanaSelectablePressable";
 import { ArthanaChip, type ArthanaChipProps } from "./ArthanaChip";
 
 export type ArthanaChoiceChipProps = Omit<ArthanaChipProps, "variant" | "color"> & {
   isSelected: boolean;
-  selectionRole?: "radio" | "checkbox" | "button";
+  selectionRole?: SelectionRole;
 };
 
 export function ArthanaChoiceChip({
   isSelected,
   selectionRole = "radio",
+  accessibilityState,
   ...props
 }: ArthanaChoiceChipProps) {
   return (
     <ArthanaChip
       variant={isSelected ? "primary" : "secondary"}
       color={isSelected ? "accent" : "default"}
-      accessibilityRole={selectionRole}
-      accessibilityState={
-        selectionRole === "button" ? { selected: isSelected } : { checked: isSelected }
-      }
       {...props}
+      accessibilityRole={selectionRole}
+      accessibilityState={getSelectionAccessibilityState(
+        selectionRole,
+        isSelected,
+        accessibilityState
+      )}
     />
   );
 }

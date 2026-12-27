@@ -189,55 +189,11 @@ jest.mock("@/shared/components/layout", () => ({
   ...jest.requireActual("@/shared/components/layout/SettingsContainer"),
   ...jest.requireActual("@/shared/components/layout/HeroSplitLayout"),
 }));
-jest.mock("@/shared/components/ui", () => {
-  const { Pressable, ScrollView, Text, TextInput, View } =
+jest.mock("@/shared/components/ui/ArthanaBottomSheet", () => {
+  const { Pressable, Text, View } =
     jest.requireActual<typeof import("react-native")>("react-native");
   return {
-    ...jest.requireActual("@/shared/components/ui/ArthanaButton"),
-    ...jest.requireActual("@/shared/components/ui/ArthanaCard"),
-    ...jest.requireActual("@/shared/components/ui/ArthanaFormField"),
-    ...jest.requireActual("@/shared/components/ui/ArthanaScrollShadow"),
-    ...jest.requireActual("@/shared/components/ui/ArthanaSpinner"),
-    ...jest.requireActual("@/shared/components/ui/ArthanaSwitch"),
-    ...jest.requireActual("@/shared/components/ui/ArthanaActionMenu"),
-    ...jest.requireActual("@/shared/components/ui/ArthanaSocialButton"),
-    ...jest.requireActual("@/shared/components/ui/ArthanaDialog"),
-    ...jest.requireActual("@/shared/components/ui/ArthanaInlineActionText"),
-    ...jest.requireActual("@/shared/components/ui/ArthanaAvatar"),
-    ...jest.requireActual("@/shared/components/ui/SettingsSection"),
-    ...jest.requireActual("@/shared/components/ui/ArthanaOptionList"),
-    ...jest.requireActual("@/shared/components/ui/ArthanaProgressBar"),
-    ...jest.requireActual("@/shared/components/ui/ArthanaCurrencyField"),
-    ...jest.requireActual("@/shared/components/ui/ArthanaCurrencyKeypad"),
-    ...jest.requireActual("@/shared/components/ui/ArthanaChip"),
-    ...jest.requireActual("@/shared/components/ui/ArthanaSectionHeader"),
-    ...jest.requireActual("@/shared/components/ui/ArthanaActionGroup"),
-    ...jest.requireActual("@/shared/components/ui/ArthanaChoiceChip"),
-    ...jest.requireActual("@/shared/components/ui/ArthanaCurrencyActions"),
-    ...jest.requireActual("@/shared/components/ui/ArthanaFieldLayout"),
-    ...jest.requireActual("@/shared/components/ui/ArthanaIconButton"),
-    ...jest.requireActual("@/shared/components/ui/ArthanaHeaderIconButton"),
-    ...jest.requireActual("@/shared/components/ui/ArthanaIconPicker"),
-    ...jest.requireActual("@/shared/components/ui/ArthanaKeypadKey"),
-    ...jest.requireActual("@/shared/components/ui/ArthanaListRow"),
-    ...jest.requireActual("@/shared/components/ui/ArthanaProgressTrack"),
-    ...jest.requireActual("@/shared/components/ui/ArthanaRadio"),
-    ...jest.requireActual("@/shared/components/ui/ArthanaLoadingContent"),
-    ArthanaGroupedCard: Object.assign(View, { Divider: View }),
-    ...jest.requireMock("@/shared/components/ui/ArthanaCatMascot"),
     HAS_NATIVE_BOTTOM_SHEET: false,
-    ArthanaHeadline: Text,
-    ArthanaSubtitle: Text,
-    ArthanaLogo: () => null,
-    ArthanaIcon: () => null,
-    ArthanaMascotIllustration: () => null,
-    ArthanaSheetScrollView: ScrollView,
-    ArthanaIconBox: () => null,
-    ArthanaLoadingScreen: () => <View accessible accessibilityRole="progressbar" />,
-    useArthanaToast: () => mockToast,
-    ArthanaTextField: ({ label, isDisabled, ...props }: ArthanaTextFieldProps) => (
-      <TextInput accessibilityLabel={label} editable={!isDisabled} {...props} />
-    ),
     ArthanaBottomSheet: ({
       isOpen,
       onOpenChange,
@@ -273,6 +229,57 @@ jest.mock("@/shared/components/ui", () => {
         </View>
       );
     },
+  };
+});
+jest.mock("@/shared/components/ui", () => {
+  const { ScrollView, Text, TextInput, View } =
+    jest.requireActual<typeof import("react-native")>("react-native");
+  return {
+    ...jest.requireActual("@/shared/components/ui/ArthanaButton"),
+    ...jest.requireActual("@/shared/components/ui/ArthanaCard"),
+    ...jest.requireActual("@/shared/components/ui/ArthanaFormField"),
+    ...jest.requireActual("@/shared/components/ui/ArthanaScrollShadow"),
+    ...jest.requireActual("@/shared/components/ui/ArthanaSpinner"),
+    ...jest.requireActual("@/shared/components/ui/ArthanaSwitch"),
+    ...jest.requireActual("@/shared/components/ui/ArthanaActionMenu"),
+    ...jest.requireActual("@/shared/components/ui/ArthanaSocialButton"),
+    ...jest.requireActual("@/shared/components/ui/ArthanaDialog"),
+    ...jest.requireActual("@/shared/components/ui/ArthanaInlineActionText"),
+    ...jest.requireActual("@/shared/components/ui/ArthanaAvatar"),
+    ...jest.requireActual("@/shared/components/ui/SettingsSection"),
+    ...jest.requireActual("@/shared/components/ui/ArthanaOptionList"),
+    ...jest.requireActual("@/shared/components/ui/ArthanaProgressBar"),
+    ...jest.requireActual("@/shared/components/ui/ArthanaCurrencyField"),
+    ...jest.requireActual("@/shared/components/ui/ArthanaCurrencyKeypad"),
+    ...jest.requireActual("@/shared/components/ui/ArthanaChip"),
+    ...jest.requireActual("@/shared/components/ui/ArthanaSectionHeader"),
+    ...jest.requireActual("@/shared/components/ui/ArthanaActionGroup"),
+    ...jest.requireActual("@/shared/components/ui/ArthanaChoiceChip"),
+    ...jest.requireActual("@/shared/components/ui/ArthanaCurrencyActions"),
+    ...jest.requireActual("@/shared/components/ui/ArthanaFieldLayout"),
+    ...jest.requireActual("@/shared/components/ui/ArthanaIconButton"),
+    ...jest.requireActual("@/shared/components/ui/ArthanaHeaderIconButton"),
+    ...jest.requireActual("@/shared/components/ui/ArthanaIconPicker"),
+    ...jest.requireActual("@/shared/components/ui/ArthanaKeypadKey"),
+    ...jest.requireActual("@/shared/components/ui/ArthanaListRow"),
+    ...jest.requireActual("@/shared/components/ui/ArthanaProgressTrack"),
+    ...jest.requireActual("@/shared/components/ui/ArthanaRadio"),
+    ...jest.requireActual("@/shared/components/ui/ArthanaLoadingContent"),
+    ArthanaGroupedCard: Object.assign(View, { Divider: View }),
+    ...jest.requireMock("@/shared/components/ui/ArthanaCatMascot"),
+    ArthanaHeadline: Text,
+    ArthanaSubtitle: Text,
+    ArthanaLogo: () => null,
+    ArthanaIcon: () => null,
+    ArthanaMascotIllustration: () => null,
+    ArthanaSheetScrollView: ScrollView,
+    ArthanaIconBox: () => null,
+    ArthanaLoadingScreen: () => <View accessible accessibilityRole="progressbar" />,
+    useArthanaToast: () => mockToast,
+    ArthanaTextField: ({ label, isDisabled, ...props }: ArthanaTextFieldProps) => (
+      <TextInput accessibilityLabel={label} editable={!isDisabled} {...props} />
+    ),
+    ...jest.requireMock("@/shared/components/ui/ArthanaBottomSheet"),
   };
 });
 

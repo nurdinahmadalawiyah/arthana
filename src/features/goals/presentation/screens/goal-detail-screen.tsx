@@ -1,3 +1,4 @@
+import { formatCalendarDate } from "@/core/utils/date";
 import { Fragment, useState } from "react";
 import { useRouter } from "expo-router";
 import { useThemeColor } from "heroui-native/hooks";
@@ -16,7 +17,6 @@ import {
   ArthanaIcon,
   ArthanaIconBox,
   ArthanaSectionHeader,
-  formatCalendarDate,
 } from "@/shared/components/ui";
 import { useResponsive } from "@/shared/hooks/useResponsive";
 import { getGoalDate, getGoalProgress, getSavedAmount } from "../../domain/goal";
@@ -201,7 +201,7 @@ export function GoalDetailScreen({ goalId }: { goalId?: string }) {
                 {history.map((entry, index) => (
                   <Fragment key={entry.id}>
                     {index > 0 && <ArthanaGroupedCard.Divider />}
-                    <View className="flex-row items-center gap-3 px-4 py-3">
+                    <ArthanaGroupedCard.Row className="gap-3 py-3">
                       <ArthanaIconBox
                         name={entry.amount < 0 ? "expenseArrow" : "incomeArrow"}
                         tone={entry.amount < 0 ? "neutral" : "accent"}
@@ -222,7 +222,7 @@ export function GoalDetailScreen({ goalId }: { goalId?: string }) {
                           {formatRupiahDisplay(entry.amount, prefix)}
                         </Text>
                       </View>
-                    </View>
+                    </ArthanaGroupedCard.Row>
                   </Fragment>
                 ))}
               </ArthanaGroupedCard>

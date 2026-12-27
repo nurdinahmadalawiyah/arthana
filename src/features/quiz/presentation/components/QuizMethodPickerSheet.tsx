@@ -1,11 +1,11 @@
+import { useDraftSelection } from "@/shared/hooks/useDraftSelection";
+import { ArthanaOptionPickerSheet } from "@/shared/components/ui/ArthanaOptionPickerSheet";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Platform } from "react-native";
 import { useTranslation } from "react-i18next";
 import {
   ArthanaActionGroup,
-  ArthanaBottomSheet,
   ArthanaButton,
-  ArthanaOptionList,
   type ArthanaOptionItem,
   HAS_NATIVE_BOTTOM_SHEET,
 } from "@/shared/components/ui";
@@ -40,7 +40,7 @@ export function QuizMethodPickerSheet({
 }: QuizMethodPickerSheetProps) {
   const { t } = useTranslation();
   const { isTabletLayout } = useResponsive();
-  const [draftPersonaId, setDraftPersonaId] = useState<BudgetingPersonaId>(selectedPersonaId);
+  const [draftPersonaId, setDraftPersonaId] = useDraftSelection(selectedPersonaId, isOpen);
   const [prevIsOpen, setPrevIsOpen] = useState(isOpen);
   const [isRetakeConfirmOpen, setIsRetakeConfirmOpen] = useState(false);
   const closingRef = useRef(false);
@@ -52,7 +52,6 @@ export function QuizMethodPickerSheet({
   if (isOpen !== prevIsOpen) {
     setPrevIsOpen(isOpen);
     if (isOpen) {
-      setDraftPersonaId(selectedPersonaId);
       setIsRetakeConfirmOpen(false);
     }
   }
@@ -102,7 +101,7 @@ export function QuizMethodPickerSheet({
   };
 
   return (
-    <ArthanaBottomSheet
+    <ArthanaOptionPickerSheet
       isOpen={isOpen}
       onOpenChange={onOpenChange}
       title={t("quiz.reveal.method_picker.title")}
@@ -111,8 +110,9 @@ export function QuizMethodPickerSheet({
           ? "quiz.reveal.method_picker.subtitle"
           : "quiz.reveal.method_picker.active_subtitle"
       )}
-      scrollable
-      androidScrollMode="native"
+      options={methodOptions}
+      selectedValue={draftPersonaId}
+      onValueChange={handleSelectDraft}
       onDismiss={handleDismiss}
       isOverlayModal={isOpen && isRetakeConfirmOpen}
       onBackPress={() => {
@@ -160,13 +160,6 @@ export function QuizMethodPickerSheet({
           }
         />
       }
-    >
-      <ArthanaOptionList
-        options={methodOptions}
-        selectedValue={draftPersonaId}
-        onValueChange={handleSelectDraft}
-        itemSurface="surface-secondary"
-      />
-    </ArthanaBottomSheet>
+    />
   );
 }

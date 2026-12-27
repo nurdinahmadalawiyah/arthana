@@ -7,11 +7,12 @@ import { ArthanaButton } from "./ArthanaButton";
 
 export type ArthanaIconButtonProps = Omit<
   ComponentProps<typeof Pressable>,
-  "children" | "style" | "accessibilityLabel"
+  "children" | "accessibilityLabel" | "style"
 > & {
   icon: ArthanaIconName;
   accessibilityLabel: string;
-  variant?: "secondary" | "on-accent" | "surface" | "ghost";
+  variant?: "secondary" | "on-accent" | "surface" | "ghost" | "primary" | "bare";
+  style?: ComponentProps<typeof Pressable>["style"];
   size?: "sm" | "md" | "lg";
   iconSize?: number;
   iconColor?: ColorValue;
@@ -26,6 +27,8 @@ const sizes = {
 const pressableVariants = {
   "on-accent": "border border-accent-foreground/20 bg-accent-foreground/15 active:opacity-75",
   surface: "bg-surface-secondary active:opacity-70",
+  primary: "bg-accent",
+  bare: "active:opacity-60",
   ghost: "active:bg-surface disabled:opacity-40",
 } as const;
 
@@ -37,9 +40,13 @@ export function ArthanaIconButton({
   iconColor,
   className,
   disabled,
+  style,
+  accessibilityState,
   ...props
 }: ArthanaIconButtonProps) {
-  const color = useThemeColor(variant === "on-accent" ? "accent-foreground" : "foreground");
+  const color = useThemeColor(
+    variant === "on-accent" || variant === "primary" ? "accent-foreground" : "foreground"
+  );
   const frame = sizes[size];
   const content = (
     <ArthanaIcon name={icon} size={iconSize ?? frame.icon} color={iconColor ?? color} />
@@ -54,6 +61,8 @@ export function ArthanaIconButton({
         size={size === "lg" ? "md" : "sm"}
         isIconOnly
         isDisabled={disabled}
+        accessibilityState={accessibilityState}
+        style={style as ComponentProps<typeof ArthanaButton>["style"]}
         className={twMerge(frame.frame, className)}
       >
         {content}
@@ -66,9 +75,17 @@ export function ArthanaIconButton({
       accessibilityRole="button"
       {...props}
       disabled={disabled}
+      accessibilityState={{
+        ...accessibilityState,
+        disabled: disabled ?? accessibilityState?.disabled,
+      }}
+      style={style}
       className={twMerge(
         frame.frame,
-        "items-center justify-center rounded-full",
+        variant === "bare"
+          ? "items-center justify-center"
+          : "items-center justify-center rounded-full",
+        disabled && "opacity-40",
         pressableVariants[variant],
         className
       )}

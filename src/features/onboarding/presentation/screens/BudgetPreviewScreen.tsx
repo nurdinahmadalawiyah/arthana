@@ -1,7 +1,9 @@
+import { ArthanaSplitLayout } from "@/shared/components/layout/ArthanaSplitLayout";
+import { ArthanaMascotHalo } from "@/shared/components/ui/ArthanaMascotHalo";
 import { InitialBudgetSetupGate } from "../components/InitialBudgetSetupGate";
 import { useThemeColor } from "heroui-native/hooks";
 import React, { useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import type { BudgetingPersonaId } from "@/shared/types/budgeting-persona";
@@ -13,6 +15,7 @@ import {
   ArthanaFormField,
   ArthanaGroupedCard,
   ArthanaIcon,
+  ArthanaIconButton,
   ArthanaSectionHeader,
 } from "@/shared/components/ui";
 import { useResponsive } from "@/shared/hooks/useResponsive";
@@ -149,14 +152,15 @@ function BudgetPreviewContent({ personaId }: { personaId: BudgetingPersonaId }) 
           inputClassName="text-lg font-bold text-foreground"
           accessibilityLabel={t("budget.preview.income_label")}
           suffix={
-            <Pressable
-              accessibilityRole="button"
-              className="h-11 w-11 items-center justify-center active:opacity-60"
+            <ArthanaIconButton
+              variant="bare"
+              size="lg"
+              icon="edit"
+              iconSize={18}
+              iconColor={foregroundColor}
               accessibilityLabel={t("budget.preview.cta_edit")}
               onPress={handleBack}
-            >
-              <ArthanaIcon name="edit" size={18} color={foregroundColor} />
-            </Pressable>
+            />
           }
         />
       </ArthanaFormField>
@@ -226,19 +230,17 @@ function BudgetPreviewContent({ personaId }: { personaId: BudgetingPersonaId }) 
       }
     >
       {isTabletLayout ? (
-        <View className="w-full max-w-260 flex-1 flex-row items-center justify-between gap-14 self-center py-6">
-          <View className="w-[42%] gap-6">
-            <View className="relative items-center justify-center">
-              <View
-                pointerEvents="none"
-                className="absolute h-48 w-48 rounded-full bg-accent-soft"
-              />
+        <ArthanaSplitLayout variant="setup">
+          <ArthanaSplitLayout.Primary className="w-[42%] gap-6">
+            <ArthanaMascotHalo className="relative items-center justify-center">
               <ArthanaCatMascot personaId={personaId} pose="pose_17_bagi_budget" size={188} />
-            </View>
+            </ArthanaMascotHalo>
             {summaryHeader}
-          </View>
-          <View className="flex-1">{bucketList}</View>
-        </View>
+          </ArthanaSplitLayout.Primary>
+          <ArthanaSplitLayout.Secondary className="flex-1">
+            {bucketList}
+          </ArthanaSplitLayout.Secondary>
+        </ArthanaSplitLayout>
       ) : (
         <View className="flex-1 gap-4 py-2">
           {summaryHeader}

@@ -1,7 +1,8 @@
+import { formatCalendarDate } from "@/core/utils/date";
 import { useState } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { ArthanaCalendar, ArthanaFieldTrigger, formatCalendarDate } from "@/shared/components/ui";
+import { ArthanaCalendar, ArthanaFieldTrigger } from "@/shared/components/ui";
 import type { TransactionPeriod } from "../../domain/transactionConfig";
 
 type DateRange = Extract<TransactionPeriod, { kind: "range" }>;

@@ -1,3 +1,5 @@
+import { ArthanaSplitLayout } from "@/shared/components/layout/ArthanaSplitLayout";
+import { ArthanaMascotHalo } from "@/shared/components/ui/ArthanaMascotHalo";
 import { InitialBudgetSetupGate } from "../components/InitialBudgetSetupGate";
 import React from "react";
 import { Text, View } from "react-native";
@@ -66,31 +68,29 @@ function IncomeSetupContent({ personaId }: { personaId: BudgetingPersonaId }) {
       }
     >
       {isTabletLayout ? (
-        <View className="w-full max-w-260 flex-1 flex-row items-center justify-between gap-14 self-center py-6">
-          <View className="w-[40%] items-center">
-            <View className="relative mb-6 items-center justify-center">
-              <View
-                pointerEvents="none"
-                className="absolute h-56 w-56 rounded-full bg-accent-soft"
-              />
+        <ArthanaSplitLayout variant="setup">
+          <ArthanaSplitLayout.Primary className="w-[40%] items-center">
+            <ArthanaMascotHalo
+              className="relative mb-6 items-center justify-center"
+              haloClassName="h-56 w-56"
+            >
               <ArthanaCatMascot personaId={personaId} pose="pose_21_uang_masuk" size={220} />
-            </View>
+            </ArthanaMascotHalo>
 
             <Text className="mb-2 text-center text-[32px] font-extrabold leading-9.5 tracking-tight text-foreground">
               {t("budget.income.title")}
             </Text>
-          </View>
+          </ArthanaSplitLayout.Primary>
 
-          <View className="flex-1">
+          <ArthanaSplitLayout.Secondary className="flex-1">
             <IncomeSetupCard amount={incomeAmount} onSelectPreset={selectAmount} keypad={field} />
-          </View>
-        </View>
+          </ArthanaSplitLayout.Secondary>
+        </ArthanaSplitLayout>
       ) : (
         <View className="grow gap-6 pb-4 pt-3">
-          <View className="grow items-center justify-center py-2">
-            <View pointerEvents="none" className="absolute h-48 w-48 rounded-full bg-accent-soft" />
+          <ArthanaMascotHalo className="grow items-center justify-center py-2">
             <ArthanaCatMascot personaId={personaId} pose="pose_21_uang_masuk" size={188} />
-          </View>
+          </ArthanaMascotHalo>
           <View className="gap-4">
             <Text className="text-[26px] font-extrabold leading-8 tracking-tight text-foreground">
               {t("budget.income.title")}

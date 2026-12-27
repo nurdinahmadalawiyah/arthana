@@ -7,9 +7,9 @@ import {
   getExpenseSubcategories,
   getExpenseSubcategoryNameKey,
   type ExpenseCategory,
-} from "@/features/transactions/domain/transactionConfig";
-import { useExpenseSubcategories } from "@/features/transactions/presentation/hooks/useExpenseSubcategories";
-import { addExpenseSubcategory } from "@/features/transactions/presentation/store/expenseSubcategoryStore";
+} from "../../domain/transactionConfig";
+import { useExpenseSubcategories } from "../hooks/useExpenseSubcategories";
+import { addExpenseSubcategory } from "../store/expenseSubcategoryStore";
 import { ArthanaBottomSheet, ArthanaButton, ArthanaTextField } from "@/shared/components/ui";
 
 export function CreateExpenseSubcategorySheet({

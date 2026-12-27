@@ -1,3 +1,4 @@
+import { ArthanaMascotHalo } from "@/shared/components/ui/ArthanaMascotHalo";
 import React, { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
@@ -86,18 +87,15 @@ export function ArthanaMascotIllustration({
 
   if (frameless) {
     return (
-      <View className={`relative items-center justify-center ${compactMobile ? "py-1" : "py-2"}`}>
-        {/* Soft accent halo behind floating mascot */}
-        <View
-          pointerEvents="none"
-          className={`absolute rounded-full bg-accent-soft ${compactMobile ? "h-40 w-40" : "h-48 w-48"}`}
-        />
-
+      <ArthanaMascotHalo
+        className={`relative items-center justify-center ${compactMobile ? "py-1" : "py-2"}`}
+        haloClassName={compactMobile ? "h-40 w-40" : undefined}
+      >
         <View className={compactMobile ? "items-center gap-1.5" : "items-center gap-2"}>
           {renderTip()}
           {renderMascot(compactMobile ? 148 : 188)}
         </View>
-      </View>
+      </ArthanaMascotHalo>
     );
   }
 

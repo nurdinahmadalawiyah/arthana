@@ -9,7 +9,7 @@ export interface ArthanaSectionHeaderProps {
   actionLabel?: string;
   onPressAction?: () => void;
   className?: string;
-  variant?: "default" | "compact";
+  variant?: "default" | "compact" | "group" | "field";
 }
 
 export function ArthanaSectionHeader({
@@ -19,19 +19,23 @@ export function ArthanaSectionHeader({
   className = "",
   variant = "default",
 }: ArthanaSectionHeaderProps) {
-  if (variant === "compact" && !actionLabel && !className) {
-    return <Text className={arthanaTypography.compactSectionTitle}>{title}</Text>;
+  const titleClassName = {
+    default: arthanaTypography.sectionTitle,
+    compact: arthanaTypography.compactSectionTitle,
+    group: arthanaTypography.groupTitle,
+    field: arthanaTypography.fieldSectionTitle,
+  }[variant];
+  if (variant !== "default" && !actionLabel && !className) {
+    return (
+      <Text accessibilityRole="header" className={titleClassName}>
+        {title}
+      </Text>
+    );
   }
 
   return (
     <View className={`flex-row items-center justify-between ${className}`}>
-      <Text
-        className={
-          variant === "compact"
-            ? arthanaTypography.compactSectionTitle
-            : arthanaTypography.sectionTitle
-        }
-      >
+      <Text accessibilityRole="header" className={titleClassName}>
         {title}
       </Text>
 

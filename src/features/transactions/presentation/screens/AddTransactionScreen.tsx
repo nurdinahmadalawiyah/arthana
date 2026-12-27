@@ -1,15 +1,10 @@
-import { useEffect, useRef, useState, type ComponentRef } from "react";
-import {
-  Dimensions,
-  Keyboard,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  Text,
-  useWindowDimensions,
-  View,
-} from "react-native";
+import { useAndroidKeyboardTop } from "@/shared/hooks/useAndroidKeyboardTop";
+import { useStableFormColumns } from "@/shared/hooks/useResponsive";
+import { ArthanaInlineFeedback } from "@/shared/components/ui/ArthanaInlineFeedback";
+import { PocketChoiceCarousel } from "@/features/pockets/presentation/components/PocketChoiceCarousel";
+import { ArthanaFieldTrigger } from "@/shared/components/ui/ArthanaFieldLayout";
+import { useRef, useState, type ComponentRef } from "react";
+import { Keyboard, KeyboardAvoidingView, Platform, ScrollView, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -17,8 +12,6 @@ import { useTranslation } from "react-i18next";
 import { useThemeColor } from "heroui-native/hooks";
 import { colorKit } from "heroui-native/utils";
 import { formatRupiahDisplay } from "@/core/utils/currency";
-import { getPocketIcon } from "@/features/pockets/domain/pocket-config";
-import { PocketIconBox } from "@/features/pockets/presentation/components/PocketIconBox";
 import { getPocketSavings, type GoalIcon } from "@/features/goals/domain/goal";
 import {
   ArthanaButton,
@@ -63,29 +56,10 @@ export function AddTransactionScreen({
   const { t } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
-  const screen = Dimensions.get("screen");
-  // The width limit accounts for split screen, while the screen size excludes short landscape phones.
-  const useTabletColumns = width >= 768 && Math.min(screen.width, screen.height) >= 600;
+  const useTabletColumns = useStableFormColumns();
   const useAndroidKeyboardInsets = Platform.OS === "android";
-  const [keyboardTop, setKeyboardTop] = useState<number>();
+  const keyboardTop = useAndroidKeyboardTop(useAndroidKeyboardInsets);
   const [formTop, setFormTop] = useState(0);
-
-  useEffect(() => {
-    if (!useAndroidKeyboardInsets) return;
-
-    const updateKeyboardTop = () => {
-      const frame = Keyboard.metrics();
-      setKeyboardTop(frame && frame.height > 0 && frame.screenY > 0 ? frame.screenY : undefined);
-    };
-    const show = Keyboard.addListener("keyboardDidShow", updateKeyboardTop);
-    const hide = Keyboard.addListener("keyboardDidHide", updateKeyboardTop);
-    updateKeyboardTop();
-    return () => {
-      show.remove();
-      hide.remove();
-    };
-  }, [useAndroidKeyboardInsets]);
 
   const [foreground, muted, accent, warning, background] = useThemeColor([
     "foreground",
@@ -160,23 +134,10 @@ export function AddTransactionScreen({
     goBack,
     save,
   } = useTransactionForm({ initialPocketId, initialType, transaction });
-  const pocketOptions = availablePockets.map((option) => {
-    const { id, name, iconName, iconColor } = option;
-    const balance = isGoal ? getPocketSavings(option, base.goals).available : option.balance;
-    return {
-      value: id,
-      label: name,
-      detail: balance == null ? undefined : formatRupiahDisplay(balance, currencyPrefix),
-      icon: (
-        <PocketIconBox
-          name={getPocketIcon(id, iconName)}
-          color={iconColor}
-          size={17}
-          className="h-8 w-8 rounded-full bg-overlay"
-        />
-      ),
-    };
-  });
+  const pocketOptions = availablePockets.map((pocket) => ({
+    pocket,
+    balance: isGoal ? getPocketSavings(pocket, base.goals).available : pocket.balance,
+  }));
 
   function revealFocusedNote() {
     const note = noteRef.current;
@@ -220,10 +181,11 @@ export function AddTransactionScreen({
           {isLoading && availablePockets.length === 0 ? (
             <Text className="text-sm text-muted">{t("transactions.add.loading_pockets")}</Text>
           ) : (
-            <ArthanaChoiceCarousel
+            <PocketChoiceCarousel
               isRequired
               label={pocketLabel}
-              options={pocketOptions}
+              prefix={currencyPrefix}
+              entries={pocketOptions}
               value={pocketId}
               onValueChange={(value) => {
                 dismissInputs();
@@ -236,18 +198,19 @@ export function AddTransactionScreen({
           !sameFunding &&
           pocket &&
           (pocket.balance == null || (amount && amount > pocket.balance)) ? (
-            <Text accessibilityRole="alert" className="text-sm text-danger">
+            <ArthanaInlineFeedback variant="error">
               {t(
                 pocket.balance == null
                   ? "transactions.add.transfer_missing_balance"
                   : "transactions.add.transfer_insufficient_balance"
               )}
-            </Text>
+            </ArthanaInlineFeedback>
           ) : null}
           {isGoal && pocket && !sameFunding && (
-            <Text
+            <ArthanaInlineFeedback
+              accessibilityRole={undefined}
               accessibilityLiveRegion="polite"
-              className={goalExcess > 0 ? "text-sm text-danger" : "text-sm text-muted"}
+              variant={goalExcess > 0 ? "error" : "info"}
             >
               {pocketSavings?.available == null
                 ? t("goals.contribution.balance_unknown")
@@ -262,26 +225,30 @@ export function AddTransactionScreen({
                       ),
                     }
                   )}
-            </Text>
+            </ArthanaInlineFeedback>
           )}
           {hasLoadError && (
-            <View className="gap-2">
-              <Text accessibilityRole="alert" className="text-sm text-danger">
-                {t("transactions.add.pockets_load_error")}
-              </Text>
-              <ArthanaButton variant="secondary" size="md" onPress={retry}>
-                {t("transactions.add.retry")}
-              </ArthanaButton>
-            </View>
+            <ArthanaInlineFeedback
+              variant="error"
+              containerClassName="items-stretch gap-2"
+              action={
+                <ArthanaButton variant="secondary" size="md" onPress={retry}>
+                  {t("transactions.add.retry")}
+                </ArthanaButton>
+              }
+            >
+              {t("transactions.add.pockets_load_error")}
+            </ArthanaInlineFeedback>
           )}
         </View>
 
         {isTransfer && (
           <View className="gap-2">
-            <ArthanaChoiceCarousel
+            <PocketChoiceCarousel
               isRequired
               label={t("transactions.add.destination_pocket")}
-              options={pocketOptions.filter(({ value }) => value !== pocketId)}
+              prefix={currencyPrefix}
+              entries={pocketOptions.filter(({ pocket }) => pocket.id !== pocketId)}
               value={destination?.id ?? null}
               onValueChange={(value) => {
                 dismissInputs();
@@ -289,16 +256,16 @@ export function AddTransactionScreen({
               }}
             />
             {transferSavings > 0 && destination && (
-              <Text accessibilityLiveRegion="polite" className="text-sm text-muted">
+              <ArthanaInlineFeedback>
                 {t("transactions.add.transfer_savings", {
                   amount: formatRupiahDisplay(transferSavings, currencyPrefix),
                 })}
-              </Text>
+              </ArthanaInlineFeedback>
             )}
             {!transaction && hasSaveError && (
-              <Text accessibilityRole="alert" className="text-sm text-danger">
+              <ArthanaInlineFeedback variant="error">
                 {t("transactions.add.transfer_save_error")}
-              </Text>
+              </ArthanaInlineFeedback>
             )}
           </View>
         )}
@@ -351,21 +318,21 @@ export function AddTransactionScreen({
               </View>
             )}
             {hasSaveError && (
-              <Text accessibilityRole="alert" className="text-sm text-danger">
+              <ArthanaInlineFeedback variant="error">
                 {t("goals.contribution.save_error")}
-              </Text>
+              </ArthanaInlineFeedback>
             )}
           </View>
         )}
 
         {isExpense && (
-          <Pressable
-            accessibilityRole="button"
+          <ArthanaFieldTrigger
+            variant="outlined"
             accessibilityLabel={t("transactions.add.expense_category")}
             accessibilityValue={{
               text: categorySummary ? `${subcategoryLabel}, ${categorySummary}` : subcategoryLabel,
             }}
-            className="min-h-13 flex-row items-center gap-3 rounded-2xl border border-border px-4 py-2 active:bg-default/40"
+            className="flex-row items-center gap-3"
             onPress={() => {
               dismissInputs();
               setIsCategorySheetOpen(true);
@@ -381,7 +348,7 @@ export function AddTransactionScreen({
               {categorySummary && <Text className="text-xs text-muted">{categorySummary}</Text>}
             </View>
             <ArthanaIcon name="chevronDown" size={18} color={muted} />
-          </Pressable>
+          </ArthanaFieldTrigger>
         )}
 
         <ArthanaTextField
@@ -410,9 +377,9 @@ export function AddTransactionScreen({
         />
 
         {hasSaveError && (transaction || (!isGoal && !isTransfer)) && (
-          <Text accessibilityRole="alert" className="text-sm text-danger">
+          <ArthanaInlineFeedback variant="error">
             {t(transaction ? "transactions.edit.error" : "transactions.add.save_error")}
-          </Text>
+          </ArthanaInlineFeedback>
         )}
 
         {isExpense && (
@@ -431,9 +398,9 @@ export function AddTransactionScreen({
             {overLimit && (
               <View className="flex-row items-start gap-2 rounded-xl bg-warning/10 p-3">
                 <ArthanaIcon name="alertCircle" size={16} color={warning} />
-                <Text accessibilityLiveRegion="polite" className="flex-1 text-sm text-foreground">
+                <ArthanaInlineFeedback variant="warning" className="flex-1 text-foreground">
                   {t("transactions.add.over_limit")}
-                </Text>
+                </ArthanaInlineFeedback>
               </View>
             )}
           </View>

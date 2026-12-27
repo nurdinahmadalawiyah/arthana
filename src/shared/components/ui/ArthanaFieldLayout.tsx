@@ -27,12 +27,21 @@ export function ArthanaFieldLayout({
   );
 }
 
-export function ArthanaFieldTrigger({ className, ...props }: PressableProps) {
+export function ArthanaFieldTrigger({
+  className,
+  variant = "filled",
+  ...props
+}: PressableProps & { variant?: "filled" | "outlined" }) {
   return (
     <Pressable
       accessibilityRole="button"
       {...props}
-      className={twMerge("min-h-12 rounded-field bg-default px-3 py-2", className)}
+      className={twMerge(
+        variant === "outlined"
+          ? "min-h-13 rounded-2xl border border-border px-4 py-2 active:bg-default/40"
+          : "min-h-12 rounded-field bg-default px-3 py-2",
+        className
+      )}
     />
   );
 }

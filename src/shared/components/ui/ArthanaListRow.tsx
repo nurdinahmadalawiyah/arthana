@@ -12,16 +12,23 @@ type ContentProps = {
 export type ArthanaListRowProps = ContentProps &
   Omit<PressableProps, "children"> & {
     pressable?: boolean;
+    feedback?: "background" | "none";
   };
 
-export function ArthanaListRow({ children, className, pressable, ...props }: ArthanaListRowProps) {
+export function ArthanaListRow({
+  children,
+  className,
+  pressable,
+  feedback = "background",
+  ...props
+}: ArthanaListRowProps) {
   const layout = twMerge("flex-row items-center", LIST_ROW_INSETS, className);
   if (pressable ?? Boolean(props.onPress)) {
     return (
       <Pressable
         accessibilityRole="button"
         {...(props as PressableProps)}
-        className={twMerge("active:bg-default/40", layout)}
+        className={twMerge(feedback === "background" && "active:bg-default/40", layout)}
       >
         {children}
       </Pressable>

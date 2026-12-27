@@ -1,3 +1,6 @@
+import { normalizeSearchText } from "@/core/utils/search";
+import { ArthanaResponsiveGrid } from "@/shared/components/layout/ArthanaResponsiveGrid";
+import { ArthanaEmptyState } from "@/shared/components/ui/ArthanaEmptyState";
 import { Fragment, useState } from "react";
 import { Pressable, Text, View, useWindowDimensions } from "react-native";
 import { useThemeColor } from "heroui-native/hooks";
@@ -48,18 +51,21 @@ export function CategoryPocketList({
   const mutedColor = useThemeColor("muted");
   const currencyPrefix = t("dashboard.currency_prefix");
   const currentPockets = useFinanceStore((state) => state.pockets);
-  const term = query.trim().toLowerCase();
+  const term = normalizeSearchText(query);
   const visiblePockets = term
     ? pockets.filter((pocket) =>
-        (currentPockets[pocket.id]?.name ?? pocket.name).toLowerCase().includes(term)
+        normalizeSearchText(currentPockets[pocket.id]?.name ?? pocket.name).includes(term)
       )
     : pockets;
 
   if (term && visiblePockets.length === 0) {
     return (
-      <Text accessibilityLiveRegion="polite" className="px-1 py-4 text-center text-sm text-muted">
-        {t("search.no_pockets")}
-      </Text>
+      <ArthanaEmptyState
+        variant="inline"
+        accessibilityLiveRegion="polite"
+        className="px-1 py-4"
+        title={t("search.no_pockets")}
+      />
     );
   }
 
@@ -97,7 +103,7 @@ export function CategoryPocketList({
 
     if (isGrid) {
       return (
-        <View key={pocket.id} className="px-1 pb-2" style={{ width: tileWidth }}>
+        <ArthanaResponsiveGrid.Item key={pocket.id} width={tileWidth} className="pb-2">
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`${name}, ${amount}`}
@@ -119,7 +125,7 @@ export function CategoryPocketList({
             <View className={`h-px bg-border ${compactGrid ? "mx-2" : "mx-3"}`} />
             <View className={compactGrid ? "px-1 py-1.5" : "px-3 py-2.5"}>{amountText}</View>
           </Pressable>
-        </View>
+        </ArthanaResponsiveGrid.Item>
       );
     }
 
@@ -146,13 +152,10 @@ export function CategoryPocketList({
   const addLabel = t("dashboard.create_pocket.action");
 
   return (
-    <View
-      className="-mx-1 flex-row flex-wrap"
-      onLayout={({ nativeEvent }) => setGridWidth(nativeEvent.layout.width)}
-    >
+    <ArthanaResponsiveGrid onLayout={({ nativeEvent }) => setGridWidth(nativeEvent.layout.width)}>
       {items}
       {onAddPocket && (
-        <View className="px-1 pb-2" style={{ width: tileWidth }}>
+        <ArthanaResponsiveGrid.Item width={tileWidth} className="pb-2">
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={addLabel}
@@ -168,8 +171,8 @@ export function CategoryPocketList({
             />
             <Text className={titleClassName}>{addLabel}</Text>
           </Pressable>
-        </View>
+        </ArthanaResponsiveGrid.Item>
       )}
-    </View>
+    </ArthanaResponsiveGrid>
   );
 }

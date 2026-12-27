@@ -1,4 +1,5 @@
-import { Pressable, Text, View } from "react-native";
+import { ArthanaSelectablePressable } from "@/shared/components/ui/ArthanaSelectablePressable";
+import { Text, View } from "react-native";
 import { useThemeColor } from "heroui-native/hooks";
 import { ArthanaIcon, ArthanaIconBox, type ArthanaIconName } from "@/shared/components/ui";
 
@@ -24,10 +25,10 @@ export function ExpenseSubcategoryCard({
   const foreground = useThemeColor("foreground");
 
   return (
-    <Pressable
-      accessibilityRole={accessibilityRole ?? (onPress ? "button" : undefined)}
+    <ArthanaSelectablePressable
+      selectionRole={accessibilityRole ?? (selected === undefined ? "button" : "checkbox")}
       accessibilityLabel={label}
-      accessibilityState={selected === undefined ? undefined : { checked: selected }}
+      isSelected={selected}
       accessibilityValue={amount === undefined ? undefined : { text: amount }}
       className={`min-h-14 flex-1 flex-row items-center gap-2 rounded-xl border bg-surface px-2 py-1.5 active:opacity-80 ${selected ? "border-accent" : "border-border"} ${dashed ? "border-dashed" : ""}`}
       onPress={onPress}
@@ -40,6 +41,6 @@ export function ExpenseSubcategoryCard({
         )}
       </View>
       {selected && <ArthanaIcon name="checkCircle" size={16} color={foreground} />}
-    </Pressable>
+    </ArthanaSelectablePressable>
   );
 }

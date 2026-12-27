@@ -1,3 +1,4 @@
+import { normalizeSearchText } from "@/core/utils/search";
 import type { ArthanaIconName } from "@/shared/types/icon-name";
 
 export const TRANSACTION_TYPES = ["expense", "income", "transfer", "goal"] as const;
@@ -211,7 +212,7 @@ export function filterTransactions(
   searchPocketNames = false,
   getSubcategoryLabel?: (id: ExpenseSubcategory) => string
 ): readonly TransactionListItem[] {
-  const term = query.trim().toLowerCase();
+  const term = normalizeSearchText(query);
   const hasSubcategoryFilter = categoryIds.length > 0 && subcategoryIds.length > 0;
   return transactions.filter((tx) => {
     const pockets = getTransactionPockets(tx);
@@ -226,12 +227,13 @@ export function filterTransactions(
       (!pocketIds.length || pockets.some(([id]) => pocketIds.includes(id))) &&
       (!impulsiveOnly || (tx.type === "expense" && tx.isImpulsive)) &&
       (!term ||
-        tx.title.toLowerCase().includes(term) ||
-        (tx.type === "goal" && tx.goalName.toLowerCase().includes(term)) ||
+        normalizeSearchText(tx.title).includes(term) ||
+        (tx.type === "goal" && normalizeSearchText(tx.goalName).includes(term)) ||
         (tx.type === "expense" &&
           tx.subcategoryId &&
-          getSubcategoryLabel?.(tx.subcategoryId).toLowerCase().includes(term)) ||
-        (searchPocketNames && pockets.some(([, name]) => name.toLowerCase().includes(term))))
+          getSubcategoryLabel &&
+          normalizeSearchText(getSubcategoryLabel(tx.subcategoryId)).includes(term)) ||
+        (searchPocketNames && pockets.some(([, name]) => normalizeSearchText(name).includes(term))))
     );
   });
 }

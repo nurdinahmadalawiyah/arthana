@@ -1,3 +1,5 @@
+import { ArthanaSplitLayout } from "@/shared/components/layout/ArthanaSplitLayout";
+import { ArthanaMascotHalo } from "@/shared/components/ui/ArthanaMascotHalo";
 import { InitialBudgetSetupGate } from "../components/InitialBudgetSetupGate";
 import React from "react";
 import { Text, View } from "react-native";
@@ -75,27 +77,29 @@ function CashSetupContent({
         />
       }
     >
-      <View className="mx-auto w-full max-w-260 grow gap-5 pb-4 pt-3 tablet:flex-row tablet:items-center tablet:gap-14 tablet:py-6">
-        <View className="gap-4 tablet:w-[40%] tablet:items-center tablet:gap-6">
-          <View className="relative items-center justify-center py-2">
-            <View
-              pointerEvents="none"
-              className="absolute h-48 w-48 rounded-full bg-accent-soft tablet:h-56 tablet:w-56"
-            />
+      <ArthanaSplitLayout
+        variant="responsive"
+        className="mx-auto max-w-260 grow gap-5 pb-4 pt-3 tablet:py-6"
+      >
+        <ArthanaSplitLayout.Primary className="gap-4 tablet:w-[40%] tablet:items-center tablet:gap-6">
+          <ArthanaMascotHalo
+            className="relative items-center justify-center py-2"
+            haloClassName="tablet:h-56 tablet:w-56"
+          >
             <ArthanaCatMascot
               personaId={personaId}
               pose="pose_24_pindah_kantong"
               size={isTabletLayout ? 220 : 188}
             />
-          </View>
+          </ArthanaMascotHalo>
           <ArthanaHeadline
             accessibilityRole="header"
             className="mb-0 text-[26px] leading-8 tablet:text-center tablet:text-[32px] tablet:leading-9.5"
           >
             {t("budget.cash_setup.title")}
           </ArthanaHeadline>
-        </View>
-        <View className="gap-3 tablet:flex-1">
+        </ArthanaSplitLayout.Primary>
+        <ArthanaSplitLayout.Secondary className="gap-3 tablet:flex-1">
           <ArthanaGroupedCard>
             <View className="p-4 tablet:p-6">
               <View className="flex-row items-center gap-3.5 pb-2">
@@ -145,8 +149,8 @@ function CashSetupContent({
               </Text>
             </View>
           </ArthanaGroupedCard>
-        </View>
-      </View>
+        </ArthanaSplitLayout.Secondary>
+      </ArthanaSplitLayout>
     </BodyWrapper>
   );
 }

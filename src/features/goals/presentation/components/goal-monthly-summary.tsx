@@ -1,15 +1,10 @@
+import { GoalAmountRow } from "./GoalAmountRow";
 import { Fragment } from "react";
 import { useRouter } from "expo-router";
-import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import { formatRupiahDisplay } from "@/core/utils/currency";
-import {
-  ArthanaGroupedCard,
-  ArthanaIcon,
-  ArthanaIconBox,
-  ArthanaSectionHeader,
-} from "@/shared/components/ui";
+import { ArthanaGroupedCard, ArthanaSectionHeader } from "@/shared/components/ui";
 import { getGoalContributionTotal, getSavedAmount } from "../../domain/goal";
 import { useFinanceStore } from "@/features/finance/presentation/store/finance-store";
 
@@ -24,7 +19,6 @@ export function GoalMonthlySummary({
 }) {
   const router = useRouter();
   const { t } = useTranslation();
-  const muted = useThemeColor("muted");
   const goals = useFinanceStore((state) => state.goals);
   const rows = goals
     .map((goal) => ({ goal, amount: getGoalContributionTotal(goal, month) }))
@@ -56,21 +50,12 @@ export function GoalMonthlySummary({
         {rows.map(({ goal, amount }, index) => (
           <Fragment key={goal.id}>
             {(!totalAtBottom || index > 0) && <ArthanaGroupedCard.Divider />}
-            <ArthanaGroupedCard.Row
-              className="gap-2.5 py-3"
+            <GoalAmountRow
+              goal={goal}
+              amount={amount}
+              prefix={prefix}
               onPress={() => router.push({ pathname: "/goal/[id]", params: { id: goal.id } })}
-            >
-              <ArthanaIconBox name={goal.icon} tone="accent" boxSize={32} size={16} />
-              <View className="min-w-0 flex-1 flex-row flex-wrap items-baseline justify-between gap-x-2">
-                <Text className="shrink text-sm font-semibold text-foreground">
-                  {goal.name || t(`goals.samples.${goal.id}`)}
-                </Text>
-                <Text className="text-sm font-semibold tabular-nums text-foreground">
-                  {formatRupiahDisplay(amount, prefix)}
-                </Text>
-              </View>
-              <ArthanaIcon name="chevronRight" size={15} color={muted} />
-            </ArthanaGroupedCard.Row>
+            />
           </Fragment>
         ))}
         {totalAtBottom && (

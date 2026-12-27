@@ -19,11 +19,12 @@ export function ArthanaGroupedCard({ children, className = "" }: ArthanaGroupedC
 export interface ArthanaGroupedRowProps extends Omit<PressableProps, "children"> {
   children: React.ReactNode;
   className?: string;
+  pressable?: boolean;
 }
 
 function GroupedRow({ children, className = "", ...props }: ArthanaGroupedRowProps) {
   return (
-    <ArthanaListRow {...props} pressable className={className}>
+    <ArthanaListRow {...props} className={className}>
       {children}
     </ArthanaListRow>
   );

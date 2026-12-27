@@ -1,17 +1,16 @@
+import { ArthanaInlineFeedback } from "@/shared/components/ui/ArthanaInlineFeedback";
+import { PocketChoiceCarousel } from "@/features/pockets/presentation/components/PocketChoiceCarousel";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { formatRupiahDisplay } from "@/core/utils/currency";
 import type { PocketEntity } from "@/features/pockets/domain/entities/pocket-entity";
-import { getPocketIcon } from "@/features/pockets/domain/pocket-config";
-import { PocketIconBox } from "@/features/pockets/presentation/components/PocketIconBox";
 import { usePocketList } from "@/features/pockets/presentation/hooks/useAllPockets";
 import { useFinanceStore } from "@/features/finance/presentation/store/finance-store";
 import { canTransferFromBalance } from "@/features/transactions/domain/transactionEntry";
 import {
   ArthanaBottomSheet,
   ArthanaButton,
-  ArthanaChoiceCarousel,
   ArthanaCurrencyField,
   ArthanaCurrencyActions,
   ArthanaFormField,
@@ -80,23 +79,12 @@ export function GoalContributionSheet({
           prefix={prefix}
         />
       </ArthanaFormField>
-      <ArthanaChoiceCarousel
+      <PocketChoiceCarousel
         isRequired
         label={t("transactions.add.source_pocket")}
         value={pocketId}
-        options={fundingPockets.map(({ pocket, available }) => ({
-          value: pocket.id,
-          label: pocket.name,
-          detail: available === null ? undefined : formatRupiahDisplay(available, prefix),
-          icon: (
-            <PocketIconBox
-              name={getPocketIcon(pocket.id, pocket.iconName)}
-              color={pocket.iconColor}
-              size={17}
-              className="h-8 w-8 rounded-full bg-overlay"
-            />
-          ),
-        }))}
+        prefix={prefix}
+        entries={fundingPockets.map(({ pocket, available }) => ({ pocket, balance: available }))}
         onValueChange={(value) => {
           closeAmountKeypad();
           setHasSaveError(false);
@@ -104,29 +92,32 @@ export function GoalContributionSheet({
         }}
       />
       {selected && (
-        <Text
+        <ArthanaInlineFeedback
+          accessibilityRole={undefined}
           accessibilityLiveRegion="polite"
-          className={excess > 0 ? "text-sm text-danger" : "text-sm text-muted"}
+          variant={excess > 0 ? "error" : "info"}
         >
           {selected.available === null
             ? t("goals.contribution.balance_unknown")
             : t(excess > 0 ? "goals.contribution.insufficient" : "goals.contribution.available", {
                 amount: formatRupiahDisplay(excess > 0 ? excess : selected.available, prefix),
               })}
-        </Text>
+        </ArthanaInlineFeedback>
       )}
       {hasLoadError && (
-        <View className="items-start gap-1">
-          <Text accessibilityRole="alert" className="text-sm text-danger">
-            {t("transactions.add.pockets_load_error")}
-          </Text>
-          <ArthanaLinkButton onPress={retry}>{t("transactions.add.retry")}</ArthanaLinkButton>
-        </View>
+        <ArthanaInlineFeedback
+          variant="error"
+          action={
+            <ArthanaLinkButton onPress={retry}>{t("transactions.add.retry")}</ArthanaLinkButton>
+          }
+        >
+          {t("transactions.add.pockets_load_error")}
+        </ArthanaInlineFeedback>
       )}
       {hasSaveError && (
-        <Text accessibilityRole="alert" className="text-sm text-danger">
+        <ArthanaInlineFeedback variant="error">
           {t("goals.contribution.save_error")}
-        </Text>
+        </ArthanaInlineFeedback>
       )}
     </View>
   );

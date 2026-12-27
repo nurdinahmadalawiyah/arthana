@@ -1,6 +1,9 @@
+import { ArthanaInlineFeedback } from "@/shared/components/ui/ArthanaInlineFeedback";
+import { arthanaTypography } from "@/shared/components/ui/ArthanaTypography";
+import { GoalAmountRow } from "@/features/goals/presentation/components/GoalAmountRow";
 import { DatabaseException } from "@/core/errors";
 import { Fragment, useEffect, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
@@ -21,7 +24,7 @@ import {
   ArthanaChip,
   ArthanaGroupedCard,
   ArthanaIcon,
-  ArthanaIconBox,
+  ArthanaIconButton,
   ArthanaSectionHeader,
   ArthanaSpinner,
 } from "@/shared/components/ui";
@@ -51,11 +54,10 @@ export function PocketDetailScreen({
   const insets = useSafeAreaInsets();
   const fabBottom = Math.max(insets.bottom, 20);
   const { isTabletLayout } = useResponsive();
-  const [accentColor, accentForeground, secondaryForeground, mutedColor] = useThemeColor([
+  const [accentColor, accentForeground, secondaryForeground] = useThemeColor([
     "accent",
     "accent-foreground",
     "accent-soft-foreground",
-    "muted",
   ]);
   const [selectedFilter, setSelectedFilter] = useState(DEFAULT_TRANSACTION_FILTERS);
   const [action, setAction] = useState<{ mode: PocketActionMode; isOpen: boolean; key: number }>();
@@ -166,7 +168,7 @@ export function PocketDetailScreen({
                       </Text>
                       <Text
                         style={{ fontVariant: ["tabular-nums"] }}
-                        className="text-[26px] font-extrabold tracking-tight text-foreground"
+                        className={arthanaTypography.metricValue}
                       >
                         {pocket.balance == null
                           ? t("dashboard.pocket_detail.balance_unavailable")
@@ -262,23 +264,14 @@ export function PocketDetailScreen({
                     {linkedGoals.map(({ goal, amount }, index) => (
                       <Fragment key={goal.id}>
                         {index > 0 && <ArthanaGroupedCard.Divider />}
-                        <ArthanaGroupedCard.Row
-                          className="gap-2.5 py-3"
+                        <GoalAmountRow
+                          goal={goal}
+                          amount={amount}
+                          prefix={prefix}
                           onPress={() =>
                             router.push({ pathname: "/goal/[id]", params: { id: goal.id } })
                           }
-                        >
-                          <ArthanaIconBox name={goal.icon} tone="accent" boxSize={32} size={16} />
-                          <View className="min-w-0 flex-1 flex-row flex-wrap items-baseline justify-between gap-x-2">
-                            <Text className="shrink text-sm font-semibold text-foreground">
-                              {goal.name || t(`goals.samples.${goal.id}`)}
-                            </Text>
-                            <Text className="text-sm font-semibold tabular-nums text-foreground">
-                              {formatRupiahDisplay(amount, prefix)}
-                            </Text>
-                          </View>
-                          <ArthanaIcon name="chevronRight" size={15} color={mutedColor} />
-                        </ArthanaGroupedCard.Row>
+                        />
                       </Fragment>
                     ))}
                   </ArthanaGroupedCard>
@@ -333,13 +326,16 @@ export function PocketDetailScreen({
               {isCustomPocket && savedPocket === undefined ? (
                 <ArthanaSpinner size="sm" accessibilityLabel={t("loading.a11y")} />
               ) : (
-                <Text className="text-center text-[14px] font-medium text-muted">
+                <ArthanaInlineFeedback
+                  variant={hasLoadError ? "error" : "info"}
+                  className="text-center text-[14px] font-medium text-muted"
+                >
                   {t(
                     hasLoadError
                       ? "dashboard.create_pocket.load_error"
                       : "dashboard.pocket_detail.not_found"
                   )}
-                </Text>
+                </ArthanaInlineFeedback>
               )}
               {hasLoadError && (
                 <ArthanaButton
@@ -393,22 +389,24 @@ export function PocketDetailScreen({
     <View className="flex-1">
       {content}
       {pocket && (
-        <Pressable
+        <ArthanaIconButton
+          variant="primary"
+          icon="add"
+          iconSize={26}
+          iconColor={accentForeground}
           onPress={() =>
             router.push({ pathname: "/add-transaction", params: { pocketId: pocket.id } })
           }
           accessibilityRole="button"
           accessibilityLabel={t("transactions.add_a11y")}
-          className="absolute items-center justify-center rounded-full bg-accent shadow-lg"
+          className="absolute shadow-lg"
           style={{
             right: isTabletLayout ? 32 : 20,
             bottom: fabBottom,
             width: TRANSACTION_FAB_SIZE,
             height: TRANSACTION_FAB_SIZE,
           }}
-        >
-          <ArthanaIcon name="add" size={26} color={accentForeground} />
-        </Pressable>
+        />
       )}
     </View>
   );
