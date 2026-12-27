@@ -23,6 +23,26 @@ export function validMonthlyPlan(period: BudgetPeriod): boolean {
   );
 }
 
+export function getDefaultMonthlyAllocations(
+  method: BudgetingPersonaId,
+  income: number,
+  allocations: Readonly<Record<string, number>> = {}
+): Record<string, number> {
+  const template = PERSONA_BUDGET_BUCKETS[method];
+  // Archived categories cannot be edited. Keep their limits and split only the available income.
+  const retained = Object.fromEntries(
+    Object.entries(allocations).filter(
+      ([key]) => !template.some(({ categoryId }) => categoryId === key)
+    )
+  );
+  const retainedAmount = Object.values(retained).reduce((sum, amount) => sum + amount, 0);
+  const defaults = getDefaultBucketAmounts(method, Math.max(0, income - retainedAmount));
+  return {
+    ...Object.fromEntries(template.map(({ categoryId }, index) => [categoryId, defaults[index]])),
+    ...retained,
+  };
+}
+
 export function buildMonthlyPlan(
   periods: BudgetPeriods,
   month: string,
@@ -37,12 +57,7 @@ export function buildMonthlyPlan(
       ? Object.fromEntries(
           Object.entries(previous.allocations).filter(([key]) => activeKeys.includes(key))
         )
-      : Object.fromEntries(
-          PERSONA_BUDGET_BUCKETS[method].map(({ categoryId }, index) => [
-            categoryId,
-            getDefaultBucketAmounts(method, previous.income)[index],
-          ])
-        );
+      : getDefaultMonthlyAllocations(method, previous.income);
   // Never silently discard a positive archived allocation or invent money for an unbalanced plan.
   const plan = { month, method, income: previous.income, allocations };
   return validMonthlyPlan(plan) ? plan : undefined;

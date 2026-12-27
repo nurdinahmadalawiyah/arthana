@@ -58,7 +58,7 @@ Pantau persentase pengguna yang bebas dari crash per versi aplikasi dan platform
 ### 4.2. Auto Budget Setup (Smart Templates)
 
 - **Deskripsi:** Pembuatan kategori dan limit otomatis setelah kuis selesai pada onboarding pertama. Setup awal tidak boleh menimpa periode yang sudah ada.
-- **Budget bulanan:** Periode baru menggunakan rencana lampau terakhir jika valid, dengan template baru jika metode aktif berubah. Pengaturan menyediakan editor untuk periode berjalan; perubahan alokasi wajib seimbang dengan pemasukan rencana dan tidak mereset transaksi, saldo kantong, Goals, atau histori. Preset kategori membuka editor yang sama.
+- **Budget bulanan:** Periode baru menggunakan rencana lampau terakhir jika valid, dengan template baru jika metode aktif berubah. Pengaturan menyediakan editor untuk periode berjalan; perubahan alokasi wajib seimbang dengan pemasukan rencana dan tidak mereset transaksi, saldo kantong, Goals, atau histori. Preset kategori membuka editor yang sama. Editor menampilkan metode periode berjalan serta label kategori sesuai metode itu. Pengguna dapat mengembalikan alokasi draft ke proporsi template menggunakan pemasukan yang sedang diedit, tanpa mengubah kategori arsip. Perubahan baru tersimpan setelah konfirmasi CTA simpan.
 - **Implementasi:** Module `onboarding` mengelola akses, lifecycle, pemasukan, preview, saldo awal, dan penyelesaian setup. Module `quiz` memberikan pilihan metode milik profil aktif, `budget` memvalidasi dan menyimpan alokasi secara atomik, dan `auth` memuat kembali status selesai untuk profil yang sama. Tidak ada penyimpanan baru khusus onboarding; route Expo Router tetap memakai path yang sama.
 - **Requirement:**
   - Sistem men-generate **kategori budget** berdasarkan metode yang terpilih dan mengatur proporsi limit sesuai persentase metode tersebut terhadap _income_ pengguna. Mencegah _blank state_.
@@ -68,14 +68,14 @@ Pantau persentase pengguna yang bebas dari crash per versi aplikasi dan platform
     3. **Zero-Based Budgeting (_The Money Architect_ — _editable_):** Tagihan & Kebutuhan (`55%`, _spending_), Pengeluaran Harian (`25%`, _spending_), Tabungan & Tujuan (`20%`, _saving/goals_).
     4. **Sinking Fund Strategy (_The Goal Crusher_ — _editable_):** Kebutuhan Rutin (`55%`, _spending_), Target Utama (`30%`, _saving/sinking fund_), Gaya Hidup (`15%`, _spending_).
     5. **FIRE Mode (_The Freedom Fighter_):** Investasi & Kebebasan (`70%`, _investing_), Kebutuhan Pokok (`20%`, _spending_), Gaya Hidup (`10%`, _spending_).
-  - **Kategori budget** menentukan tujuan alokasi dan limit. **Kantong (_Pocket_)** menunjukkan tempat uang disimpan, misalnya Cash, GoPay, atau rekening BRI. Satu kantong dapat digunakan untuk beberapa kategori, dan satu kategori dapat digunakan di beberapa kantong.
+  - **Kategori budget** menentukan tujuan alokasi dan limit. **Kantong (_Pocket_)** menunjukkan tempat uang disimpan, misalnya Cash, GoPay, atau rekening BRI. Satu kantong dapat digunakan untuk beberapa kategori, dan satu kategori dapat digunakan di beberapa kantong. Shortcut **Lihat semua** dan pencarian dari detail kategori hanya menampilkan kantong anggota kategori tersebut; daftar kantong dari dashboard tetap menampilkan seluruh kantong.
 
 ### 4.3. Core Budget Tracker
 
 - **Deskripsi:** Fitur _survival_ dasar untuk pencatatan _cashflow_.
 - **Requirement:**
   - Saat mencatat pemasukan, pengguna memilih kantong tujuan. Saat mencatat pengeluaran, pengguna memilih satu kantong sumber dana dan satu kategori budget. Pengeluaran mengurangi saldo kantong dan sisa limit kategori yang dipilih. Contohnya, pembayaran transport dari GoPay mengurangi saldo GoPay dan limit Kebutuhan, sedangkan pembelian kopi dari GoPay mengurangi saldo GoPay dan limit Gaya Hidup.
-  - Kategori pengeluaran _customizable_.
+  - Subkategori pengeluaran _customizable_: pengguna memilih nama dan ikon, baik dari detail kategori budget maupun pemilih kategori pada form tambah/edit transaksi. Setelah disimpan, subkategori baru otomatis terpilih pada form transaksi. Jika dibatalkan, pemilih kategori kembali dengan pilihan sebelumnya. Ikon tersimpan per profil; subkategori lama tanpa ikon memakai ikon default.
   - Dashboard visual untuk ringkasan sisa limit harian/mingguan/bulanan.
   - **Ringkasan keuangan bulanan:** buka dari shortcut Lihat laporan pada card sisa budget dashboard. Tampilkan pemakaian per kategori, grafik serta ringkasan arus uang masuk/keluar dan impulsif berdasarkan bulan pilihan, dan saldo kantong terkini (bukan saldo historis). Gunakan periode budget yang tersimpan; jika periode tidak memiliki rencana, tandai penggunaan alokasi terkini atau ketidaktersediaan budget. Transfer dan setoran target tidak dihitung sebagai pemasukan/pengeluaran. Pratinjau PDF/CSV tersedia sebagai UI slicing; pembuatan dan berbagi file belum diimplementasikan.
   - **Aturan Perhitungan Limit Universal (5 Profil Finansial):**

@@ -55,9 +55,9 @@ Menghilangkan _"blank state hell"_. Setelah kuis pertama, sistem membuatkan kate
 
 ### 3. 💸 Core Cashflow Tracker & Impulse Detector
 
-- Pencatatan pemasukan, pengeluaran, dan transfer di halaman Tambah Transaksi.
+- Pencatatan pemasukan, pengeluaran, dan transfer di halaman Tambah Transaksi. Subkategori pengeluaran kustom dapat dibuat dengan pilihan ikon dari detail kategori budget maupun langsung dari form tambah/edit transaksi. Subkategori baru otomatis terpilih di form transaksi; pembatalan kembali ke pemilih kategori tanpa mengubah draft.
 
-- Dashboard visual untuk memantau sisa limit harian, mingguan, dan bulanan.
+- Dashboard visual untuk memantau sisa limit harian, mingguan, dan bulanan. Shortcut **Lihat semua** dari detail kategori hanya memuat kantong anggota kategori tersebut, termasuk hasil pencarian; shortcut dashboard tetap memuat semua kantong.
 
 - **Lihat laporan** pada card sisa budget membuka Ringkasan keuangan bulanan. Tersedia pemilih bulan, pemakaian kategori, grafik pemasukan/pengeluaran harian, ringkasan transaksi dan impulsif, saldo kantong saat ini, serta pratinjau PDF/CSV. Data berasal dari workspace SQLite profil aktif; perbandingan memakai alokasi periode terpilih jika tersedia, atau alokasi kini dengan keterangan jelas jika periode lama belum memiliki rencana. Transfer dan setoran target tidak dihitung sebagai arus uang eksternal. Pembuatan dan berbagi file PDF/CSV masih dalam roadmap.
 
@@ -295,7 +295,7 @@ Gunakan development build dengan konfigurasi OAuth valid dan perangkat pengujian
 
 ### Verifikasi workspace finansial dan foundation UI
 
-- Buka Pengaturan → Budget bulanan. Ubah alokasi hingga jumlahnya sesuai pemasukan rencana, simpan, lalu periksa dashboard. Limit bulan lain, saldo kantong dan Goals tidak berubah. Preset dari detail kategori membuka editor yang sama untuk ditinjau.
+- Buka Pengaturan → Budget bulanan. Ubah alokasi hingga jumlahnya sesuai pemasukan rencana, simpan, lalu periksa dashboard. Limit bulan lain, saldo kantong dan Goals tidak berubah. Preset dari detail kategori membuka editor yang sama untuk ditinjau. Metode dan label kategori mengikuti periode yang dibuka. **Kembalikan pembagian awal** membagi ulang draft sesuai template dengan pemasukan yang sedang diedit; data baru berubah setelah simpan.
 - Pada profil uji, periksa pergantian bulan: periode berjalan yang sudah ada tetap utuh; periode baru menyalin plan lampau terakhir untuk metode yang sama atau menggunakan template metode aktif baru. Jika plan memerlukan peninjauan, konfirmasi melalui editor.
 - Uji transaksi pada bulan dengan limit tersedia, lalu tanggal yang belum memiliki periode atau limit kategori; penolakan tidak boleh mengubah saldo, transaksi atau dana target. Uji transfer, edit, hapus, serta setoran target dan buka ulang aplikasi.
 - Uji pilihan bahasa, tema dan tab awal dalam kondisi sukses/gagal, lalu buka ulang aplikasi. Gunakan Android/iOS HP dan tablet: buka ketiga picker Settings; scroll panjang, geser untuk menutup, batal/konfirmasi, fokus dan backspace pada input, keyboard terbuka/tertutup, serta sheet samping tablet.

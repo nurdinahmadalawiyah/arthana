@@ -13,6 +13,7 @@ import { getSavedAmount } from "@/features/goals/domain/goal";
 import { useArthanaAmountKeypad } from "@/shared/hooks/useArthanaAmountKeypad";
 import {
   getTransactionExpenseSubcategoryId,
+  isBuiltinExpenseSubcategory,
   type SelectableExpenseSubcategory,
   type TransactionRecord,
   type TransactionType,
@@ -144,6 +145,9 @@ export function useTransactionForm({
   const subcategoryLabel = subcategoryId
     ? getLabel(subcategoryId)
     : t("transactions.add.expense_category_placeholder");
+  const subcategoryIcon = subcategoryId
+    ? getExpenseSubcategoryIcon(subcategoryId, customSubcategories)
+    : "grid";
   const categorySummary =
     categoryId && categoryLimit !== undefined
       ? t("transactions.add.category_limit", {
@@ -250,7 +254,7 @@ export function useTransactionForm({
             isImpulsive,
             iconName:
               subcategoryId && subcategoryId !== initialSubcategoryId
-                ? getExpenseSubcategoryIcon(subcategoryId)
+                ? subcategoryIcon
                 : updated.iconName,
           },
           source
@@ -278,7 +282,12 @@ export function useTransactionForm({
           ...(expense ?? { type: "income", isImpulsive: false }),
           pocketId: pocket.id,
           pocketLabel: pocket.name,
-          iconName: categoryId ? BUDGET_CATEGORY_CATALOG[categoryId].iconName : "wallet",
+          iconName:
+            expense && !isBuiltinExpenseSubcategory(expense.subcategoryId)
+              ? subcategoryIcon
+              : categoryId
+                ? BUDGET_CATEGORY_CATALOG[categoryId].iconName
+                : "wallet",
         },
         source
       );
@@ -338,6 +347,7 @@ export function useTransactionForm({
     pocketSavings,
     goalExcess,
     subcategoryLabel,
+    subcategoryIcon,
     categorySummary,
     missingBudget,
     overLimit,

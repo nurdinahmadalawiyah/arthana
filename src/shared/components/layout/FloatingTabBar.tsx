@@ -1,6 +1,6 @@
 import { ArthanaSelectablePressable } from "../ui/ArthanaSelectablePressable";
 import { ArthanaIconButton } from "../ui/ArthanaIconButton";
-import React, { useEffect, useRef, useState, type ComponentProps } from "react";
+import React, { useEffect, useState, type ComponentProps } from "react";
 import {
   Platform,
   Pressable,
@@ -21,6 +21,12 @@ import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
 import { useResolveClassNames } from "uniwind";
 import { TAB_BAR_VARIANTS } from "./tabBarVariantStore";
+import {
+  TAB_ITEM_SPRING_CONFIG,
+  useTabItemMotion,
+  useTabPillMotion,
+  type TabPillMeasurement,
+} from "@/shared/hooks/useTabMotion";
 
 export type TabBarDesignVariant = "split" | "monochrome" | "docked";
 
@@ -36,24 +42,6 @@ export const NAVIGATION_RAIL_WIDTH = 96;
 
 type TabBarPlacement = "bottom" | "docked-rail" | "floating-rail";
 type TabBarLayout = `${TabBarDesignVariant}-${TabBarPlacement}`;
-
-interface TabMeasurement {
-  offset: number;
-  width: number;
-  height: number;
-}
-
-const PILL_SPRING_CONFIG = {
-  damping: 22,
-  stiffness: 240,
-  mass: 0.8,
-} as const;
-
-const ITEM_SPRING_CONFIG = {
-  damping: 18,
-  stiffness: 260,
-  mass: 0.7,
-} as const;
 
 const ACTIVE_TAB_COLOR_CLASS_NAME = "text-accent dark:text-accent-soft-foreground";
 
@@ -90,22 +78,7 @@ function FloatingTabItem({
   onLongPress,
   onLayout,
 }: FloatingTabItemProps) {
-  const pressScale = useSharedValue(1);
-  const focusProgress = useSharedValue(isFocused ? 1 : 0);
-
-  useEffect(() => {
-    focusProgress.value = withSpring(isFocused ? 1 : 0, ITEM_SPRING_CONFIG);
-  }, [focusProgress, isFocused]);
-
-  const animatedContentStyle = useAnimatedStyle(() => {
-    const scale = pressScale.value * (0.98 + focusProgress.value * 0.02);
-    const opacity = 0.72 + focusProgress.value * 0.28;
-
-    return {
-      transform: [{ scale }],
-      opacity,
-    };
-  });
+  const { contentStyle, onPressIn, onPressOut } = useTabItemMotion(isFocused);
 
   return (
     <Pressable
@@ -116,17 +89,13 @@ function FloatingTabItem({
       onPress={onPress}
       onLongPress={onLongPress}
       onLayout={onLayout}
-      onPressIn={() => {
-        pressScale.value = withTiming(0.93, { duration: 90 });
-      }}
-      onPressOut={() => {
-        pressScale.value = withSpring(1, ITEM_SPRING_CONFIG);
-      }}
+      onPressIn={onPressIn}
+      onPressOut={onPressOut}
       className={`items-center justify-center rounded-full px-1 py-1.5 ${
         placement === "bottom" ? "flex-1" : "w-full"
       } ${placement === "floating-rail" ? "min-h-16" : "min-h-12"}`}
     >
-      <Animated.View style={animatedContentStyle} className="items-center justify-center gap-1">
+      <Animated.View style={contentStyle} className="items-center justify-center gap-1">
         {icon}
         <Text
           numberOfLines={placement === "bottom" ? 1 : undefined}
@@ -166,7 +135,7 @@ function FloatingCtaButton({
   useEffect(() => {
     pressScale.value = isPressed
       ? withTiming(0.94, { duration: 90 })
-      : withSpring(1, ITEM_SPRING_CONFIG);
+      : withSpring(1, TAB_ITEM_SPRING_CONFIG);
   }, [isPressed, pressScale]);
 
   const animatedStyle = useAnimatedStyle(() => ({
@@ -351,43 +320,13 @@ function FloatingTabBarSurface({
   const barLayout: TabBarLayout = `${activeVariant}-${placement}`;
 
   const [tabMeasurements, setTabMeasurements] = useState<
-    Partial<Record<TabBarLayout, Record<number, TabMeasurement>>>
+    Partial<Record<TabBarLayout, Record<number, TabPillMeasurement>>>
   >({});
-  const initializedLayout = useRef<TabBarLayout | null>(null);
-  const indicatorOffset = useSharedValue(0);
-  const indicatorWidth = useSharedValue(0);
-  const indicatorHeight = useSharedValue(0);
 
   const bottomPadding = Math.max(insets.bottom, isDocked ? 10 : 14);
   const activeTab = tabMeasurements[barLayout]?.[activeIndex];
   const splitIndex = Math.ceil(items.length / 2);
-
-  useEffect(() => {
-    if (!activeTab) {
-      return;
-    }
-
-    if (initializedLayout.current !== barLayout) {
-      initializedLayout.current = barLayout;
-      indicatorOffset.value = activeTab.offset;
-      indicatorWidth.value = activeTab.width;
-      indicatorHeight.value = activeTab.height;
-      return;
-    }
-
-    indicatorOffset.value = withSpring(activeTab.offset, PILL_SPRING_CONFIG);
-    indicatorWidth.value = withSpring(activeTab.width, PILL_SPRING_CONFIG);
-    indicatorHeight.value = withSpring(activeTab.height, PILL_SPRING_CONFIG);
-  }, [activeTab, barLayout, indicatorHeight, indicatorOffset, indicatorWidth]);
-
-  const indicatorStyle = useAnimatedStyle(() => ({
-    transform: [
-      { translateX: inSidebar ? 0 : indicatorOffset.value },
-      { translateY: inSidebar ? indicatorOffset.value : 0 },
-    ],
-    width: indicatorWidth.value,
-    height: indicatorHeight.value,
-  }));
+  const indicatorStyle = useTabPillMotion(activeTab, barLayout, inSidebar);
 
   const handleTabLayout = (index: number, event: LayoutChangeEvent) => {
     const { x, y, width, height } = event.nativeEvent.layout;

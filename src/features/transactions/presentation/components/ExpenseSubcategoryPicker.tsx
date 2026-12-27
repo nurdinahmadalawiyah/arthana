@@ -24,13 +24,20 @@ type ExpenseSubcategoryPickerProps = {
   categoryIds?: readonly ExpenseCategory[];
   layout?: "grid" | "horizontal";
   onSelect: (id: SelectableExpenseSubcategory) => void;
+  onAddSubcategory?: (categoryId: ExpenseCategory) => void;
 } & (
   | { multiple?: false; value: SelectableExpenseSubcategory | null }
   | { multiple: true; value: readonly SelectableExpenseSubcategory[] }
 );
 
 export function ExpenseSubcategoryPicker(props: ExpenseSubcategoryPickerProps) {
-  const { categoryIds = EXPENSE_CATEGORIES, layout = "grid", onSelect, multiple } = props;
+  const {
+    categoryIds = EXPENSE_CATEGORIES,
+    layout = "grid",
+    onSelect,
+    onAddSubcategory,
+    multiple,
+  } = props;
   const { t } = useTranslation();
   const { customSubcategories, getLabel, hasLoadError, retry } = useExpenseSubcategories();
   const [accentForeground, defaultSoftForeground] = useThemeColor([
@@ -50,7 +57,7 @@ export function ExpenseSubcategoryPicker(props: ExpenseSubcategoryPickerProps) {
   function renderTile(id: SelectableExpenseSubcategory) {
     const label = getLabel(id);
     const selected = props.multiple ? props.value.includes(id) : props.value === id;
-    const icon = getExpenseSubcategoryIcon(id);
+    const icon = getExpenseSubcategoryIcon(id, customSubcategories);
     const accessibilityRole = multiple ? "checkbox" : "radio";
 
     if (horizontal) {
@@ -91,12 +98,13 @@ export function ExpenseSubcategoryPicker(props: ExpenseSubcategoryPickerProps) {
   const groups = categoryIds.map((categoryId) => {
     const title = t(`transactions.filters.categories.${categoryId}`);
     const options = getExpenseSubcategories(categoryId, customSubcategories);
+    const addLabel = t("dashboard.create_expense_category.title");
 
     return (
       <View
         key={categoryId}
         className="gap-2"
-        role={multiple ? "group" : "radiogroup"}
+        role={multiple || (!horizontal && onAddSubcategory) ? "group" : "radiogroup"}
         accessibilityLabel={title}
       >
         {categoryIds.length > 1 && <ArthanaSectionHeader title={title} className="px-1" />}
@@ -119,6 +127,17 @@ export function ExpenseSubcategoryPicker(props: ExpenseSubcategoryPickerProps) {
                 {renderTile(id)}
               </ArthanaResponsiveGrid.Item>
             ))}
+            {!multiple && onAddSubcategory && (
+              <ArthanaResponsiveGrid.Item width={tileWidth}>
+                <ExpenseSubcategoryCard
+                  label={addLabel}
+                  accessibilityLabel={`${addLabel}, ${title}`}
+                  icon="add"
+                  dashed
+                  onPress={() => onAddSubcategory(categoryId)}
+                />
+              </ArthanaResponsiveGrid.Item>
+            )}
           </ArthanaResponsiveGrid>
         )}
       </View>
