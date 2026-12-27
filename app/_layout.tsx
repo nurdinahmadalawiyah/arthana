@@ -148,6 +148,7 @@ function AppNavigator() {
                 <Stack.Screen name="profile/index" />
                 <Stack.Screen name="settings/index" />
                 <Stack.Screen name="budget/index" />
+                <Stack.Screen name="financial-report/index" />
                 <Stack.Screen name="notifications/index" />
                 <Stack.Screen name="achievements/index" />
                 <Stack.Screen name="pockets/index" />

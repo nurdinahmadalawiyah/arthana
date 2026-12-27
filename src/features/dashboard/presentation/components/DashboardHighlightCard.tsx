@@ -30,7 +30,11 @@ export function DashboardHighlightCard({
       entering={FadeInDown.duration(300).delay(60)}
       className={className ?? "mx-auto -mt-14 w-full max-w-2xl px-5"}
     >
-      <ArthanaPressableSurface onPress={onPress} className="active:opacity-95">
+      <ArthanaPressableSurface
+        onPress={onPress}
+        accessibilityHint={t("financial_report.open")}
+        className="active:opacity-95"
+      >
         <ArthanaCard className="w-full p-4 shadow-md tablet:p-5">
           <ArthanaCard.Body className="gap-4">
             <View className="flex-row items-center justify-between gap-2">
@@ -68,6 +72,12 @@ export function DashboardHighlightCard({
                 >
                   {formatRupiahDisplay(budget.remainingAmount, currencyPrefix)}
                 </Text>
+                <View className="flex-row items-center gap-1">
+                  <Text className="text-xs font-semibold text-accent">
+                    {t("financial_report.open")}
+                  </Text>
+                  <ArthanaIcon name="chevronRight" size={14} color={accentColor} />
+                </View>
               </View>
 
               <CircularProgressRing

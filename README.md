@@ -59,6 +59,8 @@ Menghilangkan _"blank state hell"_. Setelah kuis pertama, sistem membuatkan kate
 
 - Dashboard visual untuk memantau sisa limit harian, mingguan, dan bulanan.
 
+- **Lihat laporan** pada card sisa budget membuka Ringkasan keuangan bulanan. Tersedia pemilih bulan, pemakaian kategori, grafik pemasukan/pengeluaran harian, ringkasan transaksi dan impulsif, saldo kantong saat ini, serta pratinjau PDF/CSV. Data berasal dari workspace SQLite profil aktif; perbandingan memakai alokasi periode terpilih jika tersedia, atau alokasi kini dengan keterangan jelas jika periode lama belum memiliki rencana. Transfer dan setoran target tidak dihitung sebagai arus uang eksternal. Pembuatan dan berbagi file PDF/CSV masih dalam roadmap.
+
 - **Toggle "Pengeluaran Impulsif"**: Menandai transaksi impulsif untuk bahan evaluasi perilaku finansial.
 
 ### 4. 🎯 Goals & Sinking Funds

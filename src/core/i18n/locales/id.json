@@ -666,6 +666,10 @@
     }
   },
   "financial_report": {
+    "balances": "Saldo & budget",
+    "budget_unavailable": "Belum ada alokasi budget untuk perbandingan.",
+    "no_pockets": "Belum ada kantong.",
+    "load_error": "Belum berhasil memuat ulang data keuangan. Coba lagi, ya.",
     "title": "Ringkasan keuangan",
     "open": "Lihat laporan",
     "back": "Kembali",
@@ -676,7 +680,7 @@
     "cashflow": "Uang masuk & keluar",
     "cashflow_summary": "Ringkasan uang masuk & keluar",
     "export": {
-      "open": "Ekspor laporan bulan terpilih",
+      "open": "Pratinjau ekspor laporan bulan terpilih",
       "preview": "Pratinjau ekspor",
       "format": "Format file",
       "summary": "Ringkasan bulanan",

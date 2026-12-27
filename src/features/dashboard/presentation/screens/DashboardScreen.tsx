@@ -101,8 +101,8 @@ export function DashboardScreen() {
     };
   });
 
-  const handleOpenTransactions = () => {
-    router.push("/(tabs)/transactions");
+  const handleOpenFinancialReport = () => {
+    router.push({ pathname: "/financial-report", params: { month: summary.today.slice(0, 7) } });
   };
 
   const handleOpenNotifications = () => router.push("/notifications");
@@ -178,7 +178,7 @@ export function DashboardScreen() {
                 <View className="flex-1 gap-4">
                   <DashboardHighlightCard
                     budget={highlightBudget}
-                    onPress={handleOpenTransactions}
+                    onPress={handleOpenFinancialReport}
                     className="w-full"
                   />
 
@@ -214,7 +214,10 @@ export function DashboardScreen() {
               </View>
             ) : (
               <>
-                <DashboardHighlightCard budget={highlightBudget} onPress={handleOpenTransactions} />
+                <DashboardHighlightCard
+                  budget={highlightBudget}
+                  onPress={handleOpenFinancialReport}
+                />
 
                 <DashboardWalletCard
                   pockets={pockets}

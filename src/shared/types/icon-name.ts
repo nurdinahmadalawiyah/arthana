@@ -31,6 +31,7 @@ export type ArthanaIconName =
   | "filterOutline"
   | "grid"
   | "documentText"
+  | "download"
   | "logIn"
   | "logOut"
   | "cloudBackup"

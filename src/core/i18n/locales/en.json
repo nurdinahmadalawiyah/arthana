@@ -666,6 +666,10 @@
     }
   },
   "financial_report": {
+    "balances": "Balances & budget",
+    "budget_unavailable": "No budget allocation is available for comparison.",
+    "no_pockets": "No pockets yet.",
+    "load_error": "Could not refresh your financial data. Please try again.",
     "title": "Money summary",
     "open": "View report",
     "back": "Back",
@@ -676,7 +680,7 @@
     "cashflow": "Cash flow",
     "cashflow_summary": "Cash flow summary",
     "export": {
-      "open": "Export report for the selected month",
+      "open": "Preview the report export for the selected month",
       "preview": "Export preview",
       "format": "File format",
       "summary": "Monthly summary",
