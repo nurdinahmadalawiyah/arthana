@@ -18,6 +18,7 @@ import {
   openApp,
   press,
   profiles,
+  setDeviceLanguage,
   toast,
 } from "../../../auth/presentation/screens/app";
 
@@ -247,7 +248,7 @@ test("Tablet quiz supports English questions and answers", async () => {
   jest
     .spyOn(Native, "useWindowDimensions")
     .mockReturnValue({ width: 1024, height: 768, scale: 2, fontScale: 1 });
-  await i18n.changeLanguage("en");
+  setDeviceLanguage("en");
   await openApp("/quiz-intro", onboardingProfile, undefined, routes);
   await startFromIntro();
   expect(screen.getAllByRole("radio")).toHaveLength(5);

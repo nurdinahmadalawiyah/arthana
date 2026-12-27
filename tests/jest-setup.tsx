@@ -77,6 +77,7 @@ jest.mock("heroui-native/menu", () => {
       Content: View,
       Item: Pressable,
       ItemTitle: Text,
+      ItemIndicator: View,
     }),
   };
 });
@@ -169,7 +170,7 @@ jest.mock("heroui-native/card", () => {
   return { Card: Object.assign(View, { Body: View, Title: Text, Description: Text }) };
 });
 jest.mock("uniwind", () => ({
-  useUniwind: jest.fn(() => ({ theme: "light" })),
+  useUniwind: jest.fn(() => ({ theme: "light", hasAdaptiveThemes: true })),
   Uniwind: { updateCSSVariables: jest.fn() },
 }));
 jest.mock("@/shared/components/icons/ArthanaIcon", () => ({ ArthanaIcon: () => null }));
@@ -284,12 +285,16 @@ jest.mock("@/shared/components/ui", () => {
   };
 });
 
-jest.mock("expo-localization", () => ({ getLocales: () => [{ languageCode: "id" }] }));
+jest.mock("expo-localization", () => ({ getLocales: jest.fn(() => [{ languageCode: "id" }]) }));
 jest.mock("@/core/logger/logger", () => ({
   logException: jest.fn(),
   log: { info: jest.fn(), error: jest.fn() },
 }));
-jest.mock("@/core/theme/themePreferences", () => ({ restoreThemePreferences: jest.fn() }));
+jest.mock("@/core/theme/themePreferences", () => ({
+  ...jest.requireActual("@/core/theme/themePreferences"),
+  restoreThemePreferences: jest.fn(),
+  setThemeMode: jest.fn(),
+}));
 jest.mock("@/core/storage/secureStorage", () => ({
   APP_PREFERENCE_KEYS: {},
   secureStorage: { getItem: async () => null },

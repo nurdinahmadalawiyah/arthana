@@ -2,7 +2,6 @@ import { act, fireEvent, screen, testRouter } from "expo-router/testing-library"
 import { DeviceEventEmitter, Platform } from "react-native";
 import { useUniwind } from "uniwind";
 import { ConflictException, DatabaseException, StorageException } from "@/core/errors";
-import i18n from "@/core/i18n";
 import { clearAppPreferences } from "@/core/storage/secureStorage";
 import { completeOnboardingSession } from "@/features/auth/presentation/controllers/session-controller";
 import { hydrateProfile } from "@/features/auth/presentation/services/session-profile-lifecycle";
@@ -17,6 +16,7 @@ import {
   openApp,
   press,
   profiles,
+  setDeviceLanguage,
   toast,
 } from "./app";
 
@@ -168,7 +168,7 @@ test("Preference failure prevents deletion even with valid confirmation", async 
 });
 
 test("English reset uses the same keyword and warns about Google sign-out after local deletion", async () => {
-  await i18n.changeLanguage("en");
+  setDeviceLanguage("en");
   jest.mocked(useUniwind).mockReturnValue({ theme: "dark", hasAdaptiveThemes: false });
   google.signOut.mockRejectedValueOnce(new Error("offline"));
   await openApp("/settings", linked, online);

@@ -9,6 +9,8 @@ export interface HeroSplitLayoutProps {
   illustration?: React.ReactNode;
   /** Optional illustration shown above the headline on mobile screens (`< 768px`). */
   mobileIllustration?: React.ReactNode;
+  /** Optional action beside the logo in the mobile hero header. */
+  mobileHeaderAction?: React.ReactNode;
   showLogo?: boolean;
   eyebrow?: string;
   extraContent?: React.ReactNode;
@@ -67,6 +69,7 @@ export function HeroSplitLayout({
   subtitle,
   illustration,
   mobileIllustration,
+  mobileHeaderAction,
   showLogo = true,
   eyebrow,
   extraContent,
@@ -79,7 +82,10 @@ export function HeroSplitLayout({
   if (!isTabletLayout && mobileIllustration) {
     return (
       <View className="flex-1 justify-between pb-4 pt-3">
-        <View>{showLogo && <ArthanaLogo className="mb-0 text-[28px] leading-9" />}</View>
+        <View className={mobileHeaderAction ? "flex-row items-center" : undefined}>
+          {showLogo && <ArthanaLogo className="mb-0 text-[28px] leading-9" />}
+          {mobileHeaderAction && <View className="ml-auto">{mobileHeaderAction}</View>}
+        </View>
 
         <View className="items-center justify-center">{mobileIllustration}</View>
 

@@ -23,7 +23,7 @@ SQLite versi 3 menyimpan satu profil lokal, setup budget, kantong, subkategori, 
 - **Local-first:** Budget, kantong, transaksi, dan target tetap tersimpan di perangkat serta dapat dikelola tanpa internet. Login tidak otomatis memberikan izin akses Drive atau memulai backup; backup bukan sinkronisasi real-time antardevice.
 - **Profil:** Dibuka melalui avatar/badge persona di Dashboard atau shortcut di Pengaturan. Memuat identitas pengguna, Financial Profile, penggantian metode budgeting, ulang kuis, koleksi pencapaian, serta opsi menghubungkan atau memutuskan koneksi Google.
 - **Pencapaian (_Achievements_):** Grid responsif dengan ilustrasi badge 3D clay yang senada dengan maskot Arthana untuk aktivitas budgeting seperti transaksi pertama dan target tabungan tercapai. Bisa diakses tanpa login. Saat ini halaman menggunakan data contoh; aturan unlock dan penyimpanan badge belum diimplementasikan. Fase rilis belum ditetapkan.
-- **Pengaturan:** Dibuka melalui ikon gear di Dashboard. Menu Keamanan & backup mengarahkan tamu ke layar login dan menampilkan akses PIN serta halaman backup untuk akun yang terhubung. Pengaturan juga memuat budget, preferensi dan informasi aplikasi.
+- **Pengaturan:** Dibuka melalui ikon gear di Dashboard. Menu Keamanan & backup mengarahkan tamu ke layar login dan menampilkan akses PIN serta halaman backup untuk akun yang terhubung. Pengaturan juga memuat budget, preferensi dan informasi aplikasi. Bahasa aplikasi dapat mengikuti sistem (default), Bahasa Indonesia, atau English. Pilihan disimpan di SecureStore; mode sistem mengikuti bahasa perangkat saat aplikasi dibuka atau kembali aktif, dengan fallback Bahasa Indonesia. Bahasa juga dapat diganti langsung melalui menu ikon globe di Welcome sebelum login atau onboarding. Tema aplikasi dapat mengikuti sistem (default), Terang, atau Gelap; preferensi disimpan di SecureStore dan mode sistem mengikuti perubahan tema perangkat.
 
 **Status saat ini:** Mode tamu menggunakan SQLite sungguhan. Integrasi Google/Firebase Auth, SDK native, dan koneksi UID langsung di `users.firebase_uid` pada satu profil lokal sudah tersedia tanpa Cloud Functions atau Firestore. Konfigurasi OAuth dan pengujian perangkat masih diperlukan. PIN/biometrik serta backup/restore Drive belum fungsional. [Spesifikasi di PRD](docs/arthana-prd.md#48-akun-keamanan-dan-backup-data)
 
@@ -99,7 +99,7 @@ Ringkasan evaluasi mingguan dengan _copywriting_ bergaya Gen Z yang santai dan t
 
 - **UI Component Library:** [HeroUI Native](https://heroui.com/docs/native)
 
-- **Styling:** Tailwind CSS via [Uniwind](https://docs.uniwind.dev/) (Dark Mode First)
+- **Styling:** Tailwind CSS via [Uniwind](https://docs.uniwind.dev/) (Light, Dark & System)
 
 - **State Management & DI:** [Zustand](https://zustand-demo.pmnd.rs/)
 

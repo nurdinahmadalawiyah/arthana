@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useState } from "react";
 import { View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
@@ -13,7 +13,13 @@ import {
 } from "@/shared/components/layout";
 import { SettingsRow, SettingsSection, useArthanaToast } from "@/shared/components/ui";
 import { TAB_BAR_VARIANTS, useTabBarVariant } from "@/shared/components/layout/tabBarVariantStore";
-import { saveLanguagePreference } from "@/core/i18n/language-preferences";
+import {
+  LANGUAGE_PREFERENCES,
+  cancelLanguagePreview,
+  previewLanguagePreference,
+  saveLanguagePreference,
+  useLanguagePreference,
+} from "@/core/i18n/language-preferences";
 import { logException } from "@/core/logger/logger";
 import {
   selectCanDisconnectGoogle,
@@ -23,7 +29,7 @@ import {
   selectGooglePhoto,
 } from "@/features/auth/presentation/session-api";
 import { DisconnectGoogleDialog } from "@/features/auth/presentation/components/DisconnectGoogleDialog";
-import { setThemeMode } from "@/core/theme/themePreferences";
+import { setThemeMode, THEME_MODES } from "@/core/theme/themePreferences";
 import { useProfilePersona } from "@/shared/hooks/useProfilePersona";
 import { FactoryResetDialog } from "../components/FactoryResetDialog";
 import { SettingsOptionPickerSheet } from "../components/SettingsOptionPickerSheet";
@@ -31,8 +37,8 @@ import { SettingsProfileCard } from "../components/SettingsProfileCard";
 
 export function SettingsScreen() {
   const router = useRouter();
-  const { t, i18n } = useTranslation();
-  const { theme } = useUniwind();
+  const { t } = useTranslation();
+  const { theme, hasAdaptiveThemes } = useUniwind();
   const { show } = useArthanaToast();
   const reportPreferenceError = (error: unknown) => {
     logException("[Preferences] save", error);
@@ -52,16 +58,26 @@ export function SettingsScreen() {
   const [isFactoryResetOpen, setIsFactoryResetOpen] = useState(false);
   const [impulseAlertEnabled, setImpulseAlertEnabled] = useState(true);
   const selectedPersonaId = useProfilePersona();
-  const languageBeforePreview = useRef<"id" | "en">("id");
+  const languagePreference = useLanguagePreference();
   const [isLanguageSheetOpen, setIsLanguageSheetOpen] = useState(false);
+  const [isThemeSheetOpen, setIsThemeSheetOpen] = useState(false);
   const [isNavBarSheetOpen, setIsNavBarSheetOpen] = useState(false);
   const { variant: tabBarVariant, setVariant: setTabBarVariant } = useTabBarVariant();
+  const themeMode = hasAdaptiveThemes ? "system" : theme === "dark" ? "dark" : "light";
 
   const handleSelectLanguage = async (nextLang: string) => {
     try {
       await saveLanguagePreference(nextLang);
     } catch (error) {
-      await i18n.changeLanguage(languageBeforePreview.current);
+      reportPreferenceError(error);
+      throw error;
+    }
+  };
+
+  const handleSelectTheme = async (nextMode: string) => {
+    try {
+      await setThemeMode(nextMode);
+    } catch (error) {
       reportPreferenceError(error);
       throw error;
     }
@@ -74,13 +90,6 @@ export function SettingsScreen() {
       reportPreferenceError(error);
       throw error;
     }
-  };
-
-  const isDarkMode = theme === "dark";
-  const currentLang = i18n.language?.startsWith("en") ? "en" : "id";
-
-  const handleToggleTheme = (enabled: boolean) => {
-    void setThemeMode(enabled ? "dark" : "light").catch(reportPreferenceError);
   };
 
   return (
@@ -120,23 +129,16 @@ export function SettingsScreen() {
           <SettingsRow
             icon="globe"
             title={t("settings.items.language")}
-            valueText={
-              currentLang === "id"
-                ? t("settings.items.language_id")
-                : t("settings.items.language_en")
-            }
+            valueText={t(`settings.items.language_${languagePreference}`)}
             showChevron
-            onPress={() => {
-              languageBeforePreview.current = currentLang;
-              setIsLanguageSheetOpen(true);
-            }}
+            onPress={() => setIsLanguageSheetOpen(true)}
           />
           <SettingsRow
-            icon={isDarkMode ? "moon" : "sun"}
-            title={t("settings.items.dark_mode")}
-            subtitle={t("settings.items.dark_mode_desc")}
-            switchValue={isDarkMode}
-            onSwitchChange={handleToggleTheme}
+            icon={theme === "dark" ? "moon" : "sun"}
+            title={t("settings.items.theme")}
+            valueText={t(`settings.items.theme_${themeMode}`)}
+            showChevron
+            onPress={() => setIsThemeSheetOpen(true)}
           />
           <SettingsRow
             icon="sliders"
@@ -223,18 +225,33 @@ export function SettingsScreen() {
         isOpen={isLanguageSheetOpen}
         onOpenChange={setIsLanguageSheetOpen}
         title={t("settings.items.language")}
-        options={[
-          { id: "id", title: t("settings.items.language_id") },
-          { id: "en", title: t("settings.items.language_en") },
-        ]}
-        selectedValue={currentLang}
+        itemClassName="min-h-18"
+        options={LANGUAGE_PREFERENCES.map((id) => ({
+          id,
+          title: t(`settings.items.language_${id}`),
+        }))}
+        selectedValue={languagePreference}
         onPreviewChange={(nextLang) => {
-          void i18n.changeLanguage(nextLang);
+          void previewLanguagePreference(nextLang).catch(reportPreferenceError);
         }}
         onDismiss={() => {
-          void i18n.changeLanguage(languageBeforePreview.current);
+          void cancelLanguagePreview().catch(reportPreferenceError);
         }}
         onSelect={handleSelectLanguage}
+      />
+
+      <SettingsOptionPickerSheet
+        isOpen={isThemeSheetOpen}
+        onOpenChange={setIsThemeSheetOpen}
+        title={t("settings.items.theme")}
+        itemClassName="min-h-18"
+        options={THEME_MODES.map((mode) => ({
+          id: mode,
+          title: t(`settings.items.theme_${mode}`),
+          description: mode === "system" ? t("settings.items.theme_system_desc") : undefined,
+        }))}
+        selectedValue={themeMode}
+        onSelect={handleSelectTheme}
       />
 
       <SettingsOptionPickerSheet

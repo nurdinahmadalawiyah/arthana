@@ -1,4 +1,4 @@
-import i18n, { initialLanguage } from "@/core/i18n";
+import { resetLanguagePreference } from "@/core/i18n/language-preferences";
 import { resetThemeMode } from "@/core/theme/themePreferences";
 import { resetTabBarVariant } from "@/shared/components/layout/tabBarVariantStore";
 import { restoreProfilePersona } from "@/core/theme/profile-persona";
@@ -16,7 +16,7 @@ export function clearProfileCaches() {
 
 export async function resetAppPreferences() {
   resetThemeMode();
-  await Promise.all([resetTabBarVariant(), i18n.changeLanguage(initialLanguage)]);
+  await Promise.all([resetTabBarVariant(), resetLanguagePreference()]);
 }
 
 export async function hydrateProfile(profile: LocalProfileEntity, resetCaches: boolean) {

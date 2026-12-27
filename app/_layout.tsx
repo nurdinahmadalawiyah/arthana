@@ -10,7 +10,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import "../global.css";
 import { logException } from "@/core/logger/logger";
-import { restoreLanguagePreference } from "@/core/i18n/language-preferences";
+import { refreshSystemLanguage, restoreLanguagePreference } from "@/core/i18n/language-preferences";
 import { restoreThemePreferences } from "@/core/theme/themePreferences";
 import { GuestNameRecoverySheet } from "@/features/auth/presentation/components/GuestNameRecoverySheet";
 import { SessionErrorScreen } from "@/features/auth/presentation/screens/SessionErrorScreen";
@@ -73,6 +73,11 @@ function AppNavigator() {
 
   useEffect(() => {
     const subscription = AppState.addEventListener("change", (status) => {
+      if (status === "active" && isBooted) {
+        void refreshSystemLanguage().catch((error) =>
+          logException("[Preferences] refresh-language", error)
+        );
+      }
       const finance = useFinanceStore.getState();
       if (status === "active" && finance.isHydrated && finance.budgetMonth !== currentBudgetMonth())
         void refreshFinancialState().catch((error) =>
@@ -80,7 +85,7 @@ function AppNavigator() {
         );
     });
     return () => subscription.remove();
-  }, []);
+  }, [isBooted]);
 
   if (!isBooted) return null;
   const hasProfile = !!session.profile;

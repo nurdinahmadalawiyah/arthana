@@ -6,7 +6,7 @@ type OptionPickerSheetProps = Omit<
   ArthanaBottomSheetProps,
   "children" | "scrollable" | "androidScrollMode"
 > &
-  Pick<ArthanaOptionListProps, "options" | "selectedValue" | "onValueChange"> & {
+  Pick<ArthanaOptionListProps, "options" | "selectedValue" | "onValueChange" | "itemClassName"> & {
     children?: ReactNode;
   };
 
@@ -14,6 +14,7 @@ export function ArthanaOptionPickerSheet({
   options,
   selectedValue,
   onValueChange,
+  itemClassName,
   children,
   ...props
 }: OptionPickerSheetProps) {
@@ -25,6 +26,7 @@ export function ArthanaOptionPickerSheet({
         selectedValue={selectedValue}
         onValueChange={onValueChange}
         itemSurface="surface-secondary"
+        itemClassName={itemClassName}
       />
     </ArthanaBottomSheet>
   );
