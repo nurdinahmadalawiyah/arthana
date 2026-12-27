@@ -92,15 +92,18 @@ export function QuizIntroScreen() {
     </ArthanaButton>
   );
 
-  return (
-    <BodyWrapper noPadding={isTabletLayout} scrollable={!isTabletLayout}>
-      {!isTabletLayout && (
-        <AppBarWrapper
-          backAccessibilityLabel={t("quiz.intro.back_a11y")}
-          onBackPress={handleBack}
-        />
-      )}
+  const appBar = (
+    <AppBarWrapper backAccessibilityLabel={t("quiz.intro.back_a11y")} onBackPress={handleBack} />
+  );
 
+  return (
+    <BodyWrapper
+      noPadding={isTabletLayout}
+      scrollable={!isTabletLayout}
+      withScrollShadow
+      header={isTabletLayout ? undefined : appBar}
+      footer={isTabletLayout ? undefined : <FooterWrapper>{actions}</FooterWrapper>}
+    >
       <HeroSplitLayout
         showLogo={false}
         eyebrow={t("quiz.intro.badge")}
@@ -108,20 +111,13 @@ export function QuizIntroScreen() {
         subtitle={t("quiz.intro.subtitle")}
         extraContent={<QuizIntroHighlights items={highlights} />}
         fullBleedIllustration
-        tabletHeader={
-          <AppBarWrapper
-            backAccessibilityLabel={t("quiz.intro.back_a11y")}
-            onBackPress={handleBack}
-          />
-        }
+        tabletHeader={appBar}
         tabletActions={actions}
         illustration={
           <ArthanaMascotIllustration {...mascotIllustration} fullBleed={isTabletLayout} />
         }
         mobileIllustration={<ArthanaMascotIllustration {...mascotIllustration} frameless />}
       />
-
-      {!isTabletLayout && <FooterWrapper>{actions}</FooterWrapper>}
     </BodyWrapper>
   );
 }

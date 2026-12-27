@@ -42,6 +42,7 @@ export function SetupCompleteScreen() {
   return (
     <BodyWrapper
       scrollable
+      withScrollShadow
       footer={
         <FooterWrapper contentClassName="tablet:max-w-80">
           <ArthanaButton

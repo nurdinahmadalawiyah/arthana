@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ScrollView, View } from "react-native";
 import { BodyWrapper } from "@/shared/components/layout";
+import { ArthanaScrollShadow } from "@/shared/components/ui";
 import { TransactionHeaderSummary } from "../components/TransactionHeaderSummary";
 import { DEFAULT_TRANSACTION_FILTERS } from "../../domain/transactionConfig";
 import { usePreviewTransactions } from "../hooks/usePreviewTransactions";
@@ -85,20 +86,22 @@ export function TransactionScreen() {
               <TransactionFilterBar {...filterProps} layout="inline" />
             </View>
 
-            <ScrollView
-              className="flex-1"
-              keyboardShouldPersistTaps="handled"
-              showsVerticalScrollIndicator={false}
-              contentContainerStyle={{
-                paddingBottom: bottomContentInset,
-              }}
-            >
-              <TransactionHistoryList
-                transactions={transactions}
-                filter={selectedFilter}
-                className="mt-3 w-full gap-4"
-              />
-            </ScrollView>
+            <ArthanaScrollShadow className="flex-1">
+              <ScrollView
+                className="flex-1"
+                keyboardShouldPersistTaps="handled"
+                showsVerticalScrollIndicator={false}
+                contentContainerStyle={{
+                  paddingBottom: bottomContentInset,
+                }}
+              >
+                <TransactionHistoryList
+                  transactions={transactions}
+                  filter={selectedFilter}
+                  className="mt-3 w-full gap-4"
+                />
+              </ScrollView>
+            </ArthanaScrollShadow>
           </ArthanaSplitLayout.Secondary>
         </ArthanaSplitLayout>
       </BodyWrapper>
@@ -108,6 +111,8 @@ export function TransactionScreen() {
   return (
     <BodyWrapper
       scrollable
+      withScrollShadow
+      scrollShadowProps={{ size: bottomContentInset, visibility: "bottom" }}
       noPadding
       stickyHeaderIndices={[1]}
       header={

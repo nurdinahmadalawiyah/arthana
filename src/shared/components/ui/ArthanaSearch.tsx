@@ -6,6 +6,7 @@ import { useThemeColor } from "heroui-native/hooks";
 import { SearchField } from "heroui-native/search-field";
 import { useTranslation } from "react-i18next";
 import { ArthanaIconButton } from "./ArthanaIconButton";
+import { ArthanaScrollShadow } from "./ArthanaScrollShadow";
 import { ArthanaIcon } from "../icons/ArthanaIcon";
 
 interface ArthanaSearchProps {
@@ -102,15 +103,17 @@ export function ArthanaSearch({ placeholder, triggerLabel, children }: ArthanaSe
                 </SearchField.Group>
               </SearchField>
             </View>
-            <ScrollView
-              className="flex-1"
-              keyboardShouldPersistTaps="handled"
-              automaticallyAdjustKeyboardInsets
-            >
-              <View className="mx-auto w-full max-w-2xl gap-3 px-5 pb-6 pt-2">
-                {children(query, close)}
-              </View>
-            </ScrollView>
+            <ArthanaScrollShadow className="flex-1" color={background}>
+              <ScrollView
+                className="flex-1"
+                keyboardShouldPersistTaps="handled"
+                automaticallyAdjustKeyboardInsets
+              >
+                <View className="mx-auto w-full max-w-2xl gap-3 px-5 pb-6 pt-2">
+                  {children(query, close)}
+                </View>
+              </ScrollView>
+            </ArthanaScrollShadow>
           </SafeAreaView>
         </GestureHandlerRootView>
       </Modal>

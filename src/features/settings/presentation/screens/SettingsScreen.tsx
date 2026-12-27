@@ -103,6 +103,7 @@ export function SettingsScreen() {
   return (
     <BodyWrapper
       scrollable
+      withScrollShadow
       header={
         <AppBarWrapper
           title={t("settings.title")}

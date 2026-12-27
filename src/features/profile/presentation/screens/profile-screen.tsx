@@ -59,6 +59,7 @@ export function ProfileScreen() {
   return (
     <BodyWrapper
       scrollable
+      withScrollShadow
       header={
         <AppBarWrapper title={t("profile.title")} backAccessibilityLabel={t("profile.back_a11y")} />
       }

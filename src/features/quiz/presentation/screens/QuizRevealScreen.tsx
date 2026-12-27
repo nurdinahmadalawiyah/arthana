@@ -51,6 +51,7 @@ function QuizResultContent({ attempt }: { attempt: CompletedQuizAttempt }) {
     <>
       <BodyWrapper
         scrollable
+        withScrollShadow
         header={<AppBarWrapper backAccessibilityLabel={t("quiz.back")} onBackPress={handleBack} />}
         footer={
           <FooterWrapper direction="row" alignOnTablet="end" contentClassName="tablet:max-w-120">

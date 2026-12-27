@@ -22,6 +22,7 @@ export function BackupScreen() {
   return (
     <BodyWrapper
       scrollable
+      withScrollShadow
       header={
         <AppBarWrapper
           title={t("settings.backup.title")}

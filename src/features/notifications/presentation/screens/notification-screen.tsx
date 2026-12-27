@@ -33,6 +33,7 @@ export function NotificationScreen() {
   return (
     <BodyWrapper
       scrollable
+      withScrollShadow
       header={
         <>
           <AppBarWrapper

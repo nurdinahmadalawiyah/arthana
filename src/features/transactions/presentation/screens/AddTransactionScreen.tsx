@@ -22,6 +22,7 @@ import {
   ArthanaIcon,
   ArthanaIconBox,
   ArthanaLinkButton,
+  ArthanaScrollShadow,
   ArthanaSwitch,
   ArthanaTextField,
   type ArthanaIconName,
@@ -60,15 +61,11 @@ export function AddTransactionScreen({
   const useAndroidKeyboardInsets = Platform.OS === "android";
   const keyboardTop = useAndroidKeyboardTop(useAndroidKeyboardInsets);
   const [formTop, setFormTop] = useState(0);
+  const [isNoteFocused, setIsNoteFocused] = useState(false);
 
-  const [foreground, muted, accent, warning, background, accentForeground] = useThemeColor([
-    "foreground",
-    "muted",
-    "accent",
-    "warning",
-    "background",
-    "accent-foreground",
-  ]);
+  const [foreground, muted, accent, warning, background, accentForeground, overlay] = useThemeColor(
+    ["foreground", "muted", "accent", "warning", "background", "accent-foreground", "overlay"]
+  );
   const statusBarBackground = useTabletColumns ? background : accent;
   const lightStatusBarContent = colorKit.contrastRatio(statusBarBackground, "#FFFFFF") >= 4.5;
   const horizontalInsets = { paddingLeft: insets.left, paddingRight: insets.right };
@@ -365,6 +362,7 @@ export function AddTransactionScreen({
             setNote(value);
           }}
           onFocus={() => {
+            setIsNoteFocused(true);
             closeKeypad();
             if (useTabletColumns || useAndroidKeyboardInsets) {
               revealFocusedNote();
@@ -372,6 +370,7 @@ export function AddTransactionScreen({
               scrollRef.current?.scrollToEnd();
             }
           }}
+          onBlur={() => setIsNoteFocused(false)}
           maxLength={80}
           multiline
           textAlignVertical="center"
@@ -495,28 +494,30 @@ export function AddTransactionScreen({
                 style={{ paddingBottom: Math.max(insets.bottom, 20) }}
               >
                 <View className="min-h-0 w-[38%] overflow-hidden rounded-[28px] bg-accent">
-                  <ScrollView
-                    className="flex-1"
-                    contentContainerClassName="grow gap-2 py-4"
-                    bounces={false}
-                    keyboardShouldPersistTaps="handled"
-                    showsVerticalScrollIndicator={false}
-                  >
-                    <View className="min-h-28 grow justify-center">
-                      <Text
-                        aria-hidden
-                        className="px-4 text-center text-sm font-semibold text-accent-foreground"
-                      >
-                        {amountLabel}
-                      </Text>
-                      <View>{amountInput}</View>
-                    </View>
-                    {amountKeypad && (
-                      <View className="mx-3 rounded-2xl bg-overlay px-3 pb-3 pt-1">
-                        {amountKeypad}
+                  <ArthanaScrollShadow className="flex-1" color={accent}>
+                    <ScrollView
+                      className="flex-1"
+                      contentContainerClassName="grow gap-2 py-4"
+                      bounces={false}
+                      keyboardShouldPersistTaps="handled"
+                      showsVerticalScrollIndicator={false}
+                    >
+                      <View className="min-h-28 grow justify-center">
+                        <Text
+                          aria-hidden
+                          className="px-4 text-center text-sm font-semibold text-accent-foreground"
+                        >
+                          {amountLabel}
+                        </Text>
+                        <View>{amountInput}</View>
                       </View>
-                    )}
-                  </ScrollView>
+                      {amountKeypad && (
+                        <View className="mx-3 rounded-2xl bg-overlay px-3 pb-3 pt-1">
+                          {amountKeypad}
+                        </View>
+                      )}
+                    </ScrollView>
+                  </ArthanaScrollShadow>
                 </View>
 
                 <View className="min-h-0 min-w-0 flex-1 gap-3">
@@ -524,17 +525,23 @@ export function AddTransactionScreen({
                     <TransactionTypeTabs type={type} onTypeChange={changeType} fullWidth />
                   )}
                   <View className="min-h-0 flex-1 overflow-hidden rounded-[28px] border border-border bg-overlay">
-                    <ScrollView
-                      ref={scrollRef}
+                    <ArthanaScrollShadow
                       className="min-h-0 flex-1"
-                      bounces={false}
-                      keyboardShouldPersistTaps="handled"
-                      showsVerticalScrollIndicator={false}
-                      onLayout={revealFocusedNote}
-                      onContentSizeChange={revealFocusedNote}
+                      color={overlay}
+                      isEnabled={!isNoteFocused}
                     >
-                      {details}
-                    </ScrollView>
+                      <ScrollView
+                        ref={scrollRef}
+                        className="min-h-0 flex-1"
+                        bounces={false}
+                        keyboardShouldPersistTaps="handled"
+                        showsVerticalScrollIndicator={false}
+                        onLayout={revealFocusedNote}
+                        onContentSizeChange={revealFocusedNote}
+                      >
+                        {details}
+                      </ScrollView>
+                    </ArthanaScrollShadow>
                     {!keypad && (
                       <View className="items-end px-5 py-4">
                         <View className="w-full max-w-44">{submitButton}</View>
@@ -546,32 +553,40 @@ export function AddTransactionScreen({
             </View>
           ) : (
             <>
-              <ScrollView
-                ref={scrollRef}
-                bounces={false}
-                showsVerticalScrollIndicator={false}
-                keyboardShouldPersistTaps="handled"
+              {/* A top fade would cover the transition between the accent and overlay surfaces. */}
+              <ArthanaScrollShadow
                 className="min-h-0 flex-1"
-                contentContainerStyle={{ flexGrow: 1 }}
-                onLayout={() => {
-                  if (useAndroidKeyboardInsets) {
-                    revealFocusedNote();
-                  } else if (noteRef.current?.isFocused()) {
-                    scrollRef.current?.scrollToEnd();
-                  }
-                }}
-                onContentSizeChange={useAndroidKeyboardInsets ? revealFocusedNote : undefined}
+                color={overlay}
+                visibility="bottom"
+                isEnabled={!isNoteFocused}
               >
-                <View className="grow" style={horizontalInsets}>
-                  <View className="w-full max-w-xl grow self-center">{amountInput}</View>
-                </View>
-                <View
-                  className="overflow-hidden rounded-t-[28px] bg-overlay"
-                  style={horizontalInsets}
+                <ScrollView
+                  ref={scrollRef}
+                  bounces={false}
+                  showsVerticalScrollIndicator={false}
+                  keyboardShouldPersistTaps="handled"
+                  className="min-h-0 flex-1"
+                  contentContainerStyle={{ flexGrow: 1 }}
+                  onLayout={() => {
+                    if (useAndroidKeyboardInsets) {
+                      revealFocusedNote();
+                    } else if (noteRef.current?.isFocused()) {
+                      scrollRef.current?.scrollToEnd();
+                    }
+                  }}
+                  onContentSizeChange={useAndroidKeyboardInsets ? revealFocusedNote : undefined}
                 >
-                  {details}
-                </View>
-              </ScrollView>
+                  <View className="grow" style={horizontalInsets}>
+                    <View className="w-full max-w-xl grow self-center">{amountInput}</View>
+                  </View>
+                  <View
+                    className="overflow-hidden rounded-t-[28px] bg-overlay"
+                    style={horizontalInsets}
+                  >
+                    {details}
+                  </View>
+                </ScrollView>
+              </ArthanaScrollShadow>
               <View className="shrink-0 bg-overlay" style={horizontalInsets}>
                 <View
                   className="w-full max-w-xl self-center px-5 pt-3"
