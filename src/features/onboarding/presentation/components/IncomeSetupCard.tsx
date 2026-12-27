@@ -22,10 +22,7 @@ export function IncomeSetupCard({ amount, onSelectPreset, keypad }: IncomeSetupC
     <Animated.View entering={FadeInDown.duration(300).delay(80)} className="w-full">
       <ArthanaCard className="w-full p-5 tablet:p-6">
         <ArthanaCard.Body className="gap-4">
-          <ArthanaFormField
-            description={t("budget.income.field_helper")}
-            descriptionClassName="text-[12px] leading-4.5 text-muted"
-          >
+          <ArthanaFormField description={t("budget.income.field_helper")}>
             <ArthanaCurrencyField
               amount={amount}
               keypad={keypad}

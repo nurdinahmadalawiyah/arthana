@@ -77,11 +77,9 @@ export function TransactionDateRange({
               onPress={() => onPressField(key)}
             >
               <Text className="text-xs font-medium text-muted">{label}</Text>
-              <Text
-                className={`text-sm ${dates[key] ? "text-foreground" : "text-field-placeholder"}`}
-              >
+              <ArthanaFieldTrigger.Value className="text-sm" isPlaceholder={!dates[key]}>
                 {dateLabel}
-              </Text>
+              </ArthanaFieldTrigger.Value>
             </ArthanaFieldTrigger>
           );
         })}

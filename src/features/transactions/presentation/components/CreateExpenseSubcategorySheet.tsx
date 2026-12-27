@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Keyboard } from "react-native";
+import { Keyboard, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { logException } from "@/core/logger/logger";
 import {
@@ -10,7 +10,12 @@ import {
 } from "../../domain/transactionConfig";
 import { useExpenseSubcategories } from "../hooks/useExpenseSubcategories";
 import { addExpenseSubcategory } from "../store/expenseSubcategoryStore";
-import { ArthanaBottomSheet, ArthanaButton, ArthanaTextField } from "@/shared/components/ui";
+import {
+  ArthanaBottomSheet,
+  ArthanaButton,
+  ArthanaInlineFeedback,
+  ArthanaTextField,
+} from "@/shared/components/ui";
 
 export function CreateExpenseSubcategorySheet({
   categoryId,
@@ -62,22 +67,34 @@ export function CreateExpenseSubcategorySheet({
   }
 
   const form = (
-    <ArthanaTextField
-      label={nameLabel}
-      isRequired
-      isDisabled={isSaving || !isOpen}
-      isInvalid={error === "duplicate_name"}
-      errorMessage={error ? t(`dashboard.create_expense_category.${error}`) : undefined}
-      autoCapitalize="sentences"
-      maxLength={EXPENSE_SUBCATEGORY_NAME_LIMIT}
-      value={name}
-      onChangeText={(value) => {
-        setName(value);
-        setError(null);
-      }}
-      returnKeyType="done"
-      onSubmitEditing={save}
-    />
+    <View className="gap-2">
+      <ArthanaTextField
+        label={nameLabel}
+        placeholder={t("dashboard.create_expense_category.name_placeholder")}
+        isRequired
+        isDisabled={isSaving || !isOpen}
+        isInvalid={error === "duplicate_name"}
+        errorMessage={
+          error === "duplicate_name"
+            ? t("dashboard.create_expense_category.duplicate_name")
+            : undefined
+        }
+        autoCapitalize="sentences"
+        maxLength={EXPENSE_SUBCATEGORY_NAME_LIMIT}
+        value={name}
+        onChangeText={(value) => {
+          setName(value);
+          setError(null);
+        }}
+        returnKeyType="done"
+        onSubmitEditing={save}
+      />
+      {error === "save_error" && (
+        <ArthanaInlineFeedback variant="error">
+          {t("dashboard.create_expense_category.save_error")}
+        </ArthanaInlineFeedback>
+      )}
+    </View>
   );
 
   return (

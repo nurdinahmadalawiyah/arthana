@@ -89,20 +89,40 @@ jest.mock("heroui-native/scroll-shadow", () => ({
 jest.mock("heroui-native/radio", () => {
   const { Pressable, View } = jest.requireActual<typeof import("react-native")>("react-native");
   function Radio({
-    isSelected,
+    isSelected = false,
+    isDisabled = false,
+    isInvalid = false,
     onSelectedChange,
+    children,
     ...props
-  }: PressableProps & { isSelected?: boolean; onSelectedChange?: (selected: boolean) => void }) {
+  }: Omit<PressableProps, "children"> & {
+    isSelected?: boolean;
+    isDisabled?: boolean;
+    isInvalid?: boolean;
+    onSelectedChange?: (selected: boolean) => void;
+    children?:
+      | React.ReactNode
+      | ((state: {
+          isSelected: boolean;
+          isDisabled: boolean;
+          isInvalid: boolean;
+        }) => React.ReactNode);
+  }) {
     return (
       <Pressable
         {...props}
         accessibilityRole="radio"
-        accessibilityState={{ checked: isSelected }}
+        accessibilityState={{ checked: isSelected, disabled: isDisabled }}
+        disabled={isDisabled}
         onPress={() => onSelectedChange?.(true)}
-      />
+      >
+        {typeof children === "function"
+          ? children({ isSelected, isDisabled, isInvalid })
+          : children}
+      </Pressable>
     );
   }
-  return { Radio: Object.assign(Radio, { Indicator: View }) };
+  return { Radio: Object.assign(Radio, { Indicator: View, IndicatorThumb: View }) };
 });
 jest.mock("heroui-native/radio-group", () => {
   const React = jest.requireActual<typeof import("react")>("react");

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import Animated, { cubicBezier, useReducedMotion } from "react-native-reanimated";
 import { useThemeColor } from "heroui-native/hooks";
 import { ArthanaRadio } from "./ArthanaRadio";
@@ -38,7 +38,7 @@ export function ArthanaSelect(props: ArthanaSelectProps) {
     isDisabled = false,
     isRequired,
   } = props;
-  const foreground = useThemeColor("foreground");
+  const muted = useThemeColor("muted");
   const reduceMotion = useReducedMotion();
   const [optionsHeight, setOptionsHeight] = useState(0);
   const duration = isOpen ? 170 : 120;
@@ -57,6 +57,7 @@ export function ArthanaSelect(props: ArthanaSelectProps) {
     <ArthanaFieldLayout
       label={label}
       isRequired={isRequired}
+      isDisabled={isDisabled}
       labelClassName="mb-2"
       className="gap-0"
     >
@@ -67,9 +68,11 @@ export function ArthanaSelect(props: ArthanaSelectProps) {
         accessibilityState={{ expanded: isOpen, disabled: isDisabled }}
         disabled={isDisabled}
         onPress={() => onOpenChange(!isOpen)}
-        className="flex-row items-center gap-3 disabled:opacity-disabled"
+        className="flex-row items-center gap-3"
       >
-        <Text className="flex-1 text-base text-foreground">{displayValue}</Text>
+        <ArthanaFieldTrigger.Value className="min-w-0 flex-1" isPlaceholder={!selectedLabel}>
+          {displayValue}
+        </ArthanaFieldTrigger.Value>
         <Animated.View
           aria-hidden
           style={{
@@ -78,7 +81,7 @@ export function ArthanaSelect(props: ArthanaSelectProps) {
             ...transition,
           }}
         >
-          <ArthanaIcon name="chevronDown" size={19} color={foreground} />
+          <ArthanaIcon name="chevronDown" size={19} color={muted} />
         </Animated.View>
       </ArthanaFieldTrigger>
       <Animated.View

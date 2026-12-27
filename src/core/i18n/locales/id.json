@@ -611,6 +611,7 @@
       "action": "Tambah",
       "title": "Tambah kategori",
       "name": "Nama kategori",
+      "name_placeholder": "Contoh: Makan siang",
       "close": "Tutup form kategori",
       "save": "Simpan",
       "saving": "Menyimpan…",

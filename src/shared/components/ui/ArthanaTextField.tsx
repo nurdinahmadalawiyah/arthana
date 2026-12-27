@@ -6,6 +6,7 @@ import { ArthanaInputGroup } from "./ArthanaInputGroup";
 import { twMerge } from "tailwind-merge";
 import { ArthanaIcon, type ArthanaIconName } from "../icons/ArthanaIcon";
 import { ArthanaFormField } from "./ArthanaFormField";
+import { FIELD_TEXT_CLASS_NAME } from "./field-text-style";
 
 export type ArthanaTextFieldProps = Omit<InputProps, "children" | "containerClassName"> & {
   prefixIcon?: ArthanaIconName;
@@ -48,7 +49,7 @@ export function ArthanaTextField({
             backspaceDisabled={isDisabled}
             variant={variant}
             accessibilityLabel={accessibilityLabel}
-            className={twMerge(className, prefixIcon && "ps-10")}
+            className={twMerge(FIELD_TEXT_CLASS_NAME, className, prefixIcon && "ps-10")}
             style={style}
           />
           {/* Keep the prefix mounted so InputGroup clears its padding when the icon is removed. */}

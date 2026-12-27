@@ -184,7 +184,9 @@ export function PocketFormSheet({
       {showSettings && (
         <>
           <View className="gap-2">
-            <ArthanaFormField.Label>{t("dashboard.create_pocket.type")}</ArthanaFormField.Label>
+            <ArthanaFormField.Label isDisabled={isSaving}>
+              {t("dashboard.create_pocket.type")}
+            </ArthanaFormField.Label>
             <View className="flex-row flex-wrap gap-2">
               {POCKET_TYPES.map((value) => (
                 <ArthanaChoiceChip
@@ -242,7 +244,6 @@ export function PocketFormSheet({
             value={iconName}
             getIconLabel={(icon) => t(`dashboard.create_pocket.icons.${icon}`)}
             isDisabled={isSaving}
-            appearance="rounded"
             onValueChange={(icon) => {
               setIconName(icon);
               closeBalanceKeypad();
@@ -251,7 +252,7 @@ export function PocketFormSheet({
 
           <View className="gap-2">
             <View className="flex-row flex-wrap items-center justify-between gap-2">
-              <ArthanaFormField.Label>
+              <ArthanaFormField.Label isDisabled={isSaving}>
                 {t("dashboard.pocket_detail.icon_color")}
               </ArthanaFormField.Label>
               <Text className="text-[13px] font-medium text-muted">
@@ -283,7 +284,7 @@ export function PocketFormSheet({
                       setIsIconColorValid(true);
                       setIconColor(color);
                     }}
-                    className="relative h-11 w-11 rounded-2xl active:opacity-80"
+                    className={`relative h-11 w-11 rounded-2xl ${isSaving ? "opacity-disabled" : "active:opacity-80"}`}
                   >
                     <PocketIconBox
                       name={isCustom ? "sliders" : iconName}

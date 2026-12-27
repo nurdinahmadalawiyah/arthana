@@ -326,7 +326,6 @@ export function AddTransactionScreen({
 
         {isExpense && (
           <ArthanaFieldTrigger
-            variant="outlined"
             accessibilityLabel={t("transactions.add.expense_category")}
             accessibilityValue={{
               text: categorySummary ? `${subcategoryLabel}, ${categorySummary}` : subcategoryLabel,
@@ -343,7 +342,9 @@ export function AddTransactionScreen({
               color={subcategoryId ? accent : muted}
             />
             <View className="min-w-0 flex-1 gap-0.5">
-              <Text className="text-[15px] font-medium text-foreground">{subcategoryLabel}</Text>
+              <ArthanaFieldTrigger.Value isPlaceholder={!subcategoryId}>
+                {subcategoryLabel}
+              </ArthanaFieldTrigger.Value>
               {categorySummary && <Text className="text-xs text-muted">{categorySummary}</Text>}
             </View>
             <ArthanaIcon name="chevronDown" size={18} color={muted} />
@@ -354,7 +355,7 @@ export function AddTransactionScreen({
           ref={noteRef}
           accessibilityLabel={t("transactions.add.note")}
           prefixIcon="documentText"
-          className="py-3 text-base"
+          className="py-3"
           placeholder={t("transactions.add.note_placeholder")}
           value={note}
           onChangeText={(value) => {

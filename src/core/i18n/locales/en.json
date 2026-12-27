@@ -611,6 +611,7 @@
       "action": "Add",
       "title": "Add category",
       "name": "Category name",
+      "name_placeholder": "Example: Lunch",
       "close": "Close category form",
       "save": "Save",
       "saving": "Saving…",
