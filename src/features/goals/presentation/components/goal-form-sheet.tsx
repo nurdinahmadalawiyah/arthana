@@ -1,7 +1,5 @@
 import { useRef, useState } from "react";
 import { useThemeColor } from "heroui-native/hooks";
-import { Label } from "heroui-native/label";
-import { TextField } from "heroui-native/text-field";
 import { useTranslation } from "react-i18next";
 import { Keyboard, Pressable, Text, View } from "react-native";
 import {
@@ -10,6 +8,7 @@ import {
   ArthanaCalendar,
   ArthanaCurrencyField,
   ArthanaCurrencyKeypad,
+  ArthanaFormField,
   ArthanaIcon,
   ArthanaIconPicker,
   ArthanaTextField,
@@ -96,8 +95,7 @@ export function GoalFormSheet({
         autoCapitalize="sentences"
         maxLength={60}
       />
-      <TextField className="gap-2" isRequired>
-        <Label>{t("goals.form.amount")}</Label>
+      <ArthanaFormField isRequired label={t("goals.form.amount")}>
         <ArthanaCurrencyField
           variant="secondary"
           amount={targetAmount}
@@ -112,9 +110,9 @@ export function GoalFormSheet({
           inputClassName="font-bold tabular-nums"
           prefix={t("dashboard.currency_prefix")}
         />
-      </TextField>
+      </ArthanaFormField>
       <View className="gap-2">
-        <Label>{deadlineLabel}</Label>
+        <ArthanaFormField.Label>{deadlineLabel}</ArthanaFormField.Label>
         <View className="flex-row items-center gap-2">
           <Pressable
             accessibilityRole="button"

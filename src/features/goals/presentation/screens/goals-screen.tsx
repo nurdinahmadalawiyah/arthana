@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useRouter } from "expo-router";
-import { Card } from "heroui-native/card";
 import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
 import { ScrollView, Text, View } from "react-native";
@@ -9,10 +8,10 @@ import { formatRupiahDisplay } from "@/core/utils/currency";
 import { BodyWrapper, FLOATING_TAB_BAR_OFFSET } from "@/shared/components/layout";
 import {
   ArthanaButton,
+  ArthanaCard,
   ArthanaCatMascot,
   ArthanaIcon,
   ArthanaTab,
-  Button,
 } from "@/shared/components/ui";
 import { useResponsive } from "@/shared/hooks/useResponsive";
 import { getGoalDate, getSavedAmount } from "../../domain/goal";
@@ -68,11 +67,8 @@ export function GoalsScreen() {
   );
 
   const summary = (
-    <Card
-      variant="default"
-      className="w-full overflow-hidden rounded-3xl border border-border bg-surface p-0"
-    >
-      <Card.Body className="gap-3 p-4 tablet:p-5">
+    <ArthanaCard className="w-full overflow-hidden p-0">
+      <ArthanaCard.Body className="gap-3 p-4 tablet:p-5">
         <View className="gap-1">
           <Text className="text-xs font-semibold text-muted">{t("goals.total_saved")}</Text>
           <Text className="text-[27px] font-extrabold tabular-nums tracking-tight text-foreground tablet:text-[30px]">
@@ -103,10 +99,10 @@ export function GoalsScreen() {
         </View>
         <ArthanaButton size="sm" onPress={openForm}>
           <ArthanaIcon name="add" size={16} color={accentForeground} />
-          <Button.Label className="shrink font-semibold">{addLabel}</Button.Label>
+          <ArthanaButton.Label className="shrink font-semibold">{addLabel}</ArthanaButton.Label>
         </ArthanaButton>
-      </Card.Body>
-    </Card>
+      </ArthanaCard.Body>
+    </ArthanaCard>
   );
 
   const filters = goals.length > 0 && (
@@ -132,8 +128,8 @@ export function GoalsScreen() {
         ))}
       </View>
     ) : (
-      <Card variant="default" className="rounded-3xl border border-border bg-surface px-5 py-6">
-        <Card.Body className="items-center gap-2">
+      <ArthanaCard className="px-5 py-6">
+        <ArthanaCard.Body className="items-center gap-2">
           <ArthanaIcon
             name={filter === "completed" ? "checkCircle" : "goalsOutline"}
             size={27}
@@ -150,8 +146,8 @@ export function GoalsScreen() {
               {t("goals.empty.description")}
             </Text>
           )}
-        </Card.Body>
-      </Card>
+        </ArthanaCard.Body>
+      </ArthanaCard>
     );
 
   return (

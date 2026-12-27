@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useRouter } from "expo-router";
-import { Card } from "heroui-native/card";
 import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
 import { Pressable, Text, View } from "react-native";
@@ -10,6 +9,7 @@ import { GoalFormSheet } from "@/features/goals/presentation/components/goal-for
 import { useFinanceStore } from "@/features/finance/presentation/store/finance-store";
 import {
   ArthanaButton,
+  ArthanaCard,
   ArthanaIcon,
   ArthanaIconBox,
   ArthanaLinkButton,
@@ -31,11 +31,8 @@ export function DashboardGoalsCard({ className }: { className?: string }) {
 
   return (
     <View className={className ?? "mx-auto mt-4 w-full max-w-2xl px-5"}>
-      <Card
-        variant="default"
-        className="w-full rounded-3xl border border-border bg-surface p-4 tablet:p-5"
-      >
-        <Card.Body className="gap-3">
+      <ArthanaCard className="w-full p-4 tablet:p-5">
+        <ArthanaCard.Body className="gap-3">
           <View className="flex-row flex-wrap items-center justify-between gap-x-2">
             <Text accessibilityRole="header" className="shrink text-base font-bold text-foreground">
               {t("goals.dashboard.title")}
@@ -89,8 +86,8 @@ export function DashboardGoalsCard({ className }: { className?: string }) {
               </ArthanaButton>
             </View>
           )}
-        </Card.Body>
-      </Card>
+        </ArthanaCard.Body>
+      </ArthanaCard>
       {form.key > 0 && (
         <GoalFormSheet
           key={form.key}

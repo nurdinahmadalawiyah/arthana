@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { Surface } from "heroui-native/surface";
 import { profileSession } from "@/features/auth/presentation/services/profile-session";
 import { useAuthErrorToast } from "@/features/auth/presentation/hooks/useAuthErrorToast";
 import { ACHIEVEMENT_PREVIEW_SUMMARY } from "@/features/achievements/presentation/achievement-preview";
@@ -21,7 +20,12 @@ import { QuizMethodPickerSheet } from "@/features/quiz/presentation/components/Q
 import { QuizRetakeConfirmDialog } from "@/features/quiz/presentation/components/QuizRetakeConfirmDialog";
 import { useProfilePersona } from "@/shared/hooks/useProfilePersona";
 import { AppBarWrapper, BodyWrapper, SettingsContainer } from "@/shared/components/layout";
-import { ArthanaAvatar, SettingsRow, SettingsSection } from "@/shared/components/ui";
+import {
+  ArthanaAvatar,
+  ArthanaSurface,
+  SettingsRow,
+  SettingsSection,
+} from "@/shared/components/ui";
 import { ArthanaCatMascot, profilePose } from "@/shared/components/ui/ArthanaCatMascot";
 
 export function ProfileScreen() {
@@ -64,7 +68,7 @@ export function ProfileScreen() {
       }
     >
       <SettingsContainer>
-        <Surface className="rounded-3xl border border-border bg-surface p-4">
+        <ArthanaSurface className="p-4">
           <View className="flex-row items-center gap-3.5">
             <ArthanaAvatar photoUrl={photoUrl}>
               <Text className="text-[21px] font-bold text-accent">{userName.charAt(0)}</Text>
@@ -77,7 +81,7 @@ export function ProfileScreen() {
               )}
             </View>
           </View>
-        </Surface>
+        </ArthanaSurface>
 
         <SettingsSection title={t("profile.financial_profile")}>
           <View className="flex-row items-center gap-3.5 border-b border-border px-4 py-3.5">

@@ -33,7 +33,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 import { BottomSheet, type BottomSheetRef } from "heroui-native/bottom-sheet";
-import { ScrollShadow } from "heroui-native/scroll-shadow";
+import { ArthanaScrollShadow } from "./ArthanaScrollShadow";
 import { ArthanaIcon } from "../icons/ArthanaIcon";
 import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
@@ -585,9 +585,9 @@ function TabletSideSheet({
               </View>
 
               {withSideSheetScrollShadow && Platform.OS !== "android" ? (
-                <ScrollShadow style={{ flex: 1 }} color={overlayColor} size={36}>
+                <ArthanaScrollShadow style={{ flex: 1 }} color={overlayColor} size={36}>
                   {scrollView}
-                </ScrollShadow>
+                </ArthanaScrollShadow>
               ) : (
                 scrollView
               )}
@@ -887,4 +887,4 @@ export function ArthanaBottomSheet({
   return <Sheet {...props} />;
 }
 
-export { BottomSheet, type BottomSheetRef };
+export type { BottomSheetRef };

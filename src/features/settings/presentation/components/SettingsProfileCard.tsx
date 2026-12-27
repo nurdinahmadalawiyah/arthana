@@ -1,8 +1,8 @@
+import { ArthanaSurface } from "@/shared/components/ui";
 import { ArthanaCatMascot, profilePose } from "@/shared/components/ui/ArthanaCatMascot";
 import type { BudgetingPersonaId } from "@/shared/types/budgeting-persona";
 import React from "react";
 import { Pressable, Text, View } from "react-native";
-import { Surface } from "heroui-native/surface";
 import { useThemeColor } from "heroui-native/hooks";
 import { ArthanaAvatar } from "@/shared/components/ui/ArthanaAvatar";
 import { ArthanaIcon } from "@/shared/components/icons";
@@ -27,7 +27,7 @@ export function SettingsProfileCard({
   const accentColor = useThemeColor("accent");
 
   return (
-    <Surface className="rounded-3xl border border-border bg-surface p-0">
+    <ArthanaSurface className="p-0">
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel}
@@ -46,6 +46,6 @@ export function SettingsProfileCard({
         </View>
         <ArthanaIcon name="chevronRight" size={20} color={accentColor} />
       </Pressable>
-    </Surface>
+    </ArthanaSurface>
   );
 }

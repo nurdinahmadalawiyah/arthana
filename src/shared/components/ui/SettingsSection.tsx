@@ -1,6 +1,6 @@
 import React from "react";
 import { Pressable, Text, View } from "react-native";
-import { Switch } from "heroui-native/switch";
+import { ArthanaSwitch } from "./ArthanaSwitch";
 import { useThemeColor } from "heroui-native/hooks";
 import { ArthanaIcon, type ArthanaIconName } from "@/shared/components/icons";
 import { ArthanaGroupedCard } from "./ArthanaGroupedCard";
@@ -52,7 +52,7 @@ export function SettingsRow({
     "danger",
   ]);
 
-  const isSwitchRow = typeof switchValue === "boolean" && Boolean(onSwitchChange);
+  const isSwitchRow = typeof switchValue === "boolean" && onSwitchChange !== undefined;
   const iconColor = isDanger ? dangerColor : foregroundColor;
 
   const content = (
@@ -85,7 +85,7 @@ export function SettingsRow({
       {valueText && <Text className="text-[13px] font-medium text-muted">{valueText}</Text>}
 
       {isSwitchRow && (
-        <Switch
+        <ArthanaSwitch
           isSelected={switchValue}
           onSelectedChange={onSwitchChange}
           accessibilityLabel={accessibilityLabel ?? title}

@@ -3,7 +3,7 @@ import { Pressable, Text, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 import { useThemeColor } from "heroui-native/hooks";
 import { ArthanaIcon, type ArthanaIconName } from "@/shared/components/icons";
-import { Surface } from "heroui-native/surface";
+import { ArthanaSurface } from "./ArthanaCard";
 import Svg, { Circle } from "react-native-svg";
 import { ArthanaCatMascot, type ArthanaCatPose } from "./ArthanaCatMascot";
 
@@ -59,12 +59,12 @@ export function ArthanaMascotIllustration({
         />
 
         <View className={compactMobile ? "items-center gap-1.5" : "items-center gap-2"}>
-          <Surface
+          <ArthanaSurface
             className={`flex-row items-center gap-2 rounded-full border border-border bg-surface px-3.5 shadow-sm ${compactMobile ? "py-1.5" : "py-2"}`}
           >
             <ArthanaIcon name={tipIcon} size={13} color={accentColor} />
             <Text className="text-[12px] font-semibold text-foreground">{activeTip}</Text>
-          </Surface>
+          </ArthanaSurface>
 
           <Pressable
             onPress={handleMascotPress}
@@ -120,10 +120,10 @@ export function ArthanaMascotIllustration({
       )}
 
       <View className="items-center gap-4">
-        <Surface className="flex-row items-center gap-2 rounded-full border border-border bg-background px-4 py-2.5 shadow-sm">
+        <ArthanaSurface className="flex-row items-center gap-2 rounded-full border border-border bg-background px-4 py-2.5 shadow-sm">
           <ArthanaIcon name={tipIcon} size={14} color={accentColor} />
           <Text className="text-[13px] font-semibold text-foreground">{activeTip}</Text>
-        </Surface>
+        </ArthanaSurface>
 
         <Pressable
           onPress={handleMascotPress}

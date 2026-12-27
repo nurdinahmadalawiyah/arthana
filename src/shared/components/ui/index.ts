@@ -1,4 +1,4 @@
-export { ArthanaButton, Button, type ArthanaButtonProps } from "./ArthanaButton";
+export { ArthanaButton, type ArthanaButtonProps } from "./ArthanaButton";
 export {
   SettingsRow,
   SettingsSection,
@@ -8,7 +8,7 @@ export {
 export { ArthanaCheckbox, type ArthanaCheckboxProps } from "./ArthanaCheckbox";
 export { ArthanaCalendar, formatCalendarDate, type ArthanaCalendarProps } from "./ArthanaCalendar";
 export { ArthanaChoiceCarousel } from "./ArthanaChoiceCarousel";
-export { ArthanaChip, Chip, type ArthanaChipProps } from "./ArthanaChip";
+export { ArthanaChip, type ArthanaChipProps } from "./ArthanaChip";
 export { ArthanaCurrencyField } from "./ArthanaCurrencyField";
 export { ArthanaCurrencyKeypad } from "./ArthanaCurrencyKeypad";
 export { ArthanaEmptyState, type ArthanaEmptyStateProps } from "./ArthanaEmptyState";
@@ -40,7 +40,7 @@ export {
   ArthanaInlineActionText,
   type ArthanaInlineActionTextProps,
 } from "./ArthanaInlineActionText";
-export { ArthanaLinkButton, LinkButton, type ArthanaLinkButtonProps } from "./ArthanaLinkButton";
+export { ArthanaLinkButton, type ArthanaLinkButtonProps } from "./ArthanaLinkButton";
 export { ArthanaHeadline, ArthanaLogo, ArthanaSubtitle } from "./ArthanaTypography";
 export {
   ArthanaOptionList,
@@ -51,12 +51,11 @@ export { ArthanaProgressBar, type ArthanaProgressBarProps } from "./ArthanaProgr
 export { ArthanaMascotIllustration } from "./ArthanaMascotIllustration";
 export {
   ArthanaBottomSheet,
-  BottomSheet,
   HAS_NATIVE_BOTTOM_SHEET,
   type ArthanaBottomSheetProps,
   type BottomSheetRef,
 } from "./ArthanaBottomSheet";
-export { ArthanaDialog, Dialog, type ArthanaDialogProps } from "./ArthanaDialog";
+export { ArthanaDialog, type ArthanaDialogProps } from "./ArthanaDialog";
 export {
   ArthanaCatMascot,
   type ArthanaCatMascotProps,
@@ -69,3 +68,18 @@ export {
   type ArthanaToastOptions,
 } from "./ArthanaToast";
 export { ArthanaAvatar, type ArthanaAvatarProps } from "./ArthanaAvatar";
+export {
+  ArthanaCard,
+  ArthanaSurface,
+  type ArthanaCardProps,
+  type ArthanaSurfaceProps,
+} from "./ArthanaCard";
+export { ArthanaFormField, type ArthanaFormFieldProps } from "./ArthanaFormField";
+export { ArthanaScrollShadow, type ArthanaScrollShadowProps } from "./ArthanaScrollShadow";
+export { ArthanaSpinner, type ArthanaSpinnerProps } from "./ArthanaSpinner";
+export { ArthanaSwitch, type ArthanaSwitchProps } from "./ArthanaSwitch";
+export {
+  ArthanaActionMenu,
+  type ArthanaActionMenuProps,
+  type ArthanaActionMenuItem,
+} from "./ArthanaActionMenu";

@@ -1,9 +1,6 @@
 import { useRef, useState, type ComponentRef } from "react";
 import { Keyboard, Pressable, ScrollView, Text, View, processColor } from "react-native";
 import { useThemeColor } from "heroui-native/hooks";
-import { Label } from "heroui-native/label";
-import { ScrollShadow } from "heroui-native/scroll-shadow";
-import { TextField } from "heroui-native/text-field";
 import { useTranslation } from "react-i18next";
 import { log } from "@/core/logger/logger";
 import { useArthanaAmountKeypad } from "@/shared/hooks/useArthanaAmountKeypad";
@@ -11,14 +8,15 @@ import { useResponsive } from "@/shared/hooks/useResponsive";
 import { ArthanaIcon } from "@/shared/components/icons";
 import {
   ArthanaBottomSheet,
-  ArthanaSheetScrollView,
   ArthanaButton,
   ArthanaChip,
   ArthanaCurrencyField,
   ArthanaCurrencyKeypad,
+  ArthanaFormField,
+  ArthanaScrollShadow,
   ArthanaSelect,
+  ArthanaSheetScrollView,
   ArthanaTextField,
-  Chip,
 } from "@/shared/components/ui";
 import { BUDGET_CATEGORY_CATALOG } from "@/core/utils/budget-category-catalog";
 import {
@@ -191,7 +189,7 @@ export function PocketFormSheet({
       {showSettings && (
         <>
           <View className="gap-2">
-            <Label>{t("dashboard.create_pocket.type")}</Label>
+            <ArthanaFormField.Label>{t("dashboard.create_pocket.type")}</ArthanaFormField.Label>
             <View className="flex-row flex-wrap gap-2">
               {POCKET_TYPES.map((value) => (
                 <ArthanaChip
@@ -204,9 +202,9 @@ export function PocketFormSheet({
                   accessibilityRole="radio"
                   accessibilityState={{ checked: value === type }}
                 >
-                  <Chip.Label className="text-[13px] font-semibold">
+                  <ArthanaChip.Label className="text-[13px] font-semibold">
                     {t(`dashboard.create_pocket.types.${value}`)}
-                  </Chip.Label>
+                  </ArthanaChip.Label>
                 </ArthanaChip>
               ))}
             </View>
@@ -225,8 +223,7 @@ export function PocketFormSheet({
         </>
       )}
       {showBalance && (
-        <TextField className="gap-2" isRequired isDisabled={isSaving}>
-          <Label>{balanceLabel}</Label>
+        <ArthanaFormField isRequired isDisabled={isSaving} label={balanceLabel}>
           <ArthanaCurrencyField
             variant="secondary"
             amount={balance}
@@ -243,13 +240,13 @@ export function PocketFormSheet({
             }}
             inputClassName="text-[18px] font-extrabold tracking-tight text-foreground"
           />
-        </TextField>
+        </ArthanaFormField>
       )}
 
       {showSettings && (
         <>
           <View className="gap-2">
-            <Label>{t("dashboard.create_pocket.icon")}</Label>
+            <ArthanaFormField.Label>{t("dashboard.create_pocket.icon")}</ArthanaFormField.Label>
             <View className="flex-row flex-wrap gap-2">
               {POCKET_ICONS.map((icon) => {
                 const isSelected = icon === iconName;
@@ -281,7 +278,9 @@ export function PocketFormSheet({
 
           <View className="gap-2">
             <View className="flex-row flex-wrap items-center justify-between gap-2">
-              <Label>{t("dashboard.pocket_detail.icon_color")}</Label>
+              <ArthanaFormField.Label>
+                {t("dashboard.pocket_detail.icon_color")}
+              </ArthanaFormField.Label>
               <Text className="text-[13px] font-medium text-muted">
                 {isPocketIconHex(iconColor)
                   ? iconColor
@@ -419,9 +418,9 @@ export function PocketFormSheet({
       {isTabletLayout ? (
         form
       ) : showSettings ? (
-        <ScrollShadow className="shrink" color={overlayColor} size={36}>
+        <ArthanaScrollShadow className="shrink" color={overlayColor} size={36}>
           {scrollableForm}
-        </ScrollShadow>
+        </ArthanaScrollShadow>
       ) : (
         scrollableForm
       )}

@@ -2,7 +2,6 @@ import { useCallback, useRef, useState, type ComponentRef } from "react";
 import { ScrollView, Text, View, useWindowDimensions } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useThemeColor } from "heroui-native/hooks";
-import { ScrollShadow } from "heroui-native/scroll-shadow";
 import { formatRupiahDisplay } from "@/core/utils/currency";
 import {
   DEFAULT_TRANSACTION_FILTERS,
@@ -17,8 +16,9 @@ import { TransactionHistoryList } from "@/features/transactions/presentation/com
 import { getExpenseSubcategoryIcon } from "@/features/transactions/presentation/expenseSubcategoryIcons";
 import {
   ArthanaBottomSheet,
-  ArthanaSheetScrollView,
+  ArthanaScrollShadow,
   ArthanaSectionHeader,
+  ArthanaSheetScrollView,
   formatCalendarDate,
 } from "@/shared/components/ui";
 import { useResponsive } from "@/shared/hooks/useResponsive";
@@ -178,7 +178,7 @@ export function CategoryExpenseList({
           {isTabletLayout ? (
             historyContent
           ) : (
-            <ScrollShadow className="shrink" color={overlayColor} size={36}>
+            <ArthanaScrollShadow className="shrink" color={overlayColor} size={36}>
               <ArthanaSheetScrollView
                 ref={scrollRef}
                 nestedScrollEnabled
@@ -187,7 +187,7 @@ export function CategoryExpenseList({
               >
                 {historyContent}
               </ArthanaSheetScrollView>
-            </ScrollShadow>
+            </ArthanaScrollShadow>
           )}
         </ArthanaBottomSheet>
       )}

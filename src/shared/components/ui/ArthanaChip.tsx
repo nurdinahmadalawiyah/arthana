@@ -24,4 +24,4 @@ export function ArthanaChip({
   );
 }
 
-export { Chip };
+ArthanaChip.Label = Chip.Label;

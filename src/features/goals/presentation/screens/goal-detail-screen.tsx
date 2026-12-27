@@ -1,13 +1,13 @@
 import { Fragment, useState } from "react";
 import { useRouter } from "expo-router";
 import { useThemeColor } from "heroui-native/hooks";
-import { Menu } from "heroui-native/menu";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { formatRupiahDisplay } from "@/core/utils/currency";
 import { AppBarWrapper, BodyWrapper, FooterWrapper } from "@/shared/components/layout";
 import {
+  ArthanaActionMenu,
   ArthanaButton,
   ArthanaCatMascot,
   ArthanaDialog,
@@ -16,7 +16,6 @@ import {
   ArthanaIcon,
   ArthanaIconBox,
   ArthanaSectionHeader,
-  Button,
   formatCalendarDate,
 } from "@/shared/components/ui";
 import { useResponsive } from "@/shared/hooks/useResponsive";
@@ -32,11 +31,7 @@ export function GoalDetailScreen({ goalId }: { goalId?: string }) {
   const { t, i18n } = useTranslation();
   const { isTabletLayout } = useResponsive();
   const insets = useSafeAreaInsets();
-  const [foreground, accentForeground, danger] = useThemeColor([
-    "foreground",
-    "accent-foreground",
-    "danger",
-  ]);
+  const accentForeground = useThemeColor("accent-foreground");
   const goal = useFinanceStore((state) => state.goals.find(({ id }) => id === goalId));
   const updateGoal = useFinanceStore((state) => state.updateGoal);
   const recordContribution = useFinanceStore((state) => state.recordContribution);
@@ -64,33 +59,24 @@ export function GoalDetailScreen({ goalId }: { goalId?: string }) {
       onBackPress={goBack}
       rightElement={
         goal && (
-          <Menu>
-            <Menu.Trigger asChild>
-              <ArthanaButton
-                variant="secondary"
-                size="sm"
-                isIconOnly
-                className="h-9 w-9"
-                accessibilityLabel={t("goals.actions")}
-                hitSlop={4}
-              >
-                <ArthanaIcon name="moreVertical" size={18} color={foreground} />
-              </ArthanaButton>
-            </Menu.Trigger>
-            <Menu.Portal>
-              <Menu.Overlay />
-              <Menu.Content presentation="popover" align="end" width={176}>
-                <Menu.Item onPress={() => openSheet("edit")}>
-                  <ArthanaIcon name="edit" size={17} color={foreground} />
-                  <Menu.ItemTitle>{t("goals.edit")}</Menu.ItemTitle>
-                </Menu.Item>
-                <Menu.Item variant="danger" onPress={() => setDeleteOpen(true)}>
-                  <ArthanaIcon name="trash" size={17} color={danger} />
-                  <Menu.ItemTitle>{t("goals.delete.action")}</Menu.ItemTitle>
-                </Menu.Item>
-              </Menu.Content>
-            </Menu.Portal>
-          </Menu>
+          <ArthanaActionMenu
+            accessibilityLabel={t("goals.actions")}
+            items={[
+              {
+                id: "edit",
+                label: t("goals.edit"),
+                icon: "edit",
+                onPress: () => openSheet("edit"),
+              },
+              {
+                id: "delete",
+                label: t("goals.delete.action"),
+                icon: "trash",
+                danger: true,
+                onPress: () => setDeleteOpen(true),
+              },
+            ]}
+          />
         )
       }
     />
@@ -141,7 +127,9 @@ export function GoalDetailScreen({ goalId }: { goalId?: string }) {
       onPress={() => openSheet("contribution")}
     >
       <ArthanaIcon name="add" size={19} color={accentForeground} />
-      <Button.Label className="font-semibold">{t("goals.contribution.add")}</Button.Label>
+      <ArthanaButton.Label className="font-semibold">
+        {t("goals.contribution.add")}
+      </ArthanaButton.Label>
     </ArthanaButton>
   );
 

@@ -1,6 +1,6 @@
 import React, { type ComponentProps } from "react";
 import { Button } from "heroui-native/button";
-import { Spinner } from "heroui-native/spinner";
+import { ArthanaSpinner } from "./ArthanaSpinner";
 import { useThemeColor } from "heroui-native/hooks";
 
 type RawButtonProps = ComponentProps<typeof Button>;
@@ -54,7 +54,11 @@ export function ArthanaButton({
       }
     >
       {isLoading ? (
-        <Spinner size={size === "sm" ? "sm" : "md"} color={loadingColor ?? foreground} />
+        <ArthanaSpinner
+          aria-hidden
+          size={size === "sm" ? "sm" : "md"}
+          color={loadingColor ?? foreground}
+        />
       ) : typeof children === "string" ? (
         <Button.Label className={`font-semibold`}>{children}</Button.Label>
       ) : (
@@ -64,4 +68,4 @@ export function ArthanaButton({
   );
 }
 
-export { Button };
+ArthanaButton.Label = Button.Label;

@@ -1,7 +1,7 @@
+import { ArthanaChip } from "@/shared/components/ui";
 import React from "react";
 import { Text, View } from "react-native";
 import Animated, { FadeIn, FadeInDown, ZoomIn } from "react-native-reanimated";
-import { Chip } from "heroui-native/chip";
 import { useResponsive } from "@/shared/hooks/useResponsive";
 import type { BudgetingPersonaId } from "@/shared/types/budgeting-persona";
 import { ArthanaCatMascot, profilePose } from "@/shared/components/ui/ArthanaCatMascot";
@@ -26,15 +26,17 @@ export function QuizRevealView({
 
   const chipElement = (
     <Animated.View entering={FadeIn.duration(260).delay(60)}>
-      <Chip
+      <ArthanaChip
         variant="soft"
         size="sm"
         color="accent"
         animation="disable-all"
         className="self-center rounded-full px-3 py-1 tablet:self-start"
       >
-        <Chip.Label className="text-[12px] font-semibold leading-4">{chipLabel}</Chip.Label>
-      </Chip>
+        <ArthanaChip.Label className="text-[12px] font-semibold leading-4">
+          {chipLabel}
+        </ArthanaChip.Label>
+      </ArthanaChip>
     </Animated.View>
   );
 

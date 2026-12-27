@@ -66,6 +66,20 @@ jest.mock("heroui-native/dialog", () => {
     ),
   };
 });
+jest.mock("heroui-native/menu", () => {
+  const { View, Pressable, Text } =
+    jest.requireActual<typeof import("react-native")>("react-native");
+  return {
+    Menu: Object.assign(View, {
+      Trigger: ({ children }: React.PropsWithChildren) => children,
+      Portal: View,
+      Overlay: Pressable,
+      Content: View,
+      Item: Pressable,
+      ItemTitle: Text,
+    }),
+  };
+});
 jest.mock("heroui-native/surface", () => ({ Surface: jest.requireActual("react-native").View }));
 jest.mock("heroui-native/switch", () => ({ Switch: jest.requireActual("react-native").Switch }));
 jest.mock("heroui-native/scroll-shadow", () => ({
@@ -115,6 +129,19 @@ jest.mock("heroui-native/label", () => ({ Label: jest.requireActual("react-nativ
 jest.mock("heroui-native/description", () => ({
   Description: jest.requireActual("react-native").Text,
 }));
+jest.mock("heroui-native/field-error", () => ({
+  FieldError: ({
+    isInvalid,
+    textProps,
+    children,
+  }: React.PropsWithChildren<{
+    isInvalid?: boolean;
+    textProps?: import("react-native").TextProps;
+  }>) => {
+    const { Text } = jest.requireActual<typeof import("react-native")>("react-native");
+    return isInvalid ? <Text {...textProps}>{children}</Text> : null;
+  },
+}));
 jest.mock("heroui-native/input-group", () => {
   const { View, TextInput } = jest.requireActual("react-native");
   return { InputGroup: Object.assign(View, { Prefix: View, Input: TextInput, Suffix: View }) };
@@ -149,6 +176,12 @@ jest.mock("@/shared/components/ui", () => {
     jest.requireActual<typeof import("react-native")>("react-native");
   return {
     ...jest.requireActual("@/shared/components/ui/ArthanaButton"),
+    ...jest.requireActual("@/shared/components/ui/ArthanaCard"),
+    ...jest.requireActual("@/shared/components/ui/ArthanaFormField"),
+    ...jest.requireActual("@/shared/components/ui/ArthanaScrollShadow"),
+    ...jest.requireActual("@/shared/components/ui/ArthanaSpinner"),
+    ...jest.requireActual("@/shared/components/ui/ArthanaSwitch"),
+    ...jest.requireActual("@/shared/components/ui/ArthanaActionMenu"),
     ...jest.requireActual("@/shared/components/ui/ArthanaSocialButton"),
     ...jest.requireActual("@/shared/components/ui/ArthanaDialog"),
     ...jest.requireActual("@/shared/components/ui/ArthanaInlineActionText"),

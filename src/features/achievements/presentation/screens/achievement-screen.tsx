@@ -1,8 +1,7 @@
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { Surface } from "heroui-native/surface";
 import { AppBarWrapper, BodyWrapper, SettingsContainer } from "@/shared/components/layout";
-import { ArthanaIconBox } from "@/shared/components/ui";
+import { ArthanaIconBox, ArthanaSurface } from "@/shared/components/ui";
 import { useResponsive } from "@/shared/hooks/useResponsive";
 import { ACHIEVEMENT_PREVIEW, ACHIEVEMENT_PREVIEW_SUMMARY } from "../achievement-preview";
 import { AchievementBadge } from "../components/achievement-badge";
@@ -28,7 +27,7 @@ export function AchievementScreen() {
       }
     >
       <SettingsContainer>
-        <Surface className="gap-4 rounded-3xl border border-border bg-surface p-4">
+        <ArthanaSurface className="gap-4 p-4">
           <View className="flex-row items-center gap-3.5">
             <ArthanaIconBox name="trophy" tone="accent" boxSize={48} size={24} />
             <Text className="flex-1 text-[17px] font-bold leading-6 text-foreground">
@@ -47,7 +46,7 @@ export function AchievementScreen() {
               style={{ width: `${(count / total) * 100}%` }}
             />
           </View>
-        </Surface>
+        </ArthanaSurface>
 
         <View className="gap-3">
           {rows.map((row) => (
@@ -58,11 +57,11 @@ export function AchievementScreen() {
                 const status = t(item.earned ? "achievements.earned" : "achievements.locked");
 
                 return (
-                  <Surface
+                  <ArthanaSurface
                     key={item.id}
                     accessible
                     accessibilityLabel={`${title}. ${description} ${status}.`}
-                    className="min-w-0 flex-1 items-center gap-2.5 rounded-3xl border border-border bg-surface px-3 py-4"
+                    className="min-w-0 flex-1 items-center gap-2.5 px-3 py-4"
                   >
                     <AchievementBadge id={item.id} earned={item.earned} />
                     <View className="w-full min-w-0 flex-1 items-center gap-1.5">
@@ -78,7 +77,7 @@ export function AchievementScreen() {
                     >
                       {status}
                     </Text>
-                  </Surface>
+                  </ArthanaSurface>
                 );
               })}
               {Array.from({ length: columns - row.length }, (_, index) => (

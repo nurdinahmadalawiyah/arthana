@@ -3,12 +3,11 @@ import { Keyboard, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useThemeColor } from "heroui-native/hooks";
 import {
-  formatCalendarDate,
   ArthanaButton,
   ArthanaChip,
   ArthanaIcon,
   ArthanaTab,
-  Chip,
+  formatCalendarDate,
 } from "@/shared/components/ui";
 import {
   getTransactionPockets,
@@ -162,7 +161,7 @@ export function TransactionFilterBar({
               className="min-h-8 max-w-full gap-1.5 rounded-full"
               hitSlop={{ top: 6, bottom: 6 }}
             >
-              <Chip.Label className="shrink font-semibold">{label}</Chip.Label>
+              <ArthanaChip.Label className="shrink font-semibold">{label}</ArthanaChip.Label>
               <ArthanaIcon name="close" size={14} color={accentForeground} />
             </ArthanaChip>
           ))}

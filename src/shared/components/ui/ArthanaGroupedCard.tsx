@@ -1,6 +1,6 @@
 import React from "react";
 import { Pressable, View, type PressableProps } from "react-native";
-import { Card } from "heroui-native/card";
+import { ArthanaCard } from "./ArthanaCard";
 
 export interface ArthanaGroupedCardProps {
   children: React.ReactNode;
@@ -9,12 +9,9 @@ export interface ArthanaGroupedCardProps {
 
 export function ArthanaGroupedCard({ children, className = "" }: ArthanaGroupedCardProps) {
   return (
-    <Card
-      variant="default"
-      className={`w-full overflow-hidden rounded-3xl border border-border bg-surface p-0 ${className}`}
-    >
-      <Card.Body className="p-0">{children}</Card.Body>
-    </Card>
+    <ArthanaCard className={`w-full overflow-hidden p-0 ${className}`}>
+      <ArthanaCard.Body className="p-0">{children}</ArthanaCard.Body>
+    </ArthanaCard>
   );
 }
 

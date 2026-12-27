@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { useIsFocused, useRouter } from "expo-router";
-import { Card } from "heroui-native/card";
 import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -21,6 +20,7 @@ import { AppBarWrapper, BodyWrapper } from "@/shared/components/layout";
 import {
   ArthanaBottomSheet,
   ArthanaButton,
+  ArthanaCard,
   ArthanaCatMascot,
   ArthanaLinkButton,
   ArthanaSectionHeader,
@@ -123,11 +123,8 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
   );
   const summarySection = (
     <View className="gap-4">
-      <Card
-        variant="default"
-        className="w-full rounded-3xl border border-border bg-surface p-4 tablet:p-5"
-      >
-        <Card.Body className="gap-4">
+      <ArthanaCard className="w-full p-4 tablet:p-5">
+        <ArthanaCard.Body className="gap-4">
           <View className="flex-row items-center justify-between gap-3">
             <View className="flex-1 gap-1">
               <Text className="text-[12px] font-medium text-muted">
@@ -202,8 +199,8 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
               </Text>
             </View>
           </View>
-        </Card.Body>
-      </Card>
+        </ArthanaCard.Body>
+      </ArthanaCard>
     </View>
   );
 

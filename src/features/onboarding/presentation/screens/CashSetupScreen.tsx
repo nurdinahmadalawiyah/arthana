@@ -4,19 +4,16 @@ import { Text, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { useThemeColor } from "heroui-native/hooks";
-import { Description } from "heroui-native/description";
-import { Label } from "heroui-native/label";
-import { TextField } from "heroui-native/text-field";
 import { AppBarWrapper, BodyWrapper } from "@/shared/components/layout";
 import {
   ArthanaCatMascot,
   ArthanaChip,
   ArthanaCurrencyField,
+  ArthanaFormField,
   ArthanaGroupedCard,
   ArthanaHeadline,
   ArthanaIcon,
   ArthanaIconBox,
-  Chip,
 } from "@/shared/components/ui";
 import { useResponsive } from "@/shared/hooks/useResponsive";
 import type { BudgetingPersonaId } from "@/shared/types/budgeting-persona";
@@ -120,22 +117,24 @@ function CashSetupContent({
                       size={15}
                       color={accentColor}
                     />
-                    <Chip.Label className="shrink font-medium">
+                    <ArthanaChip.Label className="shrink font-medium">
                       {t(`budget.preview.buckets.${personaId}.${key}`)}
-                    </Chip.Label>
+                    </ArthanaChip.Label>
                   </ArthanaChip>
                 ))}
               </View>
-              <TextField className="mt-4 gap-2 border-t border-border pt-4">
-                <Label>{balanceLabel}</Label>
+              <ArthanaFormField
+                className="mt-4 border-t border-border pt-4"
+                label={balanceLabel}
+                description={t("budget.cash_setup.balance_hint")}
+              >
                 <ArthanaCurrencyField
                   amount={cashBalance}
                   keypad={field}
                   prefix={currencyPrefix}
                   accessibilityLabel={balanceLabel}
                 />
-                <Description>{t("budget.cash_setup.balance_hint")}</Description>
-              </TextField>
+              </ArthanaFormField>
             </View>
           </ArthanaGroupedCard>
           <ArthanaGroupedCard>

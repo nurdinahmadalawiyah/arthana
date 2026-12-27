@@ -1,9 +1,13 @@
-import { Card } from "heroui-native/card";
 import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
 import { Pressable, Text, View } from "react-native";
 import { formatRupiahDisplay } from "@/core/utils/currency";
-import { ArthanaIcon, ArthanaIconBox, formatCalendarDate } from "@/shared/components/ui";
+import {
+  ArthanaCard,
+  ArthanaIcon,
+  ArthanaIconBox,
+  formatCalendarDate,
+} from "@/shared/components/ui";
 import { getGoalProgress, getSavedAmount, type Goal } from "../../domain/goal";
 
 interface GoalProgressCardProps {
@@ -32,8 +36,8 @@ export function GoalProgressCard({ goal, today, onPress }: GoalProgressCardProps
   const status = isComplete ? t("goals.completed") : overdue ? t("goals.overdue") : deadline;
 
   const card = (
-    <Card variant="default" className="rounded-3xl border border-border bg-surface p-4">
-      <Card.Body className="gap-3.5">
+    <ArthanaCard className="p-4">
+      <ArthanaCard.Body className="gap-3.5">
         <View className="flex-row items-center gap-3">
           <ArthanaIconBox name={goal.icon} tone="accent" size={21} />
           <View className="min-w-0 flex-1 gap-0.5">
@@ -75,8 +79,8 @@ export function GoalProgressCard({ goal, today, onPress }: GoalProgressCardProps
             {t("goals.of_target", { amount: targetLabel })}
           </Text>
         </View>
-      </Card.Body>
-    </Card>
+      </ArthanaCard.Body>
+    </ArthanaCard>
   );
 
   if (!onPress) return card;

@@ -1,5 +1,5 @@
 import { Text, View } from "react-native";
-import { Card } from "heroui-native/card";
+import { ArthanaCard } from "./ArthanaCard";
 import { useResponsive } from "@/shared/hooks/useResponsive";
 import { ArthanaCatMascot } from "./ArthanaCatMascot";
 
@@ -14,8 +14,10 @@ export function ArthanaEmptyState({ title, description, compact = false }: Artha
   const useTabletSizing = isTabletLayout && !compact;
 
   return (
-    <Card variant="default" className="w-full rounded-3xl border border-border bg-surface p-0">
-      <Card.Body className={`items-center gap-2 ${useTabletSizing ? "px-6 py-8" : "px-5 py-6"}`}>
+    <ArthanaCard className="w-full p-0">
+      <ArthanaCard.Body
+        className={`items-center gap-2 ${useTabletSizing ? "px-6 py-8" : "px-5 py-6"}`}
+      >
         <ArthanaCatMascot pose="pose_12_belum_ada_data" size={useTabletSizing ? 152 : 112} />
         <View className="w-full max-w-sm items-center gap-1.5">
           <Text
@@ -28,7 +30,7 @@ export function ArthanaEmptyState({ title, description, compact = false }: Artha
             <Text className="text-center text-sm leading-5 text-muted">{description}</Text>
           )}
         </View>
-      </Card.Body>
-    </Card>
+      </ArthanaCard.Body>
+    </ArthanaCard>
   );
 }

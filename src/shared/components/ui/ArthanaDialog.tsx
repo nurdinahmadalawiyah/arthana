@@ -249,5 +249,3 @@ export function ArthanaDialog({
     </Modal>
   );
 }
-
-export { Dialog };

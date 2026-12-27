@@ -1,8 +1,7 @@
 import React from "react";
 import { View } from "react-native";
 import { Image } from "expo-image";
-import { Spinner } from "heroui-native/spinner";
-import { ArthanaHeadline, ArthanaSubtitle } from "@/shared/components/ui";
+import { ArthanaHeadline, ArthanaSpinner, ArthanaSubtitle } from "@/shared/components/ui";
 import { mascotAssets } from "@/shared/components/ui/mascotAssets";
 import { useResponsive } from "@/shared/hooks/useResponsive";
 
@@ -39,7 +38,7 @@ export function QuizProfileLoadingView({ headline, subtitle }: QuizProfileLoadin
           className="w-full items-center gap-5"
         >
           <ArthanaSubtitle className="pr-0 text-center">{subtitle}</ArthanaSubtitle>
-          <Spinner size="md" aria-hidden />
+          <ArthanaSpinner size="md" aria-hidden />
         </View>
       </View>
     </View>

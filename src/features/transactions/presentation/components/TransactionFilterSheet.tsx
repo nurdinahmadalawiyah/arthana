@@ -2,21 +2,19 @@ import { useRef, useState, type ComponentRef, type ReactNode } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useThemeColor } from "heroui-native/hooks";
-import { ScrollShadow } from "heroui-native/scroll-shadow";
-import { Switch } from "heroui-native/switch";
 import { BUDGET_CATEGORY_CATALOG } from "@/core/utils/budget-category-catalog";
 import { getPocketIcon } from "@/features/pockets/domain/pocket-config";
 import { usePocketList } from "@/features/pockets/presentation/hooks/useAllPockets";
 import { useFinanceStore } from "@/features/finance/presentation/store/finance-store";
 import {
   ArthanaBottomSheet,
-  ArthanaSheetScrollView,
   ArthanaButton,
   ArthanaChip,
   ArthanaIcon,
+  ArthanaScrollShadow,
   ArthanaSelect,
-  Button,
-  Chip,
+  ArthanaSheetScrollView,
+  ArthanaSwitch,
   formatCalendarDate,
   type ArthanaIconName,
 } from "@/shared/components/ui";
@@ -60,7 +58,7 @@ function FilterToggle({
   return (
     <View className="flex-row items-center justify-between gap-3 py-1">
       <Text className="flex-1 text-[15px] font-semibold text-foreground">{label}</Text>
-      <Switch
+      <ArthanaSwitch
         accessibilityLabel={label}
         isSelected={selected}
         onSelectedChange={onSelectedChange}
@@ -93,7 +91,7 @@ function FilterChoiceChip({
       onPress={onPress}
     >
       <ArthanaIcon name={iconName} size={14} color={iconColor} />
-      <Chip.Label className="shrink font-semibold">{label}</Chip.Label>
+      <ArthanaChip.Label className="shrink font-semibold">{label}</ArthanaChip.Label>
     </ArthanaChip>
   );
 }
@@ -291,9 +289,9 @@ export function TransactionFilterSheet({
               setPeriodMenuOpen(false);
             }}
           >
-            <Button.Label className="shrink text-center font-semibold text-default-foreground">
+            <ArthanaButton.Label className="shrink text-center font-semibold text-default-foreground">
               {t("transactions.filters.reset")}
-            </Button.Label>
+            </ArthanaButton.Label>
           </ArthanaButton>
           <ArthanaButton
             size="md"
@@ -305,11 +303,11 @@ export function TransactionFilterSheet({
               onOpenChange(false);
             }}
           >
-            <Button.Label className="shrink text-center font-semibold">
+            <ArthanaButton.Label className="shrink text-center font-semibold">
               {valid
                 ? t("transactions.filters.show", { count })
                 : t("transactions.filters.complete_range")}
-            </Button.Label>
+            </ArthanaButton.Label>
           </ArthanaButton>
         </View>
       }
@@ -317,7 +315,7 @@ export function TransactionFilterSheet({
       {isTabletLayout ? (
         form
       ) : (
-        <ScrollShadow className="shrink" color={overlayColor} size={36}>
+        <ArthanaScrollShadow className="shrink" color={overlayColor} size={36}>
           <ArthanaSheetScrollView
             ref={scrollRef}
             nestedScrollEnabled
@@ -328,7 +326,7 @@ export function TransactionFilterSheet({
           >
             {form}
           </ArthanaSheetScrollView>
-        </ScrollShadow>
+        </ArthanaScrollShadow>
       )}
     </ArthanaBottomSheet>
   );

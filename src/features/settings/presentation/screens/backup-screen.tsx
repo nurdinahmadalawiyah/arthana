@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Text, View } from "react-native";
 import { Redirect } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { Surface } from "heroui-native/surface";
 import {
   useSessionStore,
   selectIsGoogleConnected,
@@ -11,6 +10,7 @@ import { AppBarWrapper, BodyWrapper, SettingsContainer } from "@/shared/componen
 import {
   ArthanaButton,
   ArthanaIconBox,
+  ArthanaSurface,
   SettingsRow,
   SettingsSection,
 } from "@/shared/components/ui";
@@ -33,7 +33,7 @@ export function BackupScreen() {
       }
     >
       <SettingsContainer>
-        <Surface className="gap-4 rounded-3xl border border-border bg-surface p-4">
+        <ArthanaSurface className="gap-4 p-4">
           <View className="flex-row items-center gap-3">
             <ArthanaIconBox name="cloudBackup" tone="accent" size={24} boxSize={48} />
             <View className="flex-1 gap-1">
@@ -54,7 +54,7 @@ export function BackupScreen() {
           <ArthanaButton size="md" isDisabled>
             {t("settings.backup.backup_now")}
           </ArthanaButton>
-        </Surface>
+        </ArthanaSurface>
 
         <SettingsSection title={t("settings.backup.options")}>
           <SettingsRow

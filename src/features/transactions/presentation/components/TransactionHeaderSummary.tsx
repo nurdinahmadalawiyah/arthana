@@ -1,7 +1,7 @@
+import { ArthanaCard } from "@/shared/components/ui";
 import type { ReactNode } from "react";
 import { Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
-import { Card } from "heroui-native/card";
 import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
 import { formatRupiahDisplay } from "@/core/utils/currency";
@@ -69,11 +69,8 @@ export function TransactionHeaderSummary({
       ) : null}
 
       {showSummaryCard ? (
-        <Card
-          variant="default"
-          className="w-full overflow-hidden rounded-3xl border border-border bg-surface p-0"
-        >
-          <Card.Body className={isCompactTablet ? "gap-3 px-3 py-4" : "gap-3 p-4"}>
+        <ArthanaCard className="w-full overflow-hidden p-0">
+          <ArthanaCard.Body className={isCompactTablet ? "gap-3 px-3 py-4" : "gap-3 p-4"}>
             <View
               className={
                 isTabletLayout
@@ -127,8 +124,8 @@ export function TransactionHeaderSummary({
                 </Text>
               </View>
             )}
-          </Card.Body>
-        </Card>
+          </ArthanaCard.Body>
+        </ArthanaCard>
       ) : null}
     </Animated.View>
   );

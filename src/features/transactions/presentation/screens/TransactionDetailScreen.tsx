@@ -1,8 +1,6 @@
 import { Fragment, useState } from "react";
 import { useRouter } from "expo-router";
-import { Card } from "heroui-native/card";
 import { useThemeColor } from "heroui-native/hooks";
-import { Menu } from "heroui-native/menu";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -11,7 +9,8 @@ import { useFinanceStore } from "@/features/finance/presentation/store/finance-s
 import { type ArthanaIconName } from "@/shared/components/icons";
 import { AppBarWrapper, BodyWrapper } from "@/shared/components/layout";
 import {
-  ArthanaButton,
+  ArthanaActionMenu,
+  ArthanaCard,
   ArthanaDialog,
   ArthanaEmptyState,
   ArthanaGroupedCard,
@@ -33,12 +32,7 @@ export function TransactionDetailScreen({ transactionId }: { transactionId?: str
   const router = useRouter();
   const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
-  const [warning, muted, foreground, danger] = useThemeColor([
-    "warning",
-    "muted",
-    "foreground",
-    "danger",
-  ]);
+  const [warning, muted] = useThemeColor(["warning", "muted"]);
   const { getLabel } = useExpenseSubcategories();
   const transaction = usePreviewTransaction(transactionId, i18n.resolvedLanguage ?? "id");
   const deleteTransaction = useFinanceStore((state) => state.deleteTransaction);
@@ -59,46 +53,31 @@ export function TransactionDetailScreen({ transactionId }: { transactionId?: str
       onBackPress={goBack}
       rightElement={
         transaction && (
-          <Menu>
-            <Menu.Trigger asChild>
-              <ArthanaButton
-                variant="secondary"
-                size="sm"
-                isIconOnly
-                className="h-9 w-9"
-                accessibilityLabel={t("transactions.detail.actions")}
-                hitSlop={4}
-              >
-                <ArthanaIcon name="moreVertical" size={18} color={foreground} />
-              </ArthanaButton>
-            </Menu.Trigger>
-            <Menu.Portal>
-              <Menu.Overlay />
-              <Menu.Content presentation="popover" align="end" width={176}>
-                <Menu.Item
-                  onPress={() =>
-                    router.push({
-                      pathname: "/add-transaction",
-                      params: { editId: transaction.id },
-                    })
-                  }
-                >
-                  <ArthanaIcon name="edit" size={17} color={foreground} />
-                  <Menu.ItemTitle>{t("transactions.edit.action")}</Menu.ItemTitle>
-                </Menu.Item>
-                <Menu.Item
-                  variant="danger"
-                  onPress={() => {
-                    setDeleteFailed(false);
-                    setConfirmDelete(true);
-                  }}
-                >
-                  <ArthanaIcon name="trash" size={17} color={danger} />
-                  <Menu.ItemTitle>{t("transactions.delete.action")}</Menu.ItemTitle>
-                </Menu.Item>
-              </Menu.Content>
-            </Menu.Portal>
-          </Menu>
+          <ArthanaActionMenu
+            accessibilityLabel={t("transactions.detail.actions")}
+            items={[
+              {
+                id: "edit",
+                label: t("transactions.edit.action"),
+                icon: "edit",
+                onPress: () =>
+                  router.push({
+                    pathname: "/add-transaction",
+                    params: { editId: transaction.id },
+                  }),
+              },
+              {
+                id: "delete",
+                label: t("transactions.delete.action"),
+                icon: "trash",
+                danger: true,
+                onPress: () => {
+                  setDeleteFailed(false);
+                  setConfirmDelete(true);
+                },
+              },
+            ]}
+          />
         )
       }
     />
@@ -181,8 +160,8 @@ export function TransactionDetailScreen({ transactionId }: { transactionId?: str
             {t("transactions.delete.error")}
           </Text>
         )}
-        <Card variant="default" className="w-full rounded-3xl border border-border bg-surface p-0">
-          <Card.Body className="gap-4 p-5">
+        <ArthanaCard className="w-full p-0">
+          <ArthanaCard.Body className="gap-4 p-5">
             <View className="flex-row items-center gap-3">
               <ArthanaIconBox
                 name={transaction.iconName}
@@ -217,8 +196,8 @@ export function TransactionDetailScreen({ transactionId }: { transactionId?: str
                 </Text>
               </View>
             )}
-          </Card.Body>
-        </Card>
+          </ArthanaCard.Body>
+        </ArthanaCard>
 
         <ArthanaGroupedCard>
           {rows.map(({ icon, label, value, onPress }, index) => {

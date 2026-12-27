@@ -1,3 +1,4 @@
+import { ArthanaScrollShadow } from "@/shared/components/ui";
 import { useProfilePersona } from "@/shared/hooks/useProfilePersona";
 import {
   useSessionStore,
@@ -17,7 +18,6 @@ import {
 import React, { useState } from "react";
 import { View } from "react-native";
 import { useRouter } from "expo-router";
-import { ScrollShadow } from "heroui-native/scroll-shadow";
 import { useTranslation } from "react-i18next";
 import Animated, {
   runOnJS,
@@ -189,7 +189,7 @@ export function DashboardScreen() {
         </View>
       </Animated.View>
 
-      <ScrollShadow className="flex-1" size={bottomContentInset} visibility="bottom">
+      <ArthanaScrollShadow className="flex-1" size={bottomContentInset} visibility="bottom">
         <Animated.ScrollView
           onScroll={scrollHandler}
           scrollEventThrottle={16}
@@ -293,7 +293,7 @@ export function DashboardScreen() {
             )}
           </View>
         </Animated.ScrollView>
-      </ScrollShadow>
+      </ArthanaScrollShadow>
     </View>
   );
 }

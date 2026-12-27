@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ScrollView, View, useWindowDimensions } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useThemeColor } from "heroui-native/hooks";
-import { ArthanaChip, ArthanaIcon, ArthanaSectionHeader, Chip } from "@/shared/components/ui";
+import { ArthanaChip, ArthanaIcon, ArthanaSectionHeader } from "@/shared/components/ui";
 import {
   EXPENSE_CATEGORIES,
   getExpenseSubcategories,
@@ -65,9 +65,9 @@ export function ExpenseSubcategoryPicker(props: ExpenseSubcategoryPickerProps) {
             size={14}
             color={selected ? accentForeground : defaultSoftForeground}
           />
-          <Chip.Label className="font-semibold" numberOfLines={1}>
+          <ArthanaChip.Label className="font-semibold" numberOfLines={1}>
             {label}
-          </Chip.Label>
+          </ArthanaChip.Label>
         </ArthanaChip>
       );
     }

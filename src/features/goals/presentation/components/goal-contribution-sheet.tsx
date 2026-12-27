@@ -1,6 +1,4 @@
 import { useRef, useState } from "react";
-import { Label } from "heroui-native/label";
-import { TextField } from "heroui-native/text-field";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import { formatRupiahDisplay } from "@/core/utils/currency";
@@ -16,6 +14,7 @@ import {
   ArthanaChoiceCarousel,
   ArthanaCurrencyField,
   ArthanaCurrencyKeypad,
+  ArthanaFormField,
   ArthanaLinkButton,
 } from "@/shared/components/ui";
 import { useArthanaAmountKeypad } from "@/shared/hooks/useArthanaAmountKeypad";
@@ -65,8 +64,7 @@ export function GoalContributionSheet({
 
   const form = (
     <View className="gap-4">
-      <TextField className="gap-2" isRequired>
-        <Label>{label}</Label>
+      <ArthanaFormField isRequired label={label}>
         <ArthanaCurrencyField
           variant="secondary"
           amount={amount}
@@ -81,7 +79,7 @@ export function GoalContributionSheet({
           inputClassName="font-bold tabular-nums"
           prefix={prefix}
         />
-      </TextField>
+      </ArthanaFormField>
       <ArthanaChoiceCarousel
         isRequired
         label={t("transactions.add.source_pocket")}

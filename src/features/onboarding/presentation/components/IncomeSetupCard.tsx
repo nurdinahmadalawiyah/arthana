@@ -1,13 +1,14 @@
 import React, { type ComponentProps } from "react";
 import { View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
-import { Card } from "heroui-native/card";
-import { Chip } from "heroui-native/chip";
-import { Description } from "heroui-native/description";
-import { TextField } from "heroui-native/text-field";
 import { useTranslation } from "react-i18next";
 import { INCOME_PRESETS } from "../utils/income-setup-presets";
-import { ArthanaCurrencyField } from "@/shared/components/ui";
+import {
+  ArthanaCard,
+  ArthanaChip,
+  ArthanaCurrencyField,
+  ArthanaFormField,
+} from "@/shared/components/ui";
 
 export interface IncomeSetupCardProps {
   amount: number | null;
@@ -19,12 +20,12 @@ export function IncomeSetupCard({ amount, onSelectPreset, keypad }: IncomeSetupC
   const { t } = useTranslation();
   return (
     <Animated.View entering={FadeInDown.duration(300).delay(80)} className="w-full">
-      <Card
-        variant="default"
-        className="w-full rounded-3xl border border-border bg-surface p-5 tablet:p-6"
-      >
-        <Card.Body className="gap-4">
-          <TextField className="gap-2">
+      <ArthanaCard className="w-full p-5 tablet:p-6">
+        <ArthanaCard.Body className="gap-4">
+          <ArthanaFormField
+            description={t("budget.income.field_helper")}
+            descriptionClassName="text-[12px] leading-4.5 text-muted"
+          >
             <ArthanaCurrencyField
               amount={amount}
               keypad={keypad}
@@ -33,18 +34,14 @@ export function IncomeSetupCard({ amount, onSelectPreset, keypad }: IncomeSetupC
               inputClassName="text-[18px] font-extrabold tracking-tight text-foreground"
               accessibilityLabel={t("budget.income.field_label")}
             />
-
-            <Description className="text-[12px] leading-4.5 text-muted">
-              {t("budget.income.field_helper")}
-            </Description>
-          </TextField>
+          </ArthanaFormField>
 
           <View className="flex-row flex-wrap gap-2">
             {INCOME_PRESETS.map((preset) => {
               const isSelected = amount === preset.amount;
 
               return (
-                <Chip
+                <ArthanaChip
                   key={preset.id}
                   variant={isSelected ? "primary" : "secondary"}
                   size="md"
@@ -54,15 +51,15 @@ export function IncomeSetupCard({ amount, onSelectPreset, keypad }: IncomeSetupC
                   onPress={() => onSelectPreset(preset.amount)}
                   className="rounded-full px-3.5"
                 >
-                  <Chip.Label className="text-[13px] font-semibold">
+                  <ArthanaChip.Label className="text-[13px] font-semibold">
                     {t(preset.labelKey)}
-                  </Chip.Label>
-                </Chip>
+                  </ArthanaChip.Label>
+                </ArthanaChip>
               );
             })}
           </View>
-        </Card.Body>
-      </Card>
+        </ArthanaCard.Body>
+      </ArthanaCard>
     </Animated.View>
   );
 }

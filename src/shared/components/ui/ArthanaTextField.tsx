@@ -1,14 +1,12 @@
 import type { ReactNode, Ref } from "react";
 import { View } from "react-native";
-import { FieldError } from "heroui-native/field-error";
 import { useThemeColor } from "heroui-native/hooks";
 import type { InputProps, InputRef } from "heroui-native/input";
 import { InputGroup } from "heroui-native/input-group";
-import { Label } from "heroui-native/label";
-import { TextField } from "heroui-native/text-field";
 import { twMerge } from "tailwind-merge";
 import { useAndroidTextFieldBackspace } from "@/shared/hooks/useAndroidTextFieldBackspace";
 import { ArthanaIcon, type ArthanaIconName } from "../icons/ArthanaIcon";
+import { ArthanaFormField } from "./ArthanaFormField";
 import { insetFieldOutlineStyle } from "./field-focus-style";
 
 export type ArthanaTextFieldProps = Omit<InputProps, "children" | "containerClassName"> & {
@@ -38,13 +36,13 @@ export function ArthanaTextField({
   const editingProps = useAndroidTextFieldBackspace(inputProps, ref, isDisabled);
 
   return (
-    <TextField
-      className="gap-2"
+    <ArthanaFormField
+      label={label}
+      errorMessage={errorMessage}
       isRequired={isRequired}
       isDisabled={isDisabled}
       isInvalid={isInvalid}
     >
-      {label && <Label>{label}</Label>}
       <View className="flex-row items-center gap-2">
         <InputGroup className="min-w-0 flex-1">
           <InputGroup.Input
@@ -62,14 +60,6 @@ export function ArthanaTextField({
         </InputGroup>
         {trailingContent}
       </View>
-      {errorMessage && (
-        <FieldError
-          isInvalid
-          textProps={{ accessibilityRole: "alert", accessibilityLiveRegion: "polite" }}
-        >
-          {errorMessage}
-        </FieldError>
-      )}
-    </TextField>
+    </ArthanaFormField>
   );
 }

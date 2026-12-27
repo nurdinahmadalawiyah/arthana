@@ -15,7 +15,6 @@ import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import { useThemeColor } from "heroui-native/hooks";
-import { Switch } from "heroui-native/switch";
 import { colorKit } from "heroui-native/utils";
 import { formatRupiahDisplay } from "@/core/utils/currency";
 import { getPocketIcon } from "@/features/pockets/domain/pocket-config";
@@ -30,6 +29,7 @@ import {
   ArthanaIcon,
   ArthanaIconBox,
   ArthanaLinkButton,
+  ArthanaSwitch,
   ArthanaTextField,
   type ArthanaIconName,
 } from "@/shared/components/ui";
@@ -422,7 +422,7 @@ export function AddTransactionScreen({
               <Text className="flex-1 text-sm font-medium text-foreground">
                 {t("transactions.add.impulsive")}
               </Text>
-              <Switch
+              <ArthanaSwitch
                 accessibilityLabel={t("transactions.add.impulsive")}
                 isSelected={isImpulsive}
                 onSelectedChange={setImpulsiveOverride}

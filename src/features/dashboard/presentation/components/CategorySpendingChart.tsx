@@ -1,11 +1,10 @@
 import { useState } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { Card } from "heroui-native/card";
 import { useThemeColor } from "heroui-native/hooks";
 import Svg, { Circle, G } from "react-native-svg";
 import { formatRupiahDisplay } from "@/core/utils/currency";
-import { ArthanaSectionHeader, ArthanaTab } from "@/shared/components/ui";
+import { ArthanaCard, ArthanaSectionHeader, ArthanaTab } from "@/shared/components/ui";
 
 type ChartTab = "pockets" | "expenses";
 
@@ -61,8 +60,8 @@ export function CategorySpendingChart({
   return (
     <View className="gap-3">
       {showHeading && <ArthanaSectionHeader title={title} />}
-      <Card variant="default" className="w-full rounded-3xl border border-border bg-surface p-4">
-        <Card.Body className="items-center gap-4">
+      <ArthanaCard className="w-full p-4">
+        <ArthanaCard.Body className="items-center gap-4">
           {expenses && (
             <View className="w-full">
               <ArthanaTab<ChartTab>
@@ -142,8 +141,8 @@ export function CategorySpendingChart({
               {t("dashboard.category_detail.no_expenses_this_month")}
             </Text>
           )}
-        </Card.Body>
-      </Card>
+        </ArthanaCard.Body>
+      </ArthanaCard>
     </View>
   );
 }

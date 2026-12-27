@@ -1,7 +1,7 @@
+import { ArthanaCard } from "@/shared/components/ui";
 import React from "react";
 import { Pressable, Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
-import { Card } from "heroui-native/card";
 import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
 import { formatRupiahDisplay } from "@/core/utils/currency";
@@ -32,11 +32,8 @@ export function DashboardGoldVaultCard({
       className={className ?? "mx-auto mt-4 w-full max-w-2xl px-5"}
     >
       <Pressable onPress={onPress} className="active:opacity-95">
-        <Card
-          variant="default"
-          className="w-full rounded-3xl border border-border bg-surface p-4 tablet:p-5"
-        >
-          <Card.Body className="gap-3">
+        <ArthanaCard className="w-full p-4 tablet:p-5">
+          <ArthanaCard.Body className="gap-3">
             <View className="flex-row items-center justify-between gap-3">
               <View className="min-w-0 flex-1 flex-row items-center gap-2.5">
                 <View className="h-9 w-9 items-center justify-center rounded-2xl bg-accent-soft">
@@ -75,8 +72,8 @@ export function DashboardGoldVaultCard({
               </View>
               <Text className="text-[12px] font-semibold text-muted">{progressPercent}%</Text>
             </View>
-          </Card.Body>
-        </Card>
+          </ArthanaCard.Body>
+        </ArthanaCard>
       </Pressable>
     </Animated.View>
   );

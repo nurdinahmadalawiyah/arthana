@@ -1,10 +1,9 @@
 import { Text, View } from "react-native";
 import { useRouter } from "expo-router";
-import { Spinner } from "heroui-native/spinner";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppBarWrapper, BodyWrapper } from "@/shared/components/layout";
-import { ArthanaLinkButton } from "@/shared/components/ui";
+import { ArthanaLinkButton, ArthanaSpinner } from "@/shared/components/ui";
 import { CategoryPocketList } from "@/features/pockets/presentation/components/CategoryPocketList";
 import { PocketSearchButton } from "../components/PocketSearchButton";
 import { useAllPockets } from "../hooks/useAllPockets";
@@ -25,7 +24,7 @@ export function AllPocketsScreen() {
           accessibilityRole="progressbar"
           accessibilityLabel={t("dashboard.pocket_list.loading")}
         >
-          <Spinner size="sm" />
+          <ArthanaSpinner size="sm" />
         </View>
       )}
       {hasLoadError && (

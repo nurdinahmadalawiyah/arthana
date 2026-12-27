@@ -2,8 +2,6 @@ import { DatabaseException } from "@/core/errors";
 import { Fragment, useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { useRouter } from "expo-router";
-import { Card } from "heroui-native/card";
-import { Spinner } from "heroui-native/spinner";
 import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -18,14 +16,14 @@ import { usePreviewTransactionRecords } from "@/features/transactions/presentati
 import { AppBarWrapper, BodyWrapper } from "@/shared/components/layout";
 import {
   ArthanaButton,
+  ArthanaCard,
   ArthanaCatMascot,
   ArthanaChip,
   ArthanaGroupedCard,
   ArthanaIcon,
   ArthanaIconBox,
   ArthanaSectionHeader,
-  Button,
-  Chip,
+  ArthanaSpinner,
 } from "@/shared/components/ui";
 import { useResponsive } from "@/shared/hooks/useResponsive";
 import { pocketUseCases } from "@/core/di/finance";
@@ -159,11 +157,8 @@ export function PocketDetailScreen({
         {data && pocket ? (
           <View className={isTabletLayout ? "flex-row items-start gap-6" : "gap-5"}>
             <View className={isTabletLayout ? "w-[48%] gap-5" : "gap-5"}>
-              <Card
-                variant="default"
-                className="w-full rounded-3xl border border-border bg-surface p-4 tablet:p-5"
-              >
-                <Card.Body className="gap-3">
+              <ArthanaCard className="w-full p-4 tablet:p-5">
+                <ArthanaCard.Body className="gap-3">
                   <View className="flex-row items-center justify-between gap-3">
                     <View className="flex-1 gap-1">
                       <Text className="text-[12px] font-medium text-muted">
@@ -223,7 +218,9 @@ export function PocketDetailScreen({
                         onPress={() => openAction("balance")}
                       >
                         <ArthanaIcon name="wallet" size={16} color={accentForeground} />
-                        <Button.Label className="font-semibold">{updateBalanceLabel}</Button.Label>
+                        <ArthanaButton.Label className="font-semibold">
+                          {updateBalanceLabel}
+                        </ArthanaButton.Label>
                       </ArthanaButton>
                     </View>
                     <View className="min-w-36 flex-1">
@@ -235,12 +232,14 @@ export function PocketDetailScreen({
                         onPress={() => openAction("edit")}
                       >
                         <ArthanaIcon name="edit" size={16} color={secondaryForeground} />
-                        <Button.Label className="font-semibold">{editPocketLabel}</Button.Label>
+                        <ArthanaButton.Label className="font-semibold">
+                          {editPocketLabel}
+                        </ArthanaButton.Label>
                       </ArthanaButton>
                     </View>
                   </View>
-                </Card.Body>
-              </Card>
+                </ArthanaCard.Body>
+              </ArthanaCard>
 
               {(linkedGoals.length > 0 || savings?.available != null) && (
                 <View className="gap-3">
@@ -289,11 +288,8 @@ export function PocketDetailScreen({
               {categories.length > 0 && (
                 <View className="gap-3">
                   <ArthanaSectionHeader title={t("dashboard.create_pocket.category")} />
-                  <Card
-                    variant="default"
-                    className="w-full rounded-3xl border border-border bg-surface p-4"
-                  >
-                    <Card.Body className="flex-row flex-wrap gap-2">
+                  <ArthanaCard className="w-full p-4">
+                    <ArthanaCard.Body className="flex-row flex-wrap gap-2">
                       {categories.map((category) => (
                         <ArthanaChip
                           key={category.id}
@@ -301,13 +297,13 @@ export function PocketDetailScreen({
                           className="max-w-full gap-1.5"
                         >
                           <ArthanaIcon name={category.iconName} size={15} color={accentColor} />
-                          <Chip.Label className="shrink font-medium">
+                          <ArthanaChip.Label className="shrink font-medium">
                             {t(category.titleKey)}
-                          </Chip.Label>
+                          </ArthanaChip.Label>
                         </ArthanaChip>
                       ))}
-                    </Card.Body>
-                  </Card>
+                    </ArthanaCard.Body>
+                  </ArthanaCard>
                 </View>
               )}
               {isTabletLayout && (
@@ -332,10 +328,10 @@ export function PocketDetailScreen({
             </View>
           </View>
         ) : (
-          <Card variant="default" className="rounded-3xl border border-border bg-surface p-6">
-            <Card.Body className="items-center gap-3">
+          <ArthanaCard className="p-6">
+            <ArthanaCard.Body className="items-center gap-3">
               {isCustomPocket && savedPocket === undefined ? (
-                <Spinner size="sm" accessibilityLabel={t("loading.a11y")} />
+                <ArthanaSpinner size="sm" accessibilityLabel={t("loading.a11y")} />
               ) : (
                 <Text className="text-center text-[14px] font-medium text-muted">
                   {t(
@@ -356,8 +352,8 @@ export function PocketDetailScreen({
                   {t("dashboard.pocket_list.retry")}
                 </ArthanaButton>
               )}
-            </Card.Body>
-          </Card>
+            </ArthanaCard.Body>
+          </ArthanaCard>
         )}
       </View>
       {data && pocket && action && (

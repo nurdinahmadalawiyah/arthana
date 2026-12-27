@@ -1,7 +1,5 @@
 import { InitialBudgetSetupGate } from "../components/InitialBudgetSetupGate";
 import { useThemeColor } from "heroui-native/hooks";
-import { Label } from "heroui-native/label";
-import { TextField } from "heroui-native/text-field";
 import React, { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -12,10 +10,10 @@ import {
   ArthanaButton,
   ArthanaCatMascot,
   ArthanaCurrencyField,
+  ArthanaFormField,
   ArthanaGroupedCard,
   ArthanaIcon,
   ArthanaSectionHeader,
-  Button,
 } from "@/shared/components/ui";
 import { useResponsive } from "@/shared/hooks/useResponsive";
 import {
@@ -140,8 +138,10 @@ function BudgetPreviewContent({ personaId }: { personaId: BudgetingPersonaId }) 
         {t("budget.preview.title")}
       </Text>
       <Text className="text-base text-muted tablet:text-center">{methodName}</Text>
-      <TextField className="mt-4 w-full gap-2 tablet:max-w-80">
-        <Label>{t("budget.preview.income_label")}</Label>
+      <ArthanaFormField
+        className="mt-4 w-full tablet:max-w-80"
+        label={t("budget.preview.income_label")}
+      >
         <ArthanaCurrencyField
           amount={incomeAmount}
           prefix={currencyPrefix}
@@ -159,7 +159,7 @@ function BudgetPreviewContent({ personaId }: { personaId: BudgetingPersonaId }) 
             </Pressable>
           }
         />
-      </TextField>
+      </ArthanaFormField>
     </View>
   );
 
@@ -196,9 +196,9 @@ function BudgetPreviewContent({ personaId }: { personaId: BudgetingPersonaId }) 
               onPress={() => setCustomAmounts(defaultAmounts)}
             >
               <ArthanaIcon name="refresh" size={15} color={foregroundColor} />
-              <Button.Label className="font-semibold">
+              <ArthanaButton.Label className="font-semibold">
                 {t("budget.preview.reset_split")}
-              </Button.Label>
+              </ArthanaButton.Label>
             </ArthanaButton>
           </View>
         )}

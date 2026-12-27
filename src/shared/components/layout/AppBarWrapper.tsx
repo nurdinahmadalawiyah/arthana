@@ -2,7 +2,7 @@ import React from "react";
 import { Text, View, type ColorValue, type ViewProps } from "react-native";
 import { useRouter } from "expo-router";
 import { useThemeColor } from "heroui-native/hooks";
-import { ArthanaIcon, ArthanaLogo, Button } from "@/shared/components/ui";
+import { ArthanaButton, ArthanaIcon, ArthanaLogo } from "@/shared/components/ui";
 import { ArthanaHeaderIconButton } from "@/shared/components/ui/ArthanaHeaderIconButton";
 
 export interface AppBarWrapperProps extends ViewProps {
@@ -64,16 +64,16 @@ export function AppBarWrapper({
                   onPress={handleBack}
                 />
               ) : (
-                <Button
+                <ArthanaButton
                   isIconOnly
                   variant="secondary"
                   size="sm"
                   accessibilityLabel={backAccessibilityLabel}
-                  className="h-9 w-9 rounded-full"
+                  className="h-9 w-9"
                   onPress={handleBack}
                 >
                   <ArthanaIcon name="back" size={18} color={foregroundColor} />
-                </Button>
+                </ArthanaButton>
               ))}
           </View>
 
