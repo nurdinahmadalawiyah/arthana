@@ -1,6 +1,5 @@
-import { View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { ArthanaButton, ArthanaDialog } from "@/shared/components/ui";
+import { ArthanaActionGroup, ArthanaButton, ArthanaDialog } from "@/shared/components/ui";
 import type { GoogleIdentityEntity } from "../../domain/entities/google-identity-entity";
 
 export interface ConnectGoogleDialogProps {
@@ -22,7 +21,7 @@ export function ConnectGoogleDialog({ identity, onDecision }: ConnectGoogleDialo
         account: identity?.email ?? identity?.displayName ?? "Google",
       })}
       footer={
-        <View className="flex-row gap-3">
+        <ArthanaActionGroup>
           <ArthanaButton
             variant="secondary"
             size="sm"
@@ -34,7 +33,7 @@ export function ConnectGoogleDialog({ identity, onDecision }: ConnectGoogleDialo
           <ArthanaButton size="sm" className="flex-1" onPress={() => onDecision(true)}>
             {t("login.confirm")}
           </ArthanaButton>
-        </View>
+        </ArthanaActionGroup>
       }
     />
   );

@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Platform, View } from "react-native";
+import { Platform } from "react-native";
 import { useTranslation } from "react-i18next";
 import {
+  ArthanaActionGroup,
   ArthanaBottomSheet,
   ArthanaButton,
   ArthanaOptionList,
@@ -122,7 +123,7 @@ export function QuizMethodPickerSheet({
         return false;
       }}
       footer={
-        <View className="w-full flex-row gap-2 tablet:gap-3">
+        <ArthanaActionGroup className="w-full  gap-2 tablet:gap-3">
           <ArthanaButton
             variant="secondary"
             size="md"
@@ -142,7 +143,7 @@ export function QuizMethodPickerSheet({
           >
             {t("quiz.reveal.method_picker.cta_apply")}
           </ArthanaButton>
-        </View>
+        </ArthanaActionGroup>
       }
       overlay={
         <QuizRetakeConfirmDialog

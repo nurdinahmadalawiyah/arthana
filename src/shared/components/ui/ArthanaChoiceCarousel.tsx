@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
-import { Label } from "heroui-native/label";
+import { ArthanaFieldLayout } from "./ArthanaFieldLayout";
 
 interface CarouselChoice {
   value: string;
@@ -46,8 +46,7 @@ export function ArthanaChoiceCarousel({
   }, [cardWidth, selectedIndex, width]);
 
   return (
-    <View className="gap-2">
-      <Label isRequired={isRequired}>{label}</Label>
+    <ArthanaFieldLayout label={label} isRequired={isRequired}>
       <ScrollView
         ref={scroll}
         horizontal
@@ -105,6 +104,6 @@ export function ArthanaChoiceCarousel({
           })}
         </View>
       </ScrollView>
-    </View>
+    </ArthanaFieldLayout>
   );
 }

@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppBarWrapper } from "@/shared/components/layout";
 import {
+  ArthanaIconButton,
   ArthanaCalendar,
   ArthanaIcon,
   ArthanaTab,
@@ -110,7 +111,11 @@ export function TransactionDayPicker({
   function dayButton(step: -1 | 1) {
     const disabled = step === 1 && date >= today;
     return (
-      <Pressable
+      <ArthanaIconButton
+        icon={step < 0 ? "chevronLeft" : "chevronRight"}
+        variant="ghost"
+        size="lg"
+        iconColor={iconColor}
         accessibilityRole="button"
         accessibilityLabel={t(
           step < 0 ? "transactions.add.previous_day" : "transactions.add.next_day"
@@ -122,10 +127,8 @@ export function TransactionDayPicker({
           next.setUTCDate(next.getUTCDate() + step);
           onDateChange(next.toISOString().slice(0, 10));
         }}
-        className="h-11 w-11 items-center justify-center rounded-full active:opacity-70 disabled:opacity-35"
-      >
-        <ArthanaIcon name={step < 0 ? "chevronLeft" : "chevronRight"} color={iconColor} size={22} />
-      </Pressable>
+        className="active:bg-transparent active:opacity-70 disabled:opacity-35"
+      />
     );
   }
 

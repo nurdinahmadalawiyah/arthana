@@ -3,7 +3,7 @@ import { Text, View } from "react-native";
 import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
 import {
-  ArthanaButton,
+  ArthanaIconButton,
   ArthanaCurrencyField,
   ArthanaIcon,
   type ArthanaIconName,
@@ -51,17 +51,16 @@ export function AutoBudgetBucketCard({
 
         <View className="flex-row items-center gap-1.5">
           {editable && (
-            <ArthanaButton
-              isIconOnly
-              variant="secondary"
+            <ArthanaIconButton
+              icon="remove"
+              iconSize={14}
+              iconColor={foregroundColor}
               size="sm"
               className="h-11 w-11"
-              isDisabled={item.percent <= 0}
+              disabled={item.percent <= 0}
               accessibilityLabel={t("budget.preview.decrease_a11y", { label: item.label })}
               onPress={onDecrement}
-            >
-              <ArthanaIcon name="remove" size={14} color={foregroundColor} />
-            </ArthanaButton>
+            />
           )}
 
           <Text className="min-w-11 text-center text-sm font-semibold text-muted">
@@ -69,17 +68,16 @@ export function AutoBudgetBucketCard({
           </Text>
 
           {editable && (
-            <ArthanaButton
-              isIconOnly
-              variant="secondary"
+            <ArthanaIconButton
+              icon="add"
+              iconSize={14}
+              iconColor={foregroundColor}
               size="sm"
               className="h-11 w-11"
-              isDisabled={item.percent >= 100}
+              disabled={item.percent >= 100}
               accessibilityLabel={t("budget.preview.increase_a11y", { label: item.label })}
               onPress={onIncrement}
-            >
-              <ArthanaIcon name="add" size={14} color={foregroundColor} />
-            </ArthanaButton>
+            />
           )}
         </View>
       </View>

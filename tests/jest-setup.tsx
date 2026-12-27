@@ -85,6 +85,24 @@ jest.mock("heroui-native/switch", () => ({ Switch: jest.requireActual("react-nat
 jest.mock("heroui-native/scroll-shadow", () => ({
   ScrollShadow: jest.requireActual("react-native").View,
 }));
+jest.mock("heroui-native/radio", () => {
+  const { Pressable, View } = jest.requireActual<typeof import("react-native")>("react-native");
+  function Radio({
+    isSelected,
+    onSelectedChange,
+    ...props
+  }: PressableProps & { isSelected?: boolean; onSelectedChange?: (selected: boolean) => void }) {
+    return (
+      <Pressable
+        {...props}
+        accessibilityRole="radio"
+        accessibilityState={{ checked: isSelected }}
+        onPress={() => onSelectedChange?.(true)}
+      />
+    );
+  }
+  return { Radio: Object.assign(Radio, { Indicator: View }) };
+});
 jest.mock("heroui-native/radio-group", () => {
   const React = jest.requireActual<typeof import("react")>("react");
   const { Pressable } = jest.requireActual<typeof import("react-native")>("react-native");
@@ -193,6 +211,18 @@ jest.mock("@/shared/components/ui", () => {
     ...jest.requireActual("@/shared/components/ui/ArthanaCurrencyKeypad"),
     ...jest.requireActual("@/shared/components/ui/ArthanaChip"),
     ...jest.requireActual("@/shared/components/ui/ArthanaSectionHeader"),
+    ...jest.requireActual("@/shared/components/ui/ArthanaActionGroup"),
+    ...jest.requireActual("@/shared/components/ui/ArthanaChoiceChip"),
+    ...jest.requireActual("@/shared/components/ui/ArthanaCurrencyActions"),
+    ...jest.requireActual("@/shared/components/ui/ArthanaFieldLayout"),
+    ...jest.requireActual("@/shared/components/ui/ArthanaIconButton"),
+    ...jest.requireActual("@/shared/components/ui/ArthanaHeaderIconButton"),
+    ...jest.requireActual("@/shared/components/ui/ArthanaIconPicker"),
+    ...jest.requireActual("@/shared/components/ui/ArthanaKeypadKey"),
+    ...jest.requireActual("@/shared/components/ui/ArthanaListRow"),
+    ...jest.requireActual("@/shared/components/ui/ArthanaProgressTrack"),
+    ...jest.requireActual("@/shared/components/ui/ArthanaRadio"),
+    ...jest.requireActual("@/shared/components/ui/ArthanaLoadingContent"),
     ArthanaGroupedCard: Object.assign(View, { Divider: View }),
     ...jest.requireMock("@/shared/components/ui/ArthanaCatMascot"),
     HAS_NATIVE_BOTTOM_SHEET: false,

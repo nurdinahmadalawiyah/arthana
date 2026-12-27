@@ -1,15 +1,18 @@
 import { useRef, useState } from "react";
 import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
-import { Keyboard, Pressable, Text, View } from "react-native";
+import { Keyboard, Text, View } from "react-native";
 import {
   ArthanaBottomSheet,
   ArthanaButton,
   ArthanaCalendar,
   ArthanaCurrencyField,
-  ArthanaCurrencyKeypad,
+  ArthanaCurrencyActions,
   ArthanaFormField,
+  ArthanaFieldLayout,
+  ArthanaFieldTrigger,
   ArthanaIcon,
+  ArthanaIconButton,
   ArthanaIconPicker,
   ArthanaTextField,
 } from "@/shared/components/ui";
@@ -111,10 +114,9 @@ export function GoalFormSheet({
           prefix={t("dashboard.currency_prefix")}
         />
       </ArthanaFormField>
-      <View className="gap-2">
-        <ArthanaFormField.Label>{deadlineLabel}</ArthanaFormField.Label>
+      <ArthanaFieldLayout label={deadlineLabel}>
         <View className="flex-row items-center gap-2">
-          <Pressable
+          <ArthanaFieldTrigger
             accessibilityRole="button"
             accessibilityLabel={deadlineLabel}
             accessibilityValue={deadline ? { text: deadlineValue } : undefined}
@@ -124,7 +126,7 @@ export function GoalFormSheet({
               setCalendarMonth((deadline && deadline >= today ? deadline : today).slice(0, 7));
               setCalendarOpen(true);
             }}
-            className="min-h-12 flex-1 flex-row items-center gap-3 rounded-field bg-default px-3 py-2 active:opacity-80"
+            className="flex-1 flex-row items-center gap-3 active:opacity-80"
           >
             <ArthanaIcon name="calendar" size={19} color={muted} />
             <Text
@@ -132,24 +134,22 @@ export function GoalFormSheet({
             >
               {deadlineValue}
             </Text>
-          </Pressable>
+          </ArthanaFieldTrigger>
           {deadline && (
-            <ArthanaButton
-              variant="secondary"
-              isIconOnly
-              size="md"
-              className="h-11 w-11"
+            <ArthanaIconButton
+              icon="close"
+              iconSize={18}
+              iconColor={muted}
+              size="lg"
               accessibilityLabel={t("goals.form.clear_deadline")}
               onPress={() => {
                 closeAmountKeypad();
                 setDeadline(null);
               }}
-            >
-              <ArthanaIcon name="close" size={18} color={muted} />
-            </ArthanaButton>
+            />
           )}
         </View>
-      </View>
+      </ArthanaFieldLayout>
       <ArthanaIconPicker
         label={t("goals.form.icon")}
         icons={GOAL_ICONS}
@@ -192,13 +192,11 @@ export function GoalFormSheet({
       avoidKeyboard
       scrollable
       footer={
-        keypad ? (
-          <ArthanaCurrencyKeypad {...keypad} />
-        ) : (
+        <ArthanaCurrencyActions keypad={keypad}>
           <ArthanaButton size="md" isDisabled={!name.trim() || !targetAmount} onPress={handleSave}>
             {t(initialValues ? "goals.save_changes" : "goals.form.save")}
           </ArthanaButton>
-        )
+        </ArthanaCurrencyActions>
       }
     >
       {form}

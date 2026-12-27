@@ -1,11 +1,10 @@
 import React from "react";
 import { Pressable, Text, View, type ColorValue } from "react-native";
-import { InputGroup } from "heroui-native/input-group";
+import { ArthanaInputGroup } from "./ArthanaInputGroup";
 import { useThemeColor } from "heroui-native/hooks";
 import { twMerge } from "tailwind-merge";
 import { formatRupiahDisplay, formatRupiahInput, parseRupiahInput } from "@/core/utils/currency";
 import { ArthanaIcon } from "../icons/ArthanaIcon";
-import { insetFieldOutlineStyle } from "./field-focus-style";
 
 interface ArthanaCurrencyFieldProps {
   amount: number | null;
@@ -70,15 +69,15 @@ export function ArthanaCurrencyField({
       />
     </View>
   ) : (
-    <InputGroup
+    <ArthanaInputGroup
       pointerEvents={keypad ? "none" : undefined}
       accessibilityElementsHidden={!!keypad}
       importantForAccessibility={keypad ? "no-hide-descendants" : undefined}
     >
-      <InputGroup.Prefix isDecorative>
+      <ArthanaInputGroup.Prefix isDecorative>
         <Text className={`font-semibold text-muted ${prefixClassName}`}>{prefix}</Text>
-      </InputGroup.Prefix>
-      <InputGroup.Input
+      </ArthanaInputGroup.Prefix>
+      <ArthanaInputGroup.Input
         variant={variant}
         value={value}
         onChangeText={
@@ -93,11 +92,11 @@ export function ArthanaCurrencyField({
           inputClassName,
           isKeypadActive && "ios:outline-accent android:border-accent"
         )}
-        style={insetFieldOutlineStyle}
+        editingMode="formatted"
         accessibilityLabel={accessibilityLabel}
       />
-      {suffix && <InputGroup.Suffix>{suffix}</InputGroup.Suffix>}
-    </InputGroup>
+      {suffix && <ArthanaInputGroup.Suffix>{suffix}</ArthanaInputGroup.Suffix>}
+    </ArthanaInputGroup>
   );
 
   if (!keypad) return field;

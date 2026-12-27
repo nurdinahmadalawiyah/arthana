@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import Animated, { cubicBezier, useReducedMotion } from "react-native-reanimated";
 import { useThemeColor } from "heroui-native/hooks";
-import { Label } from "heroui-native/label";
-import { Radio } from "heroui-native/radio";
+import { ArthanaRadio } from "./ArthanaRadio";
+import { ArthanaFieldLayout, ArthanaFieldTrigger } from "./ArthanaFieldLayout";
+import { LIST_ROW_INSETS } from "./ArthanaListRow";
 import { ArthanaIcon } from "../icons/ArthanaIcon";
 import { ArthanaCheckbox } from "./ArthanaCheckbox";
 import { ArthanaGroupedCard } from "./ArthanaGroupedCard";
@@ -24,7 +25,7 @@ export type ArthanaSelectProps = ArthanaSelectBaseProps &
     | { multiple: true; value: readonly string[]; onValueChange: (value: string[]) => void }
   );
 
-const optionClassName = "gap-3.5 px-4 py-4 active:bg-default/40";
+const optionClassName = `${LIST_ROW_INSETS} active:bg-default/40`;
 const selectEasing = cubicBezier(0.77, 0, 0.175, 1);
 
 export function ArthanaSelect(props: ArthanaSelectProps) {
@@ -53,18 +54,20 @@ export function ArthanaSelect(props: ArthanaSelectProps) {
   const displayValue = selectedLabel || placeholder;
 
   return (
-    <View>
-      <Label className="mb-2" isRequired={isRequired}>
-        {label}
-      </Label>
-      <Pressable
+    <ArthanaFieldLayout
+      label={label}
+      isRequired={isRequired}
+      labelClassName="mb-2"
+      className="gap-0"
+    >
+      <ArthanaFieldTrigger
         role="combobox"
         accessibilityLabel={label}
         accessibilityValue={{ text: displayValue }}
         accessibilityState={{ expanded: isOpen, disabled: isDisabled }}
         disabled={isDisabled}
         onPress={() => onOpenChange(!isOpen)}
-        className="min-h-12 flex-row items-center gap-3 rounded-field bg-default px-3 py-2 disabled:opacity-disabled"
+        className="flex-row items-center gap-3 disabled:opacity-disabled"
       >
         <Text className="flex-1 text-base text-foreground">{displayValue}</Text>
         <Animated.View
@@ -77,7 +80,7 @@ export function ArthanaSelect(props: ArthanaSelectProps) {
         >
           <ArthanaIcon name="chevronDown" size={19} color={foreground} />
         </Animated.View>
-      </Pressable>
+      </ArthanaFieldTrigger>
       <Animated.View
         aria-hidden={!isOpen}
         pointerEvents={isOpen ? "auto" : "none"}
@@ -121,8 +124,8 @@ export function ArthanaSelect(props: ArthanaSelectProps) {
                         }}
                       />
                     ) : (
-                      <Radio
-                        accessibilityLabel={option.label}
+                      <ArthanaRadio
+                        label={option.label}
                         isSelected={selected}
                         isDisabled={isDisabled}
                         className={optionClassName}
@@ -130,10 +133,7 @@ export function ArthanaSelect(props: ArthanaSelectProps) {
                           if (!selected) props.onValueChange(option.value);
                           onOpenChange(false);
                         }}
-                      >
-                        <Label className="flex-1">{option.label}</Label>
-                        <Radio.Indicator />
-                      </Radio>
+                      />
                     )}
                   </View>
                 );
@@ -142,6 +142,6 @@ export function ArthanaSelect(props: ArthanaSelectProps) {
           </ArthanaGroupedCard>
         </Animated.View>
       </Animated.View>
-    </View>
+    </ArthanaFieldLayout>
   );
 }

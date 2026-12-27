@@ -2,6 +2,16 @@ import React from "react";
 import { Text, type TextProps } from "react-native";
 import { twMerge } from "tailwind-merge";
 
+export const arthanaTypography = {
+  sectionTitle: "shrink text-[18px] font-bold tracking-tight text-foreground",
+  compactSectionTitle: "px-1 text-[12px] font-bold text-muted",
+  rowTitle: "text-[15px] font-semibold",
+  rowDescription: "text-[12px] leading-4 text-muted",
+  overlayTitle: "text-[20px] font-extrabold leading-7 tracking-tight text-foreground",
+  dialogDescription: "text-[14px] leading-5 text-muted",
+  sheetDescription: "text-[13px] leading-5 text-muted",
+} as const;
+
 export function ArthanaLogo({ className = "", ...props }: TextProps) {
   return (
     <Text

@@ -1,7 +1,7 @@
 import { useThemeColor } from "heroui-native/hooks";
 import { Menu } from "heroui-native/menu";
 import { ArthanaIcon, type ArthanaIconName } from "../icons/ArthanaIcon";
-import { ArthanaButton } from "./ArthanaButton";
+import { ArthanaIconButton } from "./ArthanaIconButton";
 
 export interface ArthanaActionMenuItem {
   id: string;
@@ -22,16 +22,12 @@ export function ArthanaActionMenu({ accessibilityLabel, items }: ArthanaActionMe
   return (
     <Menu>
       <Menu.Trigger asChild>
-        <ArthanaButton
-          variant="secondary"
+        <ArthanaIconButton
+          icon="moreVertical"
           size="sm"
-          isIconOnly
-          className="h-9 w-9"
           accessibilityLabel={accessibilityLabel}
           hitSlop={4}
-        >
-          <ArthanaIcon name="moreVertical" size={18} color={foreground} />
-        </ArthanaButton>
+        />
       </Menu.Trigger>
       <Menu.Portal>
         <Menu.Overlay />

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ScrollView, View, useWindowDimensions } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useThemeColor } from "heroui-native/hooks";
-import { ArthanaChip, ArthanaIcon, ArthanaSectionHeader } from "@/shared/components/ui";
+import { ArthanaIcon, ArthanaSectionHeader, ArthanaChoiceChip } from "@/shared/components/ui";
 import {
   EXPENSE_CATEGORIES,
   getExpenseSubcategories,
@@ -48,14 +48,12 @@ export function ExpenseSubcategoryPicker(props: ExpenseSubcategoryPickerProps) {
 
     if (horizontal) {
       return (
-        <ArthanaChip
+        <ArthanaChoiceChip
           key={id}
-          variant={selected ? "primary" : "secondary"}
-          color={selected ? "accent" : "default"}
+          isSelected={selected}
           size="sm"
-          accessibilityRole={accessibilityRole}
+          selectionRole={accessibilityRole}
           accessibilityLabel={label}
-          accessibilityState={{ checked: selected }}
           hitSlop={{ top: 6, bottom: 6 }}
           onPress={() => onSelect(id)}
           className="min-h-8 shrink-0 gap-1.5 rounded-full px-2.5"
@@ -65,10 +63,10 @@ export function ExpenseSubcategoryPicker(props: ExpenseSubcategoryPickerProps) {
             size={14}
             color={selected ? accentForeground : defaultSoftForeground}
           />
-          <ArthanaChip.Label className="font-semibold" numberOfLines={1}>
+          <ArthanaChoiceChip.Label className="font-semibold" numberOfLines={1}>
             {label}
-          </ArthanaChip.Label>
-        </ArthanaChip>
+          </ArthanaChoiceChip.Label>
+        </ArthanaChoiceChip>
       );
     }
 

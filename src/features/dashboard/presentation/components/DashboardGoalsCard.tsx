@@ -8,6 +8,7 @@ import { getGoalDate, getGoalProgress, getSavedAmount } from "@/features/goals/d
 import { GoalFormSheet } from "@/features/goals/presentation/components/goal-form-sheet";
 import { useFinanceStore } from "@/features/finance/presentation/store/finance-store";
 import {
+  ArthanaProgressTrack,
   ArthanaButton,
   ArthanaCard,
   ArthanaIcon,
@@ -63,12 +64,7 @@ export function DashboardGoalsCard({ className }: { className?: string }) {
                 <ArthanaIcon name="chevronRight" size={16} color={muted} />
               </View>
               <View className="flex-row items-center gap-2">
-                <View className="h-1.5 flex-1 overflow-hidden rounded-full bg-default">
-                  <View
-                    className="h-full rounded-full bg-accent"
-                    style={{ width: `${progress.percent}%` }}
-                  />
-                </View>
+                <ArthanaProgressTrack value={progress.percent} className="flex-1" />
                 <Text className="text-xs font-bold tabular-nums text-foreground">
                   {progress.percent}%
                 </Text>

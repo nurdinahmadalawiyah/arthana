@@ -1,6 +1,10 @@
 import React, { type ComponentProps } from "react";
 import { FooterWrapper } from "@/shared/components/layout";
-import { ArthanaButton, ArthanaCurrencyKeypad } from "@/shared/components/ui";
+import {
+  ArthanaButton,
+  ArthanaCurrencyActions,
+  ArthanaCurrencyKeypad,
+} from "@/shared/components/ui";
 
 interface BudgetSetupFooterProps {
   label: string;
@@ -19,9 +23,7 @@ export function BudgetSetupFooter({
 }: BudgetSetupFooterProps) {
   return (
     <FooterWrapper alignOnTablet="center" contentClassName="tablet:max-w-260 tablet:items-end">
-      {keypad ? (
-        <ArthanaCurrencyKeypad {...keypad} />
-      ) : (
+      <ArthanaCurrencyActions keypad={keypad}>
         <ArthanaButton
           variant="primary"
           size="md"
@@ -32,7 +34,7 @@ export function BudgetSetupFooter({
         >
           {label}
         </ArthanaButton>
-      )}
+      </ArthanaCurrencyActions>
     </FooterWrapper>
   );
 }

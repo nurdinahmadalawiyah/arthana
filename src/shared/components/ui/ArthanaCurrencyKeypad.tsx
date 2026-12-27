@@ -1,8 +1,9 @@
-import { Pressable, Text, View, useWindowDimensions } from "react-native";
+import { Text, View, useWindowDimensions } from "react-native";
 import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
 import type { RupiahKey } from "@/core/utils/currency";
 import { ArthanaIcon } from "../icons/ArthanaIcon";
+import { ArthanaKeypadKey } from "./ArthanaKeypadKey";
 import { ArthanaButton } from "./ArthanaButton";
 
 const numberRows = [
@@ -12,7 +13,7 @@ const numberRows = [
   ["000", "0", "00"],
 ] as const satisfies readonly (readonly RupiahKey[])[];
 
-interface ArthanaCurrencyKeypadProps {
+export interface ArthanaCurrencyKeypadProps {
   amount: number | null;
   onKeyPress: (key: RupiahKey) => void;
   onDone: () => void;
@@ -42,7 +43,7 @@ export function ArthanaCurrencyKeypad({
             <View key={row[0]} className="flex-row">
               {row.map((key) => (
                 <View key={key} className="w-1/3 px-1">
-                  <Pressable
+                  <ArthanaKeypadKey
                     accessibilityRole="button"
                     accessibilityLabel={
                       key === "000"
@@ -52,11 +53,10 @@ export function ArthanaCurrencyKeypad({
                           : key
                     }
                     onPress={() => onKeyPress(key)}
-                    className="items-center justify-center rounded-xl bg-default active:opacity-70"
                     style={keyStyle}
                   >
                     <Text className="text-lg font-semibold text-foreground">{key}</Text>
-                  </Pressable>
+                  </ArthanaKeypadKey>
                 </View>
               ))}
             </View>

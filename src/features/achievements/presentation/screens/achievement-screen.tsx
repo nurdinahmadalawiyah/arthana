@@ -1,7 +1,7 @@
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { AppBarWrapper, BodyWrapper, SettingsContainer } from "@/shared/components/layout";
-import { ArthanaIconBox, ArthanaSurface } from "@/shared/components/ui";
+import { ArthanaProgressTrack, ArthanaIconBox, ArthanaSurface } from "@/shared/components/ui";
 import { useResponsive } from "@/shared/hooks/useResponsive";
 import { ACHIEVEMENT_PREVIEW, ACHIEVEMENT_PREVIEW_SUMMARY } from "../achievement-preview";
 import { AchievementBadge } from "../components/achievement-badge";
@@ -34,18 +34,13 @@ export function AchievementScreen() {
               {collectedLabel}
             </Text>
           </View>
-          <View
+          <ArthanaProgressTrack
             accessible
-            accessibilityRole="progressbar"
             accessibilityLabel={collectedLabel}
-            accessibilityValue={{ min: 0, max: total, now: count }}
-            className="h-2 w-full overflow-hidden rounded-full bg-default/70"
-          >
-            <View
-              className="h-full rounded-full bg-accent"
-              style={{ width: `${(count / total) * 100}%` }}
-            />
-          </View>
+            value={count}
+            max={total}
+            className="h-2 w-full bg-default/70"
+          />
         </ArthanaSurface>
 
         <View className="gap-3">

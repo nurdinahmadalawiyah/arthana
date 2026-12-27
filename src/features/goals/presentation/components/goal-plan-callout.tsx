@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import { formatRupiahDisplay } from "@/core/utils/currency";
-import { ArthanaChip, ArthanaIconBox } from "@/shared/components/ui";
+import { ArthanaIconBox, ArthanaChoiceChip } from "@/shared/components/ui";
 import { GOAL_CONTRIBUTION_PERIODS, type GoalContributionPeriod } from "../../domain/goal";
 
 export function GoalPlanCallout({
@@ -41,17 +41,14 @@ export function GoalPlanCallout({
             {GOAL_CONTRIBUTION_PERIODS.map((choice) => {
               const selected = period === choice;
               return (
-                <ArthanaChip
+                <ArthanaChoiceChip
                   key={choice}
-                  accessibilityRole="radio"
-                  accessibilityState={{ checked: selected }}
-                  variant={selected ? "primary" : "secondary"}
-                  color={selected ? "accent" : "default"}
+                  isSelected={selected}
                   className="min-h-8 rounded-full"
                   onPress={() => onPeriodChange(choice)}
                 >
                   {t(`goals.plan.periods.${choice}`)}
-                </ArthanaChip>
+                </ArthanaChoiceChip>
               );
             })}
           </View>

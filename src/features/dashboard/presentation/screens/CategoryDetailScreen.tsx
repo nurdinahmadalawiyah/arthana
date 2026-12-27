@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { useIsFocused, useRouter } from "expo-router";
 import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
@@ -18,11 +18,13 @@ import { usePreviewTransactions } from "@/features/transactions/presentation/hoo
 import { ArthanaIcon } from "@/shared/components/icons";
 import { AppBarWrapper, BodyWrapper } from "@/shared/components/layout";
 import {
+  ArthanaProgressTrack,
   ArthanaBottomSheet,
   ArthanaButton,
   ArthanaCard,
   ArthanaCatMascot,
   ArthanaLinkButton,
+  ArthanaIconButton,
   ArthanaSectionHeader,
 } from "@/shared/components/ui";
 import { useResponsive } from "@/shared/hooks/useResponsive";
@@ -143,12 +145,7 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
           </View>
 
           <View className="gap-1.5">
-            <View className="h-2 w-full overflow-hidden rounded-full bg-default">
-              <View
-                style={{ width: `${progressPercent}%` }}
-                className="h-full rounded-full bg-accent"
-              />
-            </View>
+            <ArthanaProgressTrack value={progressPercent} className="h-2 w-full" />
             <View className="flex-row items-center justify-between">
               <Text className="text-[12px] text-muted">
                 {t("dashboard.category_detail.spent_label", {
@@ -390,14 +387,15 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
           bottom: Math.max(insets.bottom, 20),
         }}
       >
-        <Pressable
+        <ArthanaIconButton
+          icon="sliders"
+          iconSize={20}
+          iconColor={foregroundColor}
+          variant="surface"
           onPress={() => setIsEditAllocationOpen(true)}
-          accessibilityRole="button"
           accessibilityLabel={t("dashboard.category_detail.edit_allocation_title")}
-          className="h-12 w-12 items-center justify-center rounded-full border border-border bg-surface shadow-md active:opacity-85"
-        >
-          <ArthanaIcon name="sliders" size={20} color={foregroundColor} />
-        </Pressable>
+          className="h-12 w-12 border border-border bg-surface shadow-md active:opacity-85"
+        />
       </View>
     </View>
   );

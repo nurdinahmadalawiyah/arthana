@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useThemeColor } from "heroui-native/hooks";
-import { ArthanaIcon } from "../icons/ArthanaIcon";
+import { ArthanaIconButton } from "./ArthanaIconButton";
 import { ArthanaDialog, type ArthanaDialogProps } from "./ArthanaDialog";
 
 const MAX_DAY_MARKER_SIZE = 36;
@@ -165,18 +165,17 @@ export function ArthanaCalendar({
     }
 
     return (
-      <Pressable
-        accessibilityRole="button"
+      <ArthanaIconButton
+        icon={step < 0 ? "chevronLeft" : "chevronRight"}
+        variant="ghost"
+        size="lg"
+        iconSize={18}
+        iconColor={foreground}
         accessibilityLabel={label}
         accessibilityState={{ disabled }}
         disabled={disabled}
-        className="h-11 w-11 items-center justify-center rounded-full active:bg-surface disabled:opacity-40"
         onPress={onPress}
-      >
-        <View style={{ transform: [{ rotate: step < 0 ? "180deg" : "0deg" }] }}>
-          <ArthanaIcon name="chevronRight" color={foreground} size={18} />
-        </View>
-      </Pressable>
+      />
     );
   }
 

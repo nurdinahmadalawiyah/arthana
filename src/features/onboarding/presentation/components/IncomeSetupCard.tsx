@@ -5,9 +5,9 @@ import { useTranslation } from "react-i18next";
 import { INCOME_PRESETS } from "../utils/income-setup-presets";
 import {
   ArthanaCard,
-  ArthanaChip,
   ArthanaCurrencyField,
   ArthanaFormField,
+  ArthanaChoiceChip,
 } from "@/shared/components/ui";
 
 export interface IncomeSetupCardProps {
@@ -41,20 +41,18 @@ export function IncomeSetupCard({ amount, onSelectPreset, keypad }: IncomeSetupC
               const isSelected = amount === preset.amount;
 
               return (
-                <ArthanaChip
+                <ArthanaChoiceChip
                   key={preset.id}
-                  variant={isSelected ? "primary" : "secondary"}
+                  isSelected={isSelected}
                   size="md"
-                  color={isSelected ? "accent" : "default"}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: isSelected }}
+                  selectionRole="button"
                   onPress={() => onSelectPreset(preset.amount)}
                   className="rounded-full px-3.5"
                 >
-                  <ArthanaChip.Label className="text-[13px] font-semibold">
+                  <ArthanaChoiceChip.Label className="text-[13px] font-semibold">
                     {t(preset.labelKey)}
-                  </ArthanaChip.Label>
-                </ArthanaChip>
+                  </ArthanaChoiceChip.Label>
+                </ArthanaChoiceChip>
               );
             })}
           </View>

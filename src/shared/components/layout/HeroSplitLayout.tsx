@@ -20,6 +20,48 @@ export interface HeroSplitLayoutProps {
   fullBleedIllustration?: boolean;
 }
 
+type HeroCopyProps = Pick<
+  HeroSplitLayoutProps,
+  "headline" | "subtitle" | "eyebrow" | "showLogo" | "extraContent" | "tabletActions"
+> & {
+  compact?: boolean;
+};
+
+function HeroCopy({
+  headline,
+  subtitle,
+  eyebrow,
+  showLogo,
+  extraContent,
+  tabletActions,
+  compact = false,
+}: HeroCopyProps) {
+  return (
+    <>
+      {eyebrow && (
+        <Text
+          className={
+            compact
+              ? "mb-2 text-[12px] font-bold tracking-widest text-accent"
+              : "mb-3 text-[12px] font-bold tracking-widest text-accent"
+          }
+        >
+          {eyebrow}
+        </Text>
+      )}
+      {showLogo && !compact && <ArthanaLogo />}
+      <ArthanaHeadline className={compact ? "mb-3 text-[34px] leading-10" : undefined}>
+        {headline}
+      </ArthanaHeadline>
+      <ArthanaSubtitle className={compact ? "text-[15px] leading-5.5" : undefined}>
+        {subtitle}
+      </ArthanaSubtitle>
+      {extraContent}
+      {tabletActions && <View className="mt-8 w-full max-w-95 gap-3">{tabletActions}</View>}
+    </>
+  );
+}
+
 export function HeroSplitLayout({
   headline,
   subtitle,
@@ -42,14 +84,13 @@ export function HeroSplitLayout({
         <View className="items-center justify-center">{mobileIllustration}</View>
 
         <View>
-          {eyebrow && (
-            <Text className="mb-2 text-[12px] font-bold tracking-widest text-accent">
-              {eyebrow}
-            </Text>
-          )}
-          <ArthanaHeadline className="mb-3 text-[34px] leading-10">{headline}</ArthanaHeadline>
-          <ArthanaSubtitle className="text-[15px] leading-5.5">{subtitle}</ArthanaSubtitle>
-          {extraContent}
+          <HeroCopy
+            compact
+            headline={headline}
+            subtitle={subtitle}
+            eyebrow={eyebrow}
+            extraContent={extraContent}
+          />
         </View>
       </View>
     );
@@ -63,16 +104,14 @@ export function HeroSplitLayout({
 
           <View className="flex-1 items-center justify-center">
             <View className="w-full max-w-110">
-              {eyebrow && (
-                <Text className="mb-3 text-[12px] font-bold tracking-widest text-accent">
-                  {eyebrow}
-                </Text>
-              )}
-              {showLogo && <ArthanaLogo />}
-              <ArthanaHeadline>{headline}</ArthanaHeadline>
-              <ArthanaSubtitle>{subtitle}</ArthanaSubtitle>
-              {extraContent}
-              {tabletActions && <View className="mt-8 w-full max-w-95 gap-3">{tabletActions}</View>}
+              <HeroCopy
+                headline={headline}
+                subtitle={subtitle}
+                eyebrow={eyebrow}
+                showLogo={showLogo}
+                extraContent={extraContent}
+                tabletActions={tabletActions}
+              />
             </View>
           </View>
         </View>
@@ -85,16 +124,14 @@ export function HeroSplitLayout({
   return (
     <View className="flex-1 justify-center pb-12 tablet:flex-row tablet:items-center tablet:justify-between tablet:gap-12 tablet:pb-0">
       <View className="tablet:max-w-115 tablet:flex-1">
-        {eyebrow && (
-          <Text className="mb-3 text-[12px] font-bold tracking-widest text-accent">{eyebrow}</Text>
-        )}
-        {showLogo && <ArthanaLogo />}
-        <ArthanaHeadline>{headline}</ArthanaHeadline>
-        <ArthanaSubtitle>{subtitle}</ArthanaSubtitle>
-        {extraContent}
-        {isTabletLayout && tabletActions && (
-          <View className="mt-8 w-full max-w-95 gap-3">{tabletActions}</View>
-        )}
+        <HeroCopy
+          headline={headline}
+          subtitle={subtitle}
+          eyebrow={eyebrow}
+          showLogo={showLogo}
+          extraContent={extraContent}
+          tabletActions={isTabletLayout ? tabletActions : undefined}
+        />
       </View>
 
       {isTabletLayout && illustration && (

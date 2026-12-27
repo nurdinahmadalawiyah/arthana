@@ -13,7 +13,7 @@ import {
   ArthanaButton,
   ArthanaChoiceCarousel,
   ArthanaCurrencyField,
-  ArthanaCurrencyKeypad,
+  ArthanaCurrencyActions,
   ArthanaFormField,
   ArthanaLinkButton,
 } from "@/shared/components/ui";
@@ -143,13 +143,11 @@ export function GoalContributionSheet({
       closeLabel={t("goals.close")}
       scrollable
       footer={
-        keypad ? (
-          <ArthanaCurrencyKeypad {...keypad} />
-        ) : (
+        <ArthanaCurrencyActions keypad={keypad}>
           <ArthanaButton size="md" isDisabled={!canSave} onPress={handleSave}>
             {t("goals.contribution.save")}
           </ArthanaButton>
-        )
+        </ArthanaCurrencyActions>
       }
     >
       {form}

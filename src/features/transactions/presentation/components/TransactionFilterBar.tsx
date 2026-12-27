@@ -3,7 +3,7 @@ import { Keyboard, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useThemeColor } from "heroui-native/hooks";
 import {
-  ArthanaButton,
+  ArthanaIconButton,
   ArthanaChip,
   ArthanaIcon,
   ArthanaTab,
@@ -128,24 +128,19 @@ export function TransactionFilterBar({
             {t("dashboard.pocket_detail.history")}
           </Text>
         )}
-        <ArthanaButton
-          isIconOnly
+        <ArthanaIconButton
+          icon={chips.length ? "filter" : "filterOutline"}
+          iconSize={16}
+          iconColor={foreground}
           size="sm"
-          variant="secondary"
-          className="h-9 w-9 shrink-0"
+          className="shrink-0"
           hitSlop={{ top: 4, bottom: 4, left: 8, right: 8 }}
           accessibilityLabel={buttonLabel}
           onPress={() => {
             Keyboard.dismiss();
             setSheet(({ key }) => ({ open: true, key: key + 1 }));
           }}
-        >
-          <ArthanaIcon
-            name={chips.length ? "filter" : "filterOutline"}
-            size={16}
-            color={foreground}
-          />
-        </ArthanaButton>
+        />
       </View>
       {!isInline && typeTabs}
       {chips.length > 0 && (

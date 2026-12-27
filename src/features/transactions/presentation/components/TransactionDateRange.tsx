@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { ArthanaCalendar, formatCalendarDate } from "@/shared/components/ui";
+import { ArthanaCalendar, ArthanaFieldTrigger, formatCalendarDate } from "@/shared/components/ui";
 import type { TransactionPeriod } from "../../domain/transactionConfig";
 
 type DateRange = Extract<TransactionPeriod, { kind: "range" }>;
@@ -66,13 +66,13 @@ export function TransactionDateRange({
             : t("transactions.filters.choose_date");
           const selected = key === activeField;
           return (
-            <Pressable
+            <ArthanaFieldTrigger
               key={key}
               accessibilityRole="button"
               accessibilityLabel={label}
               accessibilityValue={{ text: dateLabel }}
               accessibilityState={activeField ? { selected } : undefined}
-              className={`min-h-12 flex-1 justify-center gap-1 rounded-field border bg-default px-3 py-2 ${selected ? "border-accent-soft-foreground" : "border-transparent"}`}
+              className={`flex-1 justify-center gap-1 border ${selected ? "border-accent-soft-foreground" : "border-transparent"}`}
               onPress={() => onPressField(key)}
             >
               <Text className="text-xs font-medium text-muted">{label}</Text>
@@ -81,7 +81,7 @@ export function TransactionDateRange({
               >
                 {dateLabel}
               </Text>
-            </Pressable>
+            </ArthanaFieldTrigger>
           );
         })}
       </View>

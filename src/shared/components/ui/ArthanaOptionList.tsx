@@ -1,6 +1,7 @@
 import React from "react";
 import { Text, View } from "react-native";
 import { RadioGroup } from "heroui-native/radio-group";
+import { ArthanaRadio } from "./ArthanaRadio";
 
 export interface ArthanaOptionItem {
   id: string;
@@ -37,13 +38,7 @@ export function ArthanaOptionList({
               isSelected ? "border-accent" : "border-transparent"
             }`}
           >
-            <View
-              className={`h-6 w-6 items-center justify-center rounded-full border-2 ${
-                isSelected ? "border-accent bg-accent" : "border-muted"
-              }`}
-            >
-              {isSelected && <View className="h-2.5 w-2.5 rounded-full bg-accent-foreground" />}
-            </View>
+            <ArthanaRadio.Marker isSelected={isSelected} />
 
             <View className="flex-1 gap-1">
               <View className="flex-row flex-wrap items-center gap-x-2 gap-y-1">

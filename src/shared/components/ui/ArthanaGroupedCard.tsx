@@ -1,5 +1,6 @@
 import React from "react";
-import { Pressable, View, type PressableProps } from "react-native";
+import { View, type PressableProps } from "react-native";
+import { ArthanaListRow } from "./ArthanaListRow";
 import { ArthanaCard } from "./ArthanaCard";
 
 export interface ArthanaGroupedCardProps {
@@ -22,13 +23,9 @@ export interface ArthanaGroupedRowProps extends Omit<PressableProps, "children">
 
 function GroupedRow({ children, className = "", ...props }: ArthanaGroupedRowProps) {
   return (
-    <Pressable
-      accessibilityRole="button"
-      className={`flex-row items-center gap-3.5 px-4 py-4 active:bg-default/40 ${className}`}
-      {...props}
-    >
+    <ArthanaListRow {...props} pressable className={className}>
       {children}
-    </Pressable>
+    </ArthanaListRow>
   );
 }
 

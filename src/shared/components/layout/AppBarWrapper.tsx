@@ -1,9 +1,7 @@
 import React from "react";
 import { Text, View, type ColorValue, type ViewProps } from "react-native";
 import { useRouter } from "expo-router";
-import { useThemeColor } from "heroui-native/hooks";
-import { ArthanaButton, ArthanaIcon, ArthanaLogo } from "@/shared/components/ui";
-import { ArthanaHeaderIconButton } from "@/shared/components/ui/ArthanaHeaderIconButton";
+import { ArthanaIconButton, ArthanaLogo } from "@/shared/components/ui";
 
 export interface AppBarWrapperProps extends ViewProps {
   fullWidth?: boolean;
@@ -33,7 +31,6 @@ export function AppBarWrapper({
   ...rest
 }: AppBarWrapperProps) {
   const router = useRouter();
-  const foregroundColor = useThemeColor("foreground");
   const widthClassName = fullWidth ? "" : "mx-auto max-w-5xl";
   const onAccent = backButtonVariant === "on-accent";
 
@@ -55,26 +52,15 @@ export function AppBarWrapper({
       ) : (
         <>
           <View className="h-9 min-w-9 items-start justify-center">
-            {showBackButton &&
-              (onAccent ? (
-                <ArthanaHeaderIconButton
-                  icon="back"
-                  size="sm"
-                  accessibilityLabel={backAccessibilityLabel}
-                  onPress={handleBack}
-                />
-              ) : (
-                <ArthanaButton
-                  isIconOnly
-                  variant="secondary"
-                  size="sm"
-                  accessibilityLabel={backAccessibilityLabel}
-                  className="h-9 w-9"
-                  onPress={handleBack}
-                >
-                  <ArthanaIcon name="back" size={18} color={foregroundColor} />
-                </ArthanaButton>
-              ))}
+            {showBackButton && (
+              <ArthanaIconButton
+                icon="back"
+                variant={onAccent ? "on-accent" : "secondary"}
+                size="sm"
+                accessibilityLabel={backAccessibilityLabel}
+                onPress={handleBack}
+              />
+            )}
           </View>
 
           {title ? (

@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Pressable, Text, View } from "react-native";
 import { formatRupiahDisplay } from "@/core/utils/currency";
 import {
+  ArthanaProgressTrack,
   ArthanaCard,
   ArthanaIcon,
   ArthanaIconBox,
@@ -66,15 +67,12 @@ export function GoalProgressCard({ goal, today, onPress }: GoalProgressCardProps
             </Text>
             <Text className="text-sm font-bold tabular-nums text-foreground">{percent}%</Text>
           </View>
-          <View
+          <ArthanaProgressTrack
             accessible
-            accessibilityRole="progressbar"
             accessibilityLabel={name}
-            accessibilityValue={{ min: 0, max: 100, now: percent }}
-            className="h-2 overflow-hidden rounded-full bg-default"
-          >
-            <View className="h-full rounded-full bg-accent" style={{ width: `${percent}%` }} />
-          </View>
+            value={percent}
+            className="h-2"
+          />
           <Text className="text-xs leading-4 text-muted">
             {t("goals.of_target", { amount: targetLabel })}
           </Text>

@@ -5,6 +5,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useThemeColor } from "heroui-native/hooks";
 import { SearchField } from "heroui-native/search-field";
 import { useTranslation } from "react-i18next";
+import { ArthanaIconButton } from "./ArthanaIconButton";
 import { ArthanaIcon } from "../icons/ArthanaIcon";
 
 interface ArthanaSearchProps {
@@ -21,6 +22,11 @@ export function ArthanaSearch({ placeholder, triggerLabel, children }: ArthanaSe
   const inputReady = phase === "open";
   const [afterDismiss, setAfterDismiss] = useState<() => void>();
 
+  const open = () => {
+    setQuery("");
+    setPhase("opening");
+  };
+
   const close = (afterClose?: () => void) => {
     Keyboard.dismiss();
     setPhase("closed");
@@ -31,23 +37,27 @@ export function ArthanaSearch({ placeholder, triggerLabel, children }: ArthanaSe
 
   return (
     <>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={placeholder}
-        hitSlop={4}
-        className={`flex-row items-center justify-center rounded-full bg-surface-secondary active:opacity-70 ${
-          triggerLabel ? "min-h-10 max-w-[50%] gap-2 px-3.5 py-2" : "h-10 w-10"
-        }`}
-        onPress={() => {
-          setQuery("");
-          setPhase("opening");
-        }}
-      >
-        <ArthanaIcon name="search" size={20} color={foreground} />
-        {triggerLabel && (
+      {triggerLabel ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={placeholder}
+          hitSlop={4}
+          className="min-h-10 max-w-[50%] flex-row items-center justify-center gap-2 rounded-full bg-surface-secondary px-3.5 py-2 active:opacity-70"
+          onPress={open}
+        >
+          <ArthanaIcon name="search" size={20} color={foreground} />
           <Text className="shrink text-sm font-semibold text-foreground">{triggerLabel}</Text>
-        )}
-      </Pressable>
+        </Pressable>
+      ) : (
+        <ArthanaIconButton
+          icon="search"
+          variant="surface"
+          size="md"
+          accessibilityLabel={placeholder}
+          hitSlop={4}
+          onPress={open}
+        />
+      )}
 
       <Modal
         visible={phase !== "closed"}
@@ -67,14 +77,14 @@ export function ArthanaSearch({ placeholder, triggerLabel, children }: ArthanaSe
         <GestureHandlerRootView style={{ flex: 1 }}>
           <SafeAreaView style={{ flex: 1, backgroundColor: background }}>
             <View className="mx-auto w-full max-w-2xl flex-row items-center gap-2 px-4 py-2">
-              <Pressable
-                accessibilityRole="button"
+              <ArthanaIconButton
+                icon="back"
+                variant="ghost"
+                size="lg"
                 accessibilityLabel={t("search.close")}
-                className="h-11 w-11 items-center justify-center rounded-full active:bg-surface-secondary"
+                className="active:bg-surface-secondary"
                 onPress={() => close()}
-              >
-                <ArthanaIcon name="back" size={22} color={foreground} />
-              </Pressable>
+              />
               <SearchField value={query} onChange={setQuery} className="flex-1">
                 <SearchField.Group>
                   <SearchField.SearchIcon />

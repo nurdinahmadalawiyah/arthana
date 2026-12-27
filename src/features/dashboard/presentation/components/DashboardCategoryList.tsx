@@ -3,7 +3,12 @@ import { Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { useTranslation } from "react-i18next";
 import { formatRupiahDisplay } from "@/core/utils/currency";
-import { ArthanaGroupedCard, ArthanaIconBox, ArthanaSectionHeader } from "@/shared/components/ui";
+import {
+  ArthanaProgressTrack,
+  ArthanaGroupedCard,
+  ArthanaIconBox,
+  ArthanaSectionHeader,
+} from "@/shared/components/ui";
 import type { DashboardActivePocket } from "../../domain/dashboardConfig";
 
 export interface DashboardCategoryListProps {
@@ -40,7 +45,6 @@ export function DashboardCategoryList({
       <ArthanaGroupedCard>
         {categories.map((category, index) => {
           const isLast = index === categories.length - 1;
-          const progressWidth = `${Math.max(6, Math.min(100, category.progressPercent))}%` as const;
           const metaText = category.metaKey
             ? t(category.metaKey)
             : `${Math.round(category.progressPercent)}%`;
@@ -67,12 +71,11 @@ export function DashboardCategoryList({
                   </View>
 
                   <View className="flex-row items-center gap-2.5">
-                    <View className="h-1.5 flex-1 overflow-hidden rounded-full bg-default">
-                      <View
-                        style={{ width: progressWidth }}
-                        className="h-full rounded-full bg-accent"
-                      />
-                    </View>
+                    <ArthanaProgressTrack
+                      value={category.progressPercent}
+                      className="flex-1"
+                      minFillPercent={6}
+                    />
 
                     <Text className="text-[12px] font-medium text-muted">{metaText}</Text>
                   </View>

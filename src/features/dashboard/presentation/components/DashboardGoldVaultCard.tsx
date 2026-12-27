@@ -1,4 +1,4 @@
-import { ArthanaCard } from "@/shared/components/ui";
+import { ArthanaProgressTrack, ArthanaCard } from "@/shared/components/ui";
 import React from "react";
 import { Pressable, Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
@@ -64,12 +64,7 @@ export function DashboardGoldVaultCard({
             </View>
 
             <View className="flex-row items-center gap-2.5">
-              <View className="h-1.5 flex-1 overflow-hidden rounded-full bg-default">
-                <View
-                  style={{ width: `${progressPercent}%` }}
-                  className="h-full rounded-full bg-accent"
-                />
-              </View>
+              <ArthanaProgressTrack value={progressPercent} className="flex-1" />
               <Text className="text-[12px] font-semibold text-muted">{progressPercent}%</Text>
             </View>
           </ArthanaCard.Body>

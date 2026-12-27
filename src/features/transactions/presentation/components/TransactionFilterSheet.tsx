@@ -7,9 +7,9 @@ import { getPocketIcon } from "@/features/pockets/domain/pocket-config";
 import { usePocketList } from "@/features/pockets/presentation/hooks/useAllPockets";
 import { useFinanceStore } from "@/features/finance/presentation/store/finance-store";
 import {
+  ArthanaActionGroup,
   ArthanaBottomSheet,
   ArthanaButton,
-  ArthanaChip,
   ArthanaIcon,
   ArthanaScrollShadow,
   ArthanaSelect,
@@ -17,6 +17,7 @@ import {
   ArthanaSwitch,
   formatCalendarDate,
   type ArthanaIconName,
+  ArthanaChoiceChip,
 } from "@/shared/components/ui";
 import { useResponsive } from "@/shared/hooks/useResponsive";
 import {
@@ -80,19 +81,17 @@ function FilterChoiceChip({
 }) {
   const iconColor = useThemeColor(selected ? "accent-foreground" : "default-soft-foreground");
   return (
-    <ArthanaChip
-      variant={selected ? "primary" : "secondary"}
-      color={selected ? "accent" : "default"}
-      accessibilityRole="checkbox"
+    <ArthanaChoiceChip
+      isSelected={selected}
+      selectionRole="checkbox"
       accessibilityLabel={label}
-      accessibilityState={{ checked: selected }}
       className="min-h-8 max-w-full gap-1.5 rounded-full"
       hitSlop={{ top: 6, bottom: 6 }}
       onPress={onPress}
     >
       <ArthanaIcon name={iconName} size={14} color={iconColor} />
-      <ArthanaChip.Label className="shrink font-semibold">{label}</ArthanaChip.Label>
-    </ArthanaChip>
+      <ArthanaChoiceChip.Label className="shrink font-semibold">{label}</ArthanaChoiceChip.Label>
+    </ArthanaChoiceChip>
   );
 }
 
@@ -273,7 +272,7 @@ export function TransactionFilterSheet({
       scrollableRef={scrollRef}
       withSideSheetScrollShadow
       footer={
-        <View className="flex-row items-stretch gap-2">
+        <ArthanaActionGroup className="items-stretch gap-2">
           <ArthanaButton
             variant="secondary"
             size="md"
@@ -309,7 +308,7 @@ export function TransactionFilterSheet({
                 : t("transactions.filters.complete_range")}
             </ArthanaButton.Label>
           </ArthanaButton>
-        </View>
+        </ArthanaActionGroup>
       }
     >
       {isTabletLayout ? (
