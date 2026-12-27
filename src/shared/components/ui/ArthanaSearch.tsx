@@ -8,7 +8,10 @@ import { useTranslation } from "react-i18next";
 import { ArthanaIconButton } from "./ArthanaIconButton";
 import { ArthanaScrollShadow } from "./ArthanaScrollShadow";
 import { ArthanaIcon } from "../icons/ArthanaIcon";
-import { FIELD_TEXT_CLASS_NAME } from "./field-text-style";
+import {
+  SINGLE_LINE_FIELD_ANDROID_STYLE,
+  SINGLE_LINE_FIELD_TEXT_CLASS_NAME,
+} from "./field-text-style";
 
 interface ArthanaSearchProps {
   placeholder: string;
@@ -92,7 +95,8 @@ export function ArthanaSearch({ placeholder, triggerLabel, children }: ArthanaSe
                   <SearchField.SearchIcon />
                   {/* Native autoFocus runs on mount, once the modal window can accept keyboard input. */}
                   <SearchField.Input
-                    className={FIELD_TEXT_CLASS_NAME}
+                    className={`py-0 ${SINGLE_LINE_FIELD_TEXT_CLASS_NAME}`}
+                    style={SINGLE_LINE_FIELD_ANDROID_STYLE}
                     key={inputReady ? "active" : "preview"}
                     autoFocus={inputReady}
                     editable={inputReady}

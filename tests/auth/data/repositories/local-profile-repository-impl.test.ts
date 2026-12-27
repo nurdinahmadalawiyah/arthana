@@ -8,16 +8,19 @@ const sampleRow: LocalProfileModel = {
   display_name: "Nara",
   active_method_id: "method-1",
   firebase_uid: "uid-1",
+  use_google_greeting_name: 0,
   onboarded: 1,
 };
 
 const fakeSource = {
   getLocalProfile: mock.fn(async (): Promise<LocalProfileModel | null> => sampleRow),
   saveGuestProfile: mock.fn(async (): Promise<LocalProfileModel> => sampleRow),
+  updateGreetingName: mock.fn(async (): Promise<LocalProfileModel> => sampleRow),
   connectGoogle: mock.fn(async (): Promise<LocalProfileModel> => sampleRow),
   disconnectGoogle: mock.fn(async (): Promise<LocalProfileModel> => ({
     ...sampleRow,
     firebase_uid: null,
+    use_google_greeting_name: 0,
   })),
   deleteLocalProfile: mock.fn(async () => {}),
   setActiveMethod: mock.fn(async () => {}),
@@ -44,6 +47,7 @@ test("localProfileRepositoryImpl maps SQLite rows to domain entities", async () 
     displayName: "Nara",
     methodId: "method-1",
     firebaseUid: "uid-1",
+    useGoogleGreetingName: false,
     onboarded: true,
   });
 

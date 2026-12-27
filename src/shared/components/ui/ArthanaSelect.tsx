@@ -68,9 +68,13 @@ export function ArthanaSelect(props: ArthanaSelectProps) {
         accessibilityState={{ expanded: isOpen, disabled: isDisabled }}
         disabled={isDisabled}
         onPress={() => onOpenChange(!isOpen)}
-        className="flex-row items-center gap-3"
+        className="gap-3"
       >
-        <ArthanaFieldTrigger.Value className="min-w-0 flex-1" isPlaceholder={!selectedLabel}>
+        <ArthanaFieldTrigger.Value
+          className="min-w-0 flex-1"
+          isPlaceholder={!selectedLabel}
+          multiline={props.multiple}
+        >
           {displayValue}
         </ArthanaFieldTrigger.Value>
         <Animated.View

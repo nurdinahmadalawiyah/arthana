@@ -2,7 +2,7 @@ import { useThemeColor } from "heroui-native/hooks";
 import { ArthanaFieldTrigger } from "@/shared/components/ui/ArthanaFieldLayout";
 import { formatCalendarDate, shiftCalendarDate } from "@/core/utils/date";
 import { useState } from "react";
-import { Text, View, useWindowDimensions, type ColorValue } from "react-native";
+import { View, useWindowDimensions, type ColorValue } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppBarWrapper } from "@/shared/components/layout";
@@ -149,13 +149,13 @@ export function TransactionDayPicker({
         }}
       >
         <ArthanaIcon name="calendar" size={18} color={iconColor} />
-        <Text
+        <ArthanaFieldTrigger.Value
           accessibilityLiveRegion="polite"
-          className="shrink text-center text-base font-bold"
+          className="shrink text-center font-bold"
           style={{ color: foregroundColor }}
         >
           {date === today ? t("transactions.add.today") : formattedDate}
-        </Text>
+        </ArthanaFieldTrigger.Value>
       </ArthanaFieldTrigger>
       {dayButton(1)}
 

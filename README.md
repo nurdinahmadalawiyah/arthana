@@ -14,7 +14,7 @@ Arthana akan menggunakan **Firebase Authentication** untuk login dengan akun Goo
 
 Satu instalasi Arthana memiliki satu profil lokal. Guest adalah status penggunaan lokal tanpa identitas Google yang sedang terverifikasi, termasuk ketika akun perlu dihubungkan ulang. Menghubungkan atau memutuskan koneksi Google tidak membuat profil baru, mengulang onboarding, atau menghapus data keuangan. Nama panggilan dan UUID lokal tetap sama. Saat aplikasi dibuka, profil dan data keuangan dimuat dari SQLite terlebih dahulu. Kegagalan SDK atau ketidakcocokan identitas Google hanya menonaktifkan fitur khusus Google; UID yang tersimpan tidak dihapus otomatis. [Detail alur akun di ERD](docs/arthana-erd.md#akun-google-dan-profil-tamu)
 
-SQLite versi 3 menyimpan satu profil lokal, setup budget, kantong, subkategori, transaksi, dan Goals. Mode tamu, pemulihan sesi, dan proteksi route sudah terintegrasi dalam kode aplikasi. [Verifikasi manual autentikasi](#verifikasi-autentikasi)
+SQLite versi 4 menyimpan satu profil lokal, setup budget, kantong, subkategori, transaksi, dan Goals. Mode tamu, pemulihan sesi, dan proteksi route sudah terintegrasi dalam kode aplikasi. [Verifikasi manual autentikasi](#verifikasi-autentikasi)
 
 #### 🔒 Keamanan aplikasi dan backup Google Drive
 
@@ -271,12 +271,13 @@ Tes UI memakai Expo Router, controller, dan terjemahan aplikasi. Google, penyimp
 Gunakan development build dengan konfigurasi OAuth valid dan perangkat pengujian Android/iOS.
 
 - Guest: isi nama, batalkan sheet atau uji input kosong, selesaikan kuis/setup budget. Catat transaksi, kantong, dan Goals. Tutup paksa aplikasi lalu buka offline; data dan onboarding harus tetap sama.
-- Skema saat ini: versi 3. Migrasi 003 membatasi tabel `users` menjadi maksimal satu baris dan menghapus `local_session`. Migrasi menolak database yang memiliki beberapa profil tanpa menghapus datanya. Untuk perangkat development dengan data lama yang tidak diperlukan, uninstall atau clear data sesuai keputusan pengguna sebelum instalasi baru.
+- Skema saat ini: versi 4. Migrasi 004 menambahkan pilihan sumber nama tampilan profil tanpa mengubah nama panggilan atau data finansial yang ada. Migrasi 003 membatasi tabel `users` menjadi maksimal satu baris dan menghapus `local_session`. Migrasi menolak database yang memiliki beberapa profil tanpa menghapus datanya. Untuk perangkat development dengan data lama yang tidak diperlukan, uninstall atau clear data sesuai keputusan pengguna sebelum instalasi baru.
 - Google: batalkan pemilih akun, konfirmasi penautan, atau kembali dari layar Auth sebelum penautan dimulai; profil lokal tidak berubah. Saat transaksi penautan berlangsung, navigasi keluar dibatasi hingga operasi selesai. Hubungkan Google dari Guest; jumlah profil, UUID, nama lokal, data keuangan dan status onboarding harus tetap sama.
 - Putuskan koneksi Google dari Profil atau Pengaturan; data lokal harus tetap tersedia dan menu PIN/backup kembali meminta Google. Hubungkan kembali akun yang sama atau akun lain setelah koneksi sebelumnya diputus. Sesi Google dengan identitas native yang cocok dipulihkan offline; identitas yang tidak cocok atau SDK yang tidak tersedia tidak menghapus UID tersimpan. Login Google baru memerlukan koneksi. Pastikan tetap berada di layar Profil/Pengaturan setelah koneksi berubah, tanpa memuat ulang workspace finansial. Jika pemutusan tautan lokal berhasil tetapi sign-out native gagal, toast memperingatkan pengguna dan fitur Google tetap dinonaktifkan. Gunakan kembali opsi Putuskan koneksi Google untuk mencoba menutup sesi native; opsi tetap ada jika pembersihan belum berhasil.
 - Untuk menguji reset pabrik, gunakan profil uji yang berisi transaksi, kantong, Goals, dan preferensi yang sudah diubah. Buka **Pengaturan → Data aplikasi → Reset pabrik**. Pastikan **Hapus data** hanya muncul jika kolom berisi `RESET` persis. Ketik `RESET`, pilih **Batal**, lalu buka lagi dan periksa bahwa kolom kosong serta data uji masih tersedia. Ketik `RESET` lalu pilih **Hapus data**. Pastikan aplikasi kembali ke layar sambutan dengan preferensi awal, tombol kembali tidak membuka workspace lama, dan onboarding berikutnya membuat profil kosong dengan UUID baru. Ulangi dengan profil tertaut Google untuk memeriksa sign-out.
 - Onboarding: kembali dari intro kuis ke Welcome dan lanjutkan lagi. Profil, koneksi akun, serta nama harus tetap sama; tidak perlu mengisi nama ulang.
 - Pemulihan: buka aplikasi dengan profil tertaut saat SDK Google tidak tersedia atau identitas native berbeda. Data keuangan lokal tetap dapat digunakan, Profil menawarkan hubungkan ulang, dan kolom Firebase UID tidak berubah. Hanya kegagalan akses SQLite yang memblokir pemulihan sesi lokal dan menawarkan coba lagi.
+- Greeting dashboard: ketuk sapaan atau tombol edit pada kartu identitas Profil untuk mengubah nama panggilan; pada akun Google terverifikasi, aktifkan **Gunakan nama profil Google** untuk memakai nama Google lengkap di Profil dan Pengaturan serta nama depan di greeting, tanpa menghapus nama panggilan lokal. Simpan, buka kembali aplikasi, nonaktifkan toggle, dan putuskan koneksi untuk memeriksa pemulihan nama lokal. Avatar tetap membuka Profil.
 - Avatar dan email: periksa Dashboard, Profil, dan Pengaturan. Email Google terverifikasi ditampilkan di Profil; foto dan email lama tidak boleh tampil ketika identitas belum terverifikasi atau koneksi diputus.
 - Perangkat baru: identitas Google sama tidak berarti data finansial otomatis tersedia. Backup Drive, PIN, dan biometrik masih belum fungsional.
 
@@ -301,7 +302,7 @@ Gunakan development build dengan konfigurasi OAuth valid dan perangkat pengujian
 **Periksa SQLite:** buka SQLite inspector atau salinan konsisten database `arthana.db` (sertakan WAL bila diperlukan). Jalankan query read-only:
 
 ```sql
-PRAGMA user_version;      -- 3
+PRAGMA user_version;      -- 4
 PRAGMA foreign_key_check; -- tidak ada baris
 SELECT id, display_name, firebase_uid FROM users;
 SELECT COUNT(*) AS profile_count FROM users; -- 0 sebelum setup, 1 setelah masuk

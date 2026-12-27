@@ -511,6 +511,14 @@
       "afternoon": "Sore,",
       "evening": "Malam,"
     },
+    "greeting_name": {
+      "title": "Ubah nama panggilan",
+      "use_google": "Gunakan nama profil Google",
+      "google_description": "Nama Google dipakai di Profil dan Pengaturan, nama depannya untuk sapaan.",
+      "google_unavailable": "Nama profil Google belum tersedia.",
+      "save": "Simpan",
+      "edit_a11y": "Ubah nama panggilan {{name}}"
+    },
     "guest_name": "Tamu",
     "google_name": "Sobat Arthana",
     "total_balance_label": "Sisa budget (contoh)",

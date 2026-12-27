@@ -3,7 +3,11 @@ import type { ReactNode } from "react";
 import { ArthanaPressableSurface } from "./ArthanaPressableSurface";
 import { twMerge } from "tailwind-merge";
 import { ArthanaFormField } from "./ArthanaFormField";
-import { FIELD_TEXT_CLASS_NAME } from "./field-text-style";
+import {
+  FIELD_ANDROID_TEXT_STYLE,
+  MULTILINE_FIELD_TEXT_CLASS_NAME,
+  SINGLE_LINE_FIELD_TEXT_CLASS_NAME,
+} from "./field-text-style";
 
 export interface ArthanaFieldLayoutProps extends ViewProps {
   label: string;
@@ -39,10 +43,12 @@ export function ArthanaFieldLayout({
 export function ArthanaFieldTrigger({
   className,
   variant = "filled",
+  layout = "row",
   ...props
 }: Omit<PressableProps, "children"> & {
   children: ReactNode;
   variant?: "filled" | "outlined" | "compact";
+  layout?: "row" | "stacked";
 }) {
   return (
     <ArthanaPressableSurface
@@ -53,8 +59,9 @@ export function ArthanaFieldTrigger({
         variant === "outlined"
           ? "min-h-13 rounded-2xl border border-border px-4 py-2 active:bg-default/40"
           : variant === "compact"
-            ? "min-h-11 shrink flex-row items-center justify-center gap-2 rounded-full px-3 active:opacity-70"
+            ? "min-h-11 shrink justify-center gap-2 rounded-full px-3 active:opacity-70"
             : "min-h-12 rounded-field bg-default px-3 py-2 active:opacity-80",
+        layout === "stacked" ? "flex-col justify-center" : "flex-row items-center",
         props.disabled && "opacity-disabled",
         className
       )}
@@ -64,17 +71,20 @@ export function ArthanaFieldTrigger({
 
 function FieldValue({
   isPlaceholder = false,
+  multiline = false,
   className,
+  style,
   ...props
-}: TextProps & { isPlaceholder?: boolean }) {
+}: TextProps & { isPlaceholder?: boolean; multiline?: boolean }) {
   return (
     <Text
       {...props}
       className={twMerge(
-        FIELD_TEXT_CLASS_NAME,
+        multiline ? MULTILINE_FIELD_TEXT_CLASS_NAME : SINGLE_LINE_FIELD_TEXT_CLASS_NAME,
         isPlaceholder && "text-field-placeholder",
         className
       )}
+      style={[FIELD_ANDROID_TEXT_STYLE, style]}
     />
   );
 }

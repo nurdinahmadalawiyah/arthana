@@ -357,6 +357,7 @@ jest.mock("@/features/auth/data/repositories/local-profile-repository-impl", () 
   localProfileRepositoryImpl: {
     getLocalProfile: jest.fn(),
     saveGuestProfile: jest.fn(),
+    updateGreetingName: jest.fn(),
     connectGoogle: jest.fn(),
     disconnectGoogle: jest.fn(),
     deleteLocalProfile: jest.fn(),

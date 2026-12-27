@@ -1,14 +1,14 @@
 import { GuestNameSheet } from "./GuestNameSheet";
 import { continueAsGuest } from "../controllers/session-controller";
 import { useAuthErrorToast } from "../hooks/useAuthErrorToast";
-import { useGuestNameSheet } from "../hooks/useGuestNameSheet";
+import { useProfileNameSheet } from "../hooks/useProfileNameSheet";
 import { useSessionStore, selectBusy } from "../store/session-store";
 
 // Older installations may have an active guest without a saved name.
 export function GuestNameRecoverySheet() {
   const busy = useSessionStore(selectBusy);
   const showAuthError = useAuthErrorToast();
-  const { isOpen, onDismissed, closeAndWait } = useGuestNameSheet(true);
+  const { isOpen, onDismissed, closeAndWait } = useProfileNameSheet(true);
 
   return (
     <GuestNameSheet

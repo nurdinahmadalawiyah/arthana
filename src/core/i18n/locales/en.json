@@ -511,6 +511,14 @@
       "afternoon": "Afternoon,",
       "evening": "Evening,"
     },
+    "greeting_name": {
+      "title": "Edit nickname",
+      "use_google": "Use Google profile name",
+      "google_description": "Use your Google name in Profile and Settings, and your first name in greetings.",
+      "google_unavailable": "Your Google profile name is unavailable.",
+      "save": "Save",
+      "edit_a11y": "Edit nickname {{name}}"
+    },
     "guest_name": "Guest",
     "google_name": "Arthana friend",
     "total_balance_label": "Budget left (sample)",

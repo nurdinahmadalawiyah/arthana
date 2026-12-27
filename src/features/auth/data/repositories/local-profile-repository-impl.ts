@@ -21,6 +21,10 @@ export const localProfileRepositoryImpl: LocalProfileRepository = {
     withProfileDatabase(async () =>
       toLocalProfileEntity(await source.saveGuestProfile(displayName))
     ),
+  updateGreetingName: (profileId, nickname, googleUid) =>
+    withProfileDatabase(async () =>
+      toLocalProfileEntity(await source.updateGreetingName(profileId, nickname, googleUid))
+    ),
   connectGoogle: (uid, displayName) =>
     withProfileDatabase(async () =>
       toLocalProfileEntity(await source.connectGoogle(uid, displayName))

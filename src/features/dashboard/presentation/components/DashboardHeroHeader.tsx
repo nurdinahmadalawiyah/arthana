@@ -16,6 +16,7 @@ export interface DashboardHeroHeaderProps {
   monthlySpentAmount: number;
   contentInsetLeft?: number;
   onPressProfile?: () => void;
+  onPressGreeting?: () => void;
   onPressNotifications?: () => void;
   onPressSettings?: () => void;
 }
@@ -29,6 +30,7 @@ export function DashboardHeroHeader({
   monthlySpentAmount,
   contentInsetLeft,
   onPressProfile,
+  onPressGreeting,
   onPressNotifications,
   onPressSettings,
 }: DashboardHeroHeaderProps) {
@@ -53,6 +55,7 @@ export function DashboardHeroHeader({
             userInitial={userInitial}
             photoUrl={photoUrl}
             onPressProfile={onPressProfile}
+            onPressGreeting={onPressGreeting}
             onPressNotifications={onPressNotifications}
             onPressSettings={onPressSettings}
           />

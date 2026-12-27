@@ -330,7 +330,7 @@ export function AddTransactionScreen({
             accessibilityValue={{
               text: categorySummary ? `${subcategoryLabel}, ${categorySummary}` : subcategoryLabel,
             }}
-            className="flex-row items-center gap-3"
+            className="gap-3"
             onPress={() => {
               dismissInputs();
               setIsCategorySheetOpen(true);
@@ -342,7 +342,10 @@ export function AddTransactionScreen({
               color={subcategoryId ? accent : muted}
             />
             <View className="min-w-0 flex-1 gap-0.5">
-              <ArthanaFieldTrigger.Value isPlaceholder={!subcategoryId}>
+              <ArthanaFieldTrigger.Value
+                isPlaceholder={!subcategoryId}
+                multiline={Boolean(categorySummary)}
+              >
                 {subcategoryLabel}
               </ArthanaFieldTrigger.Value>
               {categorySummary && <Text className="text-xs text-muted">{categorySummary}</Text>}
@@ -355,7 +358,6 @@ export function AddTransactionScreen({
           ref={noteRef}
           accessibilityLabel={t("transactions.add.note")}
           prefixIcon="documentText"
-          className="py-3"
           placeholder={t("transactions.add.note_placeholder")}
           value={note}
           onChangeText={(value) => {
@@ -374,7 +376,6 @@ export function AddTransactionScreen({
           onBlur={() => setIsNoteFocused(false)}
           maxLength={80}
           multiline
-          textAlignVertical="center"
           submitBehavior="newline"
         />
 

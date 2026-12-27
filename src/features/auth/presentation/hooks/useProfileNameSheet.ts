@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-export function useGuestNameSheet(initiallyOpen = false) {
+export function useProfileNameSheet(initiallyOpen = false) {
   const [isOpen, setIsOpen] = useState(initiallyOpen);
   const awaitingDismissal = useRef(initiallyOpen);
   const mounted = useRef(true);

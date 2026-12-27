@@ -54,6 +54,7 @@ const profile: LocalProfileEntity = {
   displayName: "Nara",
   methodId: "method-1",
   firebaseUid: null,
+  useGoogleGreetingName: false,
   onboarded: true,
 };
 

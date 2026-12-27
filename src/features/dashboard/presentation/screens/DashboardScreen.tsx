@@ -1,11 +1,9 @@
 import { useTabContentInsets } from "@/shared/hooks/useTabContentInsets";
 import { getDashboardSummary } from "../../domain/dashboard-summary";
 import { ArthanaScrollShadow } from "@/shared/components/ui";
-import {
-  useSessionStore,
-  selectIsGoogleConnected,
-  selectGooglePhoto,
-} from "@/features/auth/presentation/session-api";
+import { useSessionStore, selectGooglePhoto } from "@/features/auth/presentation/session-api";
+import { useGreetingNameEditor } from "@/features/auth/presentation/hooks/useGreetingNameEditor";
+import { GreetingNameSheet } from "@/features/auth/presentation/components/GreetingNameSheet";
 import React, { useState } from "react";
 import { View } from "react-native";
 import { useRouter } from "expo-router";
@@ -40,12 +38,11 @@ export function DashboardScreen() {
   const { insets, isTabletLayout, floatingRailInset, bottomContentInset } = useTabContentInsets();
   const contentInsetStyle = floatingRailInset ? { paddingLeft: floatingRailInset } : undefined;
 
-  const isGoogleConnected = useSessionStore(selectIsGoogleConnected);
   const photoUrl = useSessionStore(selectGooglePhoto);
-  const profileName = useSessionStore((state) => state.local.profile?.displayName);
+  const nameEditor = useGreetingNameEditor();
   const userName =
-    profileName?.trim().split(/\s+/)[0] ||
-    t(isGoogleConnected ? "dashboard.google_name" : "dashboard.guest_name");
+    nameEditor.displayName?.split(/\s+/)[0] ||
+    t(nameEditor.isGoogleConnected ? "dashboard.google_name" : "dashboard.guest_name");
   const userInitial = userName.charAt(0);
   const transactions = useFinanceStore((state) => state.transactions);
   const goals = useFinanceStore((state) => state.goals);
@@ -110,7 +107,6 @@ export function DashboardScreen() {
 
   const handleOpenNotifications = () => router.push("/notifications");
   const handleOpenProfile = () => router.push("/profile");
-
   const handleOpenSettings = () => {
     router.push("/settings");
   };
@@ -135,6 +131,7 @@ export function DashboardScreen() {
               userInitial={userInitial}
               photoUrl={photoUrl}
               onPressProfile={handleOpenProfile}
+              onPressGreeting={nameEditor.open}
               onPressNotifications={handleOpenNotifications}
               onPressSettings={handleOpenSettings}
             />
@@ -169,6 +166,7 @@ export function DashboardScreen() {
               monthlySpentAmount={spending.totalExpense}
               contentInsetLeft={floatingRailInset}
               onPressProfile={handleOpenProfile}
+              onPressGreeting={nameEditor.open}
               onPressNotifications={handleOpenNotifications}
               onPressSettings={handleOpenSettings}
             />
@@ -239,6 +237,7 @@ export function DashboardScreen() {
           </View>
         </Animated.ScrollView>
       </ArthanaScrollShadow>
+      <GreetingNameSheet {...nameEditor.sheetProps} />
     </View>
   );
 }

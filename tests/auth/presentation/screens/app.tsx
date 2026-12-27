@@ -32,6 +32,7 @@ export const guest = {
   displayName: "Nara",
   methodId: null,
   firebaseUid: null,
+  useGoogleGreetingName: false,
   onboarded: true,
 };
 export const linked = { ...guest, firebaseUid: identity.uid };

@@ -5,12 +5,13 @@ import {
   getDatabase,
   withDatabaseTransaction,
   withProfileTransaction,
+  withOwnedProfileTransaction,
 } from "@/core/storage/database";
 import type { LocalProfileModel } from "../models/local-profile-model";
 
 const PROFILE_QUERY = `
   SELECT u.id, u.display_name, u.active_method_id,
-    u.firebase_uid,
+    u.firebase_uid, u.use_google_greeting_name,
     CASE WHEN u.active_method_id IS NOT NULL AND EXISTS (
       SELECT 1 FROM budget_periods AS period WHERE period.user_id = u.id
         AND (SELECT count(*) FROM budget_limits AS limit_row
@@ -80,12 +81,37 @@ export async function saveGuestProfile(displayName: string): Promise<LocalProfil
   return withDatabaseTransaction(async (database) => {
     const { id } = await ensureLocalProfile(database);
     await database.runAsync(
-      `UPDATE users SET display_name=?,
+      `UPDATE users SET display_name=?, use_google_greeting_name=0,
         updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?`,
       displayName,
       id
     );
     return readProfile(database, id);
+  });
+}
+
+export async function updateGreetingName(
+  profileId: string,
+  nickname: string,
+  googleUid: string | null
+): Promise<LocalProfileModel> {
+  return withOwnedProfileTransaction(profileId, async ({ database, userId }) => {
+    const result =
+      googleUid === null
+        ? await database.runAsync(
+            `UPDATE users SET display_name=?, use_google_greeting_name=0,
+            updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?`,
+            nickname,
+            userId
+          )
+        : await database.runAsync(
+            `UPDATE users SET use_google_greeting_name=1,
+            updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND firebase_uid=?`,
+            userId,
+            googleUid
+          );
+    if (result.changes !== 1) throw new ConflictException("active-profile-changed");
+    return readProfile(database, userId);
   });
 }
 
@@ -115,7 +141,7 @@ export async function connectGoogle(
 export async function disconnectGoogle(profileId: string): Promise<LocalProfileModel> {
   return withDatabaseTransaction(async (database) => {
     const result = await database.runAsync(
-      `UPDATE users SET firebase_uid=NULL, firebase_linked_at=NULL,
+      `UPDATE users SET firebase_uid=NULL, firebase_linked_at=NULL, use_google_greeting_name=0,
         updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?`,
       profileId
     );

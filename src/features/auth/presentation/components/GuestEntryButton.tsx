@@ -3,7 +3,7 @@ import { useFocusEffect, useRouter } from "expo-router";
 import { ArthanaButton, type ArthanaButtonProps } from "@/shared/components/ui";
 import { continueAsGuest } from "../controllers/session-controller";
 import { useAuthErrorToast } from "../hooks/useAuthErrorToast";
-import { useGuestNameSheet } from "../hooks/useGuestNameSheet";
+import { useProfileNameSheet } from "../hooks/useProfileNameSheet";
 import { selectBusy, selectProfile, useSessionStore } from "../store/session-store";
 import { GuestNameSheet } from "./GuestNameSheet";
 
@@ -24,7 +24,7 @@ export function GuestEntryButton({ isDisabled, ...props }: GuestEntryButtonProps
   const busy = useSessionStore(selectBusy);
   const saving = useSessionStore((state) => state.operation === "continue-as-guest");
   const showAuthError = useAuthErrorToast();
-  const { isOpen, onOpenChange, onDismissed, closeAndWait } = useGuestNameSheet();
+  const { isOpen, onOpenChange, onDismissed, closeAndWait } = useProfileNameSheet();
   const resume = () => router.replace(profile?.onboarded ? "/(tabs)/dashboard" : "/quiz-intro");
 
   const start = () => {

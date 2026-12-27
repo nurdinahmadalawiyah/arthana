@@ -69,11 +69,12 @@ export function TransactionDateRange({
           return (
             <ArthanaFieldTrigger
               key={key}
+              layout="stacked"
               accessibilityRole="button"
               accessibilityLabel={label}
               accessibilityValue={{ text: dateLabel }}
               accessibilityState={activeField ? { selected } : undefined}
-              className={`flex-1 justify-center gap-1 border ${selected ? "border-accent-soft-foreground" : "border-transparent"}`}
+              className={`flex-1 gap-1 border ${selected ? "border-accent-soft-foreground" : "border-transparent"}`}
               onPress={() => onPressField(key)}
             >
               <Text className="text-xs font-medium text-muted">{label}</Text>

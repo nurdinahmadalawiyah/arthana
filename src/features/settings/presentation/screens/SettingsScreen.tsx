@@ -27,6 +27,7 @@ import {
   selectIsGoogleConnected,
   selectHasGoogleLink,
   selectGooglePhoto,
+  selectEffectiveDisplayName,
 } from "@/features/auth/presentation/session-api";
 import { DisconnectGoogleDialog } from "@/features/auth/presentation/components/DisconnectGoogleDialog";
 import {
@@ -51,7 +52,7 @@ export function SettingsScreen() {
     show({ variant: "danger", title: t("settings.preference_save_error") });
   };
   const photoUrl = useSessionStore(selectGooglePhoto);
-  const profileName = useSessionStore((state) => state.local.profile?.displayName);
+  const displayName = useSessionStore(selectEffectiveDisplayName);
   const isGoogleConnected = useSessionStore(selectIsGoogleConnected);
   const hasGoogleLink = useSessionStore(selectHasGoogleLink);
   const canDisconnectGoogle = useSessionStore(selectCanDisconnectGoogle);
@@ -114,7 +115,7 @@ export function SettingsScreen() {
       <SettingsContainer>
         <SettingsProfileCard
           userName={
-            profileName || t(isGoogleConnected ? "dashboard.google_name" : "dashboard.guest_name")
+            displayName || t(isGoogleConnected ? "dashboard.google_name" : "dashboard.guest_name")
           }
           personaId={selectedPersonaId}
           photoUrl={photoUrl}

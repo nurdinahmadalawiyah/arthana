@@ -20,7 +20,8 @@ export type AuthOperation =
   | "disconnect-google"
   | "reset-local-data"
   | "complete-onboarding"
-  | "set-active-method";
+  | "set-active-method"
+  | "update-greeting-name";
 
 interface State {
   local: LocalSessionState;
@@ -49,7 +50,19 @@ export function selectGoogleIdentity(state: State) {
 
 export const selectIsGoogleConnected = (state: State) => !!selectGoogleIdentity(state);
 export const selectGoogleEmail = (state: State) => selectGoogleIdentity(state)?.email ?? null;
+export const selectGoogleDisplayName = (state: State) =>
+  selectGoogleIdentity(state)?.displayName ?? null;
 export const selectGooglePhoto = (state: State) => selectGoogleIdentity(state)?.photoUrl ?? null;
+
+export function selectEffectiveDisplayName(state: State): string | null {
+  const profile = state.local.profile;
+  if (!profile) return null;
+  return (
+    (profile.useGoogleGreetingName ? selectGoogleDisplayName(state)?.trim() : null) ||
+    profile.displayName?.trim() ||
+    null
+  );
+}
 
 export function selectGoogleConnection(state: State) {
   const connection = getGoogleConnection(state.local.profile, state.observation);

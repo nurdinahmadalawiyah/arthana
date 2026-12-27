@@ -1,4 +1,4 @@
-import { ProfileIdentity } from "@/features/profile/presentation/components/ProfileIdentity";
+import { ArthanaAvatar, ArthanaPressableSurface } from "@/shared/components/ui";
 import React, { useState } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -11,6 +11,7 @@ export interface DashboardTopBarProps {
   userInitial: string;
   photoUrl: string | null;
   onPressProfile?: () => void;
+  onPressGreeting?: () => void;
   onPressNotifications?: () => void;
   onPressSettings?: () => void;
 }
@@ -21,6 +22,7 @@ export function DashboardTopBar({
   userInitial,
   photoUrl,
   onPressProfile,
+  onPressGreeting,
   onPressNotifications,
   onPressSettings,
 }: DashboardTopBarProps) {
@@ -30,25 +32,33 @@ export function DashboardTopBar({
 
   return (
     <View className="flex-row items-center justify-between gap-3">
-      <ProfileIdentity
-        photoUrl={photoUrl}
-        avatarClassName={`size-10 border-on-primary-border ${profilePressed ? "bg-on-primary-avatar-pressed" : "bg-on-primary-avatar"}`}
-        fallback={
-          <Text className="text-[15px] font-bold text-accent-foreground">{userInitial}</Text>
-        }
-        onPress={onPressProfile}
-        accessibilityLabel={t("dashboard.actions.profile_a11y")}
-        className="flex-1 gap-3"
-        onPressIn={() => setProfilePressed(true)}
-        onPressOut={() => setProfilePressed(false)}
-      >
-        <Text
-          numberOfLines={2}
-          className="min-w-0 flex-1 text-[16px] font-medium leading-5 text-accent-foreground"
+      <View className="min-w-0 flex-1 flex-row items-center gap-3">
+        <ArthanaPressableSurface
+          onPress={onPressProfile}
+          accessibilityLabel={t("dashboard.actions.profile_a11y")}
+          onPressIn={() => setProfilePressed(true)}
+          onPressOut={() => setProfilePressed(false)}
         >
-          {greeting} <Text className="font-bold">{userName}</Text>
-        </Text>
-      </ProfileIdentity>
+          <ArthanaAvatar
+            photoUrl={photoUrl}
+            className={`size-10 border-on-primary-border ${profilePressed ? "bg-on-primary-avatar-pressed" : "bg-on-primary-avatar"}`}
+          >
+            <Text className="text-[15px] font-bold text-accent-foreground">{userInitial}</Text>
+          </ArthanaAvatar>
+        </ArthanaPressableSurface>
+        <ArthanaPressableSurface
+          onPress={onPressGreeting}
+          accessibilityLabel={t("dashboard.greeting_name.edit_a11y", { name: userName })}
+          className="min-h-10 min-w-0 flex-1 justify-center active:opacity-80"
+        >
+          <Text
+            numberOfLines={2}
+            className="text-[16px] font-medium leading-5 text-accent-foreground"
+          >
+            {greeting} <Text className="font-bold">{userName}</Text>
+          </Text>
+        </ArthanaPressableSurface>
+      </View>
 
       <View className="relative">
         <ArthanaHeaderIconButton
