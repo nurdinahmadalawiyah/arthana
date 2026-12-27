@@ -19,6 +19,9 @@ jest.mock("react-native-reanimated/mock", () => ({
   },
   ...jest.requireActual("react-native-reanimated/src/interpolation"),
   Easing: jest.requireActual("react-native").Easing,
+  FadeIn: { duration: () => ({ delay: () => undefined }) },
+  FadeInDown: { duration: () => ({ delay: () => undefined }) },
+  ZoomIn: { duration: () => ({ delay: () => undefined }) },
   ReduceMotion: { System: "system" },
   useReducedMotion: () => false,
   useAnimatedStyle: (read: () => object) => read(),
@@ -68,7 +71,62 @@ jest.mock("heroui-native/switch", () => ({ Switch: jest.requireActual("react-nat
 jest.mock("heroui-native/scroll-shadow", () => ({
   ScrollShadow: jest.requireActual("react-native").View,
 }));
-jest.mock("uniwind", () => ({ useUniwind: jest.fn(() => ({ theme: "light" })) }));
+jest.mock("heroui-native/radio-group", () => {
+  const React = jest.requireActual<typeof import("react")>("react");
+  const { Pressable } = jest.requireActual<typeof import("react-native")>("react-native");
+  const Selection = React.createContext({ value: "", onValueChange: (_value: string) => {} });
+  function RadioGroup({
+    value,
+    onValueChange,
+    children,
+  }: React.PropsWithChildren<{ value: string; onValueChange: (value: string) => void }>) {
+    return <Selection.Provider value={{ value, onValueChange }}>{children}</Selection.Provider>;
+  }
+  function Item({
+    value,
+    children,
+    ...props
+  }: React.PropsWithChildren<PressableProps & { value: string }>) {
+    const selection = React.useContext(Selection);
+    return (
+      <Pressable
+        {...props}
+        accessibilityRole="radio"
+        accessibilityState={{ checked: selection.value === value }}
+        onPress={() => selection.onValueChange(value)}
+      >
+        {children}
+      </Pressable>
+    );
+  }
+  return { RadioGroup: Object.assign(RadioGroup, { Item }) };
+});
+jest.mock("heroui-native/chip", () => {
+  const { View, Pressable, Text } = jest.requireActual("react-native");
+  function Chip(props: PressableProps) {
+    return props.onPress ? <Pressable {...props} /> : <View {...props} />;
+  }
+  return { Chip: Object.assign(Chip, { Label: Text }) };
+});
+jest.mock("heroui-native/text-field", () => ({
+  TextField: jest.requireActual("react-native").View,
+}));
+jest.mock("heroui-native/label", () => ({ Label: jest.requireActual("react-native").Text }));
+jest.mock("heroui-native/description", () => ({
+  Description: jest.requireActual("react-native").Text,
+}));
+jest.mock("heroui-native/input-group", () => {
+  const { View, TextInput } = jest.requireActual("react-native");
+  return { InputGroup: Object.assign(View, { Prefix: View, Input: TextInput, Suffix: View }) };
+});
+jest.mock("heroui-native/card", () => {
+  const { View, Text } = jest.requireActual("react-native");
+  return { Card: Object.assign(View, { Body: View, Title: Text, Description: Text }) };
+});
+jest.mock("uniwind", () => ({
+  useUniwind: jest.fn(() => ({ theme: "light" })),
+  Uniwind: { updateCSSVariables: jest.fn() },
+}));
 jest.mock("@/shared/components/icons/ArthanaIcon", () => ({ ArthanaIcon: () => null }));
 jest.mock("@/shared/components/icons", () => ({ ArthanaIcon: () => null }));
 jest.mock("@/shared/components/icons/GoogleIcon", () => ({ GoogleIcon: () => null }));
@@ -96,6 +154,15 @@ jest.mock("@/shared/components/ui", () => {
     ...jest.requireActual("@/shared/components/ui/ArthanaInlineActionText"),
     ...jest.requireActual("@/shared/components/ui/ArthanaAvatar"),
     ...jest.requireActual("@/shared/components/ui/SettingsSection"),
+    ...jest.requireActual("@/shared/components/ui/ArthanaOptionList"),
+    ...jest.requireActual("@/shared/components/ui/ArthanaProgressBar"),
+    ...jest.requireActual("@/shared/components/ui/ArthanaCurrencyField"),
+    ...jest.requireActual("@/shared/components/ui/ArthanaCurrencyKeypad"),
+    ...jest.requireActual("@/shared/components/ui/ArthanaChip"),
+    ...jest.requireActual("@/shared/components/ui/ArthanaSectionHeader"),
+    ArthanaGroupedCard: Object.assign(View, { Divider: View }),
+    ...jest.requireMock("@/shared/components/ui/ArthanaCatMascot"),
+    HAS_NATIVE_BOTTOM_SHEET: false,
     ArthanaHeadline: Text,
     ArthanaSubtitle: Text,
     ArthanaLogo: () => null,
@@ -116,10 +183,16 @@ jest.mock("@/shared/components/ui", () => {
       children,
       footer,
       onBeforeDismiss,
+      onDismiss,
+      onDismissed,
+      overlay,
     }: ArthanaBottomSheetProps) => {
       if (!isOpen) return null;
       const dismiss = () => {
-        if (onBeforeDismiss?.() !== false) onOpenChange(false);
+        if (onBeforeDismiss?.() === false) return;
+        onDismiss?.();
+        onOpenChange(false);
+        onDismissed?.();
       };
       return (
         <View testID="sheet" onAccessibilityEscape={dismiss}>
@@ -133,6 +206,7 @@ jest.mock("@/shared/components/ui", () => {
           )}
           {children}
           {footer}
+          {overlay}
         </View>
       );
     },

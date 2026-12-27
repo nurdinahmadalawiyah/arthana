@@ -22,7 +22,7 @@ mock.module(new URL("core/theme/themePreferences.ts", sourceRoot), {
 mock.module(new URL("shared/components/layout/tabBarVariantStore.ts", sourceRoot), {
   exports: { resetTabBarVariant },
 });
-mock.module(new URL("features/quiz/presentation/store/profile-persona.ts", sourceRoot), {
+mock.module(new URL("core/theme/profile-persona.ts", sourceRoot), {
   exports: { restoreProfilePersona },
 });
 mock.module(new URL("features/finance/presentation/store/finance-store.ts", sourceRoot), {
@@ -46,9 +46,8 @@ mock.module(
   }
 );
 
-const { clearProfileCaches, hydrateProfile, resetAppPreferences } = await import(
-  "@/features/auth/presentation/services/session-profile-lifecycle"
-);
+const { clearProfileCaches, hydrateProfile, resetAppPreferences } =
+  await import("@/features/auth/presentation/services/session-profile-lifecycle");
 
 const profile: LocalProfileEntity = {
   id: "profile-1",

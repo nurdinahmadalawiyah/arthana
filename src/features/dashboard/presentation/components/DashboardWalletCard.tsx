@@ -43,9 +43,7 @@ export function DashboardWalletCard({
         accessibilityRole="button"
         accessibilityLabel={`${name}, ${amount}`}
         className={`flex-row items-center rounded-full border border-border bg-surface active:bg-default/40 ${
-          isPrimary
-            ? "min-h-[70px] gap-2.5 px-3 py-2.5"
-            : "min-h-13 min-w-0 flex-1 gap-2 px-2.5 py-2"
+          isPrimary ? "min-h-17.5 gap-2.5 px-3 py-2.5" : "min-h-13 min-w-0 flex-1 gap-2 px-2.5 py-2"
         }`}
         onPress={() => onPressPocket(pocket)}
       >

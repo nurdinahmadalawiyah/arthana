@@ -1,5 +1,5 @@
 import { ArthanaCatMascot, profilePose } from "@/shared/components/ui/ArthanaCatMascot";
-import type { BudgetingPersonaId } from "@/features/quiz/domain/quizConfig";
+import type { BudgetingPersonaId } from "@/shared/types/budgeting-persona";
 import React from "react";
 import { Pressable, Text, View } from "react-native";
 import { Surface } from "heroui-native/surface";

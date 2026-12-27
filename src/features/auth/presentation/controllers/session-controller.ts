@@ -6,6 +6,8 @@ import {
 } from "@/core/errors";
 import { authUseCases } from "@/core/di/auth";
 import { logException } from "@/core/logger/logger";
+import { restoreProfilePersona } from "@/core/theme/profile-persona";
+import type { BudgetingPersonaId } from "@/shared/types/budgeting-persona";
 import type { GoogleIdentityEntity } from "../../domain/entities/google-identity-entity";
 import type { LocalProfileEntity } from "../../domain/entities/local-profile-entity";
 import { verifiedGoogleIdentity } from "../../domain/entities/google-connection-entity";
@@ -15,7 +17,6 @@ import {
   hydrateProfile,
   resetAppPreferences,
 } from "../services/session-profile-lifecycle";
-import { restoreProfilePersona } from "@/features/quiz/presentation/store/profile-persona";
 import {
   selectCanDisconnectGoogle,
   selectIsGoogleConnected,
@@ -247,13 +248,14 @@ export function resetLocalData(confirmation: string) {
   });
 }
 
-export function completeOnboardingSession() {
+export function completeOnboardingSession(profileId: string) {
   return runExclusive("complete-onboarding", async () => {
     const profile = getState().local.profile;
     if (!profile) throw new AuthenticationException("local-profile-required");
+    if (profile.id !== profileId) throw new ConflictException("active-profile-changed");
     try {
       // Initial setup has already committed. A failed reload requires local recovery.
-      await publishProfile(await authUseCases.completeOnboarding(profile.id), true);
+      await publishProfile(await authUseCases.completeOnboarding(profileId), true);
     } catch (error) {
       if (getState().local.status !== "error") blockLocalAccess(error);
       throw error;
@@ -261,16 +263,12 @@ export function completeOnboardingSession() {
   });
 }
 
-export function setActiveMethod(methodId: string) {
+export function setActiveMethod(profileId: string, methodId: BudgetingPersonaId) {
   return runExclusive("set-active-method", async () => {
     const profile = getState().local.profile;
-    if (!profile) throw new AuthenticationException("local-profile-required");
-    try {
-      await authUseCases.setActiveMethod(methodId);
-      await publishProfile({ ...profile, methodId });
-    } catch (error) {
-      restoreProfilePersona(getState().local.profile?.methodId ?? null);
-      throw error;
-    }
+    if (!profile || profile.id !== profileId)
+      throw new AuthenticationException("local-profile-required");
+    await authUseCases.setActiveMethod(methodId);
+    await publishProfile({ ...profile, methodId });
   });
 }

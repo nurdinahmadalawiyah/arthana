@@ -23,10 +23,7 @@ const identity: GoogleIdentityEntity = {
 };
 
 test("verifiedGoogleIdentity returns identity only when profile UID matches available observation", () => {
-  assert.deepEqual(
-    verifiedGoogleIdentity(profile, { status: "available", identity }),
-    identity
-  );
+  assert.deepEqual(verifiedGoogleIdentity(profile, { status: "available", identity }), identity);
   assert.equal(
     verifiedGoogleIdentity(profile, {
       status: "available",
@@ -35,7 +32,10 @@ test("verifiedGoogleIdentity returns identity only when profile UID matches avai
     null
   );
   assert.equal(verifiedGoogleIdentity(profile, { status: "checking" }), null);
-  assert.equal(verifiedGoogleIdentity({ ...profile, firebaseUid: null }, { status: "available", identity }), null);
+  assert.equal(
+    verifiedGoogleIdentity({ ...profile, firebaseUid: null }, { status: "available", identity }),
+    null
+  );
 });
 
 test("getGoogleConnection derives connection status from profile and observation", () => {
@@ -52,8 +52,5 @@ test("getGoogleConnection derives connection status from profile and observation
     }),
     "reconnect-required"
   );
-  assert.equal(
-    getGoogleConnection(profile, { status: "available", identity }),
-    "connected"
-  );
+  assert.equal(getGoogleConnection(profile, { status: "available", identity }), "connected");
 });

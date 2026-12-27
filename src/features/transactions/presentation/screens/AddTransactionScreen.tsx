@@ -3,6 +3,7 @@ import {
   Dimensions,
   Keyboard,
   KeyboardAvoidingView,
+  Platform,
   Pressable,
   ScrollView,
   Text,
@@ -66,12 +67,12 @@ export function AddTransactionScreen({
   const screen = Dimensions.get("screen");
   // The width limit accounts for split screen, while the screen size excludes short landscape phones.
   const useTabletColumns = width >= 768 && Math.min(screen.width, screen.height) >= 600;
-  const useAndroidTabletInsets = useTabletColumns && process.env.EXPO_OS === "android";
+  const useAndroidKeyboardInsets = Platform.OS === "android";
   const [keyboardTop, setKeyboardTop] = useState<number>();
   const [formTop, setFormTop] = useState(0);
 
   useEffect(() => {
-    if (!useAndroidTabletInsets) return;
+    if (!useAndroidKeyboardInsets) return;
 
     const updateKeyboardTop = () => {
       const frame = Keyboard.metrics();
@@ -84,7 +85,7 @@ export function AddTransactionScreen({
       show.remove();
       hide.remove();
     };
-  }, [useAndroidTabletInsets]);
+  }, [useAndroidKeyboardInsets]);
 
   const [foreground, muted, accent, warning, background] = useThemeColor([
     "foreground",
@@ -177,7 +178,7 @@ export function AddTransactionScreen({
     };
   });
 
-  function revealTabletNote() {
+  function revealFocusedNote() {
     const note = noteRef.current;
     const scrollView = scrollRef.current;
     const viewport = scrollView?.getNativeScrollRef();
@@ -396,8 +397,8 @@ export function AddTransactionScreen({
           }}
           onFocus={() => {
             closeKeypad();
-            if (useTabletColumns) {
-              revealTabletNote();
+            if (useTabletColumns || useAndroidKeyboardInsets) {
+              revealFocusedNote();
             } else {
               scrollRef.current?.scrollToEnd();
             }
@@ -498,17 +499,17 @@ export function AddTransactionScreen({
         />
         <KeyboardAvoidingView
           behavior="padding"
-          enabled={!useAndroidTabletInsets}
+          enabled={!useAndroidKeyboardInsets}
           className="min-h-0 flex-1"
           onLayout={
-            useAndroidTabletInsets
+            useAndroidKeyboardInsets
               ? ({ nativeEvent }) => setFormTop(nativeEvent.layout.y)
               : undefined
           }
           // adjustResize can already shrink this view. A height cap handles edge-to-edge
           // overlap without applying the keyboard inset a second time.
           style={
-            useAndroidTabletInsets && keyboardTop !== undefined
+            useAndroidKeyboardInsets && keyboardTop !== undefined
               ? { maxHeight: Math.max(0, keyboardTop - formTop) }
               : undefined
           }
@@ -555,8 +556,8 @@ export function AddTransactionScreen({
                       bounces={false}
                       keyboardShouldPersistTaps="handled"
                       showsVerticalScrollIndicator={false}
-                      onLayout={revealTabletNote}
-                      onContentSizeChange={revealTabletNote}
+                      onLayout={revealFocusedNote}
+                      onContentSizeChange={revealFocusedNote}
                     >
                       {details}
                     </ScrollView>
@@ -576,11 +577,16 @@ export function AddTransactionScreen({
                 bounces={false}
                 showsVerticalScrollIndicator={false}
                 keyboardShouldPersistTaps="handled"
-                className="flex-1"
+                className="min-h-0 flex-1"
                 contentContainerStyle={{ flexGrow: 1 }}
                 onLayout={() => {
-                  if (noteRef.current?.isFocused()) scrollRef.current?.scrollToEnd();
+                  if (useAndroidKeyboardInsets) {
+                    revealFocusedNote();
+                  } else if (noteRef.current?.isFocused()) {
+                    scrollRef.current?.scrollToEnd();
+                  }
                 }}
+                onContentSizeChange={useAndroidKeyboardInsets ? revealFocusedNote : undefined}
               >
                 <View className="grow" style={horizontalInsets}>
                   <View className="w-full max-w-xl grow self-center">{amountInput}</View>
@@ -592,10 +598,15 @@ export function AddTransactionScreen({
                   {details}
                 </View>
               </ScrollView>
-              <View className="bg-overlay" style={horizontalInsets}>
+              <View className="shrink-0 bg-overlay" style={horizontalInsets}>
                 <View
                   className="w-full max-w-xl self-center px-5 pt-3"
-                  style={{ paddingBottom: Math.max(insets.bottom, 16) }}
+                  style={{
+                    paddingBottom:
+                      useAndroidKeyboardInsets && keyboardTop !== undefined
+                        ? 16
+                        : Math.max(insets.bottom, 16),
+                  }}
                 >
                   {amountKeypad ?? submitButton}
                 </View>

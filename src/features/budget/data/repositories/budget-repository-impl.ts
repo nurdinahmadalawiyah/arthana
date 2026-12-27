@@ -1,18 +1,25 @@
-import { DatabaseException, withException } from "@/core/errors";
+import { ConflictException, DatabaseException, withException } from "@/core/errors";
 import { getProfileDatabase, withProfileTransaction } from "@/core/storage/database";
 import { requireCategoryId } from "@/core/storage/budget-category";
 import type { BudgetSetup } from "../../domain/entities/budget-setup";
 import type { BudgetRepository } from "../../domain/repositories/budget-repository";
 
-export async function saveSetup({ method, income, limits, cash }: BudgetSetup) {
+export async function saveSetup({ profileId, method, income, limits, cash }: BudgetSetup) {
   const now = new Date();
   const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-01`;
   return withProfileTransaction(async (context) => {
     const { database, userId } = context;
+    if (userId !== profileId) throw new ConflictException("active-profile-changed");
+    // Initial setup must never replace existing monthly plans, even from a stale route.
+    const existingPeriod = await database.getFirstAsync<{ id: string }>(
+      "SELECT id FROM budget_periods WHERE user_id=? LIMIT 1",
+      userId
+    );
+    if (existingPeriod) throw new ConflictException("budget-already-initialized");
+
     const periodId = `${userId}:${month}`;
     await database.runAsync(
-      `INSERT INTO budget_periods(id,user_id,method_id,month_start,planned_income_rp) VALUES (?,?,?,?,?)
-       ON CONFLICT(user_id,month_start) DO UPDATE SET method_id=excluded.method_id, planned_income_rp=excluded.planned_income_rp, updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')`,
+      "INSERT INTO budget_periods(id,user_id,method_id,month_start,planned_income_rp) VALUES (?,?,?,?,?)",
       periodId,
       userId,
       method,

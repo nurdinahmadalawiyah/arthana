@@ -41,9 +41,17 @@ Kuis interaktif saat _onboarding_ untuk menganalisis gaya _spending_, tingkat im
 
 - **FIRE Mode (Advanced)** — _The Freedom Fighter_
 
+**Status:** Kuis fungsional secara lokal dan offline. Sumber konfigurasi ada di `src/features/quiz/data/datasources/local-quiz-datasource.ts`, dengan copy di locale `id.json` dan `en.json`. Setiap opsi memberi satu poin ke metode terkait. Hasil seri ditentukan berdasarkan jawaban Q3, Q4, Q5, Q1, Q2 secara berurutan. Jawaban, skor, dan rekomendasi sementara berada di memori sesi saja; SQLite hanya menyimpan metode aktif dan data budget. Perubahan pertanyaan atau aturan scoring memerlukan kenaikan versi konfigurasi serta pembaruan aplikasi.
+
+Guest dan Google memakai alur kuis yang sama. Pengguna dapat mengganti pilihan rekomendasi sebelum membuat budget. Ulangi kuis dari Profil untuk menyimpan metode aktif baru tanpa menimpa limit bulan berjalan, transaksi, saldo kantong, atau Goals. Pembentukan periode baru mengikuti rancangan ERD dan belum menjadi bagian dari kuis. Event analytics kuis mengikuti PRD; SDK Analytics belum diintegrasikan.
+
+Sesi profil diekspos melalui `auth/presentation/services/profile-session.ts`, sedangkan pilihan metode untuk setup diekspos melalui `quiz/presentation/services/quiz-session.ts`. Maskot dan tampilan profil mengikuti metode aktif melalui `useProfilePersona`. Module [Onboarding](src/features/onboarding/) memeriksa kepemilikan sesi kuis dan mengoordinasikan setup awal.
+
 ### 2. ⚡ Auto-Budget Setup (_Smart Templates_)
 
-Menghilangkan _"blank state hell"_. Begitu kuis selesai, sistem secara otomatis membuatkan kategori dan proporsi limit pengeluaran berdasarkan metode terpilih dan pemasukan bulanan pengguna.
+Menghilangkan _"blank state hell"_. Setelah kuis pertama, sistem membuatkan kategori dan proporsi limit pengeluaran berdasarkan metode terpilih dan pemasukan bulanan pengguna ketika pengguna mengonfirmasi setup.
+
+**Arsitektur onboarding:** `features/onboarding` memiliki screen pemasukan, preview budget, saldo awal, dan setup selesai. Gate dan controller berada di presentation; aturan akses serta orkestrasi penyelesaian setup berada di domain. `core/di/onboarding.ts` merangkai use case dengan kontrak sesi Auth, pilihan Quiz, dan use case Budget. Budget tetap memiliki validasi nominal, aturan alokasi dan repository SQLite. Auth hanya mempublikasikan profil selesai setelah budget tersimpan untuk ID profil yang sama. Tidak ada database, repository, atau store baru untuk onboarding; status selesai tetap diturunkan dari SQLite.
 
 ### 3. 💸 Core Cashflow Tracker & Impulse Detector
 
@@ -132,8 +140,9 @@ arthana/
 │   │   └── utils/               # Utilitas dan katalog kategori
 │   ├── shared/                  # Komponen UI, hooks, tipe lintas fitur
 │   └── features/
-│       ├── auth/                # Google & Guest, profil, sesi, onboarding
-│       ├── budget/              # Setup dan limit anggaran
+│       ├── auth/                # Google & Guest, profil dan sesi
+│       ├── onboarding/          # Gate, alur dan penyelesaian setup awal
+│       ├── budget/              # Aturan, penyimpanan dan limit anggaran
 │       ├── finance/             # Ledger, Goals, saldo, operasi atomik
 │       ├── pockets/             # Kantong dan keanggotaan kategori
 │       ├── dashboard/           # Ringkasan data finansial
@@ -158,7 +167,7 @@ Pedoman lengkap untuk pengembangan dan code review tersedia di [Arthana Coding R
 
 3. **`presentation`** menggunakan use case yang dirangkai di `core/di`. Zustand mengelola state UI, status proses dan hidrasi; akses SQLite, Firebase, dan SecureStore berada di layer data.
 
-Dependensi auth dirangkai di [core/di/auth.ts](src/core/di/auth.ts), dan dependensi budget, kantong, transaksi, serta Goals di [core/di/finance.ts](src/core/di/finance.ts). [Contoh struktur autentikasi](src/features/auth/).
+Dependensi auth dirangkai di [core/di/auth.ts](src/core/di/auth.ts), alur setup awal di [core/di/onboarding.ts](src/core/di/onboarding.ts), dan dependensi budget, kantong, transaksi, serta Goals di [core/di/finance.ts](src/core/di/finance.ts). [Contoh struktur autentikasi](src/features/auth/).
 
 ### Penanganan Exception dan Failure
 
@@ -248,10 +257,13 @@ Firebase Authentication saja sudah cukup; tidak perlu Firestore atau Cloud Funct
 
 ### Verifikasi autentikasi
 
-Jalankan `npm test` dengan Node.js 26 untuk menjalankan kedua kelompok tes Auth yang juga diperiksa pada PR ke `development` dan `main`.
+Jalankan `npm test` dengan Node.js 26 untuk menjalankan semua tes otomatis yang juga diperiksa pada PR ke `development` dan `main`.
 
+- `npm run test:core` menguji infrastruktur dan utilitas inti.
 - `npm run test:auth` menguji controller sesi dan penyimpanan profil di SQLite dalam memori.
-- `npm run test:ui` menguji interaksi Guest, Google, pemulihan sesi, akses layar, dan reset pabrik dengan Jest Expo dan React Native Testing Library. Gunakan `npm run test:ui -- factory-reset` untuk menjalankan skenario reset saja.
+- `npm run test:quiz` menguji konfigurasi lokal, scoring (termasuk seluruh 3.125 kombinasi jawaban), aturan seri, sesi kuis, pemilihan metode, dan pesan error.
+- `npm run test:onboarding` menguji gate, validasi kepemilikan, orkestrasi penyimpanan dan rollback setup menggunakan SQLite dalam memori.
+- `npm run test:ui` menguji interaksi Guest, Google, pemulihan sesi, akses layar, reset pabrik, quiz, dan alur setup awal dengan Jest Expo dan React Native Testing Library. Gunakan `npm run test:ui -- tests/onboarding` untuk skenario layar onboarding saja. Gunakan `npm run test:ui -- tests/quiz` untuk menjalankan skenario layar quiz saja. Gunakan `npm run test:ui -- factory-reset` untuk menjalankan skenario reset saja.
 
 Tes UI memakai Expo Router, controller, dan terjemahan aplikasi. Google, penyimpanan preferensi, serta komponen native tertentu disimulasikan. Skenario integrasi reset menggunakan SQLite dalam memori untuk memeriksa bahwa pembatalan mempertahankan transaksi dan konfirmasi menghapusnya. Tidak ada data perangkat yang digunakan. Periksa transisi animasi, keyboard, dan autentikasi Google native secara terpisah di perangkat.
 
@@ -266,6 +278,16 @@ Gunakan development build dengan konfigurasi OAuth valid dan perangkat pengujian
 - Pemulihan: buka aplikasi dengan profil tertaut saat SDK Google tidak tersedia atau identitas native berbeda. Data keuangan lokal tetap dapat digunakan, Profil menawarkan hubungkan ulang, dan kolom Firebase UID tidak berubah. Hanya kegagalan akses SQLite yang memblokir pemulihan sesi lokal dan menawarkan coba lagi.
 - Avatar dan email: periksa Dashboard, Profil, dan Pengaturan. Email Google terverifikasi ditampilkan di Profil; foto dan email lama tidak boleh tampil ketika identitas belum terverifikasi atau koneksi diputus.
 - Perangkat baru: identitas Google sama tidak berarti data finansial otomatis tersedia. Backup Drive, PIN, dan biometrik masih belum fungsional.
+
+### Verifikasi Arthana Quiz
+
+- Selesaikan lima pertanyaan secara offline dengan pilihan satu metode yang sama; ulangi untuk kelima metode. Uji skor seri Kakeibo dan Sinking Fund dengan dua poin masing-masing, lalu pastikan jawaban Q3/Q4 menentukan pemenang sesuai urutan tie-break.
+- Kembali ke pertanyaan sebelumnya dan ganti jawaban. Periksa bahwa jawaban terakhir menggantikan jawaban lama dan tombol lanjut hanya aktif setelah opsi dipilih.
+- Pada hasil kuis, preview metode lain lalu batalkan. Periksa bahwa persona dan tema kembali ke pilihan sebelumnya. Pilih metode lain dan selesaikan setup, lalu buka ulang aplikasi untuk memastikan metode akhir yang tersimpan.
+- Dari Profil, ulangi kuis, batalkan di intro atau hasil, lalu ulangi dan konfirmasi metode berbeda. Bandingkan periode, limit, transaksi, saldo kantong, dan Goals sebelum/sesudah. Semuanya harus tetap sama, kecuali metode aktif dan tema setelah konfirmasi.
+- Jika penyimpanan kuis ulang gagal, pastikan pilihan dan warna pratinjau tetap sesuai. Coba simpan lagi, lalu periksa metode aktif di Profil. Jika pengguna membatalkan, tema harus kembali ke metode yang tersimpan.
+- Buka halaman loading, hasil, atau setup tanpa sesi kuis yang sah. Aplikasi harus mengarahkan ke alur kuis atau dashboard tanpa menyimpan metode fallback. Reset profil harus membuang sesi kuis sementara.
+- Periksa tampilan pada mobile/tablet, bahasa ID/EN, dan mode terang/gelap.
 
 **Periksa SQLite:** buka SQLite inspector atau salinan konsisten database `arthana.db` (sertakan WAL bila diperlukan). Jalankan query read-only:
 
@@ -301,7 +323,7 @@ Jika `google-client-id-invalid`, periksa OAuth Web Client ID. Jika `sdkCode: "10
 
 ## 🚀 CI/CD & Rilis
 
-**GitHub Actions** menjalankan typecheck, tes Auth, ESLint, dan Prettier pada pull request ke `main` lewat [PR Quality Check](.github/workflows/pr-check.yml). Pull request ke `development` menjalankan `npm test` lewat [Development PR Tests](.github/workflows/development-pr-tests.yml).
+**GitHub Actions** menjalankan typecheck, seluruh tes otomatis, ESLint, dan Prettier pada pull request ke `main` lewat [PR Quality Check](.github/workflows/pr-check.yml). Pull request ke `development` menjalankan `npm test` lewat [Development PR Tests](.github/workflows/development-pr-tests.yml).
 
 **EAS Workflows** (`.eas/workflows/`) menangani OTA update serta build & submit produksi.
 

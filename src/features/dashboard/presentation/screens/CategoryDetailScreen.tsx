@@ -350,6 +350,8 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
           onOpenChange={setIsEditAllocationOpen}
           title={t("dashboard.category_detail.edit_allocation_title")}
           description={t("dashboard.category_detail.edit_allocation_desc")}
+          scrollable
+          androidScrollMode="native"
         >
           <View className="gap-2.5">
             <View className="items-center">

@@ -3,7 +3,7 @@ import { Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Surface } from "heroui-native/surface";
-import { setActiveMethod } from "@/features/auth/presentation/controllers/session-controller";
+import { profileSession } from "@/features/auth/presentation/services/profile-session";
 import { useAuthErrorToast } from "@/features/auth/presentation/hooks/useAuthErrorToast";
 import { ACHIEVEMENT_PREVIEW_SUMMARY } from "@/features/achievements/presentation/achievement-preview";
 import {
@@ -16,10 +16,10 @@ import {
   selectGooglePhoto,
 } from "@/features/auth/presentation/store/session-store";
 import { DisconnectGoogleDialog } from "@/features/auth/presentation/components/DisconnectGoogleDialog";
-import { DEFAULT_REVEAL_PERSONA } from "@/features/quiz/domain/quizRevealConfig";
+import { previewQuizTheme } from "@/features/quiz/presentation/services/quiz-preview-theme";
 import { QuizMethodPickerSheet } from "@/features/quiz/presentation/components/QuizMethodPickerSheet";
 import { QuizRetakeConfirmDialog } from "@/features/quiz/presentation/components/QuizRetakeConfirmDialog";
-import { usePersonaStore } from "@/features/quiz/presentation/usePersonaStore";
+import { useProfilePersona } from "@/shared/hooks/useProfilePersona";
 import { AppBarWrapper, BodyWrapper, SettingsContainer } from "@/shared/components/layout";
 import { ArthanaAvatar, SettingsRow, SettingsSection } from "@/shared/components/ui";
 import { ArthanaCatMascot, profilePose } from "@/shared/components/ui/ArthanaCatMascot";
@@ -28,7 +28,8 @@ export function ProfileScreen() {
   const router = useRouter();
   const { t } = useTranslation();
   const showAuthError = useAuthErrorToast();
-  const personaId = usePersonaStore((state) => state.personaId);
+  const personaId = useProfilePersona();
+  const profileId = useSessionStore((state) => state.local.profile?.id);
   const isGoogleConnected = useSessionStore(selectIsGoogleConnected);
   const hasGoogleLink = useSessionStore(selectHasGoogleLink);
   const canDisconnectGoogle = useSessionStore(selectCanDisconnectGoogle);
@@ -37,6 +38,7 @@ export function ProfileScreen() {
   const [isDisconnectOpen, setIsDisconnectOpen] = useState(false);
   const [isMethodPickerOpen, setIsMethodPickerOpen] = useState(false);
   const [isRetakeConfirmOpen, setIsRetakeConfirmOpen] = useState(false);
+  const methodSaving = useSessionStore((state) => state.operation === "set-active-method");
   const photoUrl = useSessionStore(selectGooglePhoto);
   const profileName = useSessionStore((state) => state.local.profile?.displayName);
   const userName =
@@ -96,14 +98,18 @@ export function ProfileScreen() {
             icon="sliders"
             title={t("profile.edit_method")}
             showChevron
-            onPress={() => setIsMethodPickerOpen(true)}
+            onPress={() => {
+              if (!methodSaving) setIsMethodPickerOpen(true);
+            }}
           />
           <SettingsRow
             icon="refresh"
             title={t("profile.retake_quiz")}
             showChevron
             isLast
-            onPress={() => setIsRetakeConfirmOpen(true)}
+            onPress={() => {
+              if (!methodSaving) setIsRetakeConfirmOpen(true);
+            }}
           />
         </SettingsSection>
 
@@ -147,14 +153,21 @@ export function ProfileScreen() {
 
       <DisconnectGoogleDialog isOpen={isDisconnectOpen} onOpenChange={setIsDisconnectOpen} />
       <QuizMethodPickerSheet
+        isRetake
+        onPreviewChange={previewQuizTheme}
         isOpen={isMethodPickerOpen}
         onOpenChange={setIsMethodPickerOpen}
         selectedPersonaId={personaId}
-        recommendedPersonaId={DEFAULT_REVEAL_PERSONA}
-        onApply={(method) => void setActiveMethod(method).catch(showAuthError)}
+        onApply={(method) => {
+          if (profileId)
+            void profileSession
+              .saveMethod(profileId, method)
+              .catch((error) => showAuthError(error));
+        }}
         onRetakeQuiz={retakeQuiz}
       />
       <QuizRetakeConfirmDialog
+        isRetake
         isOpen={isRetakeConfirmOpen}
         onOpenChange={setIsRetakeConfirmOpen}
         onConfirm={retakeQuiz}

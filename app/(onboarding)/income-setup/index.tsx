@@ -1,5 +1,1 @@
-import { IncomeSetupScreen } from "@/features/budget/presentation/screens/IncomeSetupScreen";
-
-export default function IncomeSetupRoute() {
-  return <IncomeSetupScreen />;
-}
+export { IncomeSetupScreen as default } from "@/features/onboarding/presentation/screens/IncomeSetupScreen";

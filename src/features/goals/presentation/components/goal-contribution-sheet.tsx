@@ -1,8 +1,8 @@
-import { useRef, useState, type ComponentRef } from "react";
+import { useRef, useState } from "react";
 import { Label } from "heroui-native/label";
 import { TextField } from "heroui-native/text-field";
 import { useTranslation } from "react-i18next";
-import { ScrollView, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { formatRupiahDisplay } from "@/core/utils/currency";
 import type { PocketEntity } from "@/features/pockets/domain/entities/pocket-entity";
 import { getPocketIcon } from "@/features/pockets/domain/pocket-config";
@@ -17,10 +17,8 @@ import {
   ArthanaCurrencyField,
   ArthanaCurrencyKeypad,
   ArthanaLinkButton,
-  ArthanaSheetScrollView,
 } from "@/shared/components/ui";
 import { useArthanaAmountKeypad } from "@/shared/hooks/useArthanaAmountKeypad";
-import { useResponsive } from "@/shared/hooks/useResponsive";
 import { getPocketSavings } from "../../domain/goal";
 
 interface GoalContributionSheetProps {
@@ -37,8 +35,6 @@ export function GoalContributionSheet({
   onSave,
 }: GoalContributionSheetProps) {
   const { t } = useTranslation();
-  const { isTabletLayout } = useResponsive();
-  const scrollableRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const didSave = useRef(false);
   const { amount, close: closeAmountKeypad, field: amountField, keypad } = useArthanaAmountKeypad();
   const [pocketId, setPocketId] = useState<string | null>(null);
@@ -147,7 +143,7 @@ export function GoalContributionSheet({
       title={t("goals.contribution.add")}
       description={t("goals.contribution.subtitle", { name: goalName })}
       closeLabel={t("goals.close")}
-      scrollableRef={scrollableRef}
+      scrollable
       footer={
         keypad ? (
           <ArthanaCurrencyKeypad {...keypad} />
@@ -158,18 +154,7 @@ export function GoalContributionSheet({
         )
       }
     >
-      {isTabletLayout ? (
-        form
-      ) : (
-        <ArthanaSheetScrollView
-          ref={scrollableRef}
-          className="shrink"
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-        >
-          {form}
-        </ArthanaSheetScrollView>
-      )}
+      {form}
     </ArthanaBottomSheet>
   );
 }

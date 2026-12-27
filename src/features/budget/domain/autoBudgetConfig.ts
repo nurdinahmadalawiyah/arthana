@@ -1,11 +1,8 @@
-import type { BudgetingPersonaId } from "@/features/quiz/domain/quizConfig";
-import type { ConfirmItemTone } from "@/features/quiz/domain/quizRevealConfig";
+import type { BudgetingPersonaId } from "@/shared/types/budgeting-persona";
 
 export interface BudgetBucketTemplate {
   key: "bucket1" | "bucket2" | "bucket3";
   percent: number;
-  tone: ConfirmItemTone;
-  isPrimaryHighlight?: boolean;
 }
 
 export const PERSONA_BUDGET_BUCKETS: Record<
@@ -13,29 +10,29 @@ export const PERSONA_BUDGET_BUCKETS: Record<
   readonly [BudgetBucketTemplate, BudgetBucketTemplate, BudgetBucketTemplate]
 > = {
   rule_50_30_20: [
-    { key: "bucket1", percent: 50, tone: "accent", isPrimaryHighlight: true },
-    { key: "bucket2", percent: 30, tone: "neutral" },
-    { key: "bucket3", percent: 20, tone: "warning" },
+    { key: "bucket1", percent: 50 },
+    { key: "bucket2", percent: 30 },
+    { key: "bucket3", percent: 20 },
   ],
   kakeibo: [
-    { key: "bucket1", percent: 50, tone: "accent", isPrimaryHighlight: true },
-    { key: "bucket2", percent: 25, tone: "neutral" },
-    { key: "bucket3", percent: 25, tone: "warning" },
+    { key: "bucket1", percent: 50 },
+    { key: "bucket2", percent: 25 },
+    { key: "bucket3", percent: 25 },
   ],
   zero_based: [
-    { key: "bucket1", percent: 55, tone: "accent", isPrimaryHighlight: true },
-    { key: "bucket2", percent: 25, tone: "neutral" },
-    { key: "bucket3", percent: 20, tone: "warning" },
+    { key: "bucket1", percent: 55 },
+    { key: "bucket2", percent: 25 },
+    { key: "bucket3", percent: 20 },
   ],
   sinking_fund: [
-    { key: "bucket1", percent: 55, tone: "neutral" },
-    { key: "bucket2", percent: 30, tone: "accent", isPrimaryHighlight: true },
-    { key: "bucket3", percent: 15, tone: "warning" },
+    { key: "bucket1", percent: 55 },
+    { key: "bucket2", percent: 30 },
+    { key: "bucket3", percent: 15 },
   ],
   fire_mode: [
-    { key: "bucket1", percent: 70, tone: "accent", isPrimaryHighlight: true },
-    { key: "bucket2", percent: 20, tone: "neutral" },
-    { key: "bucket3", percent: 10, tone: "warning" },
+    { key: "bucket1", percent: 70 },
+    { key: "bucket2", percent: 20 },
+    { key: "bucket3", percent: 10 },
   ],
 };
 
@@ -62,18 +59,6 @@ export const FUNDING_SOURCE_PRESETS: readonly FundingSourcePreset[] = [
 
 export function isBudgetEditablePersona(personaId: BudgetingPersonaId): boolean {
   return EDITABLE_BUCKET_PERSONAS.has(personaId);
-}
-
-export function resolveIncomeAmountParam(
-  value: string | string[] | undefined,
-  fallback: number
-): number {
-  const raw = Array.isArray(value) ? value[0] : value;
-  if (!raw) {
-    return fallback;
-  }
-  const parsed = Number.parseInt(raw, 10);
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
 }
 
 export function calculateBucketAmount(income: number, percent: number): number {

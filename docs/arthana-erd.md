@@ -1,22 +1,22 @@
 # ERD Arthana
 
-Rancangan Fase 1 mencakup 13 tabel logis untuk akun, kuis, anggaran, transaksi, dan Goals. Dashboard serta Arthana Pulse menghitung ringkasan dari data tersebut. Fase 2 menambahkan Gold Vault dan target emas. SQLite versi 3 menyimpan profil lokal, identitas, anggaran, dan ledger finansial dalam tabel relasional. [README](../README.md) · [PRD](arthana-prd.md) · [Skema SQLite saat ini](../src/core/storage/database.ts)
+Rancangan Fase 1 mencakup 12 tabel logis untuk akun, anggaran, transaksi, dan Goals. Dashboard serta Arthana Pulse menghitung ringkasan dari data tersebut. Fase 2 menambahkan Gold Vault dan target emas. SQLite versi 3 menyimpan profil lokal, identitas, anggaran, dan ledger finansial dalam tabel relasional. [README](../README.md) · [PRD](arthana-prd.md) · [Skema SQLite saat ini](../src/core/storage/database.ts)
 
 ## Sumber data Fase 1
 
-| Data                                                                            | Sumber utama                                                                                        | Pemakaian di perangkat                                                                                  |
-| ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `USERS`                                                                         | SQLite untuk UUID profil lokal, nama tampilan, Firebase UID yang unik (opsional), dan metode aktif. | Simpan profil lokal dengan UUID yang sama saat akun ditautkan.                                          |
-| `QUIZ_CONFIG_VERSIONS`                                                          | Backend konten                                                                                      | Simpan salinan paket terbit terakhir yang kompatibel di SQLite. Paket bawaan tersedia sejak instalasi.  |
-| `BUDGETING_METHODS`, `BUDGET_TEMPLATE_ITEMS`                                    | Katalog bawaan aplikasi                                                                             | Isi tabel referensi SQLite dari katalog. Backend kuis memvalidasi ID metode terhadap katalog yang sama. |
-| `BUDGET_PERIODS`, `BUDGET_CATEGORIES`, `BUDGET_LIMITS`, `EXPENSE_SUBCATEGORIES` | SQLite                                                                                              | Simpan rencana bulanan, kategori pribadi, dan subkategori per profil.                                   |
-| `POCKETS`, `POCKET_CATEGORIES`, `TRANSACTIONS`                                  | SQLite                                                                                              | Simpan saldo terkini bersama perubahan transaksi secara atomik.                                         |
-| `GOALS`, `FUND_RESERVATION_MOVEMENTS`                                           | SQLite                                                                                              | Hitung dana tersisih per kantong dan progres per target.                                                |
-| Penanda onboarding                                                              | SQLite: diturunkan dari setup per UUID                                                              | Tentukan status dari setup di SQLite saat membuka profil.                                               |
+| Data                                                                            | Sumber utama                                                                                        | Pemakaian di perangkat                                                                                                       |
+| ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `USERS`                                                                         | SQLite untuk UUID profil lokal, nama tampilan, Firebase UID yang unik (opsional), dan metode aktif. | Simpan profil lokal dengan UUID yang sama saat akun ditautkan.                                                               |
+| Konfigurasi Arthana Quiz                                                        | File TypeScript lokal dan i18n ID/EN                                                                | Bundel aplikasi; jawaban dan skor hanya berada di memori sesi. Tidak ada tabel kuis.                                         |
+| `BUDGETING_METHODS`, `BUDGET_TEMPLATE_ITEMS`                                    | Katalog bawaan aplikasi                                                                             | Katalog aplikasi menyediakan ID metode dan proporsi template. Scoring kuis memvalidasi ID metode terhadap katalog yang sama. |
+| `BUDGET_PERIODS`, `BUDGET_CATEGORIES`, `BUDGET_LIMITS`, `EXPENSE_SUBCATEGORIES` | SQLite                                                                                              | Simpan rencana bulanan, kategori pribadi, dan subkategori per profil.                                                        |
+| `POCKETS`, `POCKET_CATEGORIES`, `TRANSACTIONS`                                  | SQLite                                                                                              | Simpan saldo terkini bersama perubahan transaksi secara atomik.                                                              |
+| `GOALS`, `FUND_RESERVATION_MOVEMENTS`                                           | SQLite                                                                                              | Hitung dana tersisih per kantong dan progres per target.                                                                     |
+| Penanda onboarding                                                              | SQLite: diturunkan dari setup per UUID                                                              | Tentukan status dari setup di SQLite saat membuka profil.                                                                    |
 
 SQLite menegakkan foreign key identitas dan data keuangan ke profil lokal. Login di perangkat lain memulihkan identitas Google yang sama, tetapi UUID profil lokal dapat berbeda. Riwayat keuangan Fase 1 tetap dikelola di SQLite; pemulihan di perangkat lain memerlukan cadangan opsional Google Drive dan konfirmasi pengguna sesuai [PRD](arthana-prd.md#48-akun-keamanan-dan-backup-data).
 
-Nominal memakai Rupiah bulat. `month_start` dan `occurred_on` memakai tanggal kalender lokal. Simpan waktu kejadian sistem dalam UTC. Isi `created_at` dan `updated_at` dengan waktu yang sama saat membuat baris. Saat isi baris berubah, perbarui `updated_at` dalam transaksi yang sama. Salinan lokal paket kuis mempertahankan waktu dari backend.
+Nominal memakai Rupiah bulat. `month_start` dan `occurred_on` memakai tanggal kalender lokal. Simpan waktu kejadian sistem dalam UTC. Isi `created_at` dan `updated_at` dengan waktu yang sama saat membuat baris. Saat isi baris berubah, perbarui `updated_at` dalam transaksi yang sama.
 
 ## Akun Google dan profil tamu
 
@@ -93,20 +93,12 @@ erDiagram
         datetime updated_at
     }
 
-    QUIZ_CONFIG_VERSIONS {
-        integer version PK
-        integer schema_version
-        json content_json
-        datetime created_at
-        datetime updated_at
-        datetime published_at "Kosong selama draf"
-    }
 ```
 
 ### Asal dan urutan kategori
 
 - Setiap item template memiliki ID permanen. Terapkan indeks unik pada `(method_id, position) WHERE archived_at IS NULL`. Jumlah `percentage_bps` item aktif setiap metode harus 10.000. Jika metode atau jenis alokasi berubah, arsipkan item lama dan gunakan ID baru.
-- Tetapkan `BUDGET_CATEGORIES.template_item_id REFERENCES BUDGET_TEMPLATE_ITEMS(id)`. Untuk kategori bawaan, salin nama dan jenis dari template, isi `sort_order` dari `position`, dan ambil `icon_name` dari [katalog ikon](../src/features/budget/presentation/budgetCategoryIcons.ts). Untuk kategori buatan pengguna, isi `template_item_id` dengan `NULL`. Saat pengguna mengubah nama, ikon, atau urutan, pertahankan ID kategori dan asalnya. Urutkan tampilan dengan `sort_order, id`.
+- Tetapkan `BUDGET_CATEGORIES.template_item_id REFERENCES BUDGET_TEMPLATE_ITEMS(id)`. Untuk kategori bawaan, salin nama dan jenis dari template, isi `sort_order` dari `position`, dan ambil `icon_name` dari [katalog ikon](../src/core/utils/budget-category-catalog.ts). Untuk kategori buatan pengguna, isi `template_item_id` dengan `NULL`. Saat pengguna mengubah nama, ikon, atau urutan, pertahankan ID kategori dan asalnya. Urutkan tampilan dengan `sort_order, id`.
 - Saat menerapkan template, cari kategori aktif berdasarkan `(user_id, template_item_id)`. Gunakan kembali kategori yang ditemukan beserta personalisasinya. Buat kategori baru jika belum ada. Pertahankan `kind` kategori yang sudah dipakai agar riwayat limit belanja tetap konsisten.
 
 ### Pembentukan budget bulanan
@@ -124,17 +116,18 @@ Untuk pembagian proporsional, gunakan bobot `limit_rp` terakhir dibagi jumlah se
 
 Simpan periode, kategori baru, dan limit dalam satu transaksi SQLite. Jika permintaan lain sudah membuat periode itu, batalkan percobaan kedua dan baca periode yang berhasil tersimpan. Edit limit hanya berlaku pada periode yang dipilih. Pengeluaran, sisa limit, dan pemasukan aktual dihitung ulang dari transaksi bulan terkait. Saldo kantong dan dana tersisih berlanjut lintas bulan.
 
-### Memperbarui pertanyaan kuis
+### Sumber dan versi pertanyaan kuis
 
-- Satu baris `QUIZ_CONFIG_VERSIONS` menyimpan satu paket pertanyaan. `content_json` berisi daftar pertanyaan terurut, ID pertanyaan dan opsi, teks dan deskripsi dalam bahasa Indonesia dan Inggris, `method_id` tiap opsi, serta `tie_break_order` untuk menentukan hasil seri.
-- Pengelola konten menyiapkan versi baru sebagai draf di backend. Sebelum menerbitkannya, validasi ID yang unik, teks dan opsi yang lengkap, serta `method_id` yang terdaftar di `BUDGETING_METHODS`. `published_at` menandai versi yang sudah diterbitkan. Setiap revisi berikutnya memakai baris versi baru.
-- Aplikasi mengambil versi terbit terbaru yang `schema_version`-nya didukung, lalu memakai versi tersebut sampai sesi kuis selesai. Jika offline, aplikasi memakai versi kompatibel terakhir yang tersimpan atau kuis bawaan. Sesi tamu dapat membaca konfigurasi terbit.
+- Pertanyaan, urutan opsi, pemetaan tiap opsi ke metode, versi kuis, dan `tieBreakOrder` disimpan di [local-quiz-datasource.ts](../src/features/quiz/data/datasources/local-quiz-datasource.ts). Teks dan deskripsi tersedia dalam file locale ID/EN. Repository lokal menyediakan konfigurasi kepada domain.
+- Perubahan konten atau scoring menaikkan versi kuis dan didistribusikan bersama pembaruan aplikasi. Validasi ID pertanyaan unik, opsi setiap metode lengkap tanpa duplikasi, dan urutan tie-break sebelum menggunakan konfigurasi. Perbarui terjemahan kedua bahasa saat mengubah pertanyaan.
+- Sesi memakai konfigurasi versi yang sama sampai selesai. Guest dan Google dapat mengerjakan kuis offline tanpa backend, database pertanyaan, ataupun penyimpanan jawaban. Tutup aplikasi, batalkan sesi, atau reset profil untuk membuang sesi kuis.
 
 ### Skor dan hasil seri
 
 1. Mulai kelima metode dari nol. Ambil satu jawaban terakhir per pertanyaan. Setiap jawaban memberi satu poin kepada `method_id` opsi tersebut. Hitung ulang dari jawaban akhir setelah semua pertanyaan terisi.
-2. Ambil metode dengan skor tertinggi. Jika seri, telusuri pertanyaan menurut `tie_break_order` dan pilih metode pertama yang termasuk dalam kelompok skor tertinggi. Urutan bawaan adalah `["q3", "q4", "q5", "q1", "q2"]`, dengan prioritas pada tujuan finansial dan kenyamanan budgeting. Validasi bahwa daftar ini memuat semua ID pertanyaan tepat sekali sebelum menerbitkan paket atau mengganti salinan lokal.
-3. Tampilkan rekomendasi dan izinkan pengguna memilih metode lain. Simpan pilihan akhir di `USERS.active_method_id`. Jawaban dan skor hanya digunakan selama sesi kuis.
+2. Ambil metode dengan skor tertinggi. Jika seri, telusuri pertanyaan menurut `tieBreakOrder` dan pilih metode pertama yang termasuk dalam kelompok skor tertinggi. Urutan bawaan adalah `["q3", "q4", "q5", "q1", "q2"]`, dengan prioritas pada tujuan finansial dan kenyamanan budgeting. Validasi bahwa daftar ini memuat semua ID pertanyaan tepat sekali saat memuat konfigurasi lokal.
+3. Tampilkan rekomendasi dan izinkan pengguna memilih metode lain. Pertahankan rekomendasi asli selama sesi agar pemilihan metode lain dapat dibedakan.
+4. Pada onboarding, simpan pilihan akhir di `USERS.active_method_id` bersama setup budget awal dalam satu transaksi SQLite. Tolak setup awal jika periode budget sudah ada. Kuis ulang hanya memperbarui metode aktif setelah pengguna mengonfirmasi. Periode dan limit yang sudah ada, transaksi, kantong, saldo, dan Goals tetap utuh. Template metode baru digunakan saat pembentukan periode berikutnya diimplementasikan. Jawaban, skor, dan riwayat kuis tidak disimpan.
 
 Misalnya, Kakeibo dan Sinking Fund masing-masing mendapat dua poin, sedangkan FIRE satu poin. Jika jawaban `q3` mengarah ke FIRE dan `q4` ke Kakeibo, aplikasi merekomendasikan Kakeibo.
 

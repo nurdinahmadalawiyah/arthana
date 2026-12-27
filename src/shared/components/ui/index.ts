@@ -42,6 +42,11 @@ export {
 } from "./ArthanaInlineActionText";
 export { ArthanaLinkButton, LinkButton, type ArthanaLinkButtonProps } from "./ArthanaLinkButton";
 export { ArthanaHeadline, ArthanaLogo, ArthanaSubtitle } from "./ArthanaTypography";
+export {
+  ArthanaOptionList,
+  type ArthanaOptionItem,
+  type ArthanaOptionListProps,
+} from "./ArthanaOptionList";
 export { ArthanaProgressBar, type ArthanaProgressBarProps } from "./ArthanaProgressBar";
 export { ArthanaMascotIllustration } from "./ArthanaMascotIllustration";
 export {

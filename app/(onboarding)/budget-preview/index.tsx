@@ -1,5 +1,1 @@
-import { BudgetPreviewScreen } from "@/features/budget/presentation/screens/BudgetPreviewScreen";
-
-export default function BudgetPreviewRoute() {
-  return <BudgetPreviewScreen />;
-}
+export { BudgetPreviewScreen as default } from "@/features/onboarding/presentation/screens/BudgetPreviewScreen";

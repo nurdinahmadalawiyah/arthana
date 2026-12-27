@@ -3,7 +3,7 @@ import { Text, View } from "react-native";
 import Animated, { FadeIn, FadeInDown, ZoomIn } from "react-native-reanimated";
 import { Chip } from "heroui-native/chip";
 import { useResponsive } from "@/shared/hooks/useResponsive";
-import type { BudgetingPersonaId } from "../../domain/quizConfig";
+import type { BudgetingPersonaId } from "@/shared/types/budgeting-persona";
 import { ArthanaCatMascot, profilePose } from "@/shared/components/ui/ArthanaCatMascot";
 import { QuizRevealMetricCards, type QuizRevealMetricItem } from "./QuizRevealMetricCards";
 

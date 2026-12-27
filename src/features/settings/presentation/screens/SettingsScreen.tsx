@@ -24,7 +24,7 @@ import {
 } from "@/features/auth/presentation/store/session-store";
 import { DisconnectGoogleDialog } from "@/features/auth/presentation/components/DisconnectGoogleDialog";
 import { setThemeMode } from "@/core/theme/themePreferences";
-import { usePersonaStore } from "@/features/quiz/presentation/usePersonaStore";
+import { useProfilePersona } from "@/shared/hooks/useProfilePersona";
 import { FactoryResetDialog } from "../components/FactoryResetDialog";
 import { SettingsOptionPickerSheet } from "../components/SettingsOptionPickerSheet";
 import { SettingsProfileCard } from "../components/SettingsProfileCard";
@@ -46,7 +46,7 @@ export function SettingsScreen() {
   const [isDisconnectOpen, setIsDisconnectOpen] = useState(false);
   const [isFactoryResetOpen, setIsFactoryResetOpen] = useState(false);
   const [impulseAlertEnabled, setImpulseAlertEnabled] = useState(true);
-  const selectedPersonaId = usePersonaStore((state) => state.personaId);
+  const selectedPersonaId = useProfilePersona();
   const [isLanguageSheetOpen, setIsLanguageSheetOpen] = useState(false);
   const [initialLang, setInitialLang] = useState<"id" | "en">("id");
   const [isNavBarSheetOpen, setIsNavBarSheetOpen] = useState(false);

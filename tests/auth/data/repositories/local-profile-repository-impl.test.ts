@@ -24,13 +24,15 @@ const fakeSource = {
 };
 
 mock.module(
-  new URL("../../../../src/features/auth/data/datasources/sqlite-profile-datasource.ts", import.meta.url),
+  new URL(
+    "../../../../src/features/auth/data/datasources/sqlite-profile-datasource.ts",
+    import.meta.url
+  ),
   { exports: fakeSource }
 );
 
-const { localProfileRepositoryImpl } = await import(
-  "@/features/auth/data/repositories/local-profile-repository-impl"
-);
+const { localProfileRepositoryImpl } =
+  await import("@/features/auth/data/repositories/local-profile-repository-impl");
 
 beforeEach(() => {
   Object.values(fakeSource).forEach((fn) => fn.mock.resetCalls());
@@ -60,9 +62,12 @@ test("localProfileRepositoryImpl preserves AppException and wraps unknown errors
   fakeSource.deleteLocalProfile.mock.mockImplementationOnce(async () => {
     throw new Error("sqlite busy");
   });
-  await assert.rejects(localProfileRepositoryImpl.deleteLocalProfile("local-1"), (error: unknown) => {
-    assert.ok(error instanceof DatabaseException);
-    assert.equal(error.code, "profile-database-failed");
-    return true;
-  });
+  await assert.rejects(
+    localProfileRepositoryImpl.deleteLocalProfile("local-1"),
+    (error: unknown) => {
+      assert.ok(error instanceof DatabaseException);
+      assert.equal(error.code, "profile-database-failed");
+      return true;
+    }
+  );
 });

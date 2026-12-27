@@ -19,11 +19,24 @@ import {
 import { initializeSession } from "@/features/auth/presentation/controllers/session-controller";
 import { FinanceSaveErrorToast } from "@/features/finance/presentation/components/FinanceSaveErrorToast";
 import { ArthanaLoadingScreen } from "@/shared/components/ui";
+import { useOnboardingBoundary } from "@/features/onboarding/presentation/hooks/useOnboardingBoundary";
+import { ProfilePersonaContext } from "@/shared/hooks/useProfilePersona";
+import { resolveProfilePersona } from "@/shared/types/budgeting-persona";
 import { useMinimumLoading } from "@/shared/hooks/useMinimumLoading";
 
 void SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
+  useOnboardingBoundary();
+  const persona = useSessionStore((state) => resolveProfilePersona(state.local.profile?.methodId));
+  return (
+    <ProfilePersonaContext.Provider value={persona}>
+      <AppNavigator />
+    </ProfilePersonaContext.Provider>
+  );
+}
+
+function AppNavigator() {
   const [isBooted, setIsBooted] = useState(false);
   const session = useSessionStore((state) => state.local);
   const isGoogleConnected = useSessionStore(selectIsGoogleConnected);
@@ -88,17 +101,26 @@ export default function RootLayout() {
             </Stack.Protected>
             <Stack.Protected guard={hasProfile}>
               <Stack.Screen name="(onboarding)/quiz-intro/index" />
-              <Stack.Screen name="(onboarding)/quiz/index" />
-              <Stack.Screen name="(onboarding)/quiz-loading/index" />
+              <Stack.Screen name="(onboarding)/quiz/index" options={{ gestureEnabled: false }} />
+              <Stack.Screen
+                name="(onboarding)/quiz-loading/index"
+                options={{ gestureEnabled: false }}
+              />
               <Stack.Screen
                 name="(onboarding)/reveal/index"
                 options={{ animation: "fade", animationDuration: 320, gestureEnabled: false }}
               />
               <Stack.Screen name="(onboarding)/income-setup/index" />
               <Stack.Screen name="(onboarding)/budget-preview/index" />
-              <Stack.Screen name="(onboarding)/cash-setup/index" />
+              <Stack.Screen
+                name="(onboarding)/cash-setup/index"
+                options={{ gestureEnabled: false }}
+              />
               <Stack.Protected guard={ready}>
-                <Stack.Screen name="(onboarding)/setup-complete/index" />
+                <Stack.Screen
+                  name="(onboarding)/setup-complete/index"
+                  options={{ gestureEnabled: false }}
+                />
                 <Stack.Screen name="(tabs)" />
                 <Stack.Screen name="profile/index" />
                 <Stack.Screen name="settings/index" />

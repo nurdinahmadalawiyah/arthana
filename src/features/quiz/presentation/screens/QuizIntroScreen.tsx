@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo } from "react";
+import React, { useCallback, useMemo, useRef } from "react";
 import { BackHandler } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
@@ -9,15 +9,23 @@ import {
   HeroSplitLayout,
 } from "@/shared/components/layout";
 import { ArthanaButton, ArthanaMascotIllustration } from "@/shared/components/ui";
-import { useSessionStore } from "@/features/auth/presentation/store/session-store";
+import { useSessionProfile } from "@/features/auth/presentation/services/profile-session";
 import { useResponsive } from "@/shared/hooks/useResponsive";
+import { startQuiz } from "../controllers/quiz-controller";
+import { useQuizErrorToast } from "../hooks/useQuizErrorToast";
+import { discardQuizAttempt } from "../services/quiz-preview-theme";
 import { QuizIntroHighlights, type QuizHighlightItem } from "../components/QuizIntroHighlights";
 
 export function QuizIntroScreen() {
   const router = useRouter();
   const { t } = useTranslation();
-  const onboarded = useSessionStore((state) => state.local.profile?.onboarded);
+  const onboarded = useSessionProfile()?.onboarded;
+  const showError = useQuizErrorToast();
+  const transitioning = useRef(false);
   const handleBack = useCallback(() => {
+    if (transitioning.current) return;
+    transitioning.current = true;
+    discardQuizAttempt();
     if (!onboarded) {
       router.replace("/welcome");
     } else if (router.canGoBack()) router.back();
@@ -25,13 +33,14 @@ export function QuizIntroScreen() {
   }, [onboarded, router]);
   useFocusEffect(
     useCallback(() => {
-      if (onboarded) return;
+      transitioning.current = false;
+      discardQuizAttempt();
       const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
         handleBack();
         return true;
       });
       return () => subscription.remove();
-    }, [handleBack, onboarded])
+    }, [handleBack])
   );
   const { isTabletLayout } = useResponsive();
   const mascotIllustration = {
@@ -54,18 +63,30 @@ export function QuizIntroScreen() {
       },
       {
         icon: "pieChart",
-        text: t("quiz.intro.highlights.autobudget"),
+        text: t(onboarded ? "quiz.intro.highlights.retake" : "quiz.intro.highlights.autobudget"),
       },
     ],
-    [t]
+    [onboarded, t]
   );
+
+  const handleStart = () => {
+    if (transitioning.current) return;
+    try {
+      startQuiz();
+      transitioning.current = true;
+      router.push("/quiz");
+    } catch (error) {
+      transitioning.current = false;
+      showError(error, "start");
+    }
+  };
 
   const actions = (
     <ArthanaButton
       variant="primary"
       size="md"
       accessibilityLabel={t("quiz.intro.cta_a11y")}
-      onPress={() => router.push("/quiz")}
+      onPress={handleStart}
     >
       {t("quiz.intro.cta_start")}
     </ArthanaButton>

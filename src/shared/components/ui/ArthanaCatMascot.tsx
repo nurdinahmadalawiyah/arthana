@@ -8,8 +8,8 @@ import Animated, {
   withSequence,
   withTiming,
 } from "react-native-reanimated";
-import { usePersonaStore } from "@/features/quiz/presentation/usePersonaStore";
-import type { BudgetingPersonaId } from "@/features/quiz/domain/quizConfig";
+import { useProfilePersona } from "@/shared/hooks/useProfilePersona";
+import type { BudgetingPersonaId } from "@/shared/types/budgeting-persona";
 import { mascotAssets } from "./mascotAssets";
 
 export type ArthanaCatPose = keyof typeof mascotAssets.kakeibo;
@@ -32,7 +32,7 @@ export function ArthanaCatMascot({
   pose = "pose_01_halo",
   personaId,
 }: ArthanaCatMascotProps) {
-  const selectedPersona = usePersonaStore((state) => state.personaId);
+  const selectedPersona = useProfilePersona();
   const floatY = useSharedValue(0);
 
   useEffect(() => {

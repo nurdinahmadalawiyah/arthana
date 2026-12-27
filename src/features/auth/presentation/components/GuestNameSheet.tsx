@@ -1,13 +1,7 @@
-import { useRef, useState, type ComponentRef } from "react";
-import { Keyboard, ScrollView } from "react-native";
+import { useState } from "react";
+import { Keyboard } from "react-native";
 import { useTranslation } from "react-i18next";
-import { useResponsive } from "@/shared/hooks/useResponsive";
-import {
-  ArthanaBottomSheet,
-  ArthanaButton,
-  ArthanaSheetScrollView,
-  ArthanaTextField,
-} from "@/shared/components/ui";
+import { ArthanaBottomSheet, ArthanaButton, ArthanaTextField } from "@/shared/components/ui";
 import {
   isValidGuestName,
   MAX_GUEST_NAME_LENGTH,
@@ -31,8 +25,6 @@ export function GuestNameSheet({
   onSubmit,
 }: GuestNameSheetProps) {
   const { t } = useTranslation();
-  const { isTabletLayout } = useResponsive();
-  const scrollableRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const [name, setName] = useState(initialName);
   const [wasOpen, setWasOpen] = useState(isOpen);
   if (wasOpen !== isOpen) {
@@ -74,7 +66,7 @@ export function GuestNameSheet({
       description={t("login.guest_name.description")}
       closeLabel={requireName ? null : t("login.cancel")}
       avoidKeyboard
-      scrollableRef={scrollableRef}
+      scrollable
       footer={
         <ArthanaButton
           size="md"
@@ -86,18 +78,7 @@ export function GuestNameSheet({
         </ArthanaButton>
       }
     >
-      {isTabletLayout ? (
-        nameField
-      ) : (
-        <ArthanaSheetScrollView
-          ref={scrollableRef}
-          className="shrink"
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-        >
-          {nameField}
-        </ArthanaSheetScrollView>
-      )}
+      {nameField}
     </ArthanaBottomSheet>
   );
 }

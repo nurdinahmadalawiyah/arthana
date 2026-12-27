@@ -172,7 +172,6 @@ export function CategoryExpenseList({
           title={getLabel(history.id)}
           description={monthLabel}
           closeLabel={t("dashboard.category_detail.close_expenses")}
-          compactCloseButton
           withSideSheetScrollShadow
           scrollableRef={scrollRef}
         >

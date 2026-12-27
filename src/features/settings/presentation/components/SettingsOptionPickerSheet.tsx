@@ -1,17 +1,18 @@
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ArthanaBottomSheet, ArthanaButton } from "@/shared/components/ui";
 import {
-  QuizOptionList,
-  type QuizOptionItem,
-} from "@/features/quiz/presentation/components/QuizOptionList";
+  ArthanaBottomSheet,
+  ArthanaButton,
+  ArthanaOptionList,
+  type ArthanaOptionItem,
+} from "@/shared/components/ui";
 
 export interface SettingsOptionPickerSheetProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
   description?: string;
-  options: readonly QuizOptionItem[];
+  options: readonly ArthanaOptionItem[];
   selectedValue: string;
   onSelect: (value: string) => void;
   onPreviewChange?: (value: string) => void;
@@ -55,6 +56,8 @@ export function SettingsOptionPickerSheet({
       onOpenChange={onOpenChange}
       title={title}
       description={description}
+      scrollable
+      androidScrollMode="native"
       onDismiss={onDismiss}
       footer={
         <ArthanaButton variant="primary" size="md" onPress={handleApply}>
@@ -64,8 +67,8 @@ export function SettingsOptionPickerSheet({
     >
       {renderPreview ? renderPreview(draftValue) : null}
 
-      <QuizOptionList
-        options={[...options]}
+      <ArthanaOptionList
+        options={options}
         selectedValue={draftValue}
         itemSurface="surface-secondary"
         onValueChange={(nextValue: string) => {

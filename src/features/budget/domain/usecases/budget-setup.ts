@@ -1,6 +1,6 @@
 import { ValidationException } from "@/core/errors";
 import { BUDGET_CATEGORY_KEYS } from "@/core/utils/budget-category-catalog";
-import type { BudgetingPersonaId } from "@/features/quiz/domain/quizConfig";
+import { isBudgetingPersonaId, type BudgetingPersonaId } from "@/shared/types/budgeting-persona";
 import type { BudgetRepository } from "../repositories/budget-repository";
 
 const CATEGORY_ORDER: Record<BudgetingPersonaId, readonly string[]> = {
@@ -26,18 +26,19 @@ export function validSetup(income: number, allocations: readonly number[], cash:
 export function createBudgetUseCases(repository: BudgetRepository) {
   return {
     async saveInitialSetup(
+      profileId: string,
       method: BudgetingPersonaId,
       income: number,
       allocations: readonly number[],
       cash: number
     ) {
-      if (!validSetup(income, allocations, cash))
+      if (!profileId || !isBudgetingPersonaId(method) || !validSetup(income, allocations, cash))
         throw new ValidationException("invalid-budget-setup");
       const limits = CATEGORY_ORDER[method].map((key, index) => ({
         key,
         amount: allocations[index],
       }));
-      return repository.saveSetup({ method, income, limits, cash });
+      return repository.saveSetup({ profileId, method, income, limits, cash });
     },
     loadBudgetAllocations: () => repository.loadBudgetAllocations(),
   };

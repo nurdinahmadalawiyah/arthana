@@ -43,7 +43,11 @@ Pantau persentase pengguna yang bebas dari crash per versi aplikasi dan platform
 
 - **Deskripsi:** Kuis interaktif saat _onboarding_ untuk menentukan profil keuangan pengguna.
 - **Input (Quiz):** Gaya _spending_, tingkat impulsivitas, tujuan finansial utama, dan tingkat kenyamanan _budgeting_.
-- **Output:** Rekomendasi metode _budgeting_ yang paling cocok.
+- **Output:** Rekomendasi metode _budgeting_ berdasarkan lima jawaban. Pengguna bebas memilih metode lain. Hasil merupakan rekomendasi preferensi, bukan penilaian psikologis atau jaminan kecocokan berdasarkan kondisi finansial.
+- **Sumber pertanyaan:** Konfigurasi TypeScript lokal dengan lima pertanyaan, lima opsi per pertanyaan, versi kuis, dan terjemahan ID/EN. Kuis berjalan offline tanpa API, database pertanyaan, maupun AI. Konten diperbarui bersama pembaruan aplikasi.
+- **Scoring:** Satu poin untuk metode yang dipetakan oleh setiap jawaban akhir. Metode dengan skor tertinggi direkomendasikan. Untuk skor seri, pilih metode yang termasuk skor tertinggi berdasarkan jawaban Q3 → Q4 → Q5 → Q1 → Q2. Jawaban yang sama selalu menghasilkan rekomendasi yang sama.
+- **Sesi:** Jawaban, skor, rekomendasi, dan pilihan sementara hanya di memori. Pilihan akhir disimpan sebagai metode aktif setelah setup pertama berhasil atau konfirmasi kuis ulang. Kembali, mengganti jawaban, atau batal tidak mengubah data yang telah tersimpan.
+- **Kuis ulang:** Pengguna yang sudah onboarding dapat mengulang dari Profil. Saat metode baru diterapkan, aplikasi memperbarui persona aktif dan tema tanpa menjalankan setup budget awal. Budget, saldo kantong, transaksi, serta Goals yang sudah ada tidak berubah. Jika penyimpanan gagal, pilihan dan warna pratinjau tetap tampil agar pengguna bisa mencoba lagi. Jika pengguna membatalkan, tema kembali mengikuti metode yang tersimpan.
 - **Supported Methods (Financial Profile Badge):**
   1. Okane Kakeibo (The Zen Accountant)
   2. 50/30/20 Rule (The Balanced Harmonist)
@@ -53,7 +57,8 @@ Pantau persentase pengguna yang bebas dari crash per versi aplikasi dan platform
 
 ### 4.2. Auto Budget Setup (Smart Templates)
 
-- **Deskripsi:** Pembuatan kategori dan limit otomatis setelah kuis selesai.
+- **Deskripsi:** Pembuatan kategori dan limit otomatis setelah kuis selesai pada onboarding pertama. Setup awal tidak boleh menimpa periode yang sudah ada.
+- **Implementasi:** Module `onboarding` mengelola akses, lifecycle, pemasukan, preview, saldo awal, dan penyelesaian setup. Module `quiz` memberikan pilihan metode milik profil aktif, `budget` memvalidasi dan menyimpan alokasi secara atomik, dan `auth` memuat kembali status selesai untuk profil yang sama. Tidak ada penyimpanan baru khusus onboarding; route Expo Router tetap memakai path yang sama.
 - **Requirement:**
   - Sistem men-generate **kategori budget** berdasarkan metode yang terpilih dan mengatur proporsi limit sesuai persentase metode tersebut terhadap _income_ pengguna. Mencegah _blank state_.
   - **Daftar Kategori & Persentase Default per Profil Finansial:**
@@ -107,23 +112,23 @@ Fase 1 menggunakan Firebase Analytics (GA4) untuk mengukur penggunaan fitur dan 
 
 #### Event produk
 
-| Event                       | Kapan dicatat                                                                                                         | Parameter aplikasi                                        |
-| --------------------------- | --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| `login`                     | Pengguna berhasil masuk dengan Google atau memilih lanjut sebagai tamu. Pemulihan sesi otomatis dikecualikan.         | `method` (`google` atau `guest`)                          |
-| `guest_account_linked`      | Profil tamu berhasil ditautkan ke Google untuk pertama kali. Beralih ke profil Google lain dikecualikan.              | —                                                         |
-| `quiz_started`              | Pertanyaan pertama tampil pada awal percobaan baru, termasuk saat pengguna memilih untuk mengulang kuis.              | `quiz_version`                                            |
-| `quiz_completed`            | Semua pertanyaan terjawab dan aplikasi menampilkan rekomendasi untuk percobaan itu.                                   | `quiz_version`, `recommended_method_id`                   |
-| `quiz_method_changed`       | Pengguna mengonfirmasi metode yang berbeda dari rekomendasi saat melanjutkan ke setup budget.                         | `quiz_version`, `method_id`                               |
-| `budget_setup_completed`    | Setup pertama berhasil menyimpan metode, periode, limit, dan kantong awal.                                            | `quiz_version`, `method_id`, `accepted_recommendation`    |
-| `budget_limit_updated`      | Pengguna menyimpan perubahan limit setelah setup. Pembentukan otomatis periode baru dikecualikan.                     | —                                                         |
-| `transaction_created`       | Pemasukan, pengeluaran, atau transfer baru berhasil disimpan. Satu transfer dihitung sekali.                          | `transaction_type` (`income`, `expense`, atau `transfer`) |
-| `transaction_deleted`       | Pengguna berhasil menghapus salah satu dari tiga jenis transaksi tersebut.                                            | `transaction_type`                                        |
-| `goal_created`              | Target baru berhasil disimpan.                                                                                        | `goal_type`, `goal_cohort`                                |
-| `goal_contribution_created` | Setoran target berhasil disimpan. Catat setoran hanya di event ini agar DAU transaksi tetap konsisten.                | `goal_type`                                               |
-| `goal_completed`            | Progres target mencapai 100% untuk pertama kali. Hitung sekali meski progres sempat turun lalu kembali mencapai 100%. | `goal_type`, `goal_cohort`                                |
-| `weekly_insight_viewed`     | Kartu Arthana Pulse dengan data pengguna terlihat pertama kali dalam satu sesi aplikasi.                              | —                                                         |
+| Event                       | Kapan dicatat                                                                                                                           | Parameter aplikasi                                        |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| `login`                     | Pengguna berhasil masuk dengan Google atau memilih lanjut sebagai tamu. Pemulihan sesi otomatis dikecualikan.                           | `method` (`google` atau `guest`)                          |
+| `guest_account_linked`      | Profil tamu berhasil ditautkan ke Google untuk pertama kali. Beralih ke profil Google lain dikecualikan.                                | —                                                         |
+| `quiz_started`              | Pertanyaan pertama tampil pada awal percobaan baru, termasuk saat pengguna memilih untuk mengulang kuis.                                | `quiz_version`                                            |
+| `quiz_completed`            | Semua pertanyaan terjawab dan aplikasi menampilkan rekomendasi untuk percobaan itu.                                                     | `quiz_version`, `recommended_method_id`                   |
+| `quiz_method_changed`       | Pengguna mengonfirmasi metode berbeda dari rekomendasi saat melanjutkan ke setup budget atau berhasil menyimpan metode dari kuis ulang. | `quiz_version`, `method_id`                               |
+| `budget_setup_completed`    | Setup pertama berhasil menyimpan metode, periode, limit, dan kantong awal.                                                              | `quiz_version`, `method_id`, `accepted_recommendation`    |
+| `budget_limit_updated`      | Pengguna menyimpan perubahan limit setelah setup. Pembentukan otomatis periode baru dikecualikan.                                       | —                                                         |
+| `transaction_created`       | Pemasukan, pengeluaran, atau transfer baru berhasil disimpan. Satu transfer dihitung sekali.                                            | `transaction_type` (`income`, `expense`, atau `transfer`) |
+| `transaction_deleted`       | Pengguna berhasil menghapus salah satu dari tiga jenis transaksi tersebut.                                                              | `transaction_type`                                        |
+| `goal_created`              | Target baru berhasil disimpan.                                                                                                          | `goal_type`, `goal_cohort`                                |
+| `goal_contribution_created` | Setoran target berhasil disimpan. Catat setoran hanya di event ini agar DAU transaksi tetap konsisten.                                  | `goal_type`                                               |
+| `goal_completed`            | Progres target mencapai 100% untuk pertama kali. Hitung sekali meski progres sempat turun lalu kembali mencapai 100%.                   | `goal_type`, `goal_cohort`                                |
+| `weekly_insight_viewed`     | Kartu Arthana Pulse dengan data pengguna terlihat pertama kali dalam satu sesi aplikasi.                                                | —                                                         |
 
-- **Kuis** — Gunakan versi paket yang aktif saat kuis dimulai sampai setup selesai. Ambil kode metode dari katalog Arthana. Isi `accepted_recommendation` dengan `1` jika metode akhir sesuai rekomendasi terakhir dan `0` jika berbeda. Lewati parameter ini jika rekomendasi belum tersedia.
+- **Kuis** — Gunakan versi konfigurasi lokal yang aktif saat kuis dimulai sampai setup selesai atau metode kuis ulang dikonfirmasi. Ambil kode metode dari katalog Arthana. Isi `accepted_recommendation` dengan `1` jika metode akhir sesuai rekomendasi terakhir dan `0` jika berbeda. Lewati parameter ini jika rekomendasi belum tersedia.
 - **Goals** — Isi `goal_type` dengan `sinking_fund` atau `gold`. Gunakan bulan pembuatan target (`YYYY-MM`) sebagai `goal_cohort` saat target dibuat dan saat tercapai.
 
 #### Privasi dan keandalan

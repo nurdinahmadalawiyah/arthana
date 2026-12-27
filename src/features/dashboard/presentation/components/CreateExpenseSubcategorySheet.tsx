@@ -1,9 +1,6 @@
-import { useRef, useState, type ComponentRef } from "react";
-import { Keyboard, ScrollView, Text } from "react-native";
+import { useRef, useState } from "react";
+import { Keyboard } from "react-native";
 import { useTranslation } from "react-i18next";
-import { Input } from "heroui-native/input";
-import { Label } from "heroui-native/label";
-import { TextField } from "heroui-native/text-field";
 import { log } from "@/core/logger/logger";
 import {
   EXPENSE_SUBCATEGORY_NAME_LIMIT,
@@ -13,8 +10,7 @@ import {
 } from "@/features/transactions/domain/transactionConfig";
 import { useExpenseSubcategories } from "@/features/transactions/presentation/hooks/useExpenseSubcategories";
 import { addExpenseSubcategory } from "@/features/transactions/presentation/store/expenseSubcategoryStore";
-import { ArthanaBottomSheet, ArthanaButton, ArthanaSheetScrollView } from "@/shared/components/ui";
-import { useResponsive } from "@/shared/hooks/useResponsive";
+import { ArthanaBottomSheet, ArthanaButton, ArthanaTextField } from "@/shared/components/ui";
 
 export function CreateExpenseSubcategorySheet({
   categoryId,
@@ -24,9 +20,7 @@ export function CreateExpenseSubcategorySheet({
   onDismissed: () => void;
 }) {
   const { t } = useTranslation();
-  const { isTabletLayout } = useResponsive();
   const { customSubcategories, getLabel } = useExpenseSubcategories();
-  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const savingRef = useRef(false);
   const [isOpen, setIsOpen] = useState(true);
   const [name, setName] = useState("");
@@ -68,36 +62,22 @@ export function CreateExpenseSubcategorySheet({
   }
 
   const form = (
-    <TextField
-      className="gap-2"
+    <ArthanaTextField
+      label={nameLabel}
       isRequired
-      isDisabled={isSaving}
+      isDisabled={isSaving || !isOpen}
       isInvalid={error === "duplicate_name"}
-    >
-      <Label>{nameLabel}</Label>
-      <Input
-        variant="secondary"
-        accessibilityLabel={nameLabel}
-        autoCapitalize="sentences"
-        maxLength={EXPENSE_SUBCATEGORY_NAME_LIMIT}
-        value={name}
-        onChangeText={(value) => {
-          setName(value);
-          setError(null);
-        }}
-        returnKeyType="done"
-        onSubmitEditing={save}
-      />
-      {error && (
-        <Text
-          accessibilityRole="alert"
-          accessibilityLiveRegion="polite"
-          className="text-sm text-danger"
-        >
-          {t(`dashboard.create_expense_category.${error}`)}
-        </Text>
-      )}
-    </TextField>
+      errorMessage={error ? t(`dashboard.create_expense_category.${error}`) : undefined}
+      autoCapitalize="sentences"
+      maxLength={EXPENSE_SUBCATEGORY_NAME_LIMIT}
+      value={name}
+      onChangeText={(value) => {
+        setName(value);
+        setError(null);
+      }}
+      returnKeyType="done"
+      onSubmitEditing={save}
+    />
   );
 
   return (
@@ -110,27 +90,20 @@ export function CreateExpenseSubcategorySheet({
       title={t("dashboard.create_expense_category.title")}
       description={t(`transactions.filters.categories.${categoryId}`)}
       closeLabel={t("dashboard.create_expense_category.close")}
-      compactCloseButton
       avoidKeyboard
-      scrollableRef={scrollRef}
+      scrollable
       footer={
-        <ArthanaButton size="md" isDisabled={!nameKey || isSaving || !isOpen} onPress={save}>
-          {t(`dashboard.create_expense_category.${isSaving ? "saving" : "save"}`)}
+        <ArthanaButton
+          size="md"
+          isDisabled={!nameKey || !isOpen}
+          isLoading={isSaving}
+          onPress={save}
+        >
+          {t("dashboard.create_expense_category.save")}
         </ArthanaButton>
       }
     >
-      {isTabletLayout ? (
-        form
-      ) : (
-        <ArthanaSheetScrollView
-          ref={scrollRef}
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-          className="shrink"
-        >
-          {form}
-        </ArthanaSheetScrollView>
-      )}
+      {form}
     </ArthanaBottomSheet>
   );
 }

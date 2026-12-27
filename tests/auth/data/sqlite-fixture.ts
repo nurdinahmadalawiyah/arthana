@@ -15,7 +15,8 @@ export const sqlite = {
         connection.exec(sql);
       },
       async runAsync(sql: string, ...args: SQLInputValue[]) {
-        return connection.prepare(sql).run(...args);
+        const result = connection.prepare(sql).run(...args);
+        return { changes: Number(result.changes), lastInsertRowId: Number(result.lastInsertRowid) };
       },
       async getFirstAsync(sql: string, ...args: SQLInputValue[]) {
         return connection.prepare(sql).get(...args) ?? null;

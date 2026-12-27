@@ -1,7 +1,7 @@
 import i18n, { initialLanguage } from "@/core/i18n";
 import { resetThemeMode } from "@/core/theme/themePreferences";
 import { resetTabBarVariant } from "@/shared/components/layout/tabBarVariantStore";
-import { restoreProfilePersona } from "@/features/quiz/presentation/store/profile-persona";
+import { restoreProfilePersona } from "@/core/theme/profile-persona";
 import {
   clearFinancialState,
   hydrateFinancialState,

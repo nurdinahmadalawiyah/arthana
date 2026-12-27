@@ -1,4 +1,4 @@
-import { usePersonaStore } from "@/features/quiz/presentation/usePersonaStore";
+import { useProfilePersona } from "@/shared/hooks/useProfilePersona";
 import {
   useSessionStore,
   selectIsGoogleConnected,
@@ -123,7 +123,7 @@ export function DashboardScreen() {
   });
   const { pockets } = useAllPockets();
   const openPocketDetail = useOpenPocketDetail();
-  const personaId = usePersonaStore((state) => state.personaId);
+  const personaId = useProfilePersona();
   const [isStickyVisible, setIsStickyVisible] = useState(false);
   const scrollY = useSharedValue(0);
   const heroHeight = useSharedValue(220);

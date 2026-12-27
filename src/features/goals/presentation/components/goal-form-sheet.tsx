@@ -1,9 +1,9 @@
-import { useRef, useState, type ComponentRef } from "react";
+import { useRef, useState } from "react";
 import { useThemeColor } from "heroui-native/hooks";
 import { Label } from "heroui-native/label";
 import { TextField } from "heroui-native/text-field";
 import { useTranslation } from "react-i18next";
-import { Keyboard, Pressable, ScrollView, Text, View } from "react-native";
+import { Keyboard, Pressable, Text, View } from "react-native";
 import {
   ArthanaBottomSheet,
   ArthanaButton,
@@ -12,11 +12,9 @@ import {
   ArthanaCurrencyKeypad,
   ArthanaIcon,
   ArthanaIconPicker,
-  ArthanaSheetScrollView,
   ArthanaTextField,
 } from "@/shared/components/ui";
 import { useArthanaAmountKeypad } from "@/shared/hooks/useArthanaAmountKeypad";
-import { useResponsive } from "@/shared/hooks/useResponsive";
 import {
   GOAL_ICONS,
   getGoalContributionAmount,
@@ -42,9 +40,7 @@ export function GoalFormSheet({
   savedAmount = 0,
 }: GoalFormSheetProps) {
   const { t, i18n } = useTranslation();
-  const { isTabletLayout } = useResponsive();
   const muted = useThemeColor("muted");
-  const scrollableRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const didSave = useRef(false);
   const [name, setName] = useState(initialValues?.name ?? "");
   const {
@@ -196,7 +192,7 @@ export function GoalFormSheet({
       title={t(initialValues ? "goals.edit" : "goals.create")}
       closeLabel={t("goals.close")}
       avoidKeyboard
-      scrollableRef={scrollableRef}
+      scrollable
       footer={
         keypad ? (
           <ArthanaCurrencyKeypad {...keypad} />
@@ -207,18 +203,7 @@ export function GoalFormSheet({
         )
       }
     >
-      {isTabletLayout ? (
-        form
-      ) : (
-        <ArthanaSheetScrollView
-          ref={scrollableRef}
-          className="shrink"
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-        >
-          {form}
-        </ArthanaSheetScrollView>
-      )}
+      {form}
     </ArthanaBottomSheet>
   );
 }

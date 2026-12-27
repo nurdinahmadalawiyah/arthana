@@ -3,6 +3,9 @@
     "a11y": "Loading",
     "message": "Just a sec…"
   },
+  "bottom_sheet": {
+    "close": "Close"
+  },
   "search": {
     "close": "Close search",
     "clear": "Clear search",
@@ -105,7 +108,8 @@
       "highlights": {
         "duration": "5 quick questions",
         "persona": "Explore your money profile",
-        "autobudget": "Start with a budget template"
+        "autobudget": "Start with a budget template",
+        "retake": "Keep this month's budget intact"
       },
       "cta_start": "Start quiz",
       "cta_a11y": "Start Arthana Quiz now",
@@ -151,16 +155,16 @@
         "subtitle": "Go with what you actually do. No wrong answers.",
         "options": {
           "kakeibo": {
-            "title": "I rarely get tempted",
-            "desc": "I rarely buy things just because they're on sale."
+            "title": "Think it through first",
+            "desc": "I consider whether I really need it before I buy."
           },
           "rule_50_30_20": {
-            "title": "Sometimes I want to check out",
-            "desc": "I get tempted sometimes, but can still limit my spending."
+            "title": "Sure, within my limits",
+            "desc": "I leave room for things I enjoy while still saving."
           },
           "zero_based": {
-            "title": "I often buy on impulse",
-            "desc": "I buy things spontaneously, so I like having a clear record."
+            "title": "Check my spending allowance",
+            "desc": "I check whether I've already set aside money for it."
           },
           "sinking_fund": {
             "title": "I'd rather save for a goal",
@@ -173,7 +177,7 @@
         }
       },
       "q3": {
-        "question": "What matters most to you about money right now?",
+        "question": "What's your biggest money goal right now?",
         "subtitle": "Pick what's most important to you today.",
         "options": {
           "kakeibo": {
@@ -199,7 +203,7 @@
         }
       },
       "q4": {
-        "question": "What kind of budgeting feels right for you?",
+        "question": "What kind of budgeting feels most comfortable?",
         "subtitle": "Pick the one you could see yourself sticking with.",
         "options": {
           "rule_50_30_20": {
@@ -225,46 +229,46 @@
         }
       },
       "q5": {
-        "question": "What's your main focus when managing money?",
-        "subtitle": "Last question. Pick the one that sounds most like you.",
+        "question": "What do you usually do with money left at the end of the month?",
+        "subtitle": "Last question. Pick what you'd most likely do.",
         "options": {
           "kakeibo": {
-            "title": "Cut back on daily spending",
-            "desc": "I want to be more mindful about what I need to spend."
-          },
-          "sinking_fund": {
-            "title": "Save for the near future",
-            "desc": "I want to be ready for upcoming needs and goals."
+            "title": "Review this month's spending",
+            "desc": "I look at which spending habits I could manage better."
           },
           "rule_50_30_20": {
-            "title": "Enjoy today, plan for later",
-            "desc": "I want to enjoy life while saving for the future."
+            "title": "Save some and treat myself",
+            "desc": "I want to enjoy life while preparing for what's next."
           },
           "zero_based": {
-            "title": "Know where each rupiah goes",
-            "desc": "I want to know how every rupiah is allocated."
+            "title": "Fill any underfunded categories",
+            "desc": "I decide where every remaining rupiah should go."
+          },
+          "sinking_fund": {
+            "title": "Put it toward a savings goal",
+            "desc": "I set more aside for something I've planned."
           },
           "fire_mode": {
-            "title": "Invest for early retirement",
-            "desc": "I prioritize investing for financial freedom and early retirement."
+            "title": "Add to long-term investments",
+            "desc": "I put the extra money toward long-term financial goals."
           }
         }
       }
     },
     "loading": {
       "headline": "Quiz complete!",
-      "subtitle": "Up next, an example budgeting method you can try."
+      "subtitle": "Let's see which budgeting method fits your answers."
     },
     "reveal": {
-      "chip": "Sample financial profile",
+      "chip": "Your recommendation",
       "cta_secondary": "Choose another",
       "cta_secondary_a11y": "Choose another budgeting method",
       "cta_primary": "Use this method",
       "cta_primary_a11y": "Use this method and continue to income setup",
       "method_picker": {
         "title": "Pick a method that fits",
-        "subtitle": "The starting method is marked as an example. Pick one to try.",
-        "recommended_tag": "Starting example",
+        "subtitle": "We've marked the method that best matches your answers.",
+        "recommended_tag": "Recommended",
         "cta_apply": "Use this method",
         "cta_apply_a11y": "Apply the selected budgeting method",
         "retake_action": "Retake quiz",
@@ -273,7 +277,8 @@
           "title": "Retake quiz from the start?",
           "description": "You'll answer 5 questions again and return to choosing a method.",
           "cancel": "Cancel",
-          "confirm": "Yes, retake"
+          "confirm": "Yes, retake",
+          "retake_description": "You'll answer the quiz again. This month's budget and your financial data stay intact."
         },
         "methods": {
           "rule_50_30_20": {
@@ -296,7 +301,9 @@
             "title": "FIRE Mode",
             "desc": "Prioritize long-term savings and investing."
           }
-        }
+        },
+        "active_tag": "Active method",
+        "active_subtitle": "Choose a method that feels right. This month's budget stays the same."
       },
       "personas": {
         "rule_50_30_20": {
@@ -315,7 +322,8 @@
               "value": "20%",
               "label": "Future"
             }
-          }
+          },
+          "reason": "Your answers suggest 50/30/20 could suit you. Split your money between needs, lifestyle and the future with a simple plan."
         },
         "kakeibo": {
           "name": "The Zen Accountant",
@@ -333,7 +341,8 @@
               "value": "Culture",
               "label": "Experiences"
             }
-          }
+          },
+          "reason": "Based on your answers, Kakeibo could help you be more mindful of spending by tracking and reflecting on your expenses."
         },
         "zero_based": {
           "name": "The Money Architect",
@@ -351,7 +360,8 @@
               "value": "1 job",
               "label": "Per rupiah"
             }
-          }
+          },
+          "reason": "Your answers suggest Zero-Based Budgeting could suit you. Give every rupiah a purpose upfront."
         },
         "sinking_fund": {
           "name": "The Goal Crusher",
@@ -369,7 +379,8 @@
               "value": "Next",
               "label": "Milestone"
             }
-          }
+          },
+          "reason": "Based on your answers, Sinking Fund could suit you. Set money aside regularly for the plans you want to make happen."
         },
         "fire_mode": {
           "name": "The Freedom Fighter",
@@ -387,9 +398,21 @@
               "value": "10%",
               "label": "Lifestyle"
             }
-          }
+          },
+          "reason": "Your answers point toward long-term goals. FIRE Mode could suit you if its savings and investment allocations fit your circumstances."
         }
-      }
+      },
+      "selected_chip": "Your chosen method",
+      "cta_retake_a11y": "Save your chosen budgeting method and return to profile"
+    },
+    "errors": {
+      "config": "Couldn't load the quiz. Try again after updating the app.",
+      "answer": "Check your answers before continuing.",
+      "start": "Couldn't start the quiz. Please try again.",
+      "method": "Choose your budgeting method again.",
+      "session": "Your quiz session has ended. Start again to continue.",
+      "save": "Couldn't save your method. Please try again.",
+      "existing_budget": "Initial setup already exists. Your budget hasn't changed."
     }
   },
   "budget": {

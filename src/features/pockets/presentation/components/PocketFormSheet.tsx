@@ -1,7 +1,6 @@
 import { useRef, useState, type ComponentRef } from "react";
 import { Keyboard, Pressable, ScrollView, Text, View, processColor } from "react-native";
 import { useThemeColor } from "heroui-native/hooks";
-import { Input } from "heroui-native/input";
 import { Label } from "heroui-native/label";
 import { ScrollShadow } from "heroui-native/scroll-shadow";
 import { TextField } from "heroui-native/text-field";
@@ -18,6 +17,7 @@ import {
   ArthanaCurrencyField,
   ArthanaCurrencyKeypad,
   ArthanaSelect,
+  ArthanaTextField,
   Chip,
 } from "@/shared/components/ui";
 import { BUDGET_CATEGORY_CATALOG } from "@/core/utils/budget-category-catalog";
@@ -211,19 +211,17 @@ export function PocketFormSheet({
               ))}
             </View>
           </View>
-          <TextField className="gap-2" isRequired isDisabled={isSaving}>
-            <Label>{nameLabel}</Label>
-            <Input
-              variant="secondary"
-              accessibilityLabel={nameLabel}
-              placeholder={t("dashboard.create_pocket.name_placeholder")}
-              value={name}
-              onChangeText={setName}
-              onFocus={closeBalanceKeypad}
-              maxLength={60}
-              autoCapitalize="sentences"
-            />
-          </TextField>
+          <ArthanaTextField
+            label={nameLabel}
+            isRequired
+            isDisabled={isSaving}
+            placeholder={t("dashboard.create_pocket.name_placeholder")}
+            value={name}
+            onChangeText={setName}
+            onFocus={closeBalanceKeypad}
+            maxLength={60}
+            autoCapitalize="sentences"
+          />
         </>
       )}
       {showBalance && (
@@ -390,6 +388,7 @@ export function PocketFormSheet({
       isOpen={isOpen}
       onOpenChange={handleOpenChange}
       title={title}
+      closeLabel={t("bottom_sheet.close")}
       description={
         mode === "balance" ? t("dashboard.pocket_detail.update_balance_desc") : undefined
       }
@@ -404,15 +403,14 @@ export function PocketFormSheet({
           <ArthanaButton
             variant="primary"
             size="md"
-            isDisabled={isSaving || !canSave}
+            isDisabled={!canSave}
+            isLoading={isSaving}
             onPress={handleSave}
           >
             {t(
-              isSaving
-                ? "dashboard.create_pocket.saving"
-                : mode === "create"
-                  ? "dashboard.create_pocket.save"
-                  : "dashboard.pocket_detail.save_changes"
+              mode === "create"
+                ? "dashboard.create_pocket.save"
+                : "dashboard.pocket_detail.save_changes"
             )}
           </ArthanaButton>
         )

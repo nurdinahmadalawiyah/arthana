@@ -5,6 +5,7 @@ import { useThemeColor } from "heroui-native/hooks";
 import { twMerge } from "tailwind-merge";
 import { formatRupiahDisplay, formatRupiahInput, parseRupiahInput } from "@/core/utils/currency";
 import { ArthanaIcon } from "../icons/ArthanaIcon";
+import { insetFieldOutlineStyle } from "./field-focus-style";
 
 interface ArthanaCurrencyFieldProps {
   amount: number | null;
@@ -92,6 +93,7 @@ export function ArthanaCurrencyField({
           inputClassName,
           isKeypadActive && "ios:outline-accent android:border-accent"
         )}
+        style={insetFieldOutlineStyle}
         accessibilityLabel={accessibilityLabel}
       />
       {suffix && <InputGroup.Suffix>{suffix}</InputGroup.Suffix>}

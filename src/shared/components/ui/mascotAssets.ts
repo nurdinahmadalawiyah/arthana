@@ -1,4 +1,4 @@
-import type { BudgetingPersonaId } from "@/features/quiz/domain/quizConfig";
+import type { BudgetingPersonaId } from "@/shared/types/budgeting-persona";
 
 export const mascotAssets = {
   fire_mode: {

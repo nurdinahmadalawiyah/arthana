@@ -7,7 +7,9 @@ import { InputGroup } from "heroui-native/input-group";
 import { Label } from "heroui-native/label";
 import { TextField } from "heroui-native/text-field";
 import { twMerge } from "tailwind-merge";
+import { useAndroidTextFieldBackspace } from "@/shared/hooks/useAndroidTextFieldBackspace";
 import { ArthanaIcon, type ArthanaIconName } from "../icons/ArthanaIcon";
+import { insetFieldOutlineStyle } from "./field-focus-style";
 
 export type ArthanaTextFieldProps = Omit<InputProps, "children" | "containerClassName"> & {
   prefixIcon?: ArthanaIconName;
@@ -29,9 +31,11 @@ export function ArthanaTextField({
   trailingContent,
   ref,
   className,
+  style,
   ...inputProps
 }: ArthanaTextFieldProps) {
   const muted = useThemeColor("muted");
+  const editingProps = useAndroidTextFieldBackspace(inputProps, ref, isDisabled);
 
   return (
     <TextField
@@ -45,10 +49,11 @@ export function ArthanaTextField({
         <InputGroup className="min-w-0 flex-1">
           <InputGroup.Input
             {...inputProps}
-            ref={ref}
+            {...editingProps}
             variant={variant}
             accessibilityLabel={accessibilityLabel}
             className={twMerge(className, prefixIcon && "ps-10")}
+            style={insetFieldOutlineStyle ? [insetFieldOutlineStyle, style] : style}
           />
           {/* Keep the prefix mounted so InputGroup clears its padding when the icon is removed. */}
           <InputGroup.Prefix isDecorative className={prefixIcon ? "w-10 pe-2" : "w-0 px-0"}>
