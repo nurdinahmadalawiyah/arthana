@@ -461,7 +461,8 @@
     "preview": {
       "limits": "Budget by category",
       "back_a11y": "Go back to income setup",
-      "title": "Budget breakdown",
+      "title": "Your budget",
+      "method_subtitle": "Based on {{method}}.",
       "income_label": "Monthly income",
       "currency_prefix": "Rp",
       "remaining_zero": "All income allocated",

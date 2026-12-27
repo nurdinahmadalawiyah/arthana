@@ -461,7 +461,8 @@
     "preview": {
       "limits": "Budget per kategori",
       "back_a11y": "Kembali ke pengaturan pemasukan",
-      "title": "Pembagian budget",
+      "title": "Budget kamu",
+      "method_subtitle": "Disusun dengan metode {{method}}.",
       "income_label": "Pemasukan bulanan",
       "currency_prefix": "Rp",
       "remaining_zero": "Semua pemasukan sudah terbagi",

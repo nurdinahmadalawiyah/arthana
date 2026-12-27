@@ -1,5 +1,6 @@
 import { ArthanaSplitLayout } from "@/shared/components/layout/ArthanaSplitLayout";
 import { ArthanaMascotHalo } from "@/shared/components/ui/ArthanaMascotHalo";
+import { arthanaTypography } from "@/shared/components/ui/ArthanaTypography";
 import { InitialBudgetSetupGate } from "../components/InitialBudgetSetupGate";
 import { useThemeColor } from "heroui-native/hooks";
 import React, { useState } from "react";
@@ -11,12 +12,13 @@ import { AppBarWrapper, BodyWrapper } from "@/shared/components/layout";
 import {
   ArthanaButton,
   ArthanaCatMascot,
-  ArthanaCurrencyField,
-  ArthanaFormField,
+  ArthanaHeadline,
   ArthanaGroupedCard,
   ArthanaIcon,
   ArthanaIconButton,
+  ArthanaListRow,
   ArthanaSectionHeader,
+  ArthanaSubtitle,
 } from "@/shared/components/ui";
 import { useResponsive } from "@/shared/hooks/useResponsive";
 import {
@@ -27,7 +29,7 @@ import {
   isBudgetEditablePersona,
   PERSONA_BUDGET_BUCKETS,
 } from "@/features/budget/domain/autoBudgetConfig";
-import { formatRupiahInput } from "@/core/utils/currency";
+import { formatRupiahDisplay, formatRupiahInput } from "@/core/utils/currency";
 import { parseRupiahParam } from "../utils/budget-setup-params";
 import {
   AutoBudgetBucketCard,
@@ -136,32 +138,39 @@ function BudgetPreviewContent({ personaId }: { personaId: BudgetingPersonaId }) 
           });
 
   const summaryHeader = (
-    <View className="gap-2 tablet:items-center">
-      <Text className="text-[26px] font-bold tracking-tight text-foreground tablet:text-center tablet:text-[32px]">
-        {t("budget.preview.title")}
-      </Text>
-      <Text className="text-base text-muted tablet:text-center">{methodName}</Text>
-      <ArthanaFormField
-        className="mt-4 w-full tablet:max-w-80"
-        label={t("budget.preview.income_label")}
-      >
-        <ArthanaCurrencyField
-          amount={incomeAmount}
-          prefix={currencyPrefix}
-          accessibilityLabel={t("budget.preview.income_label")}
-          suffix={
-            <ArthanaIconButton
-              variant="bare"
-              size="lg"
-              icon="edit"
-              iconSize={18}
-              iconColor={foregroundColor}
-              accessibilityLabel={t("budget.preview.cta_edit")}
-              onPress={handleBack}
-            />
-          }
+    <View className="gap-4 tablet:items-center">
+      <View className="gap-1 tablet:items-center">
+        <ArthanaHeadline
+          accessibilityRole="header"
+          className="mb-0 text-[26px] leading-8 tablet:text-center tablet:text-[32px] tablet:leading-9.5"
+        >
+          {t("budget.preview.title")}
+        </ArthanaHeadline>
+        <ArthanaSubtitle className="pr-0 text-sm leading-5 tablet:text-center tablet:text-sm tablet:leading-5">
+          {t("budget.preview.method_subtitle", { method: methodName })}
+        </ArthanaSubtitle>
+      </View>
+      <ArthanaListRow className="w-full gap-3 px-0 py-0 tablet:max-w-80">
+        <View className="min-w-0 flex-1 gap-1">
+          <ArthanaSectionHeader title={t("budget.preview.income_label")} />
+          <Text
+            className={`${arthanaTypography.metricValue} tabular-nums`}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.6}
+          >
+            {formatRupiahDisplay(incomeAmount, currencyPrefix)}
+          </Text>
+        </View>
+        <ArthanaIconButton
+          variant="surface"
+          size="lg"
+          icon="edit"
+          iconSize={18}
+          accessibilityLabel={t("budget.preview.cta_edit")}
+          onPress={handleBack}
         />
-      </ArthanaFormField>
+      </ArthanaListRow>
     </View>
   );
 
@@ -240,7 +249,7 @@ function BudgetPreviewContent({ personaId }: { personaId: BudgetingPersonaId }) 
           </ArthanaSplitLayout.Secondary>
         </ArthanaSplitLayout>
       ) : (
-        <View className="flex-1 gap-4 py-2">
+        <View className="flex-1 gap-5 py-2">
           {summaryHeader}
           {bucketList}
         </View>
