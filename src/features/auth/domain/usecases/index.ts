@@ -5,6 +5,7 @@ import { createSignInWithGoogleUseCase } from "./sign-in-with-google-usecase";
 import { createDisconnectGoogleUseCase } from "./disconnect-google-usecase";
 import { createCompleteOnboardingUseCase } from "./complete-onboarding-usecase";
 import { createResetLocalDataUseCase } from "./reset-local-data-usecase";
+import { createUpdateGreetingNameUseCase } from "./update-greeting-name-usecase";
 
 export interface AuthUseCaseDependencies {
   profiles: LocalProfileRepository;
@@ -20,6 +21,7 @@ export function createAuthUseCases({
   return {
     restore: profiles.getLocalProfile,
     continueAsGuest: createContinueAsGuestUseCase(profiles),
+    updateGreetingName: createUpdateGreetingNameUseCase(profiles),
     authenticateGoogle: google.signIn,
     connectGoogle: createSignInWithGoogleUseCase(profiles, google),
     disconnectGoogle: createDisconnectGoogleUseCase(profiles),

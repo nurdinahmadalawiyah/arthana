@@ -7,7 +7,10 @@
     "message": "Just a sec…"
   },
   "bottom_sheet": {
-    "close": "Close"
+    "close": "Close",
+    "grabber_label": "Sheet handle",
+    "grabber_hint": "Double-tap or swipe down to close",
+    "grabber_expanded": "Expanded"
   },
   "search": {
     "close": "Close search",
@@ -28,6 +31,7 @@
     "triple_zero": "Add three zeros"
   },
   "welcome": {
+    "change_language": "Change language",
     "headline": "Your money,\nyour way.",
     "subtitle": "Start with a quick quiz about how you spend and save.",
     "cta_start": "Start budgeting",
@@ -428,7 +432,6 @@
       "back_a11y": "Back to quiz results",
       "title": "What's your monthly income?",
       "field_label": "Monthly income",
-      "field_placeholder": "Enter an amount",
       "currency_prefix": "Rp",
       "field_helper": "Enter your take-home income. If it varies, use a monthly average.",
       "presets": {
@@ -458,7 +461,8 @@
     "preview": {
       "limits": "Budget by category",
       "back_a11y": "Go back to income setup",
-      "title": "Budget breakdown",
+      "title": "Your budget",
+      "method_subtitle": "Based on {{method}}.",
       "income_label": "Monthly income",
       "currency_prefix": "Rp",
       "remaining_zero": "All income allocated",
@@ -501,7 +505,20 @@
     }
   },
   "dashboard": {
-    "greeting": "Hey,",
+    "greeting": {
+      "morning": "Morning,",
+      "midday": "Afternoon,",
+      "afternoon": "Afternoon,",
+      "evening": "Evening,"
+    },
+    "greeting_name": {
+      "title": "Edit nickname",
+      "use_google": "Use Google profile name",
+      "google_description": "Use your Google name in Profile and Settings, and your first name in greetings.",
+      "google_unavailable": "Your Google profile name is unavailable.",
+      "save": "Save",
+      "edit_a11y": "Edit nickname {{name}}"
+    },
     "guest_name": "Guest",
     "google_name": "Arthana friend",
     "total_balance_label": "Budget left (sample)",
@@ -510,7 +527,7 @@
     "actions": {
       "notifications_a11y": "Open notifications",
       "settings_a11y": "Open settings",
-      "profile_badge_a11y": "Open your profile",
+      "profile_a11y": "Open your profile",
       "add_transaction_a11y": "Add a new transaction"
     },
     "highlight": {
@@ -540,6 +557,8 @@
       "primary": "Primary pocket",
       "see_all": "See all pockets",
       "all_title": "All pockets",
+      "category_title": "Pockets · {{category}}",
+      "empty": "No pockets here yet.",
       "loading": "Loading pockets…",
       "retry": "Try again"
     },
@@ -608,6 +627,24 @@
       "action": "Add",
       "title": "Add category",
       "name": "Category name",
+      "name_placeholder": "Example: Lunch",
+      "icon": "Category icon",
+      "icons": {
+        "grid": "General",
+        "restaurant": "Food",
+        "coffee": "Coffee",
+        "cart": "Shopping cart",
+        "shoppingBag": "Shopping bag",
+        "bus": "Bus",
+        "medkit": "Medical kit",
+        "documentText": "Document",
+        "bolt": "Electricity",
+        "headset": "Headset",
+        "gift": "Gift",
+        "homeOutline": "Home",
+        "globe": "Globe",
+        "refresh": "Subscription"
+      },
       "close": "Close category form",
       "save": "Save",
       "saving": "Saving…",
@@ -648,6 +685,10 @@
     }
   },
   "financial_report": {
+    "balances": "Balances & budget",
+    "budget_unavailable": "No budget allocation is available for comparison.",
+    "no_pockets": "No pockets yet.",
+    "load_error": "Could not refresh your financial data. Please try again.",
     "title": "Money summary",
     "open": "View report",
     "back": "Back",
@@ -658,7 +699,7 @@
     "cashflow": "Cash flow",
     "cashflow_summary": "Cash flow summary",
     "export": {
-      "open": "Export report for the selected month",
+      "open": "Preview the report export for the selected month",
       "preview": "Export preview",
       "format": "File format",
       "summary": "Monthly summary",
@@ -1092,6 +1133,17 @@
     "preference_save_error": "Preferences could not be saved. Try again.",
     "title": "Settings",
     "back_a11y": "Back to home",
+    "dashboard_pattern": {
+      "title": "Home pattern",
+      "variants": {
+        "contour": "Organic contour",
+        "waves": "Flowing waves",
+        "geometric": "Geometric",
+        "mesh": "Soft mesh gradient",
+        "doodle": "Financial doodles",
+        "plain": "Plain"
+      }
+    },
     "navigation_style": {
       "title": "Navigation style",
       "variants": {
@@ -1148,10 +1200,14 @@
       "monthly_budget": "Income & budget",
       "monthly_budget_desc": "Adjust your income and budget split",
       "language": "App language",
+      "language_system": "System default",
       "language_id": "Bahasa Indonesia",
       "language_en": "English",
-      "dark_mode": "Dark mode",
-      "dark_mode_desc": "Switch to a dark theme",
+      "theme": "App theme",
+      "theme_system": "System default",
+      "theme_system_desc": "Automatically match your device theme",
+      "theme_light": "Light",
+      "theme_dark": "Dark",
       "impulse_reminder": "Impulse spending reminders",
       "impulse_reminder_desc": "Get a reminder when nearing your budget limit",
       "google_required": "Connect Google to enable",

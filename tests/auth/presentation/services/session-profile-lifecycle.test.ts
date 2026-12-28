@@ -14,7 +14,10 @@ const clearExpenseSubcategories = mock.fn();
 const initialNotificationState = { unreadCount: 0 };
 
 mock.module(new URL("core/i18n/index.ts", sourceRoot), {
-  exports: { default: { changeLanguage }, initialLanguage: "id" },
+  exports: { default: { changeLanguage }, getSystemLanguage: () => "id" },
+});
+mock.module(new URL("core/storage/secureStorage.ts", sourceRoot), {
+  exports: { APP_PREFERENCE_KEYS: { language: "app_language" }, secureStorage: {} },
 });
 mock.module(new URL("core/theme/themePreferences.ts", sourceRoot), {
   exports: { resetThemeMode },
@@ -51,6 +54,7 @@ const profile: LocalProfileEntity = {
   displayName: "Nara",
   methodId: "method-1",
   firebaseUid: null,
+  useGoogleGreetingName: false,
   onboarded: true,
 };
 

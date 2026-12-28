@@ -13,6 +13,7 @@ export const localProfile: LocalProfileEntity = {
   displayName: "Nara",
   methodId: null,
   firebaseUid: null,
+  useGoogleGreetingName: false,
   onboarded: false,
 };
 
@@ -33,6 +34,16 @@ export function createUseCaseFixture() {
       profile = { ...localProfile, ...profile, displayName };
       return profile;
     }),
+    updateGreetingName: mock.fn(async (id: string, nickname: string, googleUid: string | null) => {
+      assert.ok(profile);
+      assert.equal(profile.id, id);
+      profile = {
+        ...profile,
+        displayName: googleUid === null ? nickname : profile.displayName,
+        useGoogleGreetingName: googleUid !== null,
+      };
+      return profile;
+    }),
     connectGoogle: mock.fn(async (firebaseUid: string, displayName: string | null) => {
       profile = {
         ...localProfile,
@@ -45,7 +56,7 @@ export function createUseCaseFixture() {
     disconnectGoogle: mock.fn(async (id: string) => {
       assert.ok(profile);
       assert.equal(profile.id, id);
-      profile = { ...profile, firebaseUid: null };
+      profile = { ...profile, firebaseUid: null, useGoogleGreetingName: false };
       return profile;
     }),
     deleteLocalProfile: mock.fn(async (id: string) => {

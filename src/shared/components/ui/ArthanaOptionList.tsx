@@ -1,6 +1,7 @@
 import React from "react";
 import { Text, View } from "react-native";
 import { RadioGroup } from "heroui-native/radio-group";
+import { twMerge } from "tailwind-merge";
 import { ArthanaRadio } from "./ArthanaRadio";
 
 export interface ArthanaOptionItem {
@@ -15,6 +16,7 @@ export interface ArthanaOptionListProps {
   selectedValue: string;
   onValueChange: (value: string) => void;
   itemSurface?: "surface" | "surface-secondary";
+  itemClassName?: string;
 }
 
 export function ArthanaOptionList({
@@ -22,6 +24,7 @@ export function ArthanaOptionList({
   selectedValue,
   onValueChange,
   itemSurface = "surface",
+  itemClassName,
 }: ArthanaOptionListProps) {
   const surfaceClass = itemSurface === "surface-secondary" ? "bg-surface-secondary" : "bg-surface";
 
@@ -34,9 +37,12 @@ export function ArthanaOptionList({
           <RadioGroup.Item
             key={option.id}
             value={option.id}
-            className={`w-full flex-row items-center gap-3 rounded-3xl border-2 px-4 py-3.5 ${surfaceClass} ${
-              isSelected ? "border-accent" : "border-transparent"
-            }`}
+            className={twMerge(
+              "w-full flex-row items-center gap-3 rounded-3xl border-2 px-4 py-3.5",
+              surfaceClass,
+              isSelected ? "border-accent" : "border-transparent",
+              itemClassName
+            )}
           >
             <ArthanaRadio.Marker isSelected={isSelected} />
 

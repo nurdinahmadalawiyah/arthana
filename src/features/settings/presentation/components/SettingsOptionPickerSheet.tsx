@@ -10,6 +10,7 @@ export interface SettingsOptionPickerSheetProps {
   title: string;
   description?: string;
   options: readonly ArthanaOptionItem[];
+  itemClassName?: string;
   selectedValue: string;
   onSelect: (value: string) => void | Promise<void>;
   onPreviewChange?: (value: string) => void;
@@ -24,6 +25,7 @@ export function SettingsOptionPickerSheet({
   title,
   description,
   options,
+  itemClassName = "min-h-18",
   selectedValue,
   onSelect,
   onPreviewChange,
@@ -63,6 +65,7 @@ export function SettingsOptionPickerSheet({
       title={title}
       description={description}
       options={options}
+      itemClassName={itemClassName}
       selectedValue={draftValue}
       onValueChange={(nextValue: string) => {
         if (applying.current) return;

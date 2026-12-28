@@ -84,7 +84,13 @@ export function PocketIconColorPicker({
         maxLength={7}
         returnKeyType="done"
         placeholder="#F97316"
-        trailingContent={<PocketIconBox name={icon} color={color} />}
+        trailingContent={
+          <PocketIconBox
+            name={icon}
+            color={color}
+            className={isDisabled ? "opacity-disabled" : undefined}
+          />
+        }
       />
     </View>
   );

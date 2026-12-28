@@ -4,8 +4,8 @@ import { logException } from "@/core/logger/logger";
 import { currentBudgetMonth } from "@/core/utils/date";
 import { refreshFinancialState, useFinanceStore } from "@/features/finance/presentation";
 
-export function useAllPockets() {
-  return usePocketList(useIsFocused());
+export function useAllPockets(categoryId?: string) {
+  return usePocketList(useIsFocused(), categoryId);
 }
 
 // The profile workspace is the source of truth, including newly created and edited pockets.

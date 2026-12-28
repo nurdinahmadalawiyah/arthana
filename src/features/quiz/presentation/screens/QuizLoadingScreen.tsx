@@ -38,7 +38,7 @@ export function QuizLoadingScreen() {
   if (!attempt?.result) return <Redirect href="/quiz-intro" />;
 
   return (
-    <BodyWrapper scrollable>
+    <BodyWrapper scrollable withScrollShadow>
       <View className="grow" style={{ paddingBottom: bottom }}>
         <QuizProfileLoadingView
           headline={t("quiz.loading.headline")}

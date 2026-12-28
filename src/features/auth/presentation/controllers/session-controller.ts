@@ -20,6 +20,7 @@ import {
 import {
   selectCanDisconnectGoogle,
   selectIsGoogleConnected,
+  selectGoogleIdentity,
   useSessionStore,
   type AuthOperation,
 } from "../store/session-store";
@@ -146,9 +147,11 @@ export function initializeSession() {
   return initialization;
 }
 
-export function continueAsGuest(name: string) {
+export function continueAsGuest(name: string, beforeActivate?: () => Promise<void>) {
   return runExclusive("continue-as-guest", async () => {
     const profile = await authUseCases.continueAsGuest(name);
+    // Publishing a new profile can replace the navigator that owns the native name sheet.
+    await beforeActivate?.();
     await publishProfile(profile);
   });
 }
@@ -260,6 +263,24 @@ export function completeOnboardingSession(profileId: string) {
       if (getState().local.status !== "error") blockLocalAccess(error);
       throw error;
     }
+  });
+}
+
+export function updateGreetingName(profileId: string, nickname: string, useGoogleName: boolean) {
+  return runExclusive("update-greeting-name", async () => {
+    const state = getState();
+    if (state.local.profile?.id !== profileId) {
+      throw new ConflictException("active-profile-changed");
+    }
+
+    const identity = useGoogleName ? selectGoogleIdentity(state) : null;
+    if (useGoogleName && !identity?.displayName?.trim()) {
+      throw new AuthenticationException("google-identity-mismatch");
+    }
+
+    await publishProfile(
+      await authUseCases.updateGreetingName(profileId, nickname, identity?.uid ?? null)
+    );
   });
 }
 

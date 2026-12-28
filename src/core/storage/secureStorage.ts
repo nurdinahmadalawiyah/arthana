@@ -4,6 +4,7 @@ import { StorageException, withException } from "@/core/errors";
 export const APP_PREFERENCE_KEYS = {
   language: "app_language",
   themeMode: "app_theme_mode",
+  dashboardPattern: "dashboard_pattern",
   tabBarVariant: "tab_bar_variant",
 } as const;
 

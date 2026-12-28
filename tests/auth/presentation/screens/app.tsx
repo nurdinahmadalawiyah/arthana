@@ -1,5 +1,6 @@
 import { act, fireEvent, renderRouter, screen } from "expo-router/testing-library";
 import { Slot } from "expo-router";
+import { getLocales } from "expo-localization";
 import { useUniwind } from "uniwind";
 import { Text } from "react-native";
 import i18n from "@/core/i18n";
@@ -31,6 +32,7 @@ export const guest = {
   displayName: "Nara",
   methodId: null,
   firebaseUid: null,
+  useGoogleGreetingName: false,
   onboarded: true,
 };
 export const linked = { ...guest, firebaseUid: identity.uid };
@@ -68,8 +70,13 @@ const routes = {
   "goal/[id]/index": placeholder,
 };
 
+export function setDeviceLanguage(language: "id" | "en") {
+  jest.mocked(getLocales).mockReturnValue([{ ...getLocales()[0], languageCode: language }]);
+}
+
 beforeEach(async () => {
   useSessionStore.setState(useSessionStore.getInitialState(), true);
+  setDeviceLanguage("id");
   await i18n.changeLanguage("id");
   jest.mocked(useUniwind).mockReturnValue({ theme: "light", hasAdaptiveThemes: false });
   google.signOut.mockResolvedValue(undefined);

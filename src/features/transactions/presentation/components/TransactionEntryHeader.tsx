@@ -2,7 +2,7 @@ import { useThemeColor } from "heroui-native/hooks";
 import { ArthanaFieldTrigger } from "@/shared/components/ui/ArthanaFieldLayout";
 import { formatCalendarDate, shiftCalendarDate } from "@/core/utils/date";
 import { useState } from "react";
-import { Text, View, useWindowDimensions, type ColorValue } from "react-native";
+import { View, useWindowDimensions, type ColorValue } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppBarWrapper } from "@/shared/components/layout";
@@ -13,6 +13,10 @@ import {
   ArthanaTab,
 } from "@/shared/components/ui";
 import { TRANSACTION_TYPES, type TransactionType } from "../../domain/transactionConfig";
+
+export const HEADER_GUTTER = 20;
+// Reserve the 36pt back button and an 8pt gap before the tab track.
+export const STICKY_BACK_SPACE = 44;
 
 const TRANSACTION_TYPE_ICONS = {
   expense: "expenseArrow",
@@ -30,18 +34,28 @@ export function TransactionTypeTabs({
   type,
   onTypeChange,
   fullWidth = false,
-}: TransactionTypeTabsProps & { fullWidth?: boolean }) {
+  adaptive = false,
+}: TransactionTypeTabsProps & { fullWidth?: boolean; adaptive?: boolean }) {
   const { t } = useTranslation();
   const { width } = useWindowDimensions();
   const { left, right } = useSafeAreaInsets();
-  const showTabIcons = width - left - right >= 380;
+  const showTabIcons = adaptive || width - left - right >= 380;
+  // Constrain the normal state to the same space it will have in the sticky app bar.
+  const stickyTrackMaxWidth = Math.max(
+    0,
+    width - left - right - HEADER_GUTTER * 2 - STICKY_BACK_SPACE
+  );
 
   return (
-    <View className={fullWidth ? "w-full" : "w-full max-w-120"}>
+    <View
+      className={fullWidth ? "w-full" : `w-full max-w-120 ${adaptive ? "self-center" : ""}`}
+      style={adaptive ? { maxWidth: stickyTrackMaxWidth } : undefined}
+    >
       <ArthanaTab
         trackVariant="surface"
-        preferredTabWidth="fill"
+        preferredTabWidth={adaptive ? undefined : "fill"}
         triggerClassName="min-h-9"
+        labelMode={adaptive ? "selected" : "all"}
         items={TRANSACTION_TYPES.map((value) => ({
           value,
           label: t(
@@ -58,35 +72,35 @@ export function TransactionTypeTabs({
 }
 
 export function TransactionEntryHeader({
-  type,
-  onTypeChange,
   onBack,
   tabletLayout,
   editing = false,
-}: TransactionTypeTabsProps & { onBack: () => void; tabletLayout: boolean; editing?: boolean }) {
+  scrollingTitle = false,
+}: {
+  onBack: () => void;
+  tabletLayout: boolean;
+  editing?: boolean;
+  scrollingTitle?: boolean;
+}) {
   const { t } = useTranslation();
   const { top, left, right } = useSafeAreaInsets();
   const accentForeground = useThemeColor("accent-foreground");
 
   return (
     <View
-      className={tabletLayout ? undefined : "bg-accent"}
-      style={{ paddingTop: top, paddingLeft: left, paddingRight: right }}
+      className={tabletLayout ? "bg-background" : "bg-accent"}
+      style={{ paddingTop: scrollingTitle ? 0 : top, paddingLeft: left, paddingRight: right }}
     >
       <AppBarWrapper
         title={t(editing ? "transactions.edit.title" : "transactions.add.title")}
         titleColor={tabletLayout ? undefined : accentForeground}
         showLogo={false}
+        showBackButton={!scrollingTitle}
         onBackPress={onBack}
         backButtonVariant={tabletLayout ? undefined : "on-accent"}
         backAccessibilityLabel={t(editing ? "transactions.detail.back" : "transactions.add.close")}
         className={tabletLayout ? "px-8" : "px-5"}
       />
-      {!tabletLayout && !editing && (
-        <View className="mx-auto w-full max-w-5xl items-start px-5 py-2">
-          <TransactionTypeTabs type={type} onTypeChange={onTypeChange} />
-        </View>
-      )}
     </View>
   );
 }
@@ -149,13 +163,13 @@ export function TransactionDayPicker({
         }}
       >
         <ArthanaIcon name="calendar" size={18} color={iconColor} />
-        <Text
+        <ArthanaFieldTrigger.Value
           accessibilityLiveRegion="polite"
-          className="shrink text-center text-base font-bold"
+          className="shrink text-center font-bold"
           style={{ color: foregroundColor }}
         >
           {date === today ? t("transactions.add.today") : formattedDate}
-        </Text>
+        </ArthanaFieldTrigger.Value>
       </ArthanaFieldTrigger>
       {dayButton(1)}
 

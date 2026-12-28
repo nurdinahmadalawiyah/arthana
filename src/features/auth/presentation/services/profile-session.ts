@@ -1,5 +1,9 @@
 import { useShallow } from "zustand/react/shallow";
-import { completeOnboardingSession, setActiveMethod } from "../controllers/session-controller";
+import {
+  completeOnboardingSession,
+  setActiveMethod,
+  updateGreetingName,
+} from "../controllers/session-controller";
 import { useSessionStore } from "../store/session-store";
 import type { LocalProfileEntity } from "../../domain/entities/local-profile-entity";
 
@@ -26,5 +30,6 @@ export const profileSession = {
       if (state.local.profile?.id !== previous.local.profile?.id) listener();
     }),
   saveMethod: setActiveMethod,
+  saveGreetingName: updateGreetingName,
   completeOnboarding: completeOnboardingSession,
 };

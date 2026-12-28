@@ -12,7 +12,11 @@ const applyPersonaAccentTheme = mock.fn();
 const restoreProfilePersona = mock.fn();
 
 mock.module(new URL("features/auth/presentation/controllers/session-controller.ts", sourceRoot), {
-  exports: { setActiveMethod: saveMethod, completeOnboardingSession: completeOnboarding },
+  exports: {
+    setActiveMethod: saveMethod,
+    completeOnboardingSession: completeOnboarding,
+    updateGreetingName: mock.fn(async () => {}),
+  },
 });
 mock.module(new URL("core/theme/profile-persona.ts", sourceRoot), {
   exports: { applyPersonaAccentTheme, restoreProfilePersona },
@@ -43,6 +47,7 @@ const guestProfile: LocalProfileEntity = {
   methodId: null,
   onboarded: false,
   firebaseUid: null,
+  useGoogleGreetingName: false,
 };
 
 const retakeProfile: LocalProfileEntity = {

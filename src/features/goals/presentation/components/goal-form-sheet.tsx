@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
-import { Keyboard, Text, View } from "react-native";
+import { Keyboard, View } from "react-native";
 import {
   ArthanaBottomSheet,
   ArthanaButton,
@@ -113,7 +113,6 @@ export function GoalFormSheet({
             },
           }}
           accessibilityLabel={t("goals.form.amount")}
-          inputClassName="font-bold tabular-nums"
           prefix={t("dashboard.currency_prefix")}
         />
       </ArthanaFormField>
@@ -129,14 +128,12 @@ export function GoalFormSheet({
               setCalendarMonth((deadline && deadline >= today ? deadline : today).slice(0, 7));
               setCalendarOpen(true);
             }}
-            className="flex-1 flex-row items-center gap-3 active:opacity-80"
+            className="flex-1 gap-3"
           >
             <ArthanaIcon name="calendar" size={19} color={muted} />
-            <Text
-              className={`min-w-0 flex-1 text-base ${deadline ? "text-foreground" : "text-muted"}`}
-            >
+            <ArthanaFieldTrigger.Value className="min-w-0 flex-1" isPlaceholder={!deadline}>
               {deadlineValue}
-            </Text>
+            </ArthanaFieldTrigger.Value>
           </ArthanaFieldTrigger>
           {deadline && (
             <ArthanaIconButton

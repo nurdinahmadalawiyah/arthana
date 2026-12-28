@@ -85,7 +85,7 @@ export function TransactionDetailScreen({ transactionId }: { transactionId?: str
 
   if (!transaction) {
     return (
-      <BodyWrapper header={header} noPadding scrollable>
+      <BodyWrapper header={header} noPadding scrollable withScrollShadow>
         <View className="mx-auto w-full max-w-2xl px-5 pt-4">
           <ArthanaEmptyState compact title={t("transactions.detail.not_found")} />
         </View>

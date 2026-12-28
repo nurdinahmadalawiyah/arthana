@@ -8,4 +8,6 @@ export {
   selectGoogleSignIn,
   selectGoogleConnection,
   selectGoogleEmail,
+  selectGoogleDisplayName,
+  selectEffectiveDisplayName,
 } from "./store/session-store";

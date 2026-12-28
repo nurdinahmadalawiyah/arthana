@@ -18,6 +18,7 @@ import {
   openApp,
   press,
   profiles,
+  setDeviceLanguage,
   toast,
 } from "../../../auth/presentation/screens/app";
 
@@ -82,9 +83,15 @@ beforeEach(() => {
 
 function expectTheme(method: BudgetingPersonaId) {
   for (const theme of ["light", "dark"]) {
+    const palette = PERSONA_PALETTES[method];
     expect(Uniwind.updateCSSVariables).toHaveBeenCalledWith(
       theme,
-      expect.objectContaining({ "--accent": PERSONA_PALETTES[method].primary })
+      expect.objectContaining({
+        "--accent": palette.primary,
+        "--color-accent": palette.primary,
+        "--accent-foreground": palette.onPrimary,
+        "--color-accent-foreground": palette.onPrimary,
+      })
     );
   }
   expect(Uniwind.updateCSSVariables).toHaveBeenLastCalledWith(
@@ -247,7 +254,7 @@ test("Tablet quiz supports English questions and answers", async () => {
   jest
     .spyOn(Native, "useWindowDimensions")
     .mockReturnValue({ width: 1024, height: 768, scale: 2, fontScale: 1 });
-  await i18n.changeLanguage("en");
+  setDeviceLanguage("en");
   await openApp("/quiz-intro", onboardingProfile, undefined, routes);
   await startFromIntro();
   expect(screen.getAllByRole("radio")).toHaveLength(5);

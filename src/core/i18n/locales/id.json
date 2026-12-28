@@ -7,7 +7,10 @@
     "message": "Sebentar, ya…"
   },
   "bottom_sheet": {
-    "close": "Tutup"
+    "close": "Tutup",
+    "grabber_label": "Pegangan panel",
+    "grabber_hint": "Ketuk dua kali atau gesek ke bawah untuk menutup",
+    "grabber_expanded": "Terbuka"
   },
   "search": {
     "close": "Tutup pencarian",
@@ -28,6 +31,7 @@
     "triple_zero": "Tambah tiga nol"
   },
   "welcome": {
+    "change_language": "Ganti bahasa",
     "headline": "Atur uang,\ndengan caramu.",
     "subtitle": "Mulai dari kuis singkat soal kebiasaan belanja dan cara kamu nabung.",
     "cta_start": "Mulai atur uang",
@@ -428,7 +432,6 @@
       "back_a11y": "Kembali ke hasil kuis",
       "title": "Berapa pemasukanmu tiap bulan?",
       "field_label": "Pemasukan bulanan",
-      "field_placeholder": "Masukkan nominal",
       "currency_prefix": "Rp",
       "field_helper": "Isi pemasukan bersih. Kalau nggak tetap, pakai rata-ratanya.",
       "presets": {
@@ -458,7 +461,8 @@
     "preview": {
       "limits": "Budget per kategori",
       "back_a11y": "Kembali ke pengaturan pemasukan",
-      "title": "Pembagian budget",
+      "title": "Budget kamu",
+      "method_subtitle": "Disusun dengan metode {{method}}.",
       "income_label": "Pemasukan bulanan",
       "currency_prefix": "Rp",
       "remaining_zero": "Semua pemasukan sudah terbagi",
@@ -501,7 +505,20 @@
     }
   },
   "dashboard": {
-    "greeting": "Hai,",
+    "greeting": {
+      "morning": "Pagi,",
+      "midday": "Siang,",
+      "afternoon": "Sore,",
+      "evening": "Malam,"
+    },
+    "greeting_name": {
+      "title": "Ubah nama panggilan",
+      "use_google": "Gunakan nama profil Google",
+      "google_description": "Nama Google dipakai di Profil dan Pengaturan, nama depannya untuk sapaan.",
+      "google_unavailable": "Nama profil Google belum tersedia.",
+      "save": "Simpan",
+      "edit_a11y": "Ubah nama panggilan {{name}}"
+    },
     "guest_name": "Tamu",
     "google_name": "Sobat Arthana",
     "total_balance_label": "Sisa budget (contoh)",
@@ -510,7 +527,7 @@
     "actions": {
       "notifications_a11y": "Buka notifikasi",
       "settings_a11y": "Buka pengaturan",
-      "profile_badge_a11y": "Buka profil kamu",
+      "profile_a11y": "Buka profil kamu",
       "add_transaction_a11y": "Tambah transaksi baru"
     },
     "highlight": {
@@ -540,6 +557,8 @@
       "primary": "Kantong utama",
       "see_all": "Lihat semua kantong",
       "all_title": "Semua kantong",
+      "category_title": "Kantong · {{category}}",
+      "empty": "Belum ada kantong di sini.",
       "loading": "Memuat kantong…",
       "retry": "Coba lagi"
     },
@@ -608,6 +627,24 @@
       "action": "Tambah",
       "title": "Tambah kategori",
       "name": "Nama kategori",
+      "name_placeholder": "Contoh: Makan siang",
+      "icon": "Ikon kategori",
+      "icons": {
+        "grid": "Umum",
+        "restaurant": "Makanan",
+        "coffee": "Kopi",
+        "cart": "Troli belanja",
+        "shoppingBag": "Tas belanja",
+        "bus": "Bus",
+        "medkit": "Perlengkapan medis",
+        "documentText": "Dokumen",
+        "bolt": "Listrik",
+        "headset": "Headset",
+        "gift": "Hadiah",
+        "homeOutline": "Rumah",
+        "globe": "Globe",
+        "refresh": "Langganan"
+      },
       "close": "Tutup form kategori",
       "save": "Simpan",
       "saving": "Menyimpan…",
@@ -648,6 +685,10 @@
     }
   },
   "financial_report": {
+    "balances": "Saldo & budget",
+    "budget_unavailable": "Belum ada alokasi budget untuk perbandingan.",
+    "no_pockets": "Belum ada kantong.",
+    "load_error": "Belum berhasil memuat ulang data keuangan. Coba lagi, ya.",
     "title": "Ringkasan keuangan",
     "open": "Lihat laporan",
     "back": "Kembali",
@@ -658,7 +699,7 @@
     "cashflow": "Uang masuk & keluar",
     "cashflow_summary": "Ringkasan uang masuk & keluar",
     "export": {
-      "open": "Ekspor laporan bulan terpilih",
+      "open": "Pratinjau ekspor laporan bulan terpilih",
       "preview": "Pratinjau ekspor",
       "format": "Format file",
       "summary": "Ringkasan bulanan",
@@ -1086,6 +1127,17 @@
     "preference_save_error": "Preferensi belum tersimpan. Coba lagi.",
     "title": "Pengaturan",
     "back_a11y": "Kembali ke beranda",
+    "dashboard_pattern": {
+      "title": "Pola beranda",
+      "variants": {
+        "contour": "Kontur organik",
+        "waves": "Gelombang",
+        "geometric": "Geometris",
+        "mesh": "Gradasi lembut",
+        "doodle": "Doodle finansial",
+        "plain": "Polos"
+      }
+    },
     "navigation_style": {
       "title": "Gaya navigasi",
       "variants": {
@@ -1142,10 +1194,14 @@
       "monthly_budget": "Pemasukan & budget",
       "monthly_budget_desc": "Atur pemasukan dan pembagian budget",
       "language": "Bahasa aplikasi",
+      "language_system": "Ikuti sistem",
       "language_id": "Bahasa Indonesia",
       "language_en": "English",
-      "dark_mode": "Mode gelap",
-      "dark_mode_desc": "Ganti ke tampilan gelap",
+      "theme": "Tema aplikasi",
+      "theme_system": "Ikuti sistem",
+      "theme_system_desc": "Menyesuaikan tema perangkat secara otomatis",
+      "theme_light": "Terang",
+      "theme_dark": "Gelap",
       "impulse_reminder": "Pengingat belanja impulsif",
       "impulse_reminder_desc": "Ingatkan saat budget mendekati limit",
       "google_required": "Hubungkan Google untuk mengaktifkan",

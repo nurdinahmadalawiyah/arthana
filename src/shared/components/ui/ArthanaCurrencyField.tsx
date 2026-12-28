@@ -5,6 +5,7 @@ import { useThemeColor } from "heroui-native/hooks";
 import { twMerge } from "tailwind-merge";
 import { formatRupiahDisplay, formatRupiahInput, parseRupiahInput } from "@/core/utils/currency";
 import { ArthanaIcon } from "../icons/ArthanaIcon";
+import { FIELD_ANDROID_TEXT_STYLE, FIELD_FONT_SIZE_CLASS_NAME } from "./field-text-style";
 
 interface ArthanaCurrencyFieldProps {
   amount: number | null;
@@ -30,7 +31,7 @@ export function ArthanaCurrencyField({
   onAmountChange,
   accessibilityLabel,
   prefix = "Rp",
-  prefixClassName = "text-base",
+  prefixClassName = FIELD_FONT_SIZE_CLASS_NAME,
   placeholder = "0",
   variant,
   inputClassName,
@@ -75,7 +76,12 @@ export function ArthanaCurrencyField({
       importantForAccessibility={keypad ? "no-hide-descendants" : undefined}
     >
       <ArthanaInputGroup.Prefix isDecorative>
-        <Text className={`font-semibold text-muted ${prefixClassName}`}>{prefix}</Text>
+        <Text
+          className={`font-semibold text-muted ${prefixClassName}`}
+          style={FIELD_ANDROID_TEXT_STYLE}
+        >
+          {prefix}
+        </Text>
       </ArthanaInputGroup.Prefix>
       <ArthanaInputGroup.Input
         variant={variant}
@@ -89,6 +95,7 @@ export function ArthanaCurrencyField({
         returnKeyType="done"
         placeholder={placeholder}
         className={twMerge(
+          "text-[18px] font-bold tabular-nums tracking-tight text-foreground",
           inputClassName,
           isKeypadActive && "ios:outline-accent android:border-accent"
         )}

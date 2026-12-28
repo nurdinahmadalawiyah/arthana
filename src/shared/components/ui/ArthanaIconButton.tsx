@@ -25,7 +25,8 @@ const sizes = {
 } as const;
 
 const pressableVariants = {
-  "on-accent": "border border-accent-foreground/20 bg-accent-foreground/15 active:opacity-75",
+  "on-accent":
+    "border border-on-primary-border bg-on-primary-button active:bg-on-primary-button-pressed",
   surface: "bg-surface-secondary active:opacity-70",
   primary: "bg-accent",
   bare: "active:opacity-60",

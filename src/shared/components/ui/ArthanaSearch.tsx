@@ -6,7 +6,12 @@ import { useThemeColor } from "heroui-native/hooks";
 import { SearchField } from "heroui-native/search-field";
 import { useTranslation } from "react-i18next";
 import { ArthanaIconButton } from "./ArthanaIconButton";
+import { ArthanaScrollShadow } from "./ArthanaScrollShadow";
 import { ArthanaIcon } from "../icons/ArthanaIcon";
+import {
+  SINGLE_LINE_FIELD_ANDROID_STYLE,
+  SINGLE_LINE_FIELD_TEXT_CLASS_NAME,
+} from "./field-text-style";
 
 interface ArthanaSearchProps {
   placeholder: string;
@@ -90,6 +95,8 @@ export function ArthanaSearch({ placeholder, triggerLabel, children }: ArthanaSe
                   <SearchField.SearchIcon />
                   {/* Native autoFocus runs on mount, once the modal window can accept keyboard input. */}
                   <SearchField.Input
+                    className={`py-0 ${SINGLE_LINE_FIELD_TEXT_CLASS_NAME}`}
+                    style={SINGLE_LINE_FIELD_ANDROID_STYLE}
                     key={inputReady ? "active" : "preview"}
                     autoFocus={inputReady}
                     editable={inputReady}
@@ -102,15 +109,17 @@ export function ArthanaSearch({ placeholder, triggerLabel, children }: ArthanaSe
                 </SearchField.Group>
               </SearchField>
             </View>
-            <ScrollView
-              className="flex-1"
-              keyboardShouldPersistTaps="handled"
-              automaticallyAdjustKeyboardInsets
-            >
-              <View className="mx-auto w-full max-w-2xl gap-3 px-5 pb-6 pt-2">
-                {children(query, close)}
-              </View>
-            </ScrollView>
+            <ArthanaScrollShadow className="flex-1" color={background}>
+              <ScrollView
+                className="flex-1"
+                keyboardShouldPersistTaps="handled"
+                automaticallyAdjustKeyboardInsets
+              >
+                <View className="mx-auto w-full max-w-2xl gap-3 px-5 pb-6 pt-2">
+                  {children(query, close)}
+                </View>
+              </ScrollView>
+            </ArthanaScrollShadow>
           </SafeAreaView>
         </GestureHandlerRootView>
       </Modal>

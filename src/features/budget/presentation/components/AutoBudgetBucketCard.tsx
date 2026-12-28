@@ -87,8 +87,6 @@ export function AutoBudgetBucketCard({
           amount={item.amount || null}
           onAmountChange={(value) => onAmountChange?.(value ?? 0)}
           prefix={currencyPrefix}
-          prefixClassName="text-sm"
-          inputClassName="text-[18px] font-extrabold tracking-tight text-foreground"
           accessibilityLabel={t("budget.preview.amount_a11y", { label: item.label })}
         />
       ) : (

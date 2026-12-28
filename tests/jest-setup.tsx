@@ -77,6 +77,7 @@ jest.mock("heroui-native/menu", () => {
       Content: View,
       Item: Pressable,
       ItemTitle: Text,
+      ItemIndicator: View,
     }),
   };
 });
@@ -88,20 +89,40 @@ jest.mock("heroui-native/scroll-shadow", () => ({
 jest.mock("heroui-native/radio", () => {
   const { Pressable, View } = jest.requireActual<typeof import("react-native")>("react-native");
   function Radio({
-    isSelected,
+    isSelected = false,
+    isDisabled = false,
+    isInvalid = false,
     onSelectedChange,
+    children,
     ...props
-  }: PressableProps & { isSelected?: boolean; onSelectedChange?: (selected: boolean) => void }) {
+  }: Omit<PressableProps, "children"> & {
+    isSelected?: boolean;
+    isDisabled?: boolean;
+    isInvalid?: boolean;
+    onSelectedChange?: (selected: boolean) => void;
+    children?:
+      | React.ReactNode
+      | ((state: {
+          isSelected: boolean;
+          isDisabled: boolean;
+          isInvalid: boolean;
+        }) => React.ReactNode);
+  }) {
     return (
       <Pressable
         {...props}
         accessibilityRole="radio"
-        accessibilityState={{ checked: isSelected }}
+        accessibilityState={{ checked: isSelected, disabled: isDisabled }}
+        disabled={isDisabled}
         onPress={() => onSelectedChange?.(true)}
-      />
+      >
+        {typeof children === "function"
+          ? children({ isSelected, isDisabled, isInvalid })
+          : children}
+      </Pressable>
     );
   }
-  return { Radio: Object.assign(Radio, { Indicator: View }) };
+  return { Radio: Object.assign(Radio, { Indicator: View, IndicatorThumb: View }) };
 });
 jest.mock("heroui-native/radio-group", () => {
   const React = jest.requireActual<typeof import("react")>("react");
@@ -169,8 +190,8 @@ jest.mock("heroui-native/card", () => {
   return { Card: Object.assign(View, { Body: View, Title: Text, Description: Text }) };
 });
 jest.mock("uniwind", () => ({
-  useUniwind: jest.fn(() => ({ theme: "light" })),
-  Uniwind: { updateCSSVariables: jest.fn() },
+  useUniwind: jest.fn(() => ({ theme: "light", hasAdaptiveThemes: true })),
+  Uniwind: { updateCSSVariables: jest.fn(), setTheme: jest.fn() },
 }));
 jest.mock("@/shared/components/icons/ArthanaIcon", () => ({ ArthanaIcon: () => null }));
 jest.mock("@/shared/components/icons", () => ({ ArthanaIcon: () => null }));
@@ -190,6 +211,7 @@ jest.mock("@/shared/components/layout", () => ({
   ...jest.requireActual("@/shared/components/layout/HeroSplitLayout"),
 }));
 jest.mock("@/shared/components/ui/ArthanaBottomSheet", () => {
+  const { useEffect, useRef } = jest.requireActual<typeof import("react")>("react");
   const { Pressable, Text, View } =
     jest.requireActual<typeof import("react-native")>("react-native");
   return {
@@ -206,11 +228,18 @@ jest.mock("@/shared/components/ui/ArthanaBottomSheet", () => {
       onDismissed,
       overlay,
     }: ArthanaBottomSheetProps) => {
+      const wasOpen = useRef(isOpen);
+      useEffect(() => {
+        const didClose = wasOpen.current && !isOpen;
+        wasOpen.current = isOpen;
+        if (didClose) onDismissed?.();
+      }, [isOpen, onDismissed]);
       if (!isOpen) return null;
       const dismiss = () => {
         if (onBeforeDismiss?.() === false) return;
         onDismiss?.();
         onOpenChange(false);
+        wasOpen.current = false;
         onDismissed?.();
       };
       return (
@@ -284,12 +313,16 @@ jest.mock("@/shared/components/ui", () => {
   };
 });
 
-jest.mock("expo-localization", () => ({ getLocales: () => [{ languageCode: "id" }] }));
+jest.mock("expo-localization", () => ({ getLocales: jest.fn(() => [{ languageCode: "id" }]) }));
 jest.mock("@/core/logger/logger", () => ({
   logException: jest.fn(),
   log: { info: jest.fn(), error: jest.fn() },
 }));
-jest.mock("@/core/theme/themePreferences", () => ({ restoreThemePreferences: jest.fn() }));
+jest.mock("@/core/theme/themePreferences", () => ({
+  ...jest.requireActual("@/core/theme/themePreferences"),
+  restoreThemePreferences: jest.fn(),
+  setThemeMode: jest.fn(),
+}));
 jest.mock("@/core/storage/secureStorage", () => ({
   APP_PREFERENCE_KEYS: {},
   secureStorage: { getItem: async () => null },
@@ -324,6 +357,7 @@ jest.mock("@/features/auth/data/repositories/local-profile-repository-impl", () 
   localProfileRepositoryImpl: {
     getLocalProfile: jest.fn(),
     saveGuestProfile: jest.fn(),
+    updateGreetingName: jest.fn(),
     connectGoogle: jest.fn(),
     disconnectGoogle: jest.fn(),
     deleteLocalProfile: jest.fn(),

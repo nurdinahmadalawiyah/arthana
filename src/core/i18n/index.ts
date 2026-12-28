@@ -9,12 +9,13 @@ const resources = {
   en: { translation: en },
 };
 
-const deviceLanguage = getLocales()[0]?.languageCode ?? "id";
-export const initialLanguage = deviceLanguage in resources ? deviceLanguage : "id";
+export function getSystemLanguage(): "id" | "en" {
+  return getLocales()[0]?.languageCode === "en" ? "en" : "id";
+}
 
 i18nextUse(initReactI18next).init({
   resources,
-  lng: initialLanguage,
+  lng: getSystemLanguage(),
   fallbackLng: "id",
   interpolation: {
     escapeValue: false,

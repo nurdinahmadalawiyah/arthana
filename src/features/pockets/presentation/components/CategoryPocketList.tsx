@@ -18,12 +18,14 @@ export function CategoryPocketList({
   onAddPocket,
   layout = "list",
   query = "",
+  emptyLabel,
 }: {
   pockets: readonly PocketEntity[];
   onPressPocket: (pocket: PocketEntity) => void;
   onAddPocket?: () => void;
   layout?: "list" | "grid";
   query?: string;
+  emptyLabel?: string;
 }) {
   const { t } = useTranslation();
   const { width, fontScale } = useWindowDimensions();
@@ -53,13 +55,14 @@ export function CategoryPocketList({
     ? pockets.filter((pocket) => normalizeSearchText(pocket.name).includes(term))
     : pockets;
 
-  if (term && visiblePockets.length === 0) {
+  const emptyTitle = term ? t("search.no_pockets") : emptyLabel;
+  if (emptyTitle && visiblePockets.length === 0) {
     return (
       <ArthanaEmptyState
         variant="inline"
         accessibilityLiveRegion="polite"
         className="px-1 py-4"
-        title={t("search.no_pockets")}
+        title={emptyTitle}
       />
     );
   }

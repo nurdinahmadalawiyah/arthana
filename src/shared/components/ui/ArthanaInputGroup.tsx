@@ -3,6 +3,12 @@ import type { InputRef } from "heroui-native/input";
 import { InputGroup } from "heroui-native/input-group";
 import { useAndroidTextFieldBackspace } from "@/shared/hooks/useAndroidTextFieldBackspace";
 import { insetFieldOutlineStyle } from "./field-focus-style";
+import {
+  MULTILINE_FIELD_ANDROID_STYLE,
+  MULTILINE_FIELD_PADDING_CLASS_NAME,
+  SINGLE_LINE_FIELD_ANDROID_STYLE,
+} from "./field-text-style";
+import { twMerge } from "tailwind-merge";
 
 type GroupInputProps = ComponentProps<typeof InputGroup.Input> & {
   editingMode?: "plain" | "formatted";
@@ -19,15 +25,30 @@ function GroupInput({
   editingMode = "plain",
   backspaceDisabled,
   style,
+  className,
   ...props
 }: GroupInputProps) {
-  const inputStyle = insetFieldOutlineStyle ? [insetFieldOutlineStyle, style] : style;
+  const singleLine = !props.multiline;
+  const inputClassName = twMerge(
+    singleLine ? "py-0" : MULTILINE_FIELD_PADDING_CLASS_NAME,
+    className
+  );
+  const inputStyle = [
+    singleLine ? SINGLE_LINE_FIELD_ANDROID_STYLE : MULTILINE_FIELD_ANDROID_STYLE,
+    insetFieldOutlineStyle,
+    style,
+  ];
   // A formatted value needs its own cursor mapping; keep its existing native editing
   // untouched until that mapping can be verified on Android IMEs.
   return editingMode === "formatted" ? (
-    <InputGroup.Input {...props} style={inputStyle} />
+    <InputGroup.Input {...props} className={inputClassName} style={inputStyle} />
   ) : (
-    <PlainInput {...props} backspaceDisabled={backspaceDisabled} style={inputStyle} />
+    <PlainInput
+      {...props}
+      className={inputClassName}
+      backspaceDisabled={backspaceDisabled}
+      style={inputStyle}
+    />
   );
 }
 

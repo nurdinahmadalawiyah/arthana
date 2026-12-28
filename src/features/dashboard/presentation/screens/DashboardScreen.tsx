@@ -1,12 +1,9 @@
 import { useTabContentInsets } from "@/shared/hooks/useTabContentInsets";
 import { getDashboardSummary } from "../../domain/dashboard-summary";
 import { ArthanaScrollShadow } from "@/shared/components/ui";
-import { useProfilePersona } from "@/shared/hooks/useProfilePersona";
-import {
-  useSessionStore,
-  selectIsGoogleConnected,
-  selectGooglePhoto,
-} from "@/features/auth/presentation/session-api";
+import { useSessionStore, selectGooglePhoto } from "@/features/auth/presentation/session-api";
+import { useGreetingNameEditor } from "@/features/auth/presentation/hooks/useGreetingNameEditor";
+import { GreetingNameSheet } from "@/features/auth/presentation/components/GreetingNameSheet";
 import React, { useState } from "react";
 import { View } from "react-native";
 import { useRouter } from "expo-router";
@@ -27,6 +24,7 @@ import { DashboardHeroHeader } from "../components/DashboardHeroHeader";
 import { DashboardHighlightCard } from "../components/DashboardHighlightCard";
 import { DashboardInsightCard } from "../components/DashboardInsightCard";
 import { DashboardTopBar } from "../components/DashboardTopBar";
+import { useDashboardGreeting } from "../hooks/useDashboardGreeting";
 import { DashboardWalletCard } from "../components/DashboardWalletCard";
 import { useAllPockets } from "@/features/pockets/presentation/hooks/useAllPockets";
 import { useOpenPocketDetail } from "@/features/pockets/presentation/hooks/useOpenPocketDetail";
@@ -35,14 +33,16 @@ import { selectCurrentAllocations, useFinanceStore } from "@/features/finance/pr
 export function DashboardScreen() {
   const router = useRouter();
   const { t } = useTranslation();
+  const greetingKey = useDashboardGreeting();
+  const greeting = t(greetingKey);
   const { insets, isTabletLayout, floatingRailInset, bottomContentInset } = useTabContentInsets();
   const contentInsetStyle = floatingRailInset ? { paddingLeft: floatingRailInset } : undefined;
 
-  const isGoogleConnected = useSessionStore(selectIsGoogleConnected);
   const photoUrl = useSessionStore(selectGooglePhoto);
-  const profileName = useSessionStore((state) => state.local.profile?.displayName);
+  const nameEditor = useGreetingNameEditor();
   const userName =
-    profileName || t(isGoogleConnected ? "dashboard.google_name" : "dashboard.guest_name");
+    nameEditor.displayName?.split(/\s+/)[0] ||
+    t(nameEditor.isGoogleConnected ? "dashboard.google_name" : "dashboard.guest_name");
   const userInitial = userName.charAt(0);
   const transactions = useFinanceStore((state) => state.transactions);
   const goals = useFinanceStore((state) => state.goals);
@@ -74,7 +74,6 @@ export function DashboardScreen() {
   }));
   const { pockets } = useAllPockets();
   const openPocketDetail = useOpenPocketDetail();
-  const personaId = useProfilePersona();
   const [isStickyVisible, setIsStickyVisible] = useState(false);
   const scrollY = useSharedValue(0);
   const heroHeight = useSharedValue(220);
@@ -102,13 +101,12 @@ export function DashboardScreen() {
     };
   });
 
-  const handleOpenTransactions = () => {
-    router.push("/(tabs)/transactions");
+  const handleOpenFinancialReport = () => {
+    router.push({ pathname: "/financial-report", params: { month: summary.today.slice(0, 7) } });
   };
 
   const handleOpenNotifications = () => router.push("/notifications");
   const handleOpenProfile = () => router.push("/profile");
-
   const handleOpenSettings = () => {
     router.push("/settings");
   };
@@ -128,11 +126,12 @@ export function DashboardScreen() {
         <View style={contentInsetStyle} className="items-center">
           <View className="w-full max-w-2xl tablet:max-w-5xl">
             <DashboardTopBar
+              greeting={greeting}
               userName={userName}
               userInitial={userInitial}
               photoUrl={photoUrl}
-              personaBadgeKey={`quiz.reveal.personas.${personaId}.name`}
-              onPressProfileBadge={handleOpenProfile}
+              onPressProfile={handleOpenProfile}
+              onPressGreeting={nameEditor.open}
               onPressNotifications={handleOpenNotifications}
               onPressSettings={handleOpenSettings}
             />
@@ -159,14 +158,15 @@ export function DashboardScreen() {
             }}
           >
             <DashboardHeroHeader
+              greeting={greeting}
               userName={userName}
               userInitial={userInitial}
               photoUrl={photoUrl}
-              personaBadgeKey={`quiz.reveal.personas.${personaId}.name`}
               monthlyRemainingBudget={spending.remainingSpending}
               monthlySpentAmount={spending.totalExpense}
               contentInsetLeft={floatingRailInset}
-              onPressProfileBadge={handleOpenProfile}
+              onPressProfile={handleOpenProfile}
+              onPressGreeting={nameEditor.open}
               onPressNotifications={handleOpenNotifications}
               onPressSettings={handleOpenSettings}
             />
@@ -178,7 +178,7 @@ export function DashboardScreen() {
                 <View className="flex-1 gap-4">
                   <DashboardHighlightCard
                     budget={highlightBudget}
-                    onPress={handleOpenTransactions}
+                    onPress={handleOpenFinancialReport}
                     className="w-full"
                   />
 
@@ -214,7 +214,10 @@ export function DashboardScreen() {
               </View>
             ) : (
               <>
-                <DashboardHighlightCard budget={highlightBudget} onPress={handleOpenTransactions} />
+                <DashboardHighlightCard
+                  budget={highlightBudget}
+                  onPress={handleOpenFinancialReport}
+                />
 
                 <DashboardWalletCard
                   pockets={pockets}
@@ -237,6 +240,7 @@ export function DashboardScreen() {
           </View>
         </Animated.ScrollView>
       </ArthanaScrollShadow>
+      <GreetingNameSheet {...nameEditor.sheetProps} />
     </View>
   );
 }

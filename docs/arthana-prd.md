@@ -58,7 +58,7 @@ Pantau persentase pengguna yang bebas dari crash per versi aplikasi dan platform
 ### 4.2. Auto Budget Setup (Smart Templates)
 
 - **Deskripsi:** Pembuatan kategori dan limit otomatis setelah kuis selesai pada onboarding pertama. Setup awal tidak boleh menimpa periode yang sudah ada.
-- **Budget bulanan:** Periode baru menggunakan rencana lampau terakhir jika valid, dengan template baru jika metode aktif berubah. Pengaturan menyediakan editor untuk periode berjalan; perubahan alokasi wajib seimbang dengan pemasukan rencana dan tidak mereset transaksi, saldo kantong, Goals, atau histori. Preset kategori membuka editor yang sama.
+- **Budget bulanan:** Periode baru menggunakan rencana lampau terakhir jika valid, dengan template baru jika metode aktif berubah. Pengaturan menyediakan editor untuk periode berjalan; perubahan alokasi wajib seimbang dengan pemasukan rencana dan tidak mereset transaksi, saldo kantong, Goals, atau histori. Preset kategori membuka editor yang sama. Editor menampilkan metode periode berjalan serta label kategori sesuai metode itu. Pengguna dapat mengembalikan alokasi draft ke proporsi template menggunakan pemasukan yang sedang diedit, tanpa mengubah kategori arsip. Perubahan baru tersimpan setelah konfirmasi CTA simpan.
 - **Implementasi:** Module `onboarding` mengelola akses, lifecycle, pemasukan, preview, saldo awal, dan penyelesaian setup. Module `quiz` memberikan pilihan metode milik profil aktif, `budget` memvalidasi dan menyimpan alokasi secara atomik, dan `auth` memuat kembali status selesai untuk profil yang sama. Tidak ada penyimpanan baru khusus onboarding; route Expo Router tetap memakai path yang sama.
 - **Requirement:**
   - Sistem men-generate **kategori budget** berdasarkan metode yang terpilih dan mengatur proporsi limit sesuai persentase metode tersebut terhadap _income_ pengguna. Mencegah _blank state_.
@@ -68,15 +68,16 @@ Pantau persentase pengguna yang bebas dari crash per versi aplikasi dan platform
     3. **Zero-Based Budgeting (_The Money Architect_ — _editable_):** Tagihan & Kebutuhan (`55%`, _spending_), Pengeluaran Harian (`25%`, _spending_), Tabungan & Tujuan (`20%`, _saving/goals_).
     4. **Sinking Fund Strategy (_The Goal Crusher_ — _editable_):** Kebutuhan Rutin (`55%`, _spending_), Target Utama (`30%`, _saving/sinking fund_), Gaya Hidup (`15%`, _spending_).
     5. **FIRE Mode (_The Freedom Fighter_):** Investasi & Kebebasan (`70%`, _investing_), Kebutuhan Pokok (`20%`, _spending_), Gaya Hidup (`10%`, _spending_).
-  - **Kategori budget** menentukan tujuan alokasi dan limit. **Kantong (_Pocket_)** menunjukkan tempat uang disimpan, misalnya Cash, GoPay, atau rekening BRI. Satu kantong dapat digunakan untuk beberapa kategori, dan satu kategori dapat digunakan di beberapa kantong.
+  - **Kategori budget** menentukan tujuan alokasi dan limit. **Kantong (_Pocket_)** menunjukkan tempat uang disimpan, misalnya Cash, GoPay, atau rekening BRI. Satu kantong dapat digunakan untuk beberapa kategori, dan satu kategori dapat digunakan di beberapa kantong. Shortcut **Lihat semua** dan pencarian dari detail kategori hanya menampilkan kantong anggota kategori tersebut; daftar kantong dari dashboard tetap menampilkan seluruh kantong.
 
 ### 4.3. Core Budget Tracker
 
 - **Deskripsi:** Fitur _survival_ dasar untuk pencatatan _cashflow_.
 - **Requirement:**
   - Saat mencatat pemasukan, pengguna memilih kantong tujuan. Saat mencatat pengeluaran, pengguna memilih satu kantong sumber dana dan satu kategori budget. Pengeluaran mengurangi saldo kantong dan sisa limit kategori yang dipilih. Contohnya, pembayaran transport dari GoPay mengurangi saldo GoPay dan limit Kebutuhan, sedangkan pembelian kopi dari GoPay mengurangi saldo GoPay dan limit Gaya Hidup.
-  - Kategori pengeluaran _customizable_.
+  - Subkategori pengeluaran _customizable_: pengguna memilih nama dan ikon, baik dari detail kategori budget maupun pemilih kategori pada form tambah/edit transaksi. Setelah disimpan, subkategori baru otomatis terpilih pada form transaksi. Jika dibatalkan, pemilih kategori kembali dengan pilihan sebelumnya. Ikon tersimpan per profil; subkategori lama tanpa ikon memakai ikon default.
   - Dashboard visual untuk ringkasan sisa limit harian/mingguan/bulanan.
+  - **Ringkasan keuangan bulanan:** buka dari shortcut Lihat laporan pada card sisa budget dashboard. Tampilkan pemakaian per kategori, grafik serta ringkasan arus uang masuk/keluar dan impulsif berdasarkan bulan pilihan, dan saldo kantong terkini (bukan saldo historis). Gunakan periode budget yang tersimpan; jika periode tidak memiliki rencana, tandai penggunaan alokasi terkini atau ketidaktersediaan budget. Transfer dan setoran target tidak dihitung sebagai pemasukan/pengeluaran. Pratinjau PDF/CSV tersedia sebagai UI slicing; pembuatan dan berbagi file belum diimplementasikan.
   - **Aturan Perhitungan Limit Universal (5 Profil Finansial):**
     - Limit aman harian menggunakan total **sisa anggaran kategori pengeluaran (_spending_)** dibagi sisa hari pada siklus bulan berjalan. Limit mingguan menggunakan dasar anggaran yang sama. Porsi tabungan, _sinking fund_, dan investasi yang sudah disisihkan dikecualikan. Pada metode _50/30/20_, perhitungan memakai sisa anggaran Kebutuhan dan Gaya Hidup. Pada _Kakeibo_, perhitungan memakai Needs · Pokok dan Wants · Keinginan. Pada _Zero-Based Budgeting_, perhitungan memakai Tagihan & Kebutuhan dan Pengeluaran Harian. Pada _Sinking Fund Strategy_, perhitungan memakai Kebutuhan Rutin dan Gaya Hidup. Pada _FIRE Mode_, perhitungan memakai Kebutuhan Pokok dan Gaya Hidup.
   - **Pengeluaran Impulsif (_Smart Auto-Flag + Manual Override_):**
@@ -159,6 +160,7 @@ Fase 1 menggunakan Firebase Analytics (GA4) untuk mengukur penggunaan fitur dan 
 #### Requirement
 
 - **Akun:** Pengguna tamu memasukkan nama panggilan sebelum melanjutkan. Nama disimpan pada satu profil lokal per instalasi. Guest dan Google adalah status koneksi identitas dari profil yang sama. Pengguna dapat menautkan atau memutuskan koneksi Google dari Profil atau Pengaturan tanpa mengganti UUID, mengulang onboarding, atau kehilangan data lokal. Ikuti aturan kepemilikan dan penautan profil di [ERD](arthana-erd.md#akun-google-dan-profil-tamu).
+- **Greeting dashboard:** Nama depan dapat diubah melalui sheet nama panggilan dari header utama, sticky header, atau tombol edit di halaman Profil. Pengguna dengan identitas Google terverifikasi dapat memilih nama Google lengkap di Profil dan Pengaturan serta nama depan di sapaan, tanpa menghapus nama panggilan lokal. Pilihan disimpan per profil dan kembali menggunakan nama lokal saat identitas tidak tersedia.
 - **Reset pabrik** tersedia di Pengaturan bagi tamu dan pengguna Google. Pengguna harus mengetik `RESET` persis dan memilih **Hapus data**. Setelah konfirmasi, aplikasi menghapus preferensi di perangkat dan menghapus profil beserta catatan keuangannya dalam satu transaksi SQLite. Aplikasi mengakhiri sesi Google jika ada dan membuka kembali layar sambutan. Jika sign-out Google gagal setelah data lokal terhapus, tampilkan peringatan.
 - **Keamanan:** Saat fitur pengunci aplikasi diimplementasikan, pemutusan koneksi Google tidak boleh melewati PIN/biometrik aktif. PIN menjadi pilihan pengunci akses aplikasi. Biometrik dapat digunakan pada perangkat yang mendukungnya; siapkan alur pemulihan akses melalui verifikasi identitas akun. Jangan menyimpan PIN mentah.
 - **Backup manual:** Pengguna memilih Backup sekarang untuk membuat salinan data profil aktif di Google Drive. Cakupan mencakup profil finansial, periode dan kategori budget, kantong, transaksi, target dan setoran, serta data aset emas ketika modul tersebut tersedia.
@@ -175,7 +177,7 @@ Fase 1 menggunakan Firebase Analytics (GA4) untuk mengukur penggunaan fitur dan 
 - Backup berhasil hanya ditandai setelah salinan selesai disimpan; jika offline atau izin ditolak, data SQLite tetap utuh.
 - Pemulihan dengan akun yang tepat, validasi skema, dan persetujuan pengguna mengembalikan data tanpa duplikasi. Jika cadangan tidak ada atau rusak, data lokal tidak berubah.
 
-**Status implementasi:** Mode tamu, setup SQLite per profil, pemulihan sesi, dan proteksi route telah diimplementasikan. SQLite versi 3 menggunakan satu profil lokal dan tabel relasional untuk transaksi, Goals, kontribusi, dan saldo kantong; status onboarding diturunkan dari setup lokal tanpa flag SecureStore. Kode Google Sign-In, koneksi Firebase UID langsung melalui `users.firebase_uid` di SQLite, dan SDK native tersedia. Cloud Functions dan Firestore tidak diperlukan; konfigurasi OAuth dan validasi perangkat masih diperlukan. PIN/biometrik serta operasi Drive masih tahap UI slicing. [Verifikasi manual autentikasi](../README.md#verifikasi-autentikasi).
+**Status implementasi:** Mode tamu, setup SQLite per profil, pemulihan sesi, dan proteksi route telah diimplementasikan. SQLite versi 4 menggunakan satu profil lokal dan tabel relasional untuk transaksi, Goals, kontribusi, dan saldo kantong; status onboarding diturunkan dari setup lokal tanpa flag SecureStore. Kode Google Sign-In, koneksi Firebase UID langsung melalui `users.firebase_uid` di SQLite, dan SDK native tersedia. Cloud Functions dan Firestore tidak diperlukan; konfigurasi OAuth dan validasi perangkat masih diperlukan. PIN/biometrik serta operasi Drive masih tahap UI slicing. [Verifikasi manual autentikasi](../README.md#verifikasi-autentikasi).
 
 ### 4.9. Pencapaian (_Achievements_)
 
@@ -189,6 +191,7 @@ Fase 1 menggunakan Firebase Analytics (GA4) untuk mengukur penggunaan fitur dan 
 Aplikasi akan mengadopsi prinsip desain _Mobile-first_, _Clean_, _Aesthetic_, dan wajib mendukung **Dark Mode**.
 
 - **Onboarding Flow:** Welcome -> Google login opsional / lanjut tanpa akun -> Interactive Paged Quiz -> Recommendation Reveal (Badge Selebrasi) -> Auto-Budget Preview.
+  - **Welcome:** Action ikon globe membuka dropdown ringkas untuk memilih dan langsung menyimpan bahasa aplikasi, menggunakan preferensi yang sama dengan Settings tanpa memerlukan profil.
 - **Main Navigation (Bottom Tabs):**
   1. **Dashboard:** Ringkasan _budget_, sisa limit, dan akses cepat.
   2. **Transactions:** Riwayat kas lengkap dengan filter.
@@ -197,6 +200,9 @@ Aplikasi akan mengadopsi prinsip desain _Mobile-first_, _Clean_, _Aesthetic_, da
 - **Data Entry (Modal Bottom Sheets):** Input transaksi, tambah emas, dan buat _goal_ baru menggunakan _bottom sheet_ agar _frictionless_.
 - **Profile:** Halaman terpisah untuk identitas pengguna, Financial Profile dan maskot, ubah metode budgeting, ulangi kuis, koleksi pencapaian, serta penautan dan keluar dari akun Google. Diakses melalui avatar/badge pada Dashboard atau shortcut di bagian atas Settings.
 - **Settings:** Halaman terpisah untuk konfigurasi budget, preferensi, keamanan, backup, informasi aplikasi, dan pengaturan awal; dibuka melalui ikon gear pada Dashboard. Tamu diarahkan ke login untuk fitur yang membutuhkan akun; pengguna terhubung dapat membuka halaman kunci aplikasi dan Backup data (Google Drive, status cadangan, backup manual/otomatis, dan pemulihan).
+  - **Bahasa aplikasi:** Ikuti sistem (default), Bahasa Indonesia, atau English. Pengguna dapat melihat preview dan menerapkan pilihan untuk menyimpannya secara lokal. Mode sistem mengikuti bahasa perangkat saat aplikasi dibuka atau kembali aktif, dengan fallback Bahasa Indonesia bila bahasa sistem tidak didukung.
+  - **Tema aplikasi:** Ikuti sistem (default), Terang, atau Gelap. Tema langsung berubah untuk pratinjau; pilihan disimpan secara lokal setelah konfirmasi. Jika pemilih ditutup tanpa konfirmasi, kembalikan tema yang tersimpan. Mode sistem mengikuti perubahan tema perangkat secara otomatis.
+  - **Pola beranda** menyediakan Kontur organik (bawaan), Gelombang, Geometris, Gradasi lembut, Doodle finansial, dan Polos. Pratinjau di pemilih memakai contoh nominal dan warna persona aktif. Pilihan hanya disimpan saat pengguna memilih **Terapkan**. Pola berlaku untuk header utama di mode terang dan gelap, sementara header yang muncul saat menggulir tetap polos.
 - **Insights:** Evaluasi mingguan melalui Arthana Pulse di Dashboard.
 
 ## 6. Release Roadmap

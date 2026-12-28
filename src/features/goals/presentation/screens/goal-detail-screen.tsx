@@ -84,7 +84,7 @@ export function GoalDetailScreen({ goalId }: { goalId?: string }) {
 
   if (!goal) {
     return (
-      <BodyWrapper header={header} noPadding scrollable>
+      <BodyWrapper header={header} noPadding scrollable withScrollShadow>
         <View className="mx-auto w-full max-w-2xl px-5 pt-4">
           <ArthanaEmptyState title={t("goals.not_found")} />
         </View>
@@ -138,6 +138,7 @@ export function GoalDetailScreen({ goalId }: { goalId?: string }) {
       noPadding
       header={header}
       scrollable
+      withScrollShadow
       footer={
         !isTabletLayout &&
         contributionButton && (

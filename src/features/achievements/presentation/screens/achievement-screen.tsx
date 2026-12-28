@@ -19,6 +19,7 @@ export function AchievementScreen() {
   return (
     <BodyWrapper
       scrollable
+      withScrollShadow
       header={
         <AppBarWrapper
           title={t("achievements.title")}

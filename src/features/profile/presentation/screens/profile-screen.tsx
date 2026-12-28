@@ -5,11 +5,12 @@ import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { profileSession } from "@/features/auth/presentation/services/profile-session";
 import { useAuthErrorToast } from "@/features/auth/presentation/hooks/useAuthErrorToast";
+import { useGreetingNameEditor } from "@/features/auth/presentation/hooks/useGreetingNameEditor";
+import { GreetingNameSheet } from "@/features/auth/presentation/components/GreetingNameSheet";
 import { ACHIEVEMENT_PREVIEW_SUMMARY } from "@/features/achievements/presentation/achievement-preview";
 import {
   selectCanDisconnectGoogle,
   useSessionStore,
-  selectIsGoogleConnected,
   selectHasGoogleLink,
   selectGoogleConnection,
   selectGoogleEmail,
@@ -21,7 +22,12 @@ import { QuizMethodPickerSheet } from "@/features/quiz/presentation/components/Q
 import { QuizRetakeConfirmDialog } from "@/features/quiz/presentation/components/QuizRetakeConfirmDialog";
 import { useProfilePersona } from "@/shared/hooks/useProfilePersona";
 import { AppBarWrapper, BodyWrapper, SettingsContainer } from "@/shared/components/layout";
-import { ArthanaSurface, SettingsRow, SettingsSection } from "@/shared/components/ui";
+import {
+  ArthanaIconButton,
+  ArthanaSurface,
+  SettingsRow,
+  SettingsSection,
+} from "@/shared/components/ui";
 import { ArthanaCatMascot, profilePose } from "@/shared/components/ui/ArthanaCatMascot";
 
 export function ProfileScreen() {
@@ -29,8 +35,8 @@ export function ProfileScreen() {
   const { t } = useTranslation();
   const showAuthError = useAuthErrorToast();
   const personaId = useProfilePersona();
-  const profileId = useSessionStore((state) => state.local.profile?.id);
-  const isGoogleConnected = useSessionStore(selectIsGoogleConnected);
+  const nameEditor = useGreetingNameEditor();
+  const { profileId, isGoogleConnected, displayName } = nameEditor;
   const hasGoogleLink = useSessionStore(selectHasGoogleLink);
   const canDisconnectGoogle = useSessionStore(selectCanDisconnectGoogle);
   const googleConnection = useSessionStore(selectGoogleConnection);
@@ -40,9 +46,8 @@ export function ProfileScreen() {
   const [isRetakeConfirmOpen, setIsRetakeConfirmOpen] = useState(false);
   const methodSaving = useSessionStore((state) => state.operation === "set-active-method");
   const photoUrl = useSessionStore(selectGooglePhoto);
-  const profileName = useSessionStore((state) => state.local.profile?.displayName);
   const userName =
-    profileName || t(isGoogleConnected ? "dashboard.google_name" : "dashboard.guest_name");
+    displayName || t(isGoogleConnected ? "dashboard.google_name" : "dashboard.guest_name");
   const accountLabel = isGoogleConnected
     ? "profile.account.google_label"
     : googleConnection === "checking"
@@ -59,6 +64,7 @@ export function ProfileScreen() {
   return (
     <BodyWrapper
       scrollable
+      withScrollShadow
       header={
         <AppBarWrapper title={t("profile.title")} backAccessibilityLabel={t("profile.back_a11y")} />
       }
@@ -73,6 +79,17 @@ export function ProfileScreen() {
             title={userName}
             subtitle={t(accountLabel)}
             detail={googleEmail}
+            trailing={
+              <ArthanaIconButton
+                icon="edit"
+                variant="surface"
+                size="md"
+                iconSize={18}
+                accessibilityLabel={t("dashboard.greeting_name.title")}
+                disabled={!nameEditor.canEdit}
+                onPress={nameEditor.open}
+              />
+            }
           />
         </ArthanaSurface>
 
@@ -148,6 +165,7 @@ export function ProfileScreen() {
         </SettingsSection>
       </SettingsContainer>
 
+      <GreetingNameSheet {...nameEditor.sheetProps} />
       <DisconnectGoogleDialog isOpen={isDisconnectOpen} onOpenChange={setIsDisconnectOpen} />
       <QuizMethodPickerSheet
         isRetake

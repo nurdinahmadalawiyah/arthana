@@ -9,6 +9,7 @@ interface ExpenseSubcategoryCardProps {
   amount?: string;
   selected?: boolean;
   dashed?: boolean;
+  accessibilityLabel?: string;
   accessibilityRole?: "button" | "checkbox" | "radio";
   onPress?: () => void;
 }
@@ -19,6 +20,7 @@ export function ExpenseSubcategoryCard({
   amount,
   selected,
   dashed,
+  accessibilityLabel = label,
   accessibilityRole,
   onPress,
 }: ExpenseSubcategoryCardProps) {
@@ -27,7 +29,7 @@ export function ExpenseSubcategoryCard({
   return (
     <ArthanaSelectablePressable
       selectionRole={accessibilityRole ?? (selected === undefined ? "button" : "checkbox")}
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel}
       isSelected={selected}
       accessibilityValue={amount === undefined ? undefined : { text: amount }}
       className={`min-h-14 flex-1 flex-row items-center gap-2 rounded-xl border bg-surface px-2 py-1.5 active:opacity-80 ${selected ? "border-accent" : "border-border"} ${dashed ? "border-dashed" : ""}`}

@@ -11,7 +11,13 @@ import { useTranslation } from "react-i18next";
 import { ScrollView, Text, View } from "react-native";
 import { formatRupiahDisplay } from "@/core/utils/currency";
 import { BodyWrapper } from "@/shared/components/layout";
-import { ArthanaButton, ArthanaCard, ArthanaIcon, ArthanaTab } from "@/shared/components/ui";
+import {
+  ArthanaButton,
+  ArthanaCard,
+  ArthanaIcon,
+  ArthanaScrollShadow,
+  ArthanaTab,
+} from "@/shared/components/ui";
 import { getGoalDate, getSavedAmount } from "../../domain/goal";
 import { GoalProgressCard } from "../components/goal-progress-card";
 import { GoalFormSheet } from "../components/goal-form-sheet";
@@ -133,7 +139,13 @@ export function GoalsScreen() {
     );
 
   return (
-    <BodyWrapper noPadding scrollable={!isTabletLayout} header={header}>
+    <BodyWrapper
+      noPadding
+      scrollable={!isTabletLayout}
+      withScrollShadow
+      scrollShadowProps={{ size: bottomInset, visibility: "bottom" }}
+      header={header}
+    >
       {isTabletLayout ? (
         <ArthanaSplitLayout variant="summary" className={SCREEN_WIDTH}>
           <ArthanaSplitLayout.Primary summary style={{ paddingBottom: bottomInset }}>
@@ -142,13 +154,15 @@ export function GoalsScreen() {
           </ArthanaSplitLayout.Primary>
           <ArthanaSplitLayout.Secondary className="min-w-0 flex-1 gap-3">
             {filters}
-            <ScrollView
-              className="flex-1"
-              showsVerticalScrollIndicator={false}
-              contentContainerStyle={{ paddingBottom: bottomInset }}
-            >
-              {list}
-            </ScrollView>
+            <ArthanaScrollShadow className="flex-1">
+              <ScrollView
+                className="flex-1"
+                showsVerticalScrollIndicator={false}
+                contentContainerStyle={{ paddingBottom: bottomInset }}
+              >
+                {list}
+              </ScrollView>
+            </ArthanaScrollShadow>
           </ArthanaSplitLayout.Secondary>
         </ArthanaSplitLayout>
       ) : (

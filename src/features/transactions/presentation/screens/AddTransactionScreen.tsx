@@ -3,8 +3,15 @@ import { useStableFormColumns } from "@/shared/hooks/useResponsive";
 import { ArthanaInlineFeedback } from "@/shared/components/ui/ArthanaInlineFeedback";
 import { PocketChoiceCarousel } from "@/features/pockets/presentation/components/PocketChoiceCarousel";
 import { ArthanaFieldTrigger } from "@/shared/components/ui/ArthanaFieldLayout";
-import { useRef, useState, type ComponentRef } from "react";
+import { useEffect, useRef, useState, type ComponentRef } from "react";
 import { Keyboard, KeyboardAvoidingView, Platform, ScrollView, Text, View } from "react-native";
+import Animated, {
+  useAnimatedReaction,
+  useAnimatedScrollHandler,
+  useAnimatedStyle,
+  useSharedValue,
+} from "react-native-reanimated";
+import { scheduleOnRN } from "react-native-worklets";
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -21,16 +28,19 @@ import {
   ArthanaDialog,
   ArthanaIcon,
   ArthanaIconBox,
+  ArthanaIconButton,
   ArthanaLinkButton,
+  ArthanaScrollShadow,
   ArthanaSwitch,
   ArthanaTextField,
   type ArthanaIconName,
 } from "@/shared/components/ui";
 import { type TransactionRecord, type TransactionType } from "../../domain/transactionConfig";
-import { getExpenseSubcategoryIcon } from "../expenseSubcategoryIcons";
 import { useTransactionForm } from "../hooks/useTransactionForm";
 import { TransactionCategorySheet } from "../components/TransactionCategorySheet";
 import {
+  HEADER_GUTTER,
+  STICKY_BACK_SPACE,
   TransactionDayPicker,
   TransactionEntryHeader,
   TransactionTypeTabs,
@@ -43,6 +53,10 @@ const SELECTED_GOAL_ICONS = {
   heart: "heartFilled",
   laptop: "laptopFilled",
 } satisfies Record<GoalIcon, ArthanaIconName>;
+
+const HEADER_TAB_PADDING = 8;
+// AppBarWrapper's 56pt row has 8pt top padding, so its controls center at 32pt.
+const APP_BAR_CONTENT_CENTER = 32;
 
 export function AddTransactionScreen({
   initialPocketId,
@@ -57,18 +71,53 @@ export function AddTransactionScreen({
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const useTabletColumns = useStableFormColumns();
+  const hasStickyTabs = !useTabletColumns && !transaction;
   const useAndroidKeyboardInsets = Platform.OS === "android";
   const keyboardTop = useAndroidKeyboardTop(useAndroidKeyboardInsets);
   const [formTop, setFormTop] = useState(0);
+  const [isNoteFocused, setIsNoteFocused] = useState(false);
+  const [compactTabs, setCompactTabs] = useState(false);
+  const compactMode = useSharedValue(false);
+  const scrollOffset = useSharedValue(0);
+  const stickyTabCenterOffset = useSharedValue(0);
+  const stickyTabsHeight = useRef(0);
+  const scrollHandler = useAnimatedScrollHandler({
+    onScroll: (event) => {
+      const offset = Math.max(0, event.contentOffset.y);
+      scrollOffset.set(offset);
+      const compact = compactMode.get() ? offset > 2 : offset >= 8;
+      compactMode.set(compact);
+    },
+  });
+  useAnimatedReaction(
+    () => compactMode.get(),
+    (compact, previous) => {
+      if (compact !== previous) scheduleOnRN(setCompactTabs, compact);
+    }
+  );
+  const scrollingTitleStyle = useAnimatedStyle(() => ({
+    opacity: 1 - Math.min(scrollOffset.get() / 32, 1),
+  }));
+  const stickyTabsStyle = useAnimatedStyle(() => {
+    const progress = Math.min(scrollOffset.get() / 14, 1);
+    const centerOffset = stickyTabCenterOffset.get() * progress;
+    return {
+      paddingLeft: HEADER_GUTTER + progress * STICKY_BACK_SPACE,
+      paddingTop: HEADER_TAB_PADDING + centerOffset,
+      paddingBottom: HEADER_TAB_PADDING - centerOffset,
+    };
+  });
 
-  const [foreground, muted, accent, warning, background, accentForeground] = useThemeColor([
-    "foreground",
-    "muted",
-    "accent",
-    "warning",
-    "background",
-    "accent-foreground",
-  ]);
+  useEffect(() => {
+    if (!hasStickyTabs) {
+      scrollOffset.set(0);
+      compactMode.set(false);
+    }
+  }, [hasStickyTabs, scrollOffset, compactMode]);
+
+  const [foreground, muted, accent, warning, background, accentForeground, overlay] = useThemeColor(
+    ["foreground", "muted", "accent", "warning", "background", "accent-foreground", "overlay"]
+  );
   const statusBarBackground = useTabletColumns ? background : accent;
   const lightStatusBarContent = colorKit.contrastRatio(statusBarBackground, "#FFFFFF") >= 4.5;
   const horizontalInsets = { paddingLeft: insets.left, paddingRight: insets.right };
@@ -119,6 +168,7 @@ export function AddTransactionScreen({
     pocketSavings,
     goalExcess,
     subcategoryLabel,
+    subcategoryIcon,
     categorySummary,
     missingBudget,
     overLimit,
@@ -153,14 +203,15 @@ export function AddTransactionScreen({
     if (visible.height <= 0 || field.height <= 0) return;
 
     const margin = 8;
-    const above = field.top < visible.top + margin;
+    const stickyInset = hasStickyTabs ? stickyTabsHeight.current : 0;
+    const above = field.top < visible.top + stickyInset + margin;
     const below = field.bottom > visible.bottom - margin;
     if (!above && !below) return;
 
     const contentTop = content.getBoundingClientRect().top;
     const offset =
-      above || field.height + margin * 2 > visible.height
-        ? field.top - contentTop - margin
+      above || field.height + margin * 2 > visible.height - stickyInset
+        ? field.top - contentTop - stickyInset - margin
         : field.bottom - contentTop - visible.height + margin;
     scrollView.scrollTo({ y: Math.max(0, offset), animated: false });
   }
@@ -329,24 +380,24 @@ export function AddTransactionScreen({
 
         {isExpense && (
           <ArthanaFieldTrigger
-            variant="outlined"
             accessibilityLabel={t("transactions.add.expense_category")}
             accessibilityValue={{
               text: categorySummary ? `${subcategoryLabel}, ${categorySummary}` : subcategoryLabel,
             }}
-            className="flex-row items-center gap-3"
+            className="gap-3"
             onPress={() => {
               dismissInputs();
               setIsCategorySheetOpen(true);
             }}
           >
-            <ArthanaIcon
-              name={subcategoryId ? getExpenseSubcategoryIcon(subcategoryId) : "grid"}
-              size={20}
-              color={subcategoryId ? accent : muted}
-            />
+            <ArthanaIcon name={subcategoryIcon} size={20} color={subcategoryId ? accent : muted} />
             <View className="min-w-0 flex-1 gap-0.5">
-              <Text className="text-[15px] font-medium text-foreground">{subcategoryLabel}</Text>
+              <ArthanaFieldTrigger.Value
+                isPlaceholder={!subcategoryId}
+                multiline={Boolean(categorySummary)}
+              >
+                {subcategoryLabel}
+              </ArthanaFieldTrigger.Value>
               {categorySummary && <Text className="text-xs text-muted">{categorySummary}</Text>}
             </View>
             <ArthanaIcon name="chevronDown" size={18} color={muted} />
@@ -357,7 +408,6 @@ export function AddTransactionScreen({
           ref={noteRef}
           accessibilityLabel={t("transactions.add.note")}
           prefixIcon="documentText"
-          className="py-3 text-base"
           placeholder={t("transactions.add.note_placeholder")}
           value={note}
           onChangeText={(value) => {
@@ -365,6 +415,7 @@ export function AddTransactionScreen({
             setNote(value);
           }}
           onFocus={() => {
+            setIsNoteFocused(true);
             closeKeypad();
             if (useTabletColumns || useAndroidKeyboardInsets) {
               revealFocusedNote();
@@ -372,9 +423,9 @@ export function AddTransactionScreen({
               scrollRef.current?.scrollToEnd();
             }
           }}
+          onBlur={() => setIsNoteFocused(false)}
           maxLength={80}
           multiline
-          textAlignVertical="center"
           submitBehavior="newline"
         />
 
@@ -461,16 +512,20 @@ export function AddTransactionScreen({
   const amountKeypad = keypad && <ArthanaCurrencyKeypad {...keypad} showDivider={false} />;
 
   return (
-    <View className={useTabletColumns ? "flex-1 bg-background" : "flex-1 bg-accent"}>
+    // Keep the area exposed by keyboard avoidance neutral. The visible header
+    // and form surfaces paint their own backgrounds.
+    <View className="flex-1 bg-white dark:bg-black">
       <StatusBar style={lightStatusBarContent ? "light" : "dark"} />
       <View className="flex-1">
-        <TransactionEntryHeader
-          type={type}
-          onTypeChange={changeType}
-          onBack={goBack}
-          tabletLayout={useTabletColumns}
-          editing={!!transaction}
-        />
+        {hasStickyTabs ? (
+          <View className="bg-accent" style={{ height: insets.top }} />
+        ) : (
+          <TransactionEntryHeader
+            onBack={goBack}
+            tabletLayout={useTabletColumns}
+            editing={!!transaction}
+          />
+        )}
         <KeyboardAvoidingView
           behavior="padding"
           enabled={!useAndroidKeyboardInsets}
@@ -489,34 +544,36 @@ export function AddTransactionScreen({
           }
         >
           {useTabletColumns ? (
-            <View className="min-h-0 flex-1" style={horizontalInsets}>
+            <View className="min-h-0 flex-1 bg-background" style={horizontalInsets}>
               <View
                 className="min-h-0 w-full max-w-5xl flex-1 flex-row items-stretch gap-6 self-center px-8 pt-3"
                 style={{ paddingBottom: Math.max(insets.bottom, 20) }}
               >
                 <View className="min-h-0 w-[38%] overflow-hidden rounded-[28px] bg-accent">
-                  <ScrollView
-                    className="flex-1"
-                    contentContainerClassName="grow gap-2 py-4"
-                    bounces={false}
-                    keyboardShouldPersistTaps="handled"
-                    showsVerticalScrollIndicator={false}
-                  >
-                    <View className="min-h-28 grow justify-center">
-                      <Text
-                        aria-hidden
-                        className="px-4 text-center text-sm font-semibold text-accent-foreground"
-                      >
-                        {amountLabel}
-                      </Text>
-                      <View>{amountInput}</View>
-                    </View>
-                    {amountKeypad && (
-                      <View className="mx-3 rounded-2xl bg-overlay px-3 pb-3 pt-1">
-                        {amountKeypad}
+                  <ArthanaScrollShadow className="flex-1" color={accent}>
+                    <ScrollView
+                      className="flex-1"
+                      contentContainerClassName="grow gap-2 py-4"
+                      bounces={false}
+                      keyboardShouldPersistTaps="handled"
+                      showsVerticalScrollIndicator={false}
+                    >
+                      <View className="min-h-28 grow justify-center">
+                        <Text
+                          aria-hidden
+                          className="px-4 text-center text-sm font-semibold text-accent-foreground"
+                        >
+                          {amountLabel}
+                        </Text>
+                        <View>{amountInput}</View>
                       </View>
-                    )}
-                  </ScrollView>
+                      {amountKeypad && (
+                        <View className="mx-3 rounded-2xl bg-overlay px-3 pb-3 pt-1">
+                          {amountKeypad}
+                        </View>
+                      )}
+                    </ScrollView>
+                  </ArthanaScrollShadow>
                 </View>
 
                 <View className="min-h-0 min-w-0 flex-1 gap-3">
@@ -524,17 +581,23 @@ export function AddTransactionScreen({
                     <TransactionTypeTabs type={type} onTypeChange={changeType} fullWidth />
                   )}
                   <View className="min-h-0 flex-1 overflow-hidden rounded-[28px] border border-border bg-overlay">
-                    <ScrollView
-                      ref={scrollRef}
+                    <ArthanaScrollShadow
                       className="min-h-0 flex-1"
-                      bounces={false}
-                      keyboardShouldPersistTaps="handled"
-                      showsVerticalScrollIndicator={false}
-                      onLayout={revealFocusedNote}
-                      onContentSizeChange={revealFocusedNote}
+                      color={overlay}
+                      isEnabled={!isNoteFocused}
                     >
-                      {details}
-                    </ScrollView>
+                      <ScrollView
+                        ref={scrollRef}
+                        className="min-h-0 flex-1"
+                        bounces={false}
+                        keyboardShouldPersistTaps="handled"
+                        showsVerticalScrollIndicator={false}
+                        onLayout={revealFocusedNote}
+                        onContentSizeChange={revealFocusedNote}
+                      >
+                        {details}
+                      </ScrollView>
+                    </ArthanaScrollShadow>
                     {!keypad && (
                       <View className="items-end px-5 py-4">
                         <View className="w-full max-w-44">{submitButton}</View>
@@ -546,32 +609,72 @@ export function AddTransactionScreen({
             </View>
           ) : (
             <>
-              <ScrollView
-                ref={scrollRef}
-                bounces={false}
-                showsVerticalScrollIndicator={false}
-                keyboardShouldPersistTaps="handled"
-                className="min-h-0 flex-1"
-                contentContainerStyle={{ flexGrow: 1 }}
-                onLayout={() => {
-                  if (useAndroidKeyboardInsets) {
-                    revealFocusedNote();
-                  } else if (noteRef.current?.isFocused()) {
-                    scrollRef.current?.scrollToEnd();
-                  }
-                }}
-                onContentSizeChange={useAndroidKeyboardInsets ? revealFocusedNote : undefined}
+              {/* A top fade would cover the transition between the accent and overlay surfaces. */}
+              <ArthanaScrollShadow
+                className="min-h-0 flex-1 bg-accent"
+                color={overlay}
+                visibility="bottom"
+                isEnabled={!isNoteFocused}
               >
-                <View className="grow" style={horizontalInsets}>
-                  <View className="w-full max-w-xl grow self-center">{amountInput}</View>
-                </View>
-                <View
-                  className="overflow-hidden rounded-t-[28px] bg-overlay"
-                  style={horizontalInsets}
+                <Animated.ScrollView
+                  ref={scrollRef}
+                  bounces={false}
+                  showsVerticalScrollIndicator={false}
+                  keyboardShouldPersistTaps="handled"
+                  className="min-h-0 flex-1"
+                  contentContainerStyle={{ flexGrow: 1 }}
+                  stickyHeaderIndices={hasStickyTabs ? [1] : undefined}
+                  onScroll={hasStickyTabs ? scrollHandler : undefined}
+                  scrollEventThrottle={16}
+                  onLayout={() => {
+                    if (useAndroidKeyboardInsets) {
+                      revealFocusedNote();
+                    } else if (noteRef.current?.isFocused()) {
+                      scrollRef.current?.scrollToEnd();
+                    }
+                  }}
+                  onContentSizeChange={useAndroidKeyboardInsets ? revealFocusedNote : undefined}
                 >
-                  {details}
-                </View>
-              </ScrollView>
+                  {hasStickyTabs && (
+                    <Animated.View style={scrollingTitleStyle}>
+                      <TransactionEntryHeader onBack={goBack} tabletLayout={false} scrollingTitle />
+                    </Animated.View>
+                  )}
+                  {hasStickyTabs && (
+                    <View
+                      className="bg-accent"
+                      style={horizontalInsets}
+                      onLayout={({ nativeEvent }) => {
+                        const height = nativeEvent.layout.height;
+                        stickyTabsHeight.current = height;
+                        // Shift the track without changing total row height or scroll geometry.
+                        stickyTabCenterOffset.set(
+                          Math.max(
+                            -HEADER_TAB_PADDING,
+                            Math.min(HEADER_TAB_PADDING, APP_BAR_CONTENT_CENTER - height / 2)
+                          )
+                        );
+                      }}
+                    >
+                      <Animated.View
+                        className={`w-full pr-5 ${compactTabs ? "items-center" : "items-start"}`}
+                        style={stickyTabsStyle}
+                      >
+                        <TransactionTypeTabs type={type} onTypeChange={changeType} adaptive />
+                      </Animated.View>
+                    </View>
+                  )}
+                  <View className="grow" style={horizontalInsets}>
+                    <View className="w-full max-w-xl grow self-center">{amountInput}</View>
+                  </View>
+                  <View
+                    className="overflow-hidden rounded-t-[28px] bg-overlay"
+                    style={horizontalInsets}
+                  >
+                    {details}
+                  </View>
+                </Animated.ScrollView>
+              </ArthanaScrollShadow>
               <View className="shrink-0 bg-overlay" style={horizontalInsets}>
                 <View
                   className="w-full max-w-xl self-center px-5 pt-3"
@@ -588,6 +691,21 @@ export function AddTransactionScreen({
             </>
           )}
         </KeyboardAvoidingView>
+        {hasStickyTabs && (
+          <View
+            pointerEvents="box-none"
+            className="absolute z-20 h-14 justify-center pt-2"
+            style={{ top: insets.top, left: insets.left + HEADER_GUTTER }}
+          >
+            <ArthanaIconButton
+              icon="back"
+              variant="on-accent"
+              size="sm"
+              accessibilityLabel={t("transactions.add.close")}
+              onPress={goBack}
+            />
+          </View>
+        )}
       </View>
       {isCategorySheetOpen && (
         <TransactionCategorySheet

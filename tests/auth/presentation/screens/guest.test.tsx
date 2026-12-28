@@ -1,7 +1,6 @@
 import { act, fireEvent, screen } from "expo-router/testing-library";
 import * as Native from "react-native";
 import { DatabaseException } from "@/core/errors";
-import i18n from "@/core/i18n";
 import { hydrateProfile } from "@/features/auth/presentation/services/session-profile-lifecycle";
 import {
   button,
@@ -13,6 +12,7 @@ import {
   openApp,
   press,
   profiles,
+  setDeviceLanguage,
   toast,
 } from "./app";
 
@@ -110,7 +110,7 @@ test("Landscape tablet shows one set of translated actions and accepts keyboard 
   jest
     .spyOn(Native, "useWindowDimensions")
     .mockReturnValue({ width: 1024, height: 768, scale: 2, fontScale: 1 });
-  await i18n.changeLanguage("en");
+  setDeviceLanguage("en");
   await openApp();
   await press("Sign in");
   expect(button("Sign in with your Google account")).toBeEnabled();

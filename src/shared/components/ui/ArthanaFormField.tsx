@@ -26,7 +26,11 @@ export function ArthanaFormField({
     <TextField className={twMerge("gap-2", className)} isInvalid={isInvalid} {...props}>
       {label && <Label>{label}</Label>}
       {children}
-      {description && <Description className={descriptionClassName}>{description}</Description>}
+      {description && (
+        <Description className={twMerge("text-sm", descriptionClassName)}>
+          {description}
+        </Description>
+      )}
       {errorMessage && (
         <FieldError
           isInvalid

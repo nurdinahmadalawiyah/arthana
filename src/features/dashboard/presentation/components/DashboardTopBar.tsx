@@ -1,64 +1,64 @@
-import { ProfileIdentity } from "@/features/profile/presentation/components/ProfileIdentity";
-import React from "react";
+import { ArthanaAvatar, ArthanaPressableSurface } from "@/shared/components/ui";
+import React, { useState } from "react";
 import { Text, View } from "react-native";
-import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
 import { useNotificationPreviewStore } from "@/features/notifications/presentation/store/notification-preview-store";
-import { ArthanaIcon } from "@/shared/components/icons";
 import { ArthanaHeaderIconButton } from "@/shared/components/ui/ArthanaHeaderIconButton";
 
 export interface DashboardTopBarProps {
+  greeting: string;
   userName: string;
   userInitial: string;
   photoUrl: string | null;
-  personaBadgeKey: string;
-  onPressProfileBadge?: () => void;
+  onPressProfile?: () => void;
+  onPressGreeting?: () => void;
   onPressNotifications?: () => void;
   onPressSettings?: () => void;
 }
 
 export function DashboardTopBar({
+  greeting,
   userName,
   userInitial,
   photoUrl,
-  personaBadgeKey,
-  onPressProfileBadge,
+  onPressProfile,
+  onPressGreeting,
   onPressNotifications,
   onPressSettings,
 }: DashboardTopBarProps) {
   const { t } = useTranslation();
-  const accentForeground = useThemeColor("accent-foreground");
+  const [profilePressed, setProfilePressed] = useState(false);
   const unreadCount = useNotificationPreviewStore((state) => state.unreadIds.length);
 
   return (
     <View className="flex-row items-center justify-between gap-3">
-      <ProfileIdentity
-        photoUrl={photoUrl}
-        avatarClassName="size-10 border-accent-foreground/20 bg-accent-foreground/15"
-        fallback={
-          <Text className="text-[15px] font-bold text-accent-foreground">{userInitial}</Text>
-        }
-        onPress={onPressProfileBadge}
-        accessibilityLabel={t("dashboard.actions.profile_badge_a11y")}
-        className="flex-1 gap-3 active:opacity-80"
-      >
-        <View className="flex-1 gap-0.5">
-          <View className="flex-row items-center gap-1.5">
-            <Text className="text-[12px] font-medium leading-4 text-accent-foreground/80">
-              {t("dashboard.greeting")}
-            </Text>
-            <Text className="text-[13px] font-bold leading-4 text-accent-foreground">
-              {userName}
-            </Text>
-          </View>
-          <View className="flex-row items-center gap-1 self-start rounded-full bg-accent-foreground/15 px-2.5 py-0.5">
-            <ArthanaIcon name="badge" size={12} color={accentForeground} />
-            <Text numberOfLines={1} className="text-[11px] font-semibold text-accent-foreground">
-              {t(personaBadgeKey)}
-            </Text>
-          </View>
-        </View>
-      </ProfileIdentity>
+      <View className="min-w-0 flex-1 flex-row items-center gap-3">
+        <ArthanaPressableSurface
+          onPress={onPressProfile}
+          accessibilityLabel={t("dashboard.actions.profile_a11y")}
+          onPressIn={() => setProfilePressed(true)}
+          onPressOut={() => setProfilePressed(false)}
+        >
+          <ArthanaAvatar
+            photoUrl={photoUrl}
+            className={`size-10 border-on-primary-border ${profilePressed ? "bg-on-primary-avatar-pressed" : "bg-on-primary-avatar"}`}
+          >
+            <Text className="text-[15px] font-bold text-accent-foreground">{userInitial}</Text>
+          </ArthanaAvatar>
+        </ArthanaPressableSurface>
+        <ArthanaPressableSurface
+          onPress={onPressGreeting}
+          accessibilityLabel={t("dashboard.greeting_name.edit_a11y", { name: userName })}
+          className="min-h-10 min-w-0 flex-1 justify-center active:opacity-80"
+        >
+          <Text
+            numberOfLines={2}
+            className="text-[16px] font-medium leading-5 text-accent-foreground"
+          >
+            {greeting} <Text className="font-bold">{userName}</Text>
+          </Text>
+        </ArthanaPressableSurface>
+      </View>
 
       <View className="relative">
         <ArthanaHeaderIconButton

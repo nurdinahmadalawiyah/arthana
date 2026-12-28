@@ -6,7 +6,8 @@ import { ArthanaIconButton } from "./ArthanaIconButton";
 export interface ArthanaActionMenuItem {
   id: string;
   label: string;
-  icon: ArthanaIconName;
+  icon?: ArthanaIconName;
+  isSelected?: boolean;
   danger?: boolean;
   onPress: () => void;
 }
@@ -14,32 +15,48 @@ export interface ArthanaActionMenuItem {
 export interface ArthanaActionMenuProps {
   accessibilityLabel: string;
   items: readonly ArthanaActionMenuItem[];
+  triggerIcon?: ArthanaIconName;
+  width?: number;
+  isDisabled?: boolean;
 }
 
-export function ArthanaActionMenu({ accessibilityLabel, items }: ArthanaActionMenuProps) {
-  const [foreground, danger] = useThemeColor(["foreground", "danger"]);
+export function ArthanaActionMenu({
+  accessibilityLabel,
+  items,
+  triggerIcon = "moreVertical",
+  width = 176,
+  isDisabled,
+}: ArthanaActionMenuProps) {
+  const [foreground, danger, accent] = useThemeColor(["foreground", "danger", "accent"]);
 
   return (
     <Menu>
-      <Menu.Trigger asChild>
+      <Menu.Trigger asChild isDisabled={isDisabled}>
         <ArthanaIconButton
-          icon="moreVertical"
+          icon={triggerIcon}
           size="sm"
           accessibilityLabel={accessibilityLabel}
+          disabled={isDisabled}
           hitSlop={4}
         />
       </Menu.Trigger>
       <Menu.Portal>
         <Menu.Overlay />
-        <Menu.Content presentation="popover" align="end" width={176}>
+        <Menu.Content presentation="popover" align="end" width={width}>
           {items.map((item) => (
             <Menu.Item
               key={item.id}
               variant={item.danger ? "danger" : undefined}
+              isSelected={item.isSelected}
               onPress={item.onPress}
             >
-              <ArthanaIcon name={item.icon} size={17} color={item.danger ? danger : foreground} />
+              {item.icon && (
+                <ArthanaIcon name={item.icon} size={17} color={item.danger ? danger : foreground} />
+              )}
               <Menu.ItemTitle>{item.label}</Menu.ItemTitle>
+              {item.isSelected !== undefined && (
+                <Menu.ItemIndicator iconProps={{ color: accent }} />
+              )}
             </Menu.Item>
           ))}
         </Menu.Content>

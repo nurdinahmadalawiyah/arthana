@@ -23,7 +23,7 @@ mock.module(new URL("../../../src/core/i18n/index.ts", import.meta.url), {
         selected = value;
       },
     },
-    initialLanguage: "id",
+    getSystemLanguage: () => "id",
   },
 });
 const { restoreLanguagePreference, saveLanguagePreference } =

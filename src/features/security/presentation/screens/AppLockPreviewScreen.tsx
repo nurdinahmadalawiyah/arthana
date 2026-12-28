@@ -45,6 +45,7 @@ export function AppLockPreviewScreen({
   return (
     <BodyWrapper
       scrollable
+      withScrollShadow
       noPadding
       header={
         <AppBarWrapper

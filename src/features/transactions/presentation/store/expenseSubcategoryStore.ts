@@ -2,7 +2,11 @@ import { useSessionStore } from "@/features/auth/presentation/session-api";
 import { ConflictException } from "@/core/errors";
 import { create } from "zustand";
 import { expenseSubcategoryUseCases } from "@/core/di/finance";
-import type { CustomExpenseSubcategories, ExpenseCategory } from "../../domain/transactionConfig";
+import type {
+  CustomExpenseSubcategories,
+  CustomExpenseSubcategoryIcon,
+  ExpenseCategory,
+} from "../../domain/transactionConfig";
 
 export const useExpenseSubcategoryStore = create<{
   customSubcategories: CustomExpenseSubcategories;
@@ -34,7 +38,11 @@ export function loadExpenseSubcategories() {
   return loadPromise;
 }
 
-export async function addExpenseSubcategory(categoryId: ExpenseCategory, name: string) {
+export async function addExpenseSubcategory(
+  categoryId: ExpenseCategory,
+  name: string,
+  iconName: CustomExpenseSubcategoryIcon
+) {
   const current = generation;
   const owner = useSessionStore.getState().local.profile?.id;
   if (!owner) throw new ConflictException("active-profile-changed");
@@ -43,9 +51,11 @@ export async function addExpenseSubcategory(categoryId: ExpenseCategory, name: s
   const subcategory = await expenseSubcategoryUseCases.createCustomExpenseSubcategory(
     categoryId,
     name,
+    iconName,
     owner
   );
-  if (subcategory && current === generation) {
+  if (current !== generation) throw new ConflictException("active-profile-changed");
+  if (subcategory) {
     useExpenseSubcategoryStore.setState(({ customSubcategories }) => ({
       customSubcategories: { ...customSubcategories, [subcategory.id]: subcategory },
     }));

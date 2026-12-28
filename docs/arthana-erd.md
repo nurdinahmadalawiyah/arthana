@@ -1,6 +1,6 @@
 # ERD Arthana
 
-Rancangan Fase 1 mencakup 12 tabel logis untuk akun, anggaran, transaksi, dan Goals. Dashboard serta Arthana Pulse menghitung ringkasan dari data tersebut. Fase 2 menambahkan Gold Vault dan target emas. SQLite versi 3 menyimpan profil lokal, identitas, anggaran, dan ledger finansial dalam tabel relasional. [README](../README.md) · [PRD](arthana-prd.md) · [Skema SQLite saat ini](../src/core/storage/database.ts)
+Rancangan Fase 1 mencakup 12 tabel logis untuk akun, anggaran, transaksi, dan Goals. Dashboard serta Arthana Pulse menghitung ringkasan dari data tersebut. Fase 2 menambahkan Gold Vault dan target emas. SQLite versi 4 menyimpan profil lokal, identitas, anggaran, dan ledger finansial dalam tabel relasional. [README](../README.md) · [PRD](arthana-prd.md) · [Skema SQLite saat ini](../src/core/storage/database.ts)
 
 ## Sumber data Fase 1
 
@@ -28,6 +28,7 @@ erDiagram
     USERS {
         text id PK "Satu UUID lokal"
         text display_name "Nama panggilan"
+        integer use_google_greeting_name "0 lokal, 1 nama Google untuk UI"
         text active_method_id FK "Opsional sebelum setup"
         text firebase_uid UK "NULL jika tidak terhubung ke Google"
         datetime firebase_linked_at "NULL jika tidak terhubung"
@@ -47,6 +48,8 @@ erDiagram
 - SQLite membatasi `users` menjadi maksimal satu baris dengan unique index `users_single_local_profile`. UUID lokal tetap menjadi FK untuk tabel keuangan.
 - Firebase Auth hanya memverifikasi identitas untuk fitur Google. Tidak diperlukan Cloud Functions, Firestore, atau tabel sesi lokal.
 - Migrasi 003 menolak database lama dengan lebih dari satu profil dan mempertahankan data lama. Instalasi baru disetujui untuk perangkat development; data lama tidak digabungkan otomatis.
+
+Pilihan sumber nama tampilan disimpan pada `users.use_google_greeting_name` (default 0). Nama panggilan lokal tetap di `display_name`; mode Google menggunakan nama lengkap dari identitas yang cocok dengan UID tertaut di Profil dan Pengaturan, serta nama depan pada greeting dashboard. Aplikasi kembali ke nama lokal jika identitas belum tersedia. Putus koneksi mengembalikan pilihan ke 0.
 
 ### Status onboarding dari SQLite
 

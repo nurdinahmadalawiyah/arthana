@@ -2,6 +2,8 @@ import { DatabaseException, ValidationException, withException } from "@/core/er
 import {
   EXPENSE_SUBCATEGORY_NAME_LIMIT,
   getExpenseSubcategoryNameKey,
+  isCustomExpenseSubcategoryIcon,
+  type CustomExpenseSubcategoryIcon,
   type ExpenseCategory,
 } from "../../domain/transactionConfig";
 import type { ExpenseSubcategoryRepository } from "../../domain/repositories/expense-subcategory-repository";
@@ -14,13 +16,22 @@ export async function listCustomExpenseSubcategories() {
 export async function createCustomExpenseSubcategory(
   categoryId: ExpenseCategory,
   value: string,
+  iconName: CustomExpenseSubcategoryIcon,
   profileId?: string
 ) {
   const name = value.trim();
   const nameKey = getExpenseSubcategoryNameKey(name);
   if (!nameKey || name.length > EXPENSE_SUBCATEGORY_NAME_LIMIT)
     throw new ValidationException("invalid-expense-subcategory-name");
-  const row = await source.createCustomExpenseSubcategory(categoryId, name, nameKey, profileId);
+  if (!isCustomExpenseSubcategoryIcon(iconName))
+    throw new ValidationException("invalid-expense-subcategory-icon");
+  const row = await source.createCustomExpenseSubcategory(
+    categoryId,
+    name,
+    nameKey,
+    iconName,
+    profileId
+  );
   return row ? toExpenseSubcategory(row) : null;
 }
 
@@ -32,6 +43,6 @@ const withDatabase = <T>(operation: () => Promise<T>) =>
 
 export const expenseSubcategoryRepositoryImpl = {
   listCustomExpenseSubcategories: () => withDatabase(listCustomExpenseSubcategories),
-  createCustomExpenseSubcategory: (categoryId, value, profileId) =>
-    withDatabase(() => createCustomExpenseSubcategory(categoryId, value, profileId)),
+  createCustomExpenseSubcategory: (categoryId, value, iconName, profileId) =>
+    withDatabase(() => createCustomExpenseSubcategory(categoryId, value, iconName, profileId)),
 } satisfies ExpenseSubcategoryRepository;

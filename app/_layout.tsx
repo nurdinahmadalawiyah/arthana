@@ -10,8 +10,9 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import "../global.css";
 import { logException } from "@/core/logger/logger";
-import { restoreLanguagePreference } from "@/core/i18n/language-preferences";
+import { refreshSystemLanguage, restoreLanguagePreference } from "@/core/i18n/language-preferences";
 import { restoreThemePreferences } from "@/core/theme/themePreferences";
+import { restoreDashboardPattern } from "@/core/theme/dashboard-pattern";
 import { GuestNameRecoverySheet } from "@/features/auth/presentation/components/GuestNameRecoverySheet";
 import { SessionErrorScreen } from "@/features/auth/presentation/screens/SessionErrorScreen";
 import {
@@ -54,6 +55,7 @@ function AppNavigator() {
     let active = true;
     void Promise.allSettled([
       restoreThemePreferences(),
+      restoreDashboardPattern(),
       restoreLanguagePreference(),
       initializeSession(),
     ]).then((results) => {
@@ -73,6 +75,11 @@ function AppNavigator() {
 
   useEffect(() => {
     const subscription = AppState.addEventListener("change", (status) => {
+      if (status === "active" && isBooted) {
+        void refreshSystemLanguage().catch((error) =>
+          logException("[Preferences] refresh-language", error)
+        );
+      }
       const finance = useFinanceStore.getState();
       if (status === "active" && finance.isHydrated && finance.budgetMonth !== currentBudgetMonth())
         void refreshFinancialState().catch((error) =>
@@ -80,7 +87,7 @@ function AppNavigator() {
         );
     });
     return () => subscription.remove();
-  }, []);
+  }, [isBooted]);
 
   if (!isBooted) return null;
   const hasProfile = !!session.profile;
@@ -143,6 +150,7 @@ function AppNavigator() {
                 <Stack.Screen name="profile/index" />
                 <Stack.Screen name="settings/index" />
                 <Stack.Screen name="budget/index" />
+                <Stack.Screen name="financial-report/index" />
                 <Stack.Screen name="notifications/index" />
                 <Stack.Screen name="achievements/index" />
                 <Stack.Screen name="pockets/index" />

@@ -47,6 +47,7 @@ const localProfile: LocalProfileEntity = {
   displayName: "Nara",
   methodId: null,
   firebaseUid: null,
+  useGoogleGreetingName: false,
   onboarded: false,
 };
 const googleIdentity: GoogleIdentityEntity = {
@@ -68,6 +69,16 @@ function createFixture() {
       profile = { ...localProfile, ...profile, displayName };
       return profile;
     }),
+    updateGreetingName: mock.fn(async (id: string, nickname: string, googleUid: string | null) => {
+      assert.ok(profile);
+      assert.equal(profile.id, id);
+      profile = {
+        ...profile,
+        displayName: googleUid === null ? nickname : profile.displayName,
+        useGoogleGreetingName: googleUid !== null,
+      };
+      return profile;
+    }),
     connectGoogle: mock.fn(async (firebaseUid: string, displayName: string | null) => {
       profile = {
         ...localProfile,
@@ -80,7 +91,7 @@ function createFixture() {
     disconnectGoogle: mock.fn(async (id: string) => {
       assert.ok(profile);
       assert.equal(profile.id, id);
-      profile = { ...profile, firebaseUid: null };
+      profile = { ...profile, firebaseUid: null, useGoogleGreetingName: false };
       return profile;
     }),
     deleteLocalProfile: mock.fn(async (id: string) => {
@@ -135,10 +146,25 @@ beforeEach(() => {
   resetAppPreferences.mock.resetCalls();
 });
 
-test("Guest trims the name and hydrates the profile", async () => {
-  await session.continueAsGuest("  Nara  ");
+test("Guest trims the name and hydrates the profile after dismissal", async () => {
+  const saved = Promise.withResolvers<void>();
+  const dismissal = Promise.withResolvers<void>();
+  const initialLocal = getState().local;
+  const creation = session.continueAsGuest("  Nara  ", () => {
+    saved.resolve();
+    return dismissal.promise;
+  });
 
-  assert.deepEqual(fixture.profiles.saveGuestProfile.mock.calls[0]?.arguments, ["Nara"]);
+  await saved.promise;
+  try {
+    assert.deepEqual(fixture.profiles.saveGuestProfile.mock.calls[0]?.arguments, ["Nara"]);
+    assert.deepEqual(getState().local, initialLocal);
+    assert.equal(hydrateProfile.mock.callCount(), 0);
+    assert.equal(getState().operation, "continue-as-guest");
+  } finally {
+    dismissal.resolve();
+    await creation;
+  }
   assert.deepEqual(getState().local, { status: "ready", profile: localProfile });
   assert.deepEqual(hydrateProfile.mock.calls[0]?.arguments, [localProfile, true]);
   assert.equal(getState().operation, null);

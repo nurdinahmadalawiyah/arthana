@@ -14,7 +14,7 @@ Arthana akan menggunakan **Firebase Authentication** untuk login dengan akun Goo
 
 Satu instalasi Arthana memiliki satu profil lokal. Guest adalah status penggunaan lokal tanpa identitas Google yang sedang terverifikasi, termasuk ketika akun perlu dihubungkan ulang. Menghubungkan atau memutuskan koneksi Google tidak membuat profil baru, mengulang onboarding, atau menghapus data keuangan. Nama panggilan dan UUID lokal tetap sama. Saat aplikasi dibuka, profil dan data keuangan dimuat dari SQLite terlebih dahulu. Kegagalan SDK atau ketidakcocokan identitas Google hanya menonaktifkan fitur khusus Google; UID yang tersimpan tidak dihapus otomatis. [Detail alur akun di ERD](docs/arthana-erd.md#akun-google-dan-profil-tamu)
 
-SQLite versi 3 menyimpan satu profil lokal, setup budget, kantong, subkategori, transaksi, dan Goals. Mode tamu, pemulihan sesi, dan proteksi route sudah terintegrasi dalam kode aplikasi. [Verifikasi manual autentikasi](#verifikasi-autentikasi)
+SQLite versi 4 menyimpan satu profil lokal, setup budget, kantong, subkategori, transaksi, dan Goals. Mode tamu, pemulihan sesi, dan proteksi route sudah terintegrasi dalam kode aplikasi. [Verifikasi manual autentikasi](#verifikasi-autentikasi)
 
 #### 🔒 Keamanan aplikasi dan backup Google Drive
 
@@ -23,7 +23,8 @@ SQLite versi 3 menyimpan satu profil lokal, setup budget, kantong, subkategori, 
 - **Local-first:** Budget, kantong, transaksi, dan target tetap tersimpan di perangkat serta dapat dikelola tanpa internet. Login tidak otomatis memberikan izin akses Drive atau memulai backup; backup bukan sinkronisasi real-time antardevice.
 - **Profil:** Dibuka melalui avatar/badge persona di Dashboard atau shortcut di Pengaturan. Memuat identitas pengguna, Financial Profile, penggantian metode budgeting, ulang kuis, koleksi pencapaian, serta opsi menghubungkan atau memutuskan koneksi Google.
 - **Pencapaian (_Achievements_):** Grid responsif dengan ilustrasi badge 3D clay yang senada dengan maskot Arthana untuk aktivitas budgeting seperti transaksi pertama dan target tabungan tercapai. Bisa diakses tanpa login. Saat ini halaman menggunakan data contoh; aturan unlock dan penyimpanan badge belum diimplementasikan. Fase rilis belum ditetapkan.
-- **Pengaturan:** Dibuka melalui ikon gear di Dashboard. Menu Keamanan & backup mengarahkan tamu ke layar login dan menampilkan akses PIN serta halaman backup untuk akun yang terhubung. Pengaturan juga memuat budget, preferensi dan informasi aplikasi.
+- **Pengaturan:** Dibuka melalui ikon gear di Dashboard. Menu Keamanan & backup mengarahkan tamu ke layar login dan menampilkan akses PIN serta halaman backup untuk akun yang terhubung. Pengaturan juga memuat budget, preferensi dan informasi aplikasi. Bahasa aplikasi dapat mengikuti sistem (default), Bahasa Indonesia, atau English. Pilihan disimpan di SecureStore; mode sistem mengikuti bahasa perangkat saat aplikasi dibuka atau kembali aktif, dengan fallback Bahasa Indonesia. Bahasa juga dapat diganti langsung melalui menu ikon globe di Welcome sebelum login atau onboarding. Tema aplikasi dapat mengikuti sistem (default), Terang, atau Gelap. Perubahan langsung terlihat saat pratinjau, disimpan di SecureStore setelah menerapkan pilihan, dan dikembalikan bila pemilih ditutup tanpa konfirmasi. Mode sistem mengikuti perubahan tema perangkat.
+- **Pola beranda** tersedia di **Pengaturan → Tampilan & preferensi**. Pilih Kontur organik (bawaan), Gelombang, Geometris, Gradasi lembut, Doodle finansial, atau Polos untuk melihat pratinjau dengan warna persona aktif. Pilih **Terapkan** untuk menyimpannya di perangkat. Menutup pemilih tanpa konfirmasi mempertahankan pola sebelumnya.
 
 **Status saat ini:** Mode tamu menggunakan SQLite sungguhan. Integrasi Google/Firebase Auth, SDK native, dan koneksi UID langsung di `users.firebase_uid` pada satu profil lokal sudah tersedia tanpa Cloud Functions atau Firestore. Konfigurasi OAuth dan pengujian perangkat masih diperlukan. PIN/biometrik serta backup/restore Drive belum fungsional. [Spesifikasi di PRD](docs/arthana-prd.md#48-akun-keamanan-dan-backup-data)
 
@@ -55,9 +56,11 @@ Menghilangkan _"blank state hell"_. Setelah kuis pertama, sistem membuatkan kate
 
 ### 3. 💸 Core Cashflow Tracker & Impulse Detector
 
-- Pencatatan pemasukan, pengeluaran, dan transfer di halaman Tambah Transaksi.
+- Pencatatan pemasukan, pengeluaran, dan transfer di halaman Tambah Transaksi. Subkategori pengeluaran kustom dapat dibuat dengan pilihan ikon dari detail kategori budget maupun langsung dari form tambah/edit transaksi. Subkategori baru otomatis terpilih di form transaksi; pembatalan kembali ke pemilih kategori tanpa mengubah draft.
 
-- Dashboard visual untuk memantau sisa limit harian, mingguan, dan bulanan.
+- Dashboard visual untuk memantau sisa limit harian, mingguan, dan bulanan. Shortcut **Lihat semua** dari detail kategori hanya memuat kantong anggota kategori tersebut, termasuk hasil pencarian; shortcut dashboard tetap memuat semua kantong.
+
+- **Lihat laporan** pada card sisa budget membuka Ringkasan keuangan bulanan. Tersedia pemilih bulan, pemakaian kategori, grafik pemasukan/pengeluaran harian, ringkasan transaksi dan impulsif, saldo kantong saat ini, serta pratinjau PDF/CSV. Data berasal dari workspace SQLite profil aktif; perbandingan memakai alokasi periode terpilih jika tersedia, atau alokasi kini dengan keterangan jelas jika periode lama belum memiliki rencana. Transfer dan setoran target tidak dihitung sebagai arus uang eksternal. Pembuatan dan berbagi file PDF/CSV masih dalam roadmap.
 
 - **Toggle "Pengeluaran Impulsif"**: Menandai transaksi impulsif untuk bahan evaluasi perilaku finansial.
 
@@ -99,7 +102,7 @@ Ringkasan evaluasi mingguan dengan _copywriting_ bergaya Gen Z yang santai dan t
 
 - **UI Component Library:** [HeroUI Native](https://heroui.com/docs/native)
 
-- **Styling:** Tailwind CSS via [Uniwind](https://docs.uniwind.dev/) (Dark Mode First)
+- **Styling:** Tailwind CSS via [Uniwind](https://docs.uniwind.dev/) (Light, Dark & System)
 
 - **State Management & DI:** [Zustand](https://zustand-demo.pmnd.rs/)
 
@@ -271,12 +274,13 @@ Tes UI memakai Expo Router, controller, dan terjemahan aplikasi. Google, penyimp
 Gunakan development build dengan konfigurasi OAuth valid dan perangkat pengujian Android/iOS.
 
 - Guest: isi nama, batalkan sheet atau uji input kosong, selesaikan kuis/setup budget. Catat transaksi, kantong, dan Goals. Tutup paksa aplikasi lalu buka offline; data dan onboarding harus tetap sama.
-- Skema saat ini: versi 3. Migrasi 003 membatasi tabel `users` menjadi maksimal satu baris dan menghapus `local_session`. Migrasi menolak database yang memiliki beberapa profil tanpa menghapus datanya. Untuk perangkat development dengan data lama yang tidak diperlukan, uninstall atau clear data sesuai keputusan pengguna sebelum instalasi baru.
+- Skema saat ini: versi 4. Migrasi 004 menambahkan pilihan sumber nama tampilan profil tanpa mengubah nama panggilan atau data finansial yang ada. Migrasi 003 membatasi tabel `users` menjadi maksimal satu baris dan menghapus `local_session`. Migrasi menolak database yang memiliki beberapa profil tanpa menghapus datanya. Untuk perangkat development dengan data lama yang tidak diperlukan, uninstall atau clear data sesuai keputusan pengguna sebelum instalasi baru.
 - Google: batalkan pemilih akun, konfirmasi penautan, atau kembali dari layar Auth sebelum penautan dimulai; profil lokal tidak berubah. Saat transaksi penautan berlangsung, navigasi keluar dibatasi hingga operasi selesai. Hubungkan Google dari Guest; jumlah profil, UUID, nama lokal, data keuangan dan status onboarding harus tetap sama.
 - Putuskan koneksi Google dari Profil atau Pengaturan; data lokal harus tetap tersedia dan menu PIN/backup kembali meminta Google. Hubungkan kembali akun yang sama atau akun lain setelah koneksi sebelumnya diputus. Sesi Google dengan identitas native yang cocok dipulihkan offline; identitas yang tidak cocok atau SDK yang tidak tersedia tidak menghapus UID tersimpan. Login Google baru memerlukan koneksi. Pastikan tetap berada di layar Profil/Pengaturan setelah koneksi berubah, tanpa memuat ulang workspace finansial. Jika pemutusan tautan lokal berhasil tetapi sign-out native gagal, toast memperingatkan pengguna dan fitur Google tetap dinonaktifkan. Gunakan kembali opsi Putuskan koneksi Google untuk mencoba menutup sesi native; opsi tetap ada jika pembersihan belum berhasil.
 - Untuk menguji reset pabrik, gunakan profil uji yang berisi transaksi, kantong, Goals, dan preferensi yang sudah diubah. Buka **Pengaturan → Data aplikasi → Reset pabrik**. Pastikan **Hapus data** hanya muncul jika kolom berisi `RESET` persis. Ketik `RESET`, pilih **Batal**, lalu buka lagi dan periksa bahwa kolom kosong serta data uji masih tersedia. Ketik `RESET` lalu pilih **Hapus data**. Pastikan aplikasi kembali ke layar sambutan dengan preferensi awal, tombol kembali tidak membuka workspace lama, dan onboarding berikutnya membuat profil kosong dengan UUID baru. Ulangi dengan profil tertaut Google untuk memeriksa sign-out.
 - Onboarding: kembali dari intro kuis ke Welcome dan lanjutkan lagi. Profil, koneksi akun, serta nama harus tetap sama; tidak perlu mengisi nama ulang.
 - Pemulihan: buka aplikasi dengan profil tertaut saat SDK Google tidak tersedia atau identitas native berbeda. Data keuangan lokal tetap dapat digunakan, Profil menawarkan hubungkan ulang, dan kolom Firebase UID tidak berubah. Hanya kegagalan akses SQLite yang memblokir pemulihan sesi lokal dan menawarkan coba lagi.
+- Greeting dashboard: ketuk sapaan atau tombol edit pada kartu identitas Profil untuk mengubah nama panggilan; pada akun Google terverifikasi, aktifkan **Gunakan nama profil Google** untuk memakai nama Google lengkap di Profil dan Pengaturan serta nama depan di greeting, tanpa menghapus nama panggilan lokal. Simpan, buka kembali aplikasi, nonaktifkan toggle, dan putuskan koneksi untuk memeriksa pemulihan nama lokal. Avatar tetap membuka Profil.
 - Avatar dan email: periksa Dashboard, Profil, dan Pengaturan. Email Google terverifikasi ditampilkan di Profil; foto dan email lama tidak boleh tampil ketika identitas belum terverifikasi atau koneksi diputus.
 - Perangkat baru: identitas Google sama tidak berarti data finansial otomatis tersedia. Backup Drive, PIN, dan biometrik masih belum fungsional.
 
@@ -292,7 +296,7 @@ Gunakan development build dengan konfigurasi OAuth valid dan perangkat pengujian
 
 ### Verifikasi workspace finansial dan foundation UI
 
-- Buka Pengaturan → Budget bulanan. Ubah alokasi hingga jumlahnya sesuai pemasukan rencana, simpan, lalu periksa dashboard. Limit bulan lain, saldo kantong dan Goals tidak berubah. Preset dari detail kategori membuka editor yang sama untuk ditinjau.
+- Buka Pengaturan → Budget bulanan. Ubah alokasi hingga jumlahnya sesuai pemasukan rencana, simpan, lalu periksa dashboard. Limit bulan lain, saldo kantong dan Goals tidak berubah. Preset dari detail kategori membuka editor yang sama untuk ditinjau. Metode dan label kategori mengikuti periode yang dibuka. **Kembalikan pembagian awal** membagi ulang draft sesuai template dengan pemasukan yang sedang diedit; data baru berubah setelah simpan.
 - Pada profil uji, periksa pergantian bulan: periode berjalan yang sudah ada tetap utuh; periode baru menyalin plan lampau terakhir untuk metode yang sama atau menggunakan template metode aktif baru. Jika plan memerlukan peninjauan, konfirmasi melalui editor.
 - Uji transaksi pada bulan dengan limit tersedia, lalu tanggal yang belum memiliki periode atau limit kategori; penolakan tidak boleh mengubah saldo, transaksi atau dana target. Uji transfer, edit, hapus, serta setoran target dan buka ulang aplikasi.
 - Uji pilihan bahasa, tema dan tab awal dalam kondisi sukses/gagal, lalu buka ulang aplikasi. Gunakan Android/iOS HP dan tablet: buka ketiga picker Settings; scroll panjang, geser untuk menutup, batal/konfirmasi, fokus dan backspace pada input, keyboard terbuka/tertutup, serta sheet samping tablet.
@@ -301,7 +305,7 @@ Gunakan development build dengan konfigurasi OAuth valid dan perangkat pengujian
 **Periksa SQLite:** buka SQLite inspector atau salinan konsisten database `arthana.db` (sertakan WAL bila diperlukan). Jalankan query read-only:
 
 ```sql
-PRAGMA user_version;      -- 3
+PRAGMA user_version;      -- 4
 PRAGMA foreign_key_check; -- tidak ada baris
 SELECT id, display_name, firebase_uid FROM users;
 SELECT COUNT(*) AS profile_count FROM users; -- 0 sebelum setup, 1 setelah masuk

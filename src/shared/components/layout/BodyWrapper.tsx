@@ -1,7 +1,7 @@
 import React from "react";
 import { ScrollView, View, type ViewProps } from "react-native";
 import { StatusBar } from "expo-status-bar";
-import { ArthanaScrollShadow } from "../ui/ArthanaScrollShadow";
+import { ArthanaScrollShadow, type ArthanaScrollShadowProps } from "../ui/ArthanaScrollShadow";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useUniwind } from "uniwind";
 
@@ -11,6 +11,7 @@ export interface BodyWrapperProps extends ViewProps {
   footer?: React.ReactNode;
   scrollable?: boolean;
   withScrollShadow?: boolean;
+  scrollShadowProps?: Pick<ArthanaScrollShadowProps, "size" | "visibility">;
   noPadding?: boolean;
   contentClassName?: string;
   stickyHeaderIndices?: number[];
@@ -22,6 +23,7 @@ export function BodyWrapper({
   footer,
   scrollable = false,
   withScrollShadow = false,
+  scrollShadowProps,
   noPadding = false,
   className = "",
   contentClassName = "",
@@ -57,7 +59,7 @@ export function BodyWrapper({
 
       {scrollable ? (
         withScrollShadow ? (
-          <ArthanaScrollShadow size={36} className="flex-1">
+          <ArthanaScrollShadow size={36} className="flex-1" {...scrollShadowProps}>
             {scrollViewElement}
           </ArthanaScrollShadow>
         ) : (

@@ -1,5 +1,6 @@
-import i18n, { initialLanguage } from "@/core/i18n";
+import { resetLanguagePreference } from "@/core/i18n/language-preferences";
 import { resetThemeMode } from "@/core/theme/themePreferences";
+import { resetDashboardPattern } from "@/core/theme/dashboard-pattern";
 import { resetTabBarVariant } from "@/shared/components/layout/tabBarVariantStore";
 import { restoreProfilePersona } from "@/core/theme/profile-persona";
 import { clearFinancialState, hydrateFinancialState } from "@/features/finance/presentation";
@@ -16,7 +17,8 @@ export function clearProfileCaches() {
 
 export async function resetAppPreferences() {
   resetThemeMode();
-  await Promise.all([resetTabBarVariant(), i18n.changeLanguage(initialLanguage)]);
+  resetDashboardPattern();
+  await Promise.all([resetTabBarVariant(), resetLanguagePreference()]);
 }
 
 export async function hydrateProfile(profile: LocalProfileEntity, resetCaches: boolean) {

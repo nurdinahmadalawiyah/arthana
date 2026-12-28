@@ -78,7 +78,6 @@ export function GoalContributionSheet({
             },
           }}
           accessibilityLabel={label}
-          inputClassName="font-bold tabular-nums"
           prefix={prefix}
         />
       </ArthanaFormField>

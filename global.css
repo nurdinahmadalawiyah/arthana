@@ -9,16 +9,26 @@
   @media (orientation: landscape) and (width >= 768px) and (height >= 600px)
 );
 
+@theme static {
+  --color-on-primary-pill: #0f8542;
+  --color-on-primary-pill-pressed: #0e783b;
+  --color-on-primary-button: #12a150;
+  --color-on-primary-button-pressed: #109148;
+  --color-on-primary-avatar: #0f8542;
+  --color-on-primary-avatar-pressed: #0e783b;
+  --color-on-primary-border: rgba(255, 255, 255, 0.15);
+}
+
 @layer theme {
   :root {
     @variant light {
       --accent: var(--success);
-      --accent-foreground: #000000;
+      --accent-foreground: #ffffff;
     }
 
     @variant dark {
       --accent: var(--success);
-      --accent-foreground: #000000;
+      --accent-foreground: #ffffff;
     }
   }
 }
