@@ -129,7 +129,7 @@ function AppNavigator() {
               <Stack.Screen name="(onboarding)/quiz/index" options={{ gestureEnabled: false }} />
               <Stack.Screen
                 name="(onboarding)/quiz-loading/index"
-                options={{ gestureEnabled: false }}
+                options={{ animation: "fade", animationDuration: 320, gestureEnabled: false }}
               />
               <Stack.Screen
                 name="(onboarding)/reveal/index"
