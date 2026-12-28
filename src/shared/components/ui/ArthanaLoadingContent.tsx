@@ -15,7 +15,6 @@ export function ArthanaLoadingContent(props: ArthanaLoadingContentProps) {
     <ArthanaCatMascot
       pose="pose_11_tunggu_sebentar"
       size={isTabletLayout ? 208 : 176}
-      motion={embedded ? "static" : "float"}
       personaId={embedded ? "kakeibo" : undefined}
     />
   );
