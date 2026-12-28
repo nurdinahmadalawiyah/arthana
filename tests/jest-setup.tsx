@@ -290,6 +290,7 @@ jest.mock("@/shared/components/ui", () => {
     ...jest.requireActual("@/shared/components/ui/ArthanaIconButton"),
     ...jest.requireActual("@/shared/components/ui/ArthanaHeaderIconButton"),
     ...jest.requireActual("@/shared/components/ui/ArthanaIconPicker"),
+    ...jest.requireActual("@/shared/components/ui/ArthanaCalendar"),
     ...jest.requireActual("@/shared/components/ui/ArthanaKeypadKey"),
     ...jest.requireActual("@/shared/components/ui/ArthanaListRow"),
     ...jest.requireActual("@/shared/components/ui/ArthanaProgressTrack"),

@@ -20,6 +20,7 @@ function formatYearMonth(year: number, month: number) {
 export interface ArthanaCalendarProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
+  presentation?: ArthanaDialogProps["presentation"];
   title?: string;
   header?: ReactNode;
   cancelVariant?: ArthanaDialogProps["cancelVariant"];
@@ -40,6 +41,7 @@ export interface ArthanaCalendarProps {
 export function ArthanaCalendar({
   isOpen,
   onOpenChange,
+  presentation = "modal",
   title,
   header,
   cancelVariant = "danger-soft",
@@ -275,7 +277,8 @@ export function ArthanaCalendar({
     <ArthanaDialog
       isOpen={isOpen}
       onOpenChange={handleOpenChange}
-      presentation="modal"
+      presentation={presentation}
+      avoidKeyboard={presentation !== "modal"}
       title={pickerTitle ?? title ?? t("calendar.choose_date")}
       cancelLabel={t("calendar.cancel")}
       cancelVariant={cancelVariant}

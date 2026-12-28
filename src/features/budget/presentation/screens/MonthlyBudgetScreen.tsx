@@ -25,7 +25,6 @@ import {
   type BudgetCategoryId,
 } from "@/core/utils/budget-category-catalog";
 import {
-  PERSONA_BUDGET_BUCKETS,
   calculateBucketPercent,
   BUCKET_STEP_PERCENT,
   calculateBucketAmount,
@@ -37,6 +36,7 @@ import {
 } from "../../domain/usecases/monthly-plan";
 import { AutoBudgetBucketCard } from "../components/AutoBudgetBucketCard";
 import { BudgetSetupFooter } from "../components/BudgetSetupFooter";
+import { getBudgetBucketLabelKey } from "../utils/budget-bucket-label";
 
 export function MonthlyBudgetScreen() {
   const { category, amount: requestedAmount } = useLocalSearchParams<{
@@ -137,9 +137,6 @@ export function MonthlyBudgetScreen() {
           const catalog = Object.hasOwn(BUDGET_CATEGORY_CATALOG, key)
             ? BUDGET_CATEGORY_CATALOG[key as BudgetCategoryId]
             : undefined;
-          const template = PERSONA_BUDGET_BUCKETS[method].find(
-            ({ categoryId }) => categoryId === key
-          );
           const percent = calculateBucketPercent(amount, income);
           return (
             <Fragment key={key}>
@@ -147,11 +144,7 @@ export function MonthlyBudgetScreen() {
               <AutoBudgetBucketCard
                 item={{
                   id: key,
-                  label: template
-                    ? t(`budget.preview.buckets.${method}.${template.key}`)
-                    : catalog
-                      ? t(catalog.titleKey)
-                      : key,
+                  label: catalog ? t(getBudgetBucketLabelKey(method, catalog.id)) : key,
                   icon: catalog?.iconName ?? "wallet",
                   amount,
                   percent,

@@ -52,7 +52,9 @@ Sesi profil diekspos melalui `auth/presentation/services/profile-session.ts`, se
 
 Menghilangkan _"blank state hell"_. Setelah kuis pertama, sistem membuatkan kategori dan proporsi limit pengeluaran berdasarkan metode terpilih dan pemasukan bulanan pengguna ketika pengguna mengonfirmasi setup.
 
-**Arsitektur onboarding:** `features/onboarding` memiliki screen pemasukan, preview budget, saldo awal, dan setup selesai. Gate dan controller berada di presentation; aturan akses serta orkestrasi penyelesaian setup berada di domain. `core/di/onboarding.ts` merangkai use case dengan kontrak sesi Auth, pilihan Quiz, dan use case Budget. Budget tetap memiliki validasi nominal, aturan alokasi dan repository SQLite. Auth hanya mempublikasikan profil selesai setelah budget tersimpan untuk ID profil yang sama. Tidak ada database, repository, atau store baru untuk onboarding; status selesai tetap diturunkan dari SQLite.
+**Arsitektur onboarding:** `features/onboarding` memiliki screen pemasukan, preview budget, saldo awal, setup target opsional, dan setup selesai. Gate dan controller berada di presentation; aturan akses serta orkestrasi penyelesaian setup berada di domain. `core/di/onboarding.ts` merangkai use case dengan kontrak sesi Auth, pilihan Quiz, dan use case Budget. Budget tetap memiliki validasi nominal, aturan alokasi dan repository SQLite. Auth hanya mempublikasikan profil selesai setelah budget tersimpan untuk ID profil yang sama. Tidak ada database, repository, atau store baru untuk onboarding; status selesai tetap diturunkan dari SQLite.
+
+**Setup target pertama:** Setelah Cash Setup sukses, pengguna yang memilih Sinking Fund saat onboarding dapat membuat satu target melalui form Goals yang sudah ada atau memilih Nanti aja. Saran setoran dan estimasi durasi memakai alokasi Target Utama yang telah disimpan, termasuk penyesuaian di Budget Preview. Target tersimpan lewat alur finansial yang sama tanpa setoran otomatis atau perubahan saldo Cash. Jika langkah opsional dilewati atau aplikasi ditutup setelah Cash Setup, budget tetap utuh dan pengguna dapat membuat target pertamanya dari Dashboard. Metode lain langsung menuju Setup Complete.
 
 ### 3. 💸 Core Cashflow Tracker & Impulse Detector
 
@@ -67,6 +69,22 @@ Menghilangkan _"blank state hell"_. Setelah kuis pertama, sistem membuatkan kate
 ### 4. 🎯 Goals & Sinking Funds
 
 Pelacakan tabungan berbasis tujuan spesifik (Dana Darurat, Liburan, Nikah, dll.) lengkap dengan _progress tracker_ visual dan perhitungan kontribusi rutin otomatis.
+
+Semua metode budgeting memakai **batas lunak setoran bulanan**. Semua target berbagi satu pos. Arthana menghitung sisanya dari alokasi bulan berjalan dikurangi total setoran ke seluruh target dari semua kantong, termasuk target yang sudah tercapai. Nominal target tetap bebas.
+
+Nama pos di dialog mengikuti Budget Preview dan metode yang tersimpan untuk bulan berjalan.
+
+| Metode       | Pos setoran target    |
+| ------------ | --------------------- |
+| 50/30/20     | Tabungan & masa depan |
+| Kakeibo      | Pengalaman & tabungan |
+| Zero-Based   | Tabungan & target     |
+| Sinking Fund | Target utama          |
+| FIRE Mode    | Investasi & kebebasan |
+
+Misalnya, dari budget Rp1.500.000, kamu sudah menyetor Rp1.000.000 untuk laptop dan Rp300.000 untuk liburan. Sisa budget bulan ini Rp200.000. Kalau kamu menyetor Rp500.000 lagi, Arthana meminta konfirmasi karena totalnya akan menjadi Rp1.800.000, lebih Rp300.000 dari budget. Pilih **Ubah setoran** untuk kembali ke form atau **Tetap simpan** jika saldo tersedia di kantong mencukupi.
+
+Konfirmasi berlaku saat menambah atau menaikkan setoran. Saat mengedit, nominal lama diganti agar tidak terhitung dua kali. **Setup Target** setelah Cash Setup tetap opsional dan khusus Sinking Fund.
 
 #### 5. 💬 Weekly Financial Insight (_Arthana Pulse_)
 
@@ -289,6 +307,7 @@ Gunakan development build dengan konfigurasi OAuth valid dan perangkat pengujian
 - Selesaikan lima pertanyaan secara offline dengan pilihan satu metode yang sama; ulangi untuk kelima metode. Uji skor seri Kakeibo dan Sinking Fund dengan dua poin masing-masing, lalu pastikan jawaban Q3/Q4 menentukan pemenang sesuai urutan tie-break.
 - Kembali ke pertanyaan sebelumnya dan ganti jawaban. Periksa bahwa jawaban terakhir menggantikan jawaban lama dan tombol lanjut hanya aktif setelah opsi dipilih.
 - Pada hasil kuis, preview metode lain lalu batalkan. Periksa bahwa persona dan tema kembali ke pilihan sebelumnya. Pilih metode lain dan selesaikan setup, lalu buka ulang aplikasi untuk memastikan metode akhir yang tersimpan.
+- Untuk Sinking Fund, ubah alokasi Target Utama di Budget Preview, selesaikan Cash Setup, lalu buat target pertama. Cocokkan saran setoran dan estimasi dengan alokasi final. Pastikan target muncul di Dashboard/Goals dengan setoran Rp0, tanpa perubahan saldo Cash. Pada profil uji lain, tutup form, pilih Nanti aja atau tutup paksa aplikasi saat Setup Target; pembukaan aplikasi berikutnya harus masuk Dashboard tanpa mengulang kuis, dan target dapat dibuat dari Dashboard. Metode lain langsung menuju Setup Complete.
 - Dari Profil, ulangi kuis, batalkan di intro atau hasil, lalu ulangi dan konfirmasi metode berbeda. Bandingkan periode, limit, transaksi, saldo kantong, dan Goals sebelum/sesudah. Semuanya harus tetap sama, kecuali metode aktif dan tema setelah konfirmasi.
 - Jika penyimpanan kuis ulang gagal, pastikan pilihan dan warna pratinjau tetap sesuai. Coba simpan lagi, lalu periksa metode aktif di Profil. Jika pengguna membatalkan, tema harus kembali ke metode yang tersimpan.
 - Buka halaman loading, hasil, atau setup tanpa sesi kuis yang sah. Aplikasi harus mengarahkan ke alur kuis atau dashboard tanpa menyimpan metode fallback. Reset profil harus membuang sesi kuis sementara.
@@ -299,6 +318,7 @@ Gunakan development build dengan konfigurasi OAuth valid dan perangkat pengujian
 - Buka Pengaturan → Budget bulanan. Ubah alokasi hingga jumlahnya sesuai pemasukan rencana, simpan, lalu periksa dashboard. Limit bulan lain, saldo kantong dan Goals tidak berubah. Preset dari detail kategori membuka editor yang sama untuk ditinjau. Metode dan label kategori mengikuti periode yang dibuka. **Kembalikan pembagian awal** membagi ulang draft sesuai template dengan pemasukan yang sedang diedit; data baru berubah setelah simpan.
 - Pada profil uji, periksa pergantian bulan: periode berjalan yang sudah ada tetap utuh; periode baru menyalin plan lampau terakhir untuk metode yang sama atau menggunakan template metode aktif baru. Jika plan memerlukan peninjauan, konfirmasi melalui editor.
 - Uji transaksi pada bulan dengan limit tersedia, lalu tanggal yang belum memiliki periode atau limit kategori; penolakan tidak boleh mengubah saldo, transaksi atau dana target. Uji transfer, edit, hapus, serta setoran target dan buka ulang aplikasi.
+- Uji setoran di kelima metode melalui Detail Target, Tambah Transaksi, dan Edit Transaksi. Cocokkan nama pos dengan Budget Preview dalam bahasa Indonesia dan Inggris. Nominal tepat sebesar sisa budget langsung tersimpan, sedangkan kelebihan Rp1 memicu dialog. Batalkan dan cek isian tetap ada. Konfirmasi sekali, buka ulang aplikasi, lalu cek riwayat dan total di Dashboard. Cek juga alokasi Rp0, saldo kurang, dan tanggal di bulan lain.
 - Uji pilihan bahasa, tema dan tab awal dalam kondisi sukses/gagal, lalu buka ulang aplikasi. Gunakan Android/iOS HP dan tablet: buka ketiga picker Settings; scroll panjang, geser untuk menutup, batal/konfirmasi, fokus dan backspace pada input, keyboard terbuka/tertutup, serta sheet samping tablet.
 - Jalankan `npm run typecheck`, `npm run lint`, `npm run format:check`, dan `npm test`. ESLint memeriksa batas layer dan pemakaian foundation HeroUI selain aturan TypeScript/Expo.
 

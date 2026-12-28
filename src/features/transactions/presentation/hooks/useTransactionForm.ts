@@ -8,6 +8,7 @@ import { formatRupiahDisplay } from "@/core/utils/currency";
 import { BUDGET_CATEGORY_CATALOG } from "@/core/utils/budget-category-catalog";
 import { useAllPockets } from "@/features/pockets/presentation/hooks/useAllPockets";
 import { useFinanceStore } from "@/features/finance/presentation";
+import type { GoalBudgetWarning } from "@/features/finance/domain/goal-budget";
 import { getTransactionEditBase } from "@/features/finance/domain/usecases/finance-actions";
 import { getSavedAmount } from "@/features/goals/domain/goal";
 import { useArthanaAmountKeypad } from "@/shared/hooks/useArthanaAmountKeypad";
@@ -80,6 +81,7 @@ export function useTransactionForm({
     transaction?.isImpulsive ?? null
   );
   const [isConfirmingSavings, setIsConfirmingSavings] = useState(false);
+  const [budgetWarning, setBudgetWarning] = useState<GoalBudgetWarning>();
   const [discardAction, setDiscardAction] = useState<() => void>();
   const [leaving, setLeaving] = useState(false);
   const [hasSaveError, setHasSaveError] = useState(false);
@@ -202,7 +204,7 @@ export function useTransactionForm({
     else router.replace("/(tabs)/transactions");
   }
 
-  async function save(confirmed = false) {
+  async function save(confirmation?: { savings?: boolean; goalBudget?: GoalBudgetWarning }) {
     if (didSave.current || !canSave || !pocket || amount === null) return;
     const source = formPockets.find(({ id }) => id === pocket.id);
     const target = formPockets.find(({ id }) => id === destination?.id);
@@ -210,7 +212,7 @@ export function useTransactionForm({
     const expense =
       type === "expense" && subcategoryId ? { type, subcategoryId, isImpulsive } : null;
     Keyboard.dismiss();
-    if (savingsUsed > 0 && !confirmed) {
+    if (savingsUsed > 0 && !confirmation?.savings) {
       setIsConfirmingSavings(true);
       return;
     }
@@ -227,7 +229,7 @@ export function useTransactionForm({
       date,
       timeLabel: transaction?.timeLabel ?? toLocalTimeLabel(now),
     };
-    let saved = false;
+    let saved: boolean | GoalBudgetWarning = false;
     if (transaction) {
       const updated = { ...transaction, ...draft, pocketId: pocket.id, pocketLabel: pocket.name };
       if (updated.type === "transfer" && destination && target) {
@@ -243,7 +245,9 @@ export function useTransactionForm({
       } else if (updated.type === "goal") {
         saved = await editTransaction(
           { ...updated, title: draft.note || updated.goalName },
-          source
+          source,
+          undefined,
+          confirmation?.goalBudget
         );
       } else if (updated.type === "income" || updated.type === "expense") {
         saved = await editTransaction(
@@ -271,7 +275,8 @@ export function useTransactionForm({
             note: draft.note,
             timeLabel: draft.timeLabel,
           },
-          source
+          source,
+          confirmation?.goalBudget
         ));
     } else if (type === "transfer") {
       saved = !!target && (await recordTransfer(draft, source, target));
@@ -292,9 +297,13 @@ export function useTransactionForm({
         source
       );
     }
-    if (!saved) {
+    if (saved !== true) {
       didSave.current = false;
-      setHasSaveError(true);
+      setHasSaveError(saved === false);
+      if (saved) {
+        closeKeypad();
+        setBudgetWarning(saved);
+      }
       return;
     }
     setLeaving(true);
@@ -324,6 +333,8 @@ export function useTransactionForm({
     setImpulsiveOverride,
     isConfirmingSavings,
     setIsConfirmingSavings,
+    budgetWarning,
+    setBudgetWarning,
     discardAction,
     setDiscardAction,
     leaving,

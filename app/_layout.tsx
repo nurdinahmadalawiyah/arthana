@@ -143,6 +143,10 @@ function AppNavigator() {
               />
               <Stack.Protected guard={ready}>
                 <Stack.Screen
+                  name="(onboarding)/target-setup/index"
+                  options={{ gestureEnabled: false }}
+                />
+                <Stack.Screen
                   name="(onboarding)/setup-complete/index"
                   options={{ gestureEnabled: false }}
                 />

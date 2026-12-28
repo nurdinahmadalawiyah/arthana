@@ -128,15 +128,24 @@ test("SQLite finance snapshot and ledger writes are owner scoped, atomic and mon
         }),
         true
       );
-      assert.equal(
-        await actions.recordContribution(
-          state.goals[0].id,
-          { amount: 6000, date: draft.date },
-          cash
-        ),
-        true
-      );
+      const goalId = state.goals[0].id;
+      const contribution = { amount: 6000, date: draft.date };
+      const warning = await actions.recordContribution(goalId, contribution, cash);
+      assert.ok(typeof warning === "object");
+      assert.deepEqual(warning, {
+        month,
+        method: "kakeibo",
+        budget: 2500,
+        remaining: 2500,
+        amount: 6000,
+        totalAfter: 6000,
+        excess: 3500,
+      });
+      const pending = (await financeRepositoryImpl.openFinanceState(profile.id)).state;
+      assert.equal(pending.goals[0].contributions.length, 0);
+      assert.equal(await actions.recordContribution(goalId, contribution, cash, warning), true);
       const reloaded = (await financeRepositoryImpl.openFinanceState(profile.id)).state;
+      assert.equal(reloaded.goals[0].contributions.length, 1);
       assert.equal(reloaded.goals[0].contributions[0].amount, 6000);
       assert.equal(reloaded.pockets[cash.id].balance, 7000);
       assert.equal(await actions.removeGoal("nonexistent"), false);

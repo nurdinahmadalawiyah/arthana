@@ -2,7 +2,49 @@ import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import { formatRupiahDisplay } from "@/core/utils/currency";
 import { ArthanaIconBox, ArthanaChoiceChip } from "@/shared/components/ui";
-import { GOAL_CONTRIBUTION_PERIODS, type GoalContributionPeriod } from "../../domain/goal";
+import {
+  GOAL_CONTRIBUTION_PERIODS,
+  getGoalBudgetPlan,
+  type GoalContributionPeriod,
+} from "../../domain/goal";
+
+export function GoalBudgetPlanCallout({
+  remaining,
+  monthlyBudget,
+  requiredMonthlyAmount,
+}: {
+  remaining: number;
+  monthlyBudget: number;
+  requiredMonthlyAmount: number | null;
+}) {
+  const { t } = useTranslation();
+  const plan = getGoalBudgetPlan(remaining, monthlyBudget);
+  return (
+    <View className="flex-row items-start gap-3 rounded-2xl border border-border bg-surface p-3.5">
+      <ArthanaIconBox name="goalsOutline" tone="accent" size={18} boxSize={36} />
+      <View className="min-w-0 flex-1 gap-1">
+        <Text className="text-xs font-medium text-muted">{t("goals.plan.budget_title")}</Text>
+        {plan ? (
+          <>
+            <Text className="text-lg font-extrabold tabular-nums text-foreground">
+              {t("goals.plan.monthly_amount", {
+                amount: formatRupiahDisplay(plan.monthlyAmount, t("dashboard.currency_prefix")),
+              })}
+            </Text>
+            <Text className="text-xs leading-4 text-muted">
+              {t("goals.plan.budget_estimate", { count: plan.months })}
+            </Text>
+          </>
+        ) : (
+          <Text className="text-sm text-muted">{t("goals.plan.budget_zero")}</Text>
+        )}
+        {requiredMonthlyAmount !== null && requiredMonthlyAmount > monthlyBudget && (
+          <Text className="text-xs leading-4 text-muted">{t("goals.plan.budget_shortfall")}</Text>
+        )}
+      </View>
+    </View>
+  );
+}
 
 export function GoalPlanCallout({
   amount,

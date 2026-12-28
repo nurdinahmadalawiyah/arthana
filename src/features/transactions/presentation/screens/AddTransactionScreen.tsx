@@ -20,6 +20,7 @@ import { useThemeColor } from "heroui-native/hooks";
 import { colorKit } from "heroui-native/utils";
 import { formatRupiahDisplay } from "@/core/utils/currency";
 import { getPocketSavings, type GoalIcon } from "@/features/goals/domain/goal";
+import { GoalBudgetDialog } from "@/features/goals/presentation/components/GoalBudgetDialog";
 import {
   ArthanaButton,
   ArthanaChoiceCarousel,
@@ -145,6 +146,8 @@ export function AddTransactionScreen({
     setImpulsiveOverride,
     isConfirmingSavings,
     setIsConfirmingSavings,
+    budgetWarning,
+    setBudgetWarning,
     discardAction,
     setDiscardAction,
     leaving,
@@ -716,6 +719,11 @@ export function AddTransactionScreen({
           }}
         />
       )}
+      <GoalBudgetDialog
+        warning={budgetWarning}
+        onDismiss={() => setBudgetWarning(undefined)}
+        onConfirm={(goalBudget) => save({ goalBudget })}
+      />
       <ArthanaDialog
         isOpen={isConfirmingSavings}
         presentation="modal"
@@ -735,7 +743,7 @@ export function AddTransactionScreen({
           .join(" ")}
         cancelLabel={t("transactions.add.edit_draft")}
         confirmLabel={t("transactions.add.save_anyway")}
-        onConfirm={() => save(true)}
+        onConfirm={() => save({ savings: true })}
       />
       <ArthanaDialog
         isOpen={!!discardAction}

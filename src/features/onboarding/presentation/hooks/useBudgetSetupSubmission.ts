@@ -38,7 +38,8 @@ export function useBudgetSetupSubmission(params: SubmissionParams) {
     setSaving(true);
     try {
       const outcome = await submitBudgetSetup({ ...params, cash: params.cash });
-      if (outcome.status === "saved") router.replace("/setup-complete");
+      if (outcome.status === "saved")
+        router.replace(params.methodId === "sinking_fund" ? "/target-setup" : "/setup-complete");
       else if (outcome.status === "warning") {
         show({ variant: "warning", title: t(outcome.messageKey) });
         if (outcome.redirect) router.replace(outcome.redirect);

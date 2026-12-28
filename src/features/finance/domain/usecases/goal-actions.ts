@@ -8,6 +8,7 @@ import {
   type GoalSettings,
 } from "@/features/goals/domain/goal";
 import { canTransferFromBalance } from "@/features/transactions/domain/transactionEntry";
+import { getGoalBudgetWarning, type GoalBudgetWarning } from "../goal-budget";
 import type { FinanceActions, CommitFinance } from "./finance-action-contracts";
 
 export function createGoalActions(
@@ -33,8 +34,8 @@ export function createGoalActions(
         if (!goals.some((goal) => goal.id === id)) throw new NotFoundException("goal-unavailable");
         return { goals: goals.filter((goal) => goal.id !== id) };
       }),
-    recordContribution: async (goalId, draft, pocket) => {
-      let recorded = false;
+    recordContribution: async (goalId, draft, pocket, confirmedBudget) => {
+      let warning: GoalBudgetWarning | undefined;
       const committed = await set((state) => {
         const current = state.pockets[pocket.id];
         if (!current) throw new NotFoundException("pocket-unavailable");
@@ -49,7 +50,9 @@ export function createGoalActions(
           throw new ValidationException("invalid-goal-contribution");
         }
 
-        recorded = true;
+        warning = getGoalBudgetWarning(state, draft, confirmedBudget);
+        if (warning) return state;
+
         const entry: GoalContribution = {
           ...draft,
           id: `contribution-${state.goalSequence}`,
@@ -63,7 +66,7 @@ export function createGoalActions(
           ),
         };
       });
-      return committed && recorded;
+      return warning ?? committed;
     },
   };
 }

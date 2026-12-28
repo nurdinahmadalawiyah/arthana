@@ -247,13 +247,14 @@ export function GoalDetailScreen({ goalId }: { goalId?: string }) {
           goalName={name}
           isOpen={sheet.isOpen}
           onOpenChange={onOpenChange}
-          onSave={(amount, pocket) => {
+          onSave={(amount, pocket, confirmedBudget) => {
             const now = new Date();
             const timeLabel = toLocalTimeLabel(now);
             return recordContribution(
               goal.id,
               { amount, date: getGoalDate(now), timeLabel },
-              pocket
+              pocket,
+              confirmedBudget
             );
           }}
         />
