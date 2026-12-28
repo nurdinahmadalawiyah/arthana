@@ -9,6 +9,7 @@ import {
   ArthanaChoiceChip,
   ArthanaInlineFeedback,
   ArthanaLinkButton,
+  ArthanaScrollShadow,
 } from "@/shared/components/ui";
 import {
   EXPENSE_CATEGORIES,
@@ -40,9 +41,10 @@ export function ExpenseSubcategoryPicker(props: ExpenseSubcategoryPickerProps) {
   } = props;
   const { t } = useTranslation();
   const { customSubcategories, getLabel, hasLoadError, retry } = useExpenseSubcategories();
-  const [accentForeground, defaultSoftForeground] = useThemeColor([
+  const [accentForeground, defaultSoftForeground, overlay] = useThemeColor([
     "accent-foreground",
     "default-soft-foreground",
+    "overlay",
   ]);
   const { fontScale } = useWindowDimensions();
   const [gridWidth, setGridWidth] = useState(0);
@@ -109,17 +111,19 @@ export function ExpenseSubcategoryPicker(props: ExpenseSubcategoryPickerProps) {
       >
         {categoryIds.length > 1 && <ArthanaSectionHeader title={title} className="px-1" />}
         {horizontal ? (
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            nestedScrollEnabled
-            directionalLockEnabled
-            keyboardShouldPersistTaps="handled"
-            className="grow-0"
-            contentContainerClassName="gap-2 py-1.5"
-          >
-            {options.map(renderTile)}
-          </ScrollView>
+          <ArthanaScrollShadow orientation="horizontal" className="grow-0" color={overlay}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              nestedScrollEnabled
+              directionalLockEnabled
+              keyboardShouldPersistTaps="handled"
+              className="grow-0"
+              contentContainerClassName="gap-2 py-1.5"
+            >
+              {options.map(renderTile)}
+            </ScrollView>
+          </ArthanaScrollShadow>
         ) : (
           <ArthanaResponsiveGrid>
             {options.map((id) => (

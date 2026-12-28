@@ -12,6 +12,7 @@ import "../global.css";
 import { logException } from "@/core/logger/logger";
 import { refreshSystemLanguage, restoreLanguagePreference } from "@/core/i18n/language-preferences";
 import { restoreThemePreferences } from "@/core/theme/themePreferences";
+import { restoreDashboardPattern } from "@/core/theme/dashboard-pattern";
 import { GuestNameRecoverySheet } from "@/features/auth/presentation/components/GuestNameRecoverySheet";
 import { SessionErrorScreen } from "@/features/auth/presentation/screens/SessionErrorScreen";
 import {
@@ -54,6 +55,7 @@ function AppNavigator() {
     let active = true;
     void Promise.allSettled([
       restoreThemePreferences(),
+      restoreDashboardPattern(),
       restoreLanguagePreference(),
       initializeSession(),
     ]).then((results) => {

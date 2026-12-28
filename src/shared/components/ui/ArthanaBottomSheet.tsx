@@ -25,7 +25,8 @@ import Animated, {
 import { scheduleOnRN } from "react-native-worklets";
 import { BottomSheet, type BottomSheetRef } from "heroui-native/bottom-sheet";
 import { SHEET_SPRING, useModalSheetTransition } from "./sheet-modal-transition";
-import { ArthanaScrollShadow } from "./ArthanaScrollShadow";
+import { ArthanaScrollShadow, DEFAULT_SCROLL_SHADOW_SIZE } from "./ArthanaScrollShadow";
+import { ArthanaSheetBody, SheetBodyContext } from "./ArthanaSheetBody";
 import { ArthanaIconButton } from "./ArthanaIconButton";
 import { arthanaTypography } from "./ArthanaTypography";
 import { useThemeColor } from "heroui-native/hooks";
@@ -33,11 +34,7 @@ import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { logException } from "@/core/logger/logger";
 import { useResponsive } from "@/shared/hooks/useResponsive";
-import {
-  ArthanaSheetScrollView,
-  SheetDragContext,
-  useSheetPanGesture,
-} from "./ArthanaSheetScrollView";
+import { SheetDragContext, useSheetPanGesture } from "./ArthanaSheetScrollView";
 
 export interface ArthanaBottomSheetProps {
   isOpen: boolean;
@@ -52,6 +49,8 @@ export interface ArthanaBottomSheetProps {
   avoidKeyboard?: boolean;
   /** Wrap plain content in a scroll view, keeping the header and footer outside it. */
   scrollable?: boolean;
+  /** Defaults to enabled for scrollable content, including a caller-owned ArthanaSheetBody. */
+  withScrollShadow?: boolean;
   /** Provide this instead of scrollable when the caller owns its scroll view. */
   scrollableRef?: React.RefObject<React.ComponentRef<typeof ScrollView> | null>;
   /** Opt simple Android pickers into native nested scrolling; keyboard-aware forms stay modal. */
@@ -79,6 +78,7 @@ export interface ArthanaBottomSheetProps {
   tabletPresentation?: "side-sheet" | "bottom-sheet";
   /** Allow horizontal swipe to dismiss the tablet side sheet. */
   sideSheetSwipeToDismiss?: boolean;
+  /** Optional side-sheet override. Otherwise follows withScrollShadow. */
   withSideSheetScrollShadow?: boolean;
 }
 
@@ -397,6 +397,43 @@ function NativeArthanaBottomSheet({
   );
 }
 
+// Android draws both requested fades even at the ends. Keep the native scroll
+// view for nested scrolling and enable only edges with content beyond them.
+function AndroidFadingScrollView(props: React.ComponentPropsWithRef<typeof ScrollView>) {
+  const metrics = useRef({ viewport: 0, content: 0, offset: 0 });
+  const [edges, setEdges] = useState({ start: 0, end: 0 });
+
+  function updateEdges() {
+    const { viewport, content, offset } = metrics.current;
+    const maxOffset = viewport > 0 ? Math.max(0, content - viewport) : 0;
+    const start = maxOffset > 1 && offset > 1 ? DEFAULT_SCROLL_SHADOW_SIZE : 0;
+    const end = maxOffset - Math.max(0, offset) > 1 ? DEFAULT_SCROLL_SHADOW_SIZE : 0;
+    setEdges((previous) =>
+      previous.start === start && previous.end === end ? previous : { start, end }
+    );
+  }
+
+  return (
+    <ScrollView
+      {...props}
+      fadingEdgeLength={edges}
+      onLayout={({ nativeEvent }) => {
+        metrics.current.viewport = nativeEvent.layout.height;
+        updateEdges();
+      }}
+      onContentSizeChange={(_, height) => {
+        metrics.current.content = height;
+        updateEdges();
+      }}
+      onScroll={({ nativeEvent }) => {
+        metrics.current.offset = nativeEvent.contentOffset.y;
+        updateEdges();
+      }}
+      scrollEventThrottle={32}
+    />
+  );
+}
+
 function TabletSideSheet({
   isOpen,
   onOpenChange,
@@ -421,7 +458,7 @@ function TabletSideSheet({
   const { width: windowWidth } = useWindowDimensions();
   const overlayColor = useThemeColor("overlay");
   const withNativeScrollShadow = withSideSheetScrollShadow && Platform.OS === "android";
-  const [showTopScrollShadow, setShowTopScrollShadow] = useState(false);
+  const SideScrollView = withNativeScrollShadow ? AndroidFadingScrollView : ScrollView;
   const trackAndroidKeyboard = avoidKeyboard && Platform.OS === "android";
   const keyboardTop = useAndroidKeyboardTop(trackAndroidKeyboard && isOpen);
   const shouldPadForKeyboard = avoidKeyboard && Platform.OS === "ios";
@@ -441,7 +478,6 @@ function TabletSideSheet({
     onDismiss,
     onOpenChange,
     onDismissed,
-    onClosed: () => setShowTopScrollShadow(false),
   });
 
   const panGesture = useMemo(
@@ -475,25 +511,16 @@ function TabletSideSheet({
   }
 
   const scrollView = (
-    <ScrollView
+    <SideScrollView
       ref={scrollableRef}
       style={{ flex: 1 }}
-      fadingEdgeLength={
-        withNativeScrollShadow ? { start: showTopScrollShadow ? 36 : 0, end: 36 } : undefined
-      }
-      onScroll={
-        withNativeScrollShadow
-          ? ({ nativeEvent }) => setShowTopScrollShadow(nativeEvent.contentOffset.y > 0)
-          : undefined
-      }
-      scrollEventThrottle={withNativeScrollShadow ? 32 : undefined}
       showsVerticalScrollIndicator={false}
       bounces={false}
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={sheetStyles.sections}
     >
       {children}
-    </ScrollView>
+    </SideScrollView>
   );
 
   return (
@@ -562,7 +589,7 @@ function TabletSideSheet({
               </View>
 
               {withSideSheetScrollShadow && Platform.OS !== "android" ? (
-                <ArthanaScrollShadow style={{ flex: 1 }} color={overlayColor} size={36}>
+                <ArthanaScrollShadow style={{ flex: 1 }} color={overlayColor}>
                   {scrollView}
                 </ArthanaScrollShadow>
               ) : (
@@ -747,48 +774,68 @@ function ModalArthanaBottomSheet({
 export function ArthanaBottomSheet({
   tabletPresentation = "side-sheet",
   scrollable = false,
+  scrollableRef,
+  withScrollShadow = scrollable || !!scrollableRef,
+  withSideSheetScrollShadow = withScrollShadow,
   androidScrollMode = "modal",
   ...props
 }: ArthanaBottomSheetProps) {
   const { isTabletLayout } = useResponsive();
   const internalScrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const isSideSheet = isTabletLayout && tabletPresentation === "side-sheet";
+  const bodyContext = useMemo(
+    () => ({ isSideSheet, withScrollShadow }),
+    [isSideSheet, withScrollShadow]
+  );
 
-  if (isTabletLayout && tabletPresentation === "side-sheet") {
-    return <TabletSideSheet {...props} />;
+  if (isSideSheet) {
+    return (
+      <TabletSideSheet
+        {...props}
+        scrollableRef={scrollableRef}
+        withSideSheetScrollShadow={withSideSheetScrollShadow}
+      >
+        <SheetBodyContext.Provider value={bodyContext}>{props.children}</SheetBodyContext.Provider>
+      </TabletSideSheet>
+    );
   }
 
   // The side sheet owns its scroll view; only wrap plain content on bottom sheets.
-  const shouldWrapContent = scrollable && !props.scrollableRef;
+  const shouldWrapContent = scrollable && !scrollableRef;
   // Keep existing form/keyboard handling; simple pickers can opt into TrueSheet's nested scroll.
   const useModal =
     props.onBeforeDismiss ||
     !HAS_NATIVE_BOTTOM_SHEET ||
     (Platform.OS === "android" &&
-      (scrollable || props.scrollableRef) &&
+      (scrollable || scrollableRef) &&
       (androidScrollMode !== "native" || props.avoidKeyboard));
   const Sheet = useModal ? ModalArthanaBottomSheet : NativeArthanaBottomSheet;
 
-  if (shouldWrapContent) {
-    // Never attach the custom sheet pan to the native Android scrollable.
-    const nativeAndroidScroll = Platform.OS === "android" && !useModal;
-    const SheetScrollView = nativeAndroidScroll ? ScrollView : ArthanaSheetScrollView;
-    return (
-      <Sheet {...props} scrollableRef={internalScrollRef}>
-        <SheetScrollView
-          ref={internalScrollRef}
-          className="shrink"
-          contentContainerStyle={sheetStyles.sections}
-          nestedScrollEnabled={nativeAndroidScroll ? true : undefined}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-        >
-          {props.children}
-        </SheetScrollView>
-      </Sheet>
-    );
-  }
+  // Never attach the custom sheet pan to the native Android scrollable.
+  const nativeAndroidScroll = Platform.OS === "android" && !useModal;
+  const NativeScrollView = withScrollShadow ? AndroidFadingScrollView : ScrollView;
+  const SheetScrollView = nativeAndroidScroll ? NativeScrollView : ArthanaSheetBody;
 
-  return <Sheet {...props} />;
+  return (
+    <Sheet {...props} scrollableRef={shouldWrapContent ? internalScrollRef : scrollableRef}>
+      <SheetBodyContext.Provider value={bodyContext}>
+        {shouldWrapContent ? (
+          <SheetScrollView
+            ref={internalScrollRef}
+            className="shrink"
+            contentContainerStyle={sheetStyles.sections}
+            nestedScrollEnabled={nativeAndroidScroll ? true : undefined}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+          >
+            {props.children}
+          </SheetScrollView>
+        ) : (
+          props.children
+        )}
+      </SheetBodyContext.Provider>
+    </Sheet>
+  );
 }
 
 export type { BottomSheetRef };

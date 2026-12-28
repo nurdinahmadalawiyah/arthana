@@ -265,7 +265,6 @@ export function TransactionFilterSheet({
       title={t("transactions.filters.title")}
       closeLabel={t("transactions.filters.close")}
       scrollableRef={scrollRef}
-      withSideSheetScrollShadow
       footer={
         <ArthanaActionGroup className="items-stretch gap-2">
           <ArthanaButton

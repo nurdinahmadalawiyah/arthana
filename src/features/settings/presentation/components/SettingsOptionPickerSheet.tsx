@@ -25,7 +25,7 @@ export function SettingsOptionPickerSheet({
   title,
   description,
   options,
-  itemClassName,
+  itemClassName = "min-h-18",
   selectedValue,
   onSelect,
   onPreviewChange,

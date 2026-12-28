@@ -202,6 +202,7 @@ Aplikasi akan mengadopsi prinsip desain _Mobile-first_, _Clean_, _Aesthetic_, da
 - **Settings:** Halaman terpisah untuk konfigurasi budget, preferensi, keamanan, backup, informasi aplikasi, dan pengaturan awal; dibuka melalui ikon gear pada Dashboard. Tamu diarahkan ke login untuk fitur yang membutuhkan akun; pengguna terhubung dapat membuka halaman kunci aplikasi dan Backup data (Google Drive, status cadangan, backup manual/otomatis, dan pemulihan).
   - **Bahasa aplikasi:** Ikuti sistem (default), Bahasa Indonesia, atau English. Pengguna dapat melihat preview dan menerapkan pilihan untuk menyimpannya secara lokal. Mode sistem mengikuti bahasa perangkat saat aplikasi dibuka atau kembali aktif, dengan fallback Bahasa Indonesia bila bahasa sistem tidak didukung.
   - **Tema aplikasi:** Ikuti sistem (default), Terang, atau Gelap. Tema langsung berubah untuk pratinjau; pilihan disimpan secara lokal setelah konfirmasi. Jika pemilih ditutup tanpa konfirmasi, kembalikan tema yang tersimpan. Mode sistem mengikuti perubahan tema perangkat secara otomatis.
+  - **Pola beranda** menyediakan Kontur organik (bawaan), Gelombang, Geometris, Gradasi lembut, Doodle finansial, dan Polos. Pratinjau di pemilih memakai contoh nominal dan warna persona aktif. Pilihan hanya disimpan saat pengguna memilih **Terapkan**. Pola berlaku untuk header utama di mode terang dan gelap, sementara header yang muncul saat menggulir tetap polos.
 - **Insights:** Evaluasi mingguan melalui Arthana Pulse di Dashboard.
 
 ## 6. Release Roadmap

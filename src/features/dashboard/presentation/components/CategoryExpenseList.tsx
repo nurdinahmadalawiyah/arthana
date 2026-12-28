@@ -166,7 +166,6 @@ export function CategoryExpenseList({
           title={getLabel(history.id)}
           description={monthLabel}
           closeLabel={t("dashboard.category_detail.close_expenses")}
-          withSideSheetScrollShadow
           scrollableRef={scrollRef}
         >
           <ArthanaSheetBody ref={scrollRef}>{historyContent}</ArthanaSheetBody>

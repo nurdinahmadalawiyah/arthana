@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { View } from "react-native";
+import { useWindowDimensions, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { useUniwind } from "uniwind";
@@ -12,6 +12,12 @@ import {
   type TabBarDesignVariant,
 } from "@/shared/components/layout";
 import { SettingsRow, SettingsSection, useArthanaToast } from "@/shared/components/ui";
+import {
+  DASHBOARD_PATTERNS,
+  isDashboardPattern,
+  saveDashboardPattern,
+  useDashboardPattern,
+} from "@/core/theme/dashboard-pattern";
 import { TAB_BAR_VARIANTS, useTabBarVariant } from "@/shared/components/layout/tabBarVariantStore";
 import {
   LANGUAGE_PREFERENCES,
@@ -39,6 +45,7 @@ import {
 } from "@/core/theme/themePreferences";
 import { useProfilePersona } from "@/shared/hooks/useProfilePersona";
 import { FactoryResetDialog } from "../components/FactoryResetDialog";
+import { DashboardPatternPreview } from "../components/DashboardPatternPreview";
 import { SettingsOptionPickerSheet } from "../components/SettingsOptionPickerSheet";
 import { SettingsProfileCard } from "../components/SettingsProfileCard";
 
@@ -68,6 +75,11 @@ export function SettingsScreen() {
   const languagePreference = useLanguagePreference();
   const [isLanguageSheetOpen, setIsLanguageSheetOpen] = useState(false);
   const [isThemeSheetOpen, setIsThemeSheetOpen] = useState(false);
+  const [isPatternSheetOpen, setIsPatternSheetOpen] = useState(false);
+  const dashboardPattern = useDashboardPattern();
+  const patternLabel = t(`settings.dashboard_pattern.variants.${dashboardPattern}`);
+  const { width, fontScale } = useWindowDimensions();
+  const stackPatternLabel = width / fontScale < 375;
   const [isNavBarSheetOpen, setIsNavBarSheetOpen] = useState(false);
   const { variant: tabBarVariant, setVariant: setTabBarVariant } = useTabBarVariant();
   const themeMode = useThemePreference();
@@ -86,6 +98,15 @@ export function SettingsScreen() {
   const handleSelectTheme = async (nextMode: string) => {
     try {
       await setThemeMode(nextMode);
+    } catch (error) {
+      reportPreferenceError(error);
+      throw error;
+    }
+  };
+
+  const handleSelectPattern = async (nextPattern: string) => {
+    try {
+      await saveDashboardPattern(nextPattern);
     } catch (error) {
       reportPreferenceError(error);
       throw error;
@@ -149,6 +170,15 @@ export function SettingsScreen() {
             valueText={t(`settings.items.theme_${themeMode}`)}
             showChevron
             onPress={() => setIsThemeSheetOpen(true)}
+          />
+          <SettingsRow
+            icon="homeOutline"
+            title={t("settings.dashboard_pattern.title")}
+            accessibilityLabel={`${t("settings.dashboard_pattern.title")}, ${patternLabel}`}
+            subtitle={stackPatternLabel ? patternLabel : undefined}
+            valueText={stackPatternLabel ? undefined : patternLabel}
+            showChevron
+            onPress={() => setIsPatternSheetOpen(true)}
           />
           <SettingsRow
             icon="sliders"
@@ -235,7 +265,6 @@ export function SettingsScreen() {
         isOpen={isLanguageSheetOpen}
         onOpenChange={setIsLanguageSheetOpen}
         title={t("settings.items.language")}
-        itemClassName="min-h-18"
         options={LANGUAGE_PREFERENCES.map((id) => ({
           id,
           title: t(`settings.items.language_${id}`),
@@ -254,7 +283,6 @@ export function SettingsScreen() {
         isOpen={isThemeSheetOpen}
         onOpenChange={setIsThemeSheetOpen}
         title={t("settings.items.theme")}
-        itemClassName="min-h-18"
         options={THEME_MODES.map((mode) => ({
           id: mode,
           title: t(`settings.items.theme_${mode}`),
@@ -270,6 +298,21 @@ export function SettingsScreen() {
         }}
         onDismiss={cancelThemePreview}
         onSelect={handleSelectTheme}
+      />
+
+      <SettingsOptionPickerSheet
+        isOpen={isPatternSheetOpen}
+        onOpenChange={setIsPatternSheetOpen}
+        title={t("settings.dashboard_pattern.title")}
+        options={DASHBOARD_PATTERNS.map((pattern) => ({
+          id: pattern,
+          title: t(`settings.dashboard_pattern.variants.${pattern}`),
+        }))}
+        selectedValue={dashboardPattern}
+        onSelect={handleSelectPattern}
+        renderPreview={(draft) => (
+          <DashboardPatternPreview pattern={isDashboardPattern(draft) ? draft : dashboardPattern} />
+        )}
       />
 
       <SettingsOptionPickerSheet

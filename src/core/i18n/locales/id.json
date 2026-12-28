@@ -1127,6 +1127,17 @@
     "preference_save_error": "Preferensi belum tersimpan. Coba lagi.",
     "title": "Pengaturan",
     "back_a11y": "Kembali ke beranda",
+    "dashboard_pattern": {
+      "title": "Pola beranda",
+      "variants": {
+        "contour": "Kontur organik",
+        "waves": "Gelombang",
+        "geometric": "Geometris",
+        "mesh": "Gradasi lembut",
+        "doodle": "Doodle finansial",
+        "plain": "Polos"
+      }
+    },
     "navigation_style": {
       "title": "Gaya navigasi",
       "variants": {

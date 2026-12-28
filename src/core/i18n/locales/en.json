@@ -1133,6 +1133,17 @@
     "preference_save_error": "Preferences could not be saved. Try again.",
     "title": "Settings",
     "back_a11y": "Back to home",
+    "dashboard_pattern": {
+      "title": "Home pattern",
+      "variants": {
+        "contour": "Organic contour",
+        "waves": "Flowing waves",
+        "geometric": "Geometric",
+        "mesh": "Soft mesh gradient",
+        "doodle": "Financial doodles",
+        "plain": "Plain"
+      }
+    },
     "navigation_style": {
       "title": "Navigation style",
       "variants": {

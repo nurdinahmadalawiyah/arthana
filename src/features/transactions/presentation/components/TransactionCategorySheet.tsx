@@ -61,7 +61,6 @@ export function TransactionCategorySheet({
       title={t("transactions.add.expense_category_question")}
       closeLabel={t("transactions.add.back_to_transaction")}
       scrollable
-      withSideSheetScrollShadow
     >
       <ExpenseSubcategoryPicker
         value={category}

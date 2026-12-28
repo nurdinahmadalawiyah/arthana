@@ -138,7 +138,6 @@ export function CreateExpenseSubcategorySheet({
       closeLabel={t("dashboard.create_expense_category.close")}
       avoidKeyboard
       scrollable
-      withSideSheetScrollShadow
       footer={
         <ArthanaButton
           size="md"

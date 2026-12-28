@@ -1,5 +1,6 @@
 import { resetLanguagePreference } from "@/core/i18n/language-preferences";
 import { resetThemeMode } from "@/core/theme/themePreferences";
+import { resetDashboardPattern } from "@/core/theme/dashboard-pattern";
 import { resetTabBarVariant } from "@/shared/components/layout/tabBarVariantStore";
 import { restoreProfilePersona } from "@/core/theme/profile-persona";
 import { clearFinancialState, hydrateFinancialState } from "@/features/finance/presentation";
@@ -16,6 +17,7 @@ export function clearProfileCaches() {
 
 export async function resetAppPreferences() {
   resetThemeMode();
+  resetDashboardPattern();
   await Promise.all([resetTabBarVariant(), resetLanguagePreference()]);
 }
 

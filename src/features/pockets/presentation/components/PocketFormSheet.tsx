@@ -354,7 +354,6 @@ export function PocketFormSheet({
       }
       avoidKeyboard
       sideSheetSwipeToDismiss={!showSettings || !customIconColor}
-      withSideSheetScrollShadow={showSettings}
       scrollableRef={scrollableRef}
       footer={
         <ArthanaCurrencyActions keypad={keypad}>
@@ -376,7 +375,6 @@ export function PocketFormSheet({
     >
       <ArthanaSheetBody
         ref={scrollableRef}
-        withScrollShadow={showSettings}
         keyboardShouldPersistTaps="handled"
         contentContainerClassName="pb-1"
       >
