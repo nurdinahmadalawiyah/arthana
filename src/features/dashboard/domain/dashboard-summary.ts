@@ -2,7 +2,7 @@ import { toLocalCalendarDate } from "@/core/utils/date";
 import { BUDGET_CATEGORY_KEYS, type BudgetCategoryId } from "@/core/utils/budget-category-catalog";
 import { getPreviewSpending } from "@/features/budget/domain/monthlyBudget";
 import {
-  getGoalContributionTotal,
+  getMonthlyGoalContributions,
   getGoalReachedDate,
   type Goal,
 } from "@/features/goals/domain/goal";
@@ -24,7 +24,7 @@ export function getCategoryBudgetSummary(
   const allocated = allocations[categoryId] ?? 0;
   const amount = spendingId
     ? spending.spentByCategory[spendingId]
-    : goals.reduce((sum, goal) => sum + getGoalContributionTotal(goal, month), 0);
+    : getMonthlyGoalContributions(goals, month);
   return {
     amount,
     allocated,

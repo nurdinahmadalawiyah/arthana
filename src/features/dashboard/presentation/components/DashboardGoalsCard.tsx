@@ -7,12 +7,21 @@ import { Text, View } from "react-native";
 import { getGoalDate, getSavedAmount } from "@/features/goals/domain/goal";
 import { GoalFormSheet } from "@/features/goals/presentation/components/goal-form-sheet";
 import { useFinanceStore } from "@/features/finance/presentation";
+import { currentBudgetMonth } from "@/core/utils/date";
 import { ArthanaButton, ArthanaCard, ArthanaLinkButton } from "@/shared/components/ui";
+import { useProfilePersona } from "@/shared/hooks/useProfilePersona";
 
 export function DashboardGoalsCard({ className }: { className?: string }) {
   const router = useRouter();
   const { t } = useTranslation();
+  const persona = useProfilePersona();
   const goals = useFinanceStore((state) => state.goals);
+  const monthlyBudget = useFinanceStore((state) => {
+    const period = state.budgetPeriods[currentBudgetMonth()];
+    return period?.method === "sinking_fund" ? period.allocations["saving-investing"] : undefined;
+  });
+  const firstSinkingFundTarget =
+    persona === "sinking_fund" && monthlyBudget !== undefined && goals.length === 0;
   const createGoal = useFinanceStore((state) => state.createGoal);
   const { session: form, open: openForm, onOpenChange } = useSheetSession<Record<never, never>>();
   const featured = goals.find((goal) => getSavedAmount(goal) < goal.targetAmount);
@@ -38,9 +47,11 @@ export function DashboardGoalsCard({ className }: { className?: string }) {
             />
           ) : (
             <View className="gap-2">
-              <Text className="text-sm text-muted">{t("goals.empty.active")}</Text>
+              <Text className="text-sm text-muted">
+                {t(firstSinkingFundTarget ? "goals.dashboard.first_target" : "goals.empty.active")}
+              </Text>
               <ArthanaButton className="w-auto self-start" size="sm" onPress={() => openForm({})}>
-                {t("goals.form.save")}
+                {t(firstSinkingFundTarget ? "budget.target_setup.create" : "goals.form.save")}
               </ArthanaButton>
             </View>
           )}
@@ -52,6 +63,7 @@ export function DashboardGoalsCard({ className }: { className?: string }) {
           isOpen={form.isOpen}
           onOpenChange={onOpenChange}
           onSave={createGoal}
+          monthlyBudget={firstSinkingFundTarget ? monthlyBudget : undefined}
         />
       )}
     </View>

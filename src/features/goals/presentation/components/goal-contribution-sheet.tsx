@@ -2,11 +2,12 @@ import { ArthanaInlineFeedback } from "@/shared/components/ui/ArthanaInlineFeedb
 import { PocketChoiceCarousel } from "@/features/pockets/presentation/components/PocketChoiceCarousel";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 import { formatRupiahDisplay } from "@/core/utils/currency";
 import type { PocketEntity } from "@/features/pockets/domain/entities/pocket-entity";
 import { usePocketList } from "@/features/pockets/presentation/hooks/useAllPockets";
 import { useFinanceStore } from "@/features/finance/presentation";
+import type { GoalBudgetWarning } from "@/features/finance/domain/goal-budget";
 import { canTransferFromBalance } from "@/features/transactions/domain/transactionEntry";
 import {
   ArthanaBottomSheet,
@@ -15,15 +16,22 @@ import {
   ArthanaCurrencyActions,
   ArthanaFormField,
   ArthanaLinkButton,
+  HAS_NATIVE_BOTTOM_SHEET,
 } from "@/shared/components/ui";
 import { useArthanaAmountKeypad } from "@/shared/hooks/useArthanaAmountKeypad";
+import { useResponsive } from "@/shared/hooks/useResponsive";
 import { getPocketSavings } from "../../domain/goal";
+import { GoalBudgetDialog } from "./GoalBudgetDialog";
 
 interface GoalContributionSheetProps {
   goalName: string;
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
-  onSave: (amount: number, pocket: PocketEntity) => boolean | Promise<boolean>;
+  onSave: (
+    amount: number,
+    pocket: PocketEntity,
+    confirmedBudget?: GoalBudgetWarning
+  ) => Promise<boolean | GoalBudgetWarning>;
 }
 
 export function GoalContributionSheet({
@@ -33,10 +41,12 @@ export function GoalContributionSheet({
   onSave,
 }: GoalContributionSheetProps) {
   const { t } = useTranslation();
+  const { isTabletLayout } = useResponsive();
   const didSave = useRef(false);
   const { amount, close: closeAmountKeypad, field: amountField, keypad } = useArthanaAmountKeypad();
   const [pocketId, setPocketId] = useState<string | null>(null);
   const [hasSaveError, setHasSaveError] = useState(false);
+  const [budgetWarning, setBudgetWarning] = useState<GoalBudgetWarning>();
   const { pockets, hasLoadError, retry } = usePocketList(isOpen);
   const goals = useFinanceStore((state) => state.goals);
   const currentPockets = useFinanceStore((state) => state.pockets);
@@ -51,14 +61,19 @@ export function GoalContributionSheet({
   const label = t("goals.contribution.amount");
 
   const [saving, setSaving] = useState(false);
-  const handleSave = async () => {
+  const handleSave = async (confirmedBudget?: GoalBudgetWarning) => {
     if (!isOpen || !canSave || !amount || !selected || didSave.current) return;
     didSave.current = true;
     setSaving(true);
-    if (!(await onSave(amount, selected.pocket))) {
+    const result = await onSave(amount, selected.pocket, confirmedBudget);
+    if (result !== true) {
       didSave.current = false;
       setSaving(false);
-      setHasSaveError(true);
+      setHasSaveError(result === false);
+      if (result) {
+        closeAmountKeypad();
+        setBudgetWarning(result);
+      }
       return;
     }
     onOpenChange(false);
@@ -135,9 +150,27 @@ export function GoalContributionSheet({
       description={t("goals.contribution.subtitle", { name: goalName })}
       closeLabel={t("goals.close")}
       scrollable
+      isOverlayModal={isOpen && !!budgetWarning}
+      onBackPress={() => {
+        if (!budgetWarning) return false;
+        setBudgetWarning(undefined);
+        return true;
+      }}
+      overlay={
+        <GoalBudgetDialog
+          warning={isOpen ? budgetWarning : undefined}
+          onDismiss={() => setBudgetWarning(undefined)}
+          onConfirm={handleSave}
+          presentation={
+            HAS_NATIVE_BOTTOM_SHEET && !isTabletLayout && Platform.OS === "ios"
+              ? "portal"
+              : "overlay"
+          }
+        />
+      }
       footer={
         <ArthanaCurrencyActions keypad={keypad}>
-          <ArthanaButton size="md" isDisabled={saving || !canSave} onPress={handleSave}>
+          <ArthanaButton size="md" isDisabled={saving || !canSave} onPress={() => handleSave()}>
             {t("goals.contribution.save")}
           </ArthanaButton>
         </ArthanaCurrencyActions>

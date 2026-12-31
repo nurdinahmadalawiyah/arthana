@@ -452,6 +452,15 @@
       "back": "Back to budget breakdown",
       "create": "Create Cash pocket"
     },
+    "target_setup": {
+      "title": "What are you saving for?",
+      "description": "Start with one goal and give your savings a little more purpose.",
+      "budget_label": "Main goal budget",
+      "budget_hint": "Use this allocation as a savings guide. You can log contributions after setup.",
+      "create": "Create my first goal",
+      "save": "Save goal",
+      "skip": "Maybe later"
+    },
     "setup_complete": {
       "title": "Your budget is ready!",
       "description": "Check your budget and start logging transactions.",
@@ -758,6 +767,7 @@
     "dashboard": {
       "title": "Goal savings",
       "see_all": "See all",
+      "first_target": "Your main goal budget is ready. Pick one goal to start saving for!",
       "progress_amount": "{{saved}} of {{target}}",
       "milestone": "You reached your {{name}} goal this week! Your effort paid off."
     },
@@ -809,6 +819,11 @@
     },
     "plan": {
       "title": "Savings plan",
+      "budget_title": "Suggested contribution from your main goal budget",
+      "budget_estimate_one": "Set aside this amount regularly and you could reach your goal in {{count}} month.",
+      "budget_estimate_other": "Set aside this amount regularly and you could reach your goal in {{count}} months.",
+      "budget_zero": "Your main goal allocation is Rp0. You can still create a goal and plan contributions later.",
+      "budget_shortfall": "Your chosen date requires more than your monthly main goal budget. Consider a later date.",
       "frequency": "Contribution frequency",
       "periods": {
         "daily": "Daily",
@@ -830,6 +845,9 @@
       "subtitle": "Contribution toward {{name}}.",
       "amount": "Contribution amount",
       "save": "Save contribution",
+      "budget_title": "Save this contribution?",
+      "budget_warning": "Of your {{budget}} budget for {{bucket}}, {{remaining}} is available for this contribution.\n\nSaving it would bring this month’s contributions across all goals to {{total}}, exceeding your budget by {{excess}}.",
+      "edit_draft": "Edit amount",
       "history": "Contribution history",
       "empty_title": "No contributions yet",
       "empty_description": "Start with your first contribution, however small.",

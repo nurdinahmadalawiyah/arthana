@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
-import { Keyboard, View } from "react-native";
+import { Keyboard, Platform, View } from "react-native";
 import {
   ArthanaBottomSheet,
   ArthanaButton,
@@ -15,8 +15,10 @@ import {
   ArthanaIconButton,
   ArthanaIconPicker,
   ArthanaTextField,
+  HAS_NATIVE_BOTTOM_SHEET,
 } from "@/shared/components/ui";
 import { useArthanaAmountKeypad } from "@/shared/hooks/useArthanaAmountKeypad";
+import { useResponsive } from "@/shared/hooks/useResponsive";
 import {
   GOAL_ICONS,
   getGoalContributionAmount,
@@ -24,7 +26,7 @@ import {
   type GoalContributionPeriod,
   type GoalSettings,
 } from "../../domain/goal";
-import { GoalPlanCallout } from "./goal-plan-callout";
+import { GoalBudgetPlanCallout, GoalPlanCallout } from "./goal-plan-callout";
 
 interface GoalFormSheetProps {
   isOpen: boolean;
@@ -32,6 +34,9 @@ interface GoalFormSheetProps {
   onSave: (settings: GoalSettings) => boolean | Promise<boolean>;
   initialValues?: GoalSettings;
   savedAmount?: number;
+  monthlyBudget?: number;
+  saveLabel?: string;
+  onDismissed?: () => void;
 }
 
 export function GoalFormSheet({
@@ -40,8 +45,12 @@ export function GoalFormSheet({
   onSave,
   initialValues,
   savedAmount = 0,
+  monthlyBudget,
+  saveLabel,
+  onDismissed,
 }: GoalFormSheetProps) {
   const { t, i18n } = useTranslation();
+  const { isTabletLayout } = useResponsive();
   const muted = useThemeColor("muted");
   const didSave = useRef(false);
   const [name, setName] = useState(initialValues?.name ?? "");
@@ -55,6 +64,9 @@ export function GoalFormSheet({
   const [deadline, setDeadline] = useState(initialValues?.deadline ?? null);
   const [contributionPeriod, setContributionPeriod] = useState<GoalContributionPeriod>("monthly");
   const [calendarOpen, setCalendarOpen] = useState(false);
+  // TrueSheet skips size updates behind a presented iOS modal. Keep it measuring
+  // while the keypad closes and the selected date adds the savings plan.
+  const useCalendarPortal = Platform.OS === "ios" && HAS_NATIVE_BOTTOM_SHEET && !isTabletLayout;
   const today = getGoalDate();
   const [calendarMonth, setCalendarMonth] = useState((deadline ?? today).slice(0, 7));
   const suggestedAmount = getGoalContributionAmount(
@@ -167,16 +179,18 @@ export function GoalFormSheet({
           onPeriodChange={setContributionPeriod}
         />
       )}
-      <ArthanaCalendar
-        isOpen={isOpen && calendarOpen}
-        onOpenChange={setCalendarOpen}
-        title={t("goals.form.choose_deadline")}
-        month={calendarMonth}
-        onMonthChange={setCalendarMonth}
-        onSelect={setDeadline}
-        value={deadline ?? ""}
-        minDate={today}
-      />
+      {monthlyBudget !== undefined && targetAmount !== null && targetAmount > savedAmount && (
+        <GoalBudgetPlanCallout
+          remaining={targetAmount - savedAmount}
+          monthlyBudget={monthlyBudget}
+          requiredMonthlyAmount={getGoalContributionAmount(
+            targetAmount - savedAmount,
+            deadline,
+            today,
+            "monthly"
+          )}
+        />
+      )}
     </View>
   );
 
@@ -189,16 +203,32 @@ export function GoalFormSheet({
       }}
       title={t(initialValues ? "goals.edit" : "goals.create")}
       closeLabel={t("goals.close")}
+      onDismissed={onDismissed}
       avoidKeyboard
       scrollable
+      isOverlayModal={isOpen && calendarOpen}
+      overlay={
+        <ArthanaCalendar
+          isOpen={isOpen && calendarOpen}
+          onOpenChange={setCalendarOpen}
+          presentation={useCalendarPortal ? "portal" : "modal"}
+          title={t("goals.form.choose_deadline")}
+          month={calendarMonth}
+          onMonthChange={setCalendarMonth}
+          onSelect={setDeadline}
+          value={deadline ?? ""}
+          minDate={today}
+        />
+      }
       footer={
         <ArthanaCurrencyActions keypad={keypad}>
           <ArthanaButton
             size="md"
             isDisabled={saving || !name.trim() || !targetAmount}
+            isLoading={saving}
             onPress={handleSave}
           >
-            {t(initialValues ? "goals.save_changes" : "goals.form.save")}
+            {saveLabel ?? t(initialValues ? "goals.save_changes" : "goals.form.save")}
           </ArthanaButton>
         </ArthanaCurrencyActions>
       }

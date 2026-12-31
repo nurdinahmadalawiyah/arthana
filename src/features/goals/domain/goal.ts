@@ -70,6 +70,10 @@ export function getGoalContributionTotal(goal: Goal, month: string) {
   );
 }
 
+export function getMonthlyGoalContributions(goals: readonly Goal[], month: string) {
+  return goals.reduce((sum, goal) => sum + getGoalContributionTotal(goal, month), 0);
+}
+
 export function getGoalReachedDate(goal: Goal) {
   const changes = [
     ...goal.contributions,
@@ -133,6 +137,21 @@ export function getGoalContributionAmount(
   const days = (end - start) / 86_400_000 + 1;
   const periods = period === "weekly" ? Math.ceil(days / 7) : days;
   return Math.ceil(remaining / periods);
+}
+
+export function getGoalBudgetPlan(remaining: number, monthlyBudget: number) {
+  if (
+    !Number.isSafeInteger(remaining) ||
+    remaining <= 0 ||
+    !Number.isSafeInteger(monthlyBudget) ||
+    monthlyBudget <= 0
+  ) {
+    return null;
+  }
+  return {
+    monthlyAmount: Math.min(remaining, monthlyBudget),
+    months: Math.ceil(remaining / monthlyBudget),
+  };
 }
 
 export function getGoalProgress(

@@ -59,13 +59,14 @@ Pantau persentase pengguna yang bebas dari crash per versi aplikasi dan platform
 
 - **Deskripsi:** Pembuatan kategori dan limit otomatis setelah kuis selesai pada onboarding pertama. Setup awal tidak boleh menimpa periode yang sudah ada.
 - **Budget bulanan:** Periode baru menggunakan rencana lampau terakhir jika valid, dengan template baru jika metode aktif berubah. Pengaturan menyediakan editor untuk periode berjalan; perubahan alokasi wajib seimbang dengan pemasukan rencana dan tidak mereset transaksi, saldo kantong, Goals, atau histori. Preset kategori membuka editor yang sama. Editor menampilkan metode periode berjalan serta label kategori sesuai metode itu. Pengguna dapat mengembalikan alokasi draft ke proporsi template menggunakan pemasukan yang sedang diedit, tanpa mengubah kategori arsip. Perubahan baru tersimpan setelah konfirmasi CTA simpan.
-- **Implementasi:** Module `onboarding` mengelola akses, lifecycle, pemasukan, preview, saldo awal, dan penyelesaian setup. Module `quiz` memberikan pilihan metode milik profil aktif, `budget` memvalidasi dan menyimpan alokasi secara atomik, dan `auth` memuat kembali status selesai untuk profil yang sama. Tidak ada penyimpanan baru khusus onboarding; route Expo Router tetap memakai path yang sama.
+- **Implementasi:** Module `onboarding` mengelola akses, lifecycle, pemasukan, preview, saldo awal, setup target opsional, dan penyelesaian setup. Module `quiz` memberikan pilihan metode milik profil aktif, `budget` memvalidasi dan menyimpan alokasi secara atomik, dan `auth` memuat kembali status selesai untuk profil yang sama. Tidak ada penyimpanan baru khusus onboarding.
+- **Setup Target (Sinking Fund):** Setelah Cash Setup berhasil, hanya pengguna yang memilih metode Sinking Fund pada onboarding pertama ditawari membuat satu target tabungan. Form Goals yang sama digunakan untuk nama, nominal, tanggal opsional, dan ikon. Saran setoran bulanan serta estimasi jumlah bulan memakai alokasi Target Utama aktual yang telah tersimpan; jika tanggal pilihan memerlukan setoran melebihi alokasi, tampilkan informasi tanpa memblokir pembuatan. Pengguna dapat memilih Nanti aja. Target disimpan melalui alur Goals yang sudah ada tanpa memotong Cash, membuat setoran, atau mengubah budget. Budget dan Cash sudah persisten sebelum langkah ini; jika aplikasi ditutup, pengguna masuk Dashboard tanpa mengulang kuis. Dashboard mengajak pengguna Sinking Fund yang belum memiliki target untuk membuat target pertama. Metode lain dan kuis ulang tidak memasuki langkah ini.
 - **Requirement:**
   - Sistem men-generate **kategori budget** berdasarkan metode yang terpilih dan mengatur proporsi limit sesuai persentase metode tersebut terhadap _income_ pengguna. Mencegah _blank state_.
   - **Daftar Kategori & Persentase Default per Profil Finansial:**
-    1. **50/30/20 Rule (_The Balanced Harmonist_):** Kebutuhan (`50%`, _spending_), Gaya Hidup (`30%`, _spending_), Nabung & Masa Depan (`20%`, _saving/investing_).
-    2. **Okane Kakeibo (_The Zen Accountant_ — _editable_):** Needs · Pokok (`50%`, _spending_), Wants · Keinginan (`25%`, _spending_), Culture & Tabungan (`25%`, _saving/culture_).
-    3. **Zero-Based Budgeting (_The Money Architect_ — _editable_):** Tagihan & Kebutuhan (`55%`, _spending_), Pengeluaran Harian (`25%`, _spending_), Tabungan & Tujuan (`20%`, _saving/goals_).
+    1. **50/30/20 Rule (_The Balanced Harmonist_):** Kebutuhan (`50%`, _spending_), Gaya Hidup (`30%`, _spending_), Tabungan & masa depan (`20%`, _saving/investing_).
+    2. **Okane Kakeibo (_The Zen Accountant_ — _editable_):** Needs · Pokok (`50%`, _spending_), Wants · Keinginan (`25%`, _spending_), Pengalaman & tabungan (`25%`, _saving/culture_).
+    3. **Zero-Based Budgeting (_The Money Architect_ — _editable_):** Tagihan & Kebutuhan (`55%`, _spending_), Pengeluaran Harian (`25%`, _spending_), Tabungan & target (`20%`, _saving/goals_).
     4. **Sinking Fund Strategy (_The Goal Crusher_ — _editable_):** Kebutuhan Rutin (`55%`, _spending_), Target Utama (`30%`, _saving/sinking fund_), Gaya Hidup (`15%`, _spending_).
     5. **FIRE Mode (_The Freedom Fighter_):** Investasi & Kebebasan (`70%`, _investing_), Kebutuhan Pokok (`20%`, _spending_), Gaya Hidup (`10%`, _spending_).
   - **Kategori budget** menentukan tujuan alokasi dan limit. **Kantong (_Pocket_)** menunjukkan tempat uang disimpan, misalnya Cash, GoPay, atau rekening BRI. Satu kantong dapat digunakan untuk beberapa kategori, dan satu kategori dapat digunakan di beberapa kantong. Shortcut **Lihat semua** dan pencarian dari detail kategori hanya menampilkan kantong anggota kategori tersebut; daftar kantong dari dashboard tetap menampilkan seluruh kantong.
@@ -90,6 +91,15 @@ Pantau persentase pengguna yang bebas dari crash per versi aplikasi dan platform
 
 - **Deskripsi:** Modul untuk melacak tabungan dengan tujuan spesifik (contoh: Nikah, Liburan, Dana Darurat).
 - **Requirement:** Pembuatan target, _progress tracker_ (visualisasi persentase), dan opsi hitungan kontribusi rutin otomatis.
+
+#### Batas lunak setoran semua metode budgeting
+
+- Berlaku untuk 50/30/20, Kakeibo, Zero-Based, Sinking Fund, dan FIRE Mode di Detail Target, Tambah Transaksi, dan Edit Transaksi. Setup Target opsional setelah Cash Setup tetap khusus Sinking Fund.
+- Gunakan metode dan alokasi aktual `saving-investing` dari periode bulan berjalan milik profil aktif menurut kalender lokal. Nama pos di dialog mengikuti terjemahan Budget Preview untuk metode pada periode tersebut. Setoran bertanggal bulan lain atau periode tanpa alokasi ini tidak memicu dialog. Alokasi Rp0 tetap berlaku.
+- Sisa budget adalah nilai terbesar antara Rp0 dan alokasi dikurangi total setoran bulan tersebut. Jumlahkan setoran dari semua target dan kantong, termasuk target yang sudah tercapai. Transfer dan pemakaian dana target tidak mengubah total setoran. Batas ini hanya berlaku saat mencatat setoran. Pengguna bebas menentukan nominal target.
+- Saat mengedit, keluarkan setoran lama dari hitungan sebelum membandingkan nominal penggantinya. Hanya perubahan yang menaikkan total bulan ini hingga melampaui alokasi yang memerlukan konfirmasi. Mengurangi setoran atau mengubah catatan saja tidak memunculkan dialog.
+- Jika setoran melebihi sisa budget, tampilkan sisa budget, total setoran semua target setelah disimpan, alokasi, dan selisih di atas alokasi. Setoran yang tepat menghabiskan sisa budget langsung disimpan jika valid.
+- **Ubah setoran** atau menutup dialog mempertahankan isian tanpa menulis data. **Tetap simpan** memeriksa kembali saldo dan budget sebelum menyimpan satu kali. Jika metode atau angka peringatan berubah dan total masih melebihi budget, minta konfirmasi ulang. Saldo tersedia yang tidak cukup tetap memblokir setoran.
 
 ### 4.5. Gold Tracker Module (Unique Indonesian Advantage)
 

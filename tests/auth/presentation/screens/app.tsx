@@ -52,6 +52,7 @@ const routes = {
   "(onboarding)/income-setup/index": placeholder,
   "(onboarding)/budget-preview/index": placeholder,
   "(onboarding)/cash-setup/index": placeholder,
+  "(onboarding)/target-setup/index": placeholder,
   "(onboarding)/setup-complete/index": placeholder,
   "(tabs)/_layout": Slot,
   "(tabs)/dashboard": () => <Text>Dashboard</Text>,

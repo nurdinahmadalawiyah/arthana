@@ -452,6 +452,15 @@
       "back": "Kembali ke pembagian budget",
       "create": "Buat kantong Cash"
     },
+    "target_setup": {
+      "title": "Apa yang lagi kamu kejar?",
+      "description": "Mulai dari satu target dulu. Biar nabungnya makin semangat!",
+      "budget_label": "Budget Target utama",
+      "budget_hint": "Pakai alokasi ini sebagai panduan nabung. Setoran bisa kamu catat setelah setup.",
+      "create": "Buat target pertamaku",
+      "save": "Simpan target",
+      "skip": "Nanti aja"
+    },
     "setup_complete": {
       "title": "Budget kamu siap!",
       "description": "Sekarang kamu bisa cek budget dan mulai catat transaksi.",
@@ -758,6 +767,7 @@
     "dashboard": {
       "title": "Tabungan target",
       "see_all": "Lihat semua",
+      "first_target": "Budget Target utama kamu sudah siap. Yuk, tentuin satu target yang mau kamu wujudkan!",
       "progress_amount": "{{saved}} dari {{target}}",
       "milestone": "Target {{name}} tercapai minggu ini! Keren, usahamu membuahkan hasil."
     },
@@ -809,6 +819,11 @@
     },
     "plan": {
       "title": "Rencana nabung",
+      "budget_title": "Saran setoran dari budget Target utama",
+      "budget_estimate_one": "Kalau rutin menyisihkan nominal ini, target bisa tercapai dalam {{count}} bulan.",
+      "budget_estimate_other": "Kalau rutin menyisihkan nominal ini, target bisa tercapai dalam {{count}} bulan.",
+      "budget_zero": "Alokasi Target utama masih Rp0. Kamu tetap bisa buat target dan atur setoran nanti.",
+      "budget_shortfall": "Setoran untuk tanggal pilihanmu melebihi budget Target utama per bulan. Pertimbangkan tanggal yang lebih longgar.",
       "frequency": "Frekuensi setoran",
       "periods": {
         "daily": "Harian",
@@ -830,6 +845,9 @@
       "subtitle": "Setoran untuk {{name}}.",
       "amount": "Nominal setoran",
       "save": "Simpan setoran",
+      "budget_title": "Tetap simpan setoran?",
+      "budget_warning": "Dari budget {{bucket}} sebesar {{budget}}, tersisa {{remaining}} untuk setoran ini.\n\nKalau disimpan, total setoran semua target bulan ini jadi {{total}}, melebihi budget sebesar {{excess}}.",
+      "edit_draft": "Ubah setoran",
       "history": "Riwayat setoran",
       "empty_title": "Belum ada setoran",
       "empty_description": "Mulai dari setoran pertama, berapa pun nominalnya.",

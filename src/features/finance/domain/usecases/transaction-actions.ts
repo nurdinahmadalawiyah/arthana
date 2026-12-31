@@ -10,6 +10,7 @@ import {
 import { canTransferFromBalance } from "@/features/transactions/domain/transactionEntry";
 import type { PocketEntity } from "@/features/pockets/domain/entities/pocket-entity";
 import type { FinanceWorkspace } from "../entities/finance-state";
+import { getGoalBudgetWarning, type GoalBudgetWarning } from "../goal-budget";
 import {
   applyPostedTransaction,
   hasValidTransactionFunding,
@@ -119,8 +120,8 @@ export function createTransactionActions(
       });
       return committed && saved;
     },
-    editTransaction: async (record, source, destination) => {
-      let saved = false;
+    editTransaction: async (record, source, destination, confirmedBudget) => {
+      let warning: GoalBudgetWarning | undefined;
       const committed = await set((state) => {
         if (
           !Number.isSafeInteger(record.amount) ||
@@ -168,7 +169,8 @@ export function createTransactionActions(
             !hasValidTransactionFunding({ ...state, pockets, goals }, [record, affected])
           )
             throw new ValidationException("invalid-transaction-funding");
-          saved = true;
+          warning = getGoalBudgetWarning(state, record, confirmedBudget, entry);
+          if (warning) return state;
           return { goals, pockets };
         }
 
@@ -220,13 +222,12 @@ export function createTransactionActions(
             throw new ValidationException("invalid-transaction-funding");
           balanceChanges = posted;
         }
-        saved = true;
         return {
           ...balanceChanges,
           transactions: state.transactions.map((item) => (item === original ? record : item)),
         };
       });
-      return committed && saved;
+      return warning ?? committed;
     },
     deleteTransaction: async (id) => {
       let deleted = false;
