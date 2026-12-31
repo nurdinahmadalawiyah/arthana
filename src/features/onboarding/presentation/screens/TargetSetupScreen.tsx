@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { BackHandler, Text, View } from "react-native";
 import { Redirect, useFocusEffect, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { formatRupiahDisplay } from "@/core/utils/currency";
 import {
   profileSession,
@@ -15,6 +16,7 @@ import {
   useQuizSetupSelection,
 } from "@/features/quiz/presentation/services/quiz-session";
 import { BodyWrapper, FooterWrapper } from "@/shared/components/layout";
+import { ArthanaSplitLayout } from "@/shared/components/layout/ArthanaSplitLayout";
 import {
   ArthanaButton,
   ArthanaCard,
@@ -56,6 +58,7 @@ function TargetSetupContent({
 }) {
   const { t } = useTranslation();
   const { isTabletLayout } = useResponsive();
+  const insets = useSafeAreaInsets();
   const router = useRouter();
   const { session: form, open: openForm, onOpenChange } = useSheetSession<Record<never, never>>();
   const [sheetDismissed, setSheetDismissed] = useState(true);
@@ -117,48 +120,53 @@ function TargetSetupContent({
     }
   };
 
+  const actions = (
+    <>
+      <ArthanaButton
+        size="md"
+        isDisabled={busy}
+        onPress={() => {
+          if (busy || savingRef.current || leaving.current) return;
+          setSheetDismissed(false);
+          openForm({});
+        }}
+      >
+        {t("budget.target_setup.create")}
+      </ArthanaButton>
+      <ArthanaButton variant="secondary" size="md" isDisabled={busy} onPress={skip}>
+        {t("budget.target_setup.skip")}
+      </ArthanaButton>
+    </>
+  );
+
   return (
     <BodyWrapper
       scrollable
       withScrollShadow
-      footer={
-        <FooterWrapper>
-          <ArthanaButton
-            size="md"
-            isDisabled={busy}
-            onPress={() => {
-              if (busy || savingRef.current || leaving.current) return;
-              setSheetDismissed(false);
-              openForm({});
-            }}
-          >
-            {t("budget.target_setup.create")}
-          </ArthanaButton>
-          <ArthanaButton variant="secondary" size="md" isDisabled={busy} onPress={skip}>
-            {t("budget.target_setup.skip")}
-          </ArthanaButton>
-        </FooterWrapper>
-      }
+      style={isTabletLayout ? { paddingBottom: insets.bottom } : undefined}
+      footer={isTabletLayout ? undefined : <FooterWrapper>{actions}</FooterWrapper>}
     >
-      <View className="grow items-center justify-center gap-6 py-6 tablet:gap-8">
-        <ArthanaMascotHalo
-          className="items-center justify-center"
-          haloClassName="tablet:h-56 tablet:w-56"
-        >
-          <ArthanaCatMascot
-            personaId="sinking_fund"
-            pose="pose_19_kejar_target"
-            size={isTabletLayout ? 248 : 216}
-          />
-        </ArthanaMascotHalo>
-        <View className="w-full max-w-115 gap-3">
+      <ArthanaSplitLayout
+        variant="responsive"
+        className="mx-auto grow items-center justify-center gap-6 py-6 tablet:max-w-260 tablet:gap-14"
+      >
+        <ArthanaSplitLayout.Primary className="tablet:w-[40%]">
+          <ArthanaMascotHalo haloClassName="tablet:h-56 tablet:w-56">
+            <ArthanaCatMascot
+              personaId="sinking_fund"
+              pose="pose_19_kejar_target"
+              size={isTabletLayout ? 248 : 216}
+            />
+          </ArthanaMascotHalo>
+        </ArthanaSplitLayout.Primary>
+        <ArthanaSplitLayout.Secondary className="w-full max-w-115 gap-3 tablet:flex-1">
           <ArthanaHeadline
             accessibilityRole="header"
-            className="mb-0 text-center text-[30px] leading-9 tablet:text-[40px] tablet:leading-11"
+            className="mb-0 text-center text-[30px] leading-9 tablet:text-left tablet:text-[40px] tablet:leading-11"
           >
             {t("budget.target_setup.title")}
           </ArthanaHeadline>
-          <ArthanaSubtitle className="pr-0 text-center">
+          <ArthanaSubtitle className="pr-0 text-center tablet:text-left">
             {t("budget.target_setup.description")}
           </ArthanaSubtitle>
           <ArthanaCard className="mt-2 w-full p-4 tablet:p-5">
@@ -176,8 +184,9 @@ function TargetSetupContent({
               </Text>
             </ArthanaCard.Body>
           </ArthanaCard>
-        </View>
-      </View>
+          {isTabletLayout && <View className="mt-2 gap-3">{actions}</View>}
+        </ArthanaSplitLayout.Secondary>
+      </ArthanaSplitLayout>
       {form && (
         <GoalFormSheet
           key={form.key}
