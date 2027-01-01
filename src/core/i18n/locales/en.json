@@ -781,10 +781,10 @@
       "milestone": "You reached your {{name}} goal this week! Your effort paid off."
     },
     "pocket": {
-      "title": "Goals in this pocket",
       "reserved": "Set aside",
       "available": "Available balance",
-      "action": "Set aside"
+      "breakdown_title": "Set-aside funds",
+      "unassigned": "Funds without a goal"
     },
     "monthly": {
       "total": "Total contributions",

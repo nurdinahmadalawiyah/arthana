@@ -780,10 +780,10 @@
       "milestone": "Target {{name}} tercapai minggu ini! Keren, usahamu membuahkan hasil."
     },
     "pocket": {
-      "title": "Target di kantong ini",
       "reserved": "Dana disisihkan",
       "available": "Saldo tersedia",
-      "action": "Sisihkan"
+      "breakdown_title": "Rincian dana disisihkan",
+      "unassigned": "Dana tanpa target"
     },
     "monthly": {
       "total": "Total setoran",
