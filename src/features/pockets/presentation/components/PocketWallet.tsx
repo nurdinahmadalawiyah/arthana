@@ -1,11 +1,10 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Text, useWindowDimensions, View } from "react-native";
+import { ScrollView, Text, useWindowDimensions, View } from "react-native";
 import Animated, {
   Easing,
   ReduceMotion,
   useAnimatedStyle,
-  useDerivedValue,
   useSharedValue,
   withTiming,
 } from "react-native-reanimated";
@@ -21,21 +20,21 @@ import {
   ArthanaIcon,
   ArthanaIconButton,
   ArthanaPressableSurface,
+  ArthanaScrollShadow,
   ArthanaSurface,
 } from "@/shared/components/ui";
 import { DashboardHeroPattern } from "@/shared/components/ui/DashboardHeroPattern";
 import type { PocketEntity } from "../../domain/entities/pocket-entity";
-import { PocketWalletCard, usePocketCardReveal } from "./PocketWalletCard";
+import { PocketWalletCard, usePocketCardReveal, WALLET_OVERLAP } from "./PocketWalletCard";
 import { PocketWalletCarousel } from "./PocketWalletCarousel";
 
-const PREVIEW_COUNT = 3;
 const DASHBOARD_OPEN_LIMIT = 4;
-const POCKET_LIST_OPEN_LIMIT = 5;
 const OPEN_ANIMATION = { duration: 440, easing: Easing.linear, reduceMotion: ReduceMotion.System };
 // Keep the dip within the folded card's 24 dp overlap.
 const WALLET_DIP = 20;
 const MORE_BUTTON_TARGET_HEIGHT = 48;
 const MORE_BUTTON_HIT_SLOP = { top: 4, bottom: 4 };
+const STACK_TOP_PADDING = 4;
 
 function walletOutline(width: number, height: number, inset: number) {
   const corner = 24;
@@ -96,13 +95,7 @@ type PocketWalletProps = {
   onAddPocket?: () => void;
   minHeight?: number;
 } & (
-  | { preview?: "stack"; initiallyShowAll?: boolean; onPressWallet?: never; onViewMore?: never }
-  | {
-      preview: "carousel";
-      initiallyShowAll?: never;
-      onPressWallet: () => void;
-      onViewMore: () => void;
-    }
+  { preview?: "stack"; onPressWallet?: never } | { preview: "carousel"; onPressWallet: () => void }
 );
 
 export function PocketWallet({
@@ -111,28 +104,29 @@ export function PocketWallet({
   onAddPocket,
   minHeight,
   preview = "stack",
-  initiallyShowAll = false,
   onPressWallet,
-  onViewMore,
 }: PocketWalletProps) {
   const { t } = useTranslation();
   const { fontScale } = useWindowDimensions();
   const foreground = useThemeColor("foreground");
-  const [phase, setPhase] = useState<"closed" | "open" | "closing">(
-    initiallyShowAll ? "open" : "closed"
-  );
-  const [showAll, setShowAll] = useState(initiallyShowAll);
-  const expanded = phase === "open";
+  const playedEntrance = useRef(false);
   const carousel = preview === "carousel";
-  const previewCount = carousel ? 0 : Math.min(pockets.length, PREVIEW_COUNT);
-  const limit = carousel ? DASHBOARD_OPEN_LIMIT : POCKET_LIST_OPEN_LIMIT;
-  const exceedsLimit = pockets.length > limit;
-  const openCount = showAll ? pockets.length : limit;
-  const visiblePockets = pockets.slice(0, phase === "closed" ? previewCount : openCount);
-  const progress = useSharedValue(initiallyShowAll ? 1 : 0);
-  const moreProgress = useSharedValue(initiallyShowAll ? 1 : 0);
-  const lastCardReveal = usePocketCardReveal(progress, limit - 1);
-  const extraCardProgress = useDerivedValue(() => Math.min(progress.get(), moreProgress.get()));
+  const [dashboardPhase, setDashboardPhase] = useState<"closed" | "open" | "closing">("closed");
+  const expanded = dashboardPhase === "open";
+  const hasPockets = pockets.length > 0;
+  const headerHeight = Math.max(58, 16 + 42 * fontScale);
+  const cardHeight = headerHeight + Math.max(94, 36 + 56 * fontScale);
+  const exceedsDashboardLimit = carousel && pockets.length > DASHBOARD_OPEN_LIMIT;
+  const visiblePockets = carousel ? pockets.slice(0, DASHBOARD_OPEN_LIMIT) : pockets;
+  const progress = useSharedValue(0);
+  const lastCardReveal = usePocketCardReveal(progress, DASHBOARD_OPEN_LIMIT - 1);
+
+  useEffect(() => {
+    if (carousel || !hasPockets || playedEntrance.current) return;
+    playedEntrance.current = true;
+    progress.set(withTiming(1, OPEN_ANIMATION));
+  }, [carousel, hasPockets, progress]);
+
   // Center the button on the dip without adding a row between the cards and the cover.
   const moreButtonStyle = useAnimatedStyle(() => ({
     opacity: lastCardReveal.get(),
@@ -141,7 +135,7 @@ export function PocketWallet({
     marginBottom: -WALLET_DIP - MORE_BUTTON_TARGET_HEIGHT / 2,
   }));
   const coverRowStyle = useAnimatedStyle(() => {
-    const space = exceedsLimit ? lastCardReveal.get() * (1 - moreProgress.get()) : 0;
+    const space = exceedsDashboardLimit ? lastCardReveal.get() : 0;
     // Reserve only the visible half of the button above the row, excluding its touch padding.
     return { marginTop: (MORE_BUTTON_TARGET_HEIGHT / 2 - MORE_BUTTON_HIT_SLOP.bottom) * space };
   });
@@ -149,22 +143,10 @@ export function PocketWallet({
     transform: [{ rotate: `${progress.get() * 180}deg` }],
   }));
   const finishClosing = () => {
-    setPhase((current) => (current === "closing" ? "closed" : current));
+    setDashboardPhase((current) => (current === "closing" ? "closed" : current));
   };
-  const viewMore = () => {
-    if (onViewMore) {
-      onViewMore();
-      return;
-    }
-    setShowAll(true);
-    moreProgress.set(withTiming(1, OPEN_ANIMATION));
-  };
-  const toggle = () => {
-    if (phase === "closed") {
-      setShowAll(false);
-      moreProgress.set(0);
-    }
-    setPhase(expanded ? "closing" : "open");
+  const toggleDashboard = () => {
+    setDashboardPhase(expanded ? "closing" : "open");
     progress.set(
       withTiming(
         expanded ? 0 : 1,
@@ -175,9 +157,6 @@ export function PocketWallet({
       )
     );
   };
-  const headerHeight = Math.max(58, 16 + 42 * fontScale);
-  const cardHeight = headerHeight + Math.max(94, 36 + 56 * fontScale);
-  const hasPockets = pockets.length > 0;
   if (!hasPockets && !onAddPocket && !onPressWallet) return null;
   const total = getTotalPocketBalance(pockets);
   const balanceLabel = t("dashboard.pocket_list.wallet_balance", { count: pockets.length });
@@ -189,42 +168,70 @@ export function PocketWallet({
     expanded ? "dashboard.pocket_list.close_wallet" : "dashboard.pocket_list.open_wallet"
   );
   const moreLabel = t("dashboard.pocket_list.view_more");
+  const cards = visiblePockets.map((pocket, index) => (
+    <PocketWalletCard
+      key={pocket.id}
+      pocket={pocket}
+      revealIndex={index}
+      hasNextCard={index < visiblePockets.length - 1}
+      progress={progress}
+      expanded={!carousel || expanded}
+      rise={!carousel}
+      headerHeight={headerHeight}
+      cardHeight={cardHeight}
+      onPressPocket={onPressPocket}
+    />
+  ));
 
   return (
-    <View style={{ minHeight }}>
+    <View className={carousel ? undefined : "min-h-0 flex-1 justify-end"} style={{ minHeight }}>
       {carousel && hasPockets && (
         <PocketWalletCarousel
           pockets={pockets}
           progress={progress}
-          active={phase === "closed"}
+          active={dashboardPhase === "closed"}
           onPressPocket={onPressPocket}
         />
       )}
-      {visiblePockets.length > 0 && (
-        <ArthanaPressableSurface
-          accessible={false}
-          aria-hidden={!expanded}
-          disabled={expanded}
-          pointerEvents={expanded ? "box-none" : "box-only"}
-          onPress={toggle}
+      {carousel ? (
+        hasPockets &&
+        dashboardPhase !== "closed" && (
+          <ArthanaPressableSurface
+            accessible={false}
+            aria-hidden={!expanded}
+            disabled={expanded}
+            pointerEvents={expanded ? "box-none" : "box-only"}
+            onPress={toggleDashboard}
+          >
+            {cards}
+          </ArthanaPressableSurface>
+        )
+      ) : hasPockets ? (
+        <ArthanaScrollShadow
+          className="min-h-0 flex-1"
+          style={{ marginBottom: -WALLET_OVERLAP }}
+          visibility="top"
+          size={18}
         >
-          {visiblePockets.map((pocket, index) => (
-            <PocketWalletCard
-              key={pocket.id}
-              pocket={pocket}
-              revealIndex={index < limit ? index : index - limit}
-              hasNextCard={index < visiblePockets.length - 1}
-              previewDepth={Math.max(0, previewCount - index)}
-              progress={index < limit ? progress : extraCardProgress}
-              expanded={expanded}
-              headerHeight={headerHeight}
-              cardHeight={cardHeight}
-              onPressPocket={onPressPocket}
-            />
-          ))}
-        </ArthanaPressableSurface>
+          <ScrollView
+            className="flex-1"
+            contentContainerStyle={{
+              flexGrow: 1,
+              paddingTop: STACK_TOP_PADDING,
+              paddingBottom: WALLET_OVERLAP,
+            }}
+            showsVerticalScrollIndicator={false}
+            contentInsetAdjustmentBehavior="never"
+            overScrollMode="never"
+            bounces={false}
+          >
+            {cards}
+          </ScrollView>
+        </ArthanaScrollShadow>
+      ) : (
+        <View className="flex-1" />
       )}
-      {exceedsLimit && !showAll && phase !== "closed" && (
+      {exceedsDashboardLimit && dashboardPhase !== "closed" && (
         <Animated.View
           className="z-10 justify-center self-center"
           style={moreButtonStyle}
@@ -237,7 +244,7 @@ export function PocketWallet({
             className="w-auto bg-surface shadow-sm"
             hitSlop={MORE_BUTTON_HIT_SLOP}
             accessibilityLabel={moreLabel}
-            onPress={viewMore}
+            onPress={onPressWallet}
           >
             <ArthanaButton.Label
               className="shrink font-semibold text-foreground"
@@ -246,18 +253,14 @@ export function PocketWallet({
             >
               {moreLabel}
             </ArthanaButton.Label>
-            <ArthanaIcon
-              name={carousel ? "chevronRight" : "chevronDown"}
-              size={14}
-              color={foreground}
-            />
+            <ArthanaIcon name="chevronRight" size={14} color={foreground} />
           </ArthanaButton>
         </Animated.View>
       )}
       <ArthanaSurface
         variant="transparent"
         style={minHeight ? { flexGrow: 1 } : undefined}
-        className="overflow-hidden border-0 bg-transparent p-0 shadow-none"
+        className={`overflow-hidden border-0 bg-transparent p-0 shadow-none ${carousel ? "" : "z-[1]"}`}
       >
         <WalletCoverBackground
           onPress={onPressWallet}
@@ -279,14 +282,12 @@ export function PocketWallet({
           style={coverRowStyle}
         >
           {hasPockets ? (
-            <ArthanaPressableSurface
-              className={`min-w-0 flex-1 self-stretch justify-center gap-1.5 pl-5 active:opacity-90 ${carousel ? "py-3" : "py-5"}`}
-              accessible={false}
-              aria-hidden
-              pointerEvents={carousel ? "none" : "auto"}
-              onPress={carousel ? undefined : toggle}
+            <View
+              className={`min-w-0 flex-1 self-stretch justify-center gap-1.5 pl-5 ${carousel ? "py-3" : "py-5"}`}
+              aria-hidden={carousel}
+              pointerEvents="none"
             >
-              <Text className="text-xs font-semibold text-accent-foreground">{balanceLabel}</Text>
+              <Text className="text-base font-semibold text-accent-foreground">{balanceLabel}</Text>
               <Text
                 numberOfLines={1}
                 adjustsFontSizeToFit
@@ -294,7 +295,7 @@ export function PocketWallet({
               >
                 {balance}
               </Text>
-            </ArthanaPressableSurface>
+            </View>
           ) : (
             <View className="flex-1 py-5 pl-5" pointerEvents="none" aria-hidden={carousel}>
               <Text className="text-base font-semibold text-accent-foreground">
@@ -308,17 +309,17 @@ export function PocketWallet({
               variant="on-accent"
               size="lg"
               iconSize={26}
-              className={`border-accent-foreground/40 ${hasPockets ? "" : "mr-4"}`}
+              className={`border-accent-foreground/40 ${carousel && hasPockets ? "" : "mr-4"}`}
               accessibilityLabel={t("dashboard.create_pocket.action")}
               onPress={onAddPocket}
             />
           )}
-          {hasPockets && (
+          {carousel && hasPockets && (
             <ArthanaPressableSurface
               className="min-h-11 flex-row items-center gap-1.5 rounded-l-full bg-surface px-4 active:opacity-80"
               accessibilityState={{ expanded }}
-              accessibilityLabel={carousel ? action : `${action}, ${balanceLabel}, ${balance}`}
-              onPress={toggle}
+              accessibilityLabel={action}
+              onPress={toggleDashboard}
             >
               <Text className="text-sm font-bold text-foreground">{action}</Text>
               <Animated.View style={arrowStyle}>

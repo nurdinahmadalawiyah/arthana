@@ -35,6 +35,7 @@ const DEFAULT_TINT = {
 export const WALLET_OVERLAP = 24;
 const EXPANDED_CARD_OVERLAP = 24;
 const EXPANDED_COVER_OVERLAP = 32;
+const CARD_RISE_DISTANCE = 32;
 const unfold = Easing.inOut(Easing.cubic);
 
 // Cast the shadow from the outer frame so the clipped card content cannot cut it off.
@@ -274,9 +275,9 @@ interface PocketWalletCardProps {
   pocket: PocketEntity;
   revealIndex: number;
   hasNextCard: boolean;
-  previewDepth: number;
   progress: SharedValue<number>;
   expanded: boolean;
+  rise: boolean;
   headerHeight: number;
   cardHeight: number;
   onPressPocket: (pocket: PocketEntity) => void;
@@ -286,9 +287,9 @@ export function PocketWalletCard({
   pocket,
   revealIndex,
   hasNextCard,
-  previewDepth,
   progress,
   expanded,
+  rise,
   headerHeight,
   cardHeight,
   onPressPocket,
@@ -296,26 +297,34 @@ export function PocketWalletCard({
   const foreground = useThemeColor("foreground");
   const shadow = usePocketCardShadow();
   const { icon, colors, tint, name, amount, type } = usePocketCardAppearance(pocket);
-  const inPreview = previewDepth > 0;
-  const peek = inPreview ? headerHeight : 0;
   // Extend the last card behind the curved cover without moving its balance.
   const expandedOverlap = hasNextCard ? EXPANDED_CARD_OVERLAP : EXPANDED_COVER_OVERLAP;
   const surfaceHeight = cardHeight - EXPANDED_CARD_OVERLAP + expandedOverlap;
   const reveal = usePocketCardReveal(progress, revealIndex);
   const slotStyle = useAnimatedStyle(() => {
     const open = reveal.get();
-    // Leave material behind the next card's rounded corners while the stack is folded.
+    if (rise) {
+      // Keep the scroll layout stable throughout the entrance.
+      return {
+        height: surfaceHeight,
+        marginBottom: -expandedOverlap,
+        marginHorizontal: 0,
+        opacity: open,
+        transform: [{ translateY: CARD_RISE_DISTANCE * (1 - open) }],
+      };
+    }
     return {
-      height: (peek + WALLET_OVERLAP) * (1 - open) + surfaceHeight * open,
+      height: WALLET_OVERLAP * (1 - open) + surfaceHeight * open,
       marginBottom: -WALLET_OVERLAP * (1 - open) - expandedOverlap * open,
-      marginHorizontal: Math.max(1, previewDepth) * 6 * (1 - open),
-      opacity: inPreview ? 1 : open,
+      marginHorizontal: 6 * (1 - open),
+      opacity: open,
+      transform: [{ translateY: 0 }],
     };
   });
   const metaStyle = useAnimatedStyle(() => ({
-    opacity: expanded ? reveal.get() : 1 - reveal.get(),
+    opacity: rise ? 1 : expanded ? reveal.get() : 1 - reveal.get(),
   }));
-  const detailsStyle = useAnimatedStyle(() => ({ opacity: reveal.get() }));
+  const detailsStyle = useAnimatedStyle(() => ({ opacity: rise ? 1 : reveal.get() }));
 
   return (
     <Animated.View style={[shadow, slotStyle]} className="overflow-hidden rounded-t-3xl">

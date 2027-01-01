@@ -1,14 +1,12 @@
 import { useState } from "react";
-import { ScrollView, View } from "react-native";
+import { View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { AppBarWrapper, ArthanaSplitLayout, BodyWrapper } from "@/shared/components/layout";
+import { AppBarWrapper, BodyWrapper } from "@/shared/components/layout";
 import {
   ArthanaInlineFeedback,
   ArthanaLinkButton,
-  ArthanaMeasuredMascot,
-  ArthanaScrollShadow,
   ArthanaSpinner,
   useArthanaToast,
 } from "@/shared/components/ui";
@@ -26,10 +24,9 @@ import { useOpenPocketDetail } from "../hooks/useOpenPocketDetail";
 
 interface AllPocketsScreenProps {
   categoryId?: BudgetCategoryId;
-  initiallyShowAll?: boolean;
 }
 
-export function AllPocketsScreen({ categoryId, initiallyShowAll }: AllPocketsScreenProps) {
+export function AllPocketsScreen({ categoryId }: AllPocketsScreenProps) {
   const { t } = useTranslation();
   const router = useRouter();
   const { isTabletLayout } = useResponsive();
@@ -81,7 +78,7 @@ export function AllPocketsScreen({ categoryId, initiallyShowAll }: AllPocketsScr
         noPadding
         header={
           <AppBarWrapper
-            className="px-5 tablet:px-8"
+            className="px-5 tablet:max-w-[640px] tablet:px-0"
             title={title}
             backAccessibilityLabel={t("dashboard.pocket_detail.back")}
             rightElement={
@@ -100,43 +97,13 @@ export function AllPocketsScreen({ categoryId, initiallyShowAll }: AllPocketsScr
           />
         }
       >
-        <ArthanaSplitLayout
-          variant="responsive"
-          className="mx-auto max-w-5xl flex-1 tablet:items-stretch tablet:gap-6 tablet:px-8"
+        <View
+          className="min-h-0 w-full max-w-2xl flex-1 gap-3 self-center px-5 pt-3 tablet:max-w-[640px] tablet:px-0 tablet:pt-4"
+          style={{ paddingBottom: bottomInset }}
         >
-          {isTabletLayout && (
-            <ArthanaSplitLayout.Primary
-              summary
-              className="pt-4"
-              style={{ paddingBottom: bottomInset }}
-            >
-              <ArthanaMeasuredMascot pose="pose_24_pindah_kantong" />
-            </ArthanaSplitLayout.Primary>
-          )}
-          <ArthanaSplitLayout.Secondary className="min-w-0 flex-1">
-            <ArthanaScrollShadow className="flex-1">
-              <ScrollView
-                className="flex-1"
-                contentContainerClassName="grow pb-4 tablet:justify-center tablet:pb-0"
-                showsVerticalScrollIndicator={false}
-                keyboardShouldPersistTaps="handled"
-              >
-                <View
-                  className="mx-auto w-full max-w-2xl gap-3 px-5 pt-3 tablet:px-2 tablet:pt-4"
-                  style={{ paddingBottom: bottomInset }}
-                >
-                  {status}
-                  <PocketWallet
-                    pockets={pockets}
-                    initiallyShowAll={initiallyShowAll}
-                    onPressPocket={onPressPocket}
-                    onAddPocket={onAddPocket}
-                  />
-                </View>
-              </ScrollView>
-            </ArthanaScrollShadow>
-          </ArthanaSplitLayout.Secondary>
-        </ArthanaSplitLayout>
+          {status}
+          <PocketWallet pockets={pockets} onPressPocket={onPressPocket} onAddPocket={onAddPocket} />
+        </View>
       </BodyWrapper>
       <CreatePocketSheet
         category={category}

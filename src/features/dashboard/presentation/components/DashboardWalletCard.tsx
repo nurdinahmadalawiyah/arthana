@@ -6,7 +6,6 @@ export interface DashboardWalletCardProps {
   pockets: readonly PocketEntity[];
   onPressPocket: (pocket: PocketEntity) => void;
   onPressSeeAll: () => void;
-  onViewMore: () => void;
   minHeight?: number;
   className?: string;
 }
@@ -15,7 +14,6 @@ export function DashboardWalletCard({
   pockets,
   onPressPocket,
   onPressSeeAll,
-  onViewMore,
   minHeight,
   className,
 }: DashboardWalletCardProps) {
@@ -29,7 +27,6 @@ export function DashboardWalletCard({
         minHeight={minHeight}
         pockets={pockets}
         onPressWallet={onPressSeeAll}
-        onViewMore={onViewMore}
         onPressPocket={onPressPocket}
       />
     </Animated.View>

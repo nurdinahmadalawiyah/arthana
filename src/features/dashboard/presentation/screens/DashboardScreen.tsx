@@ -116,8 +116,6 @@ export function DashboardScreen() {
     router.push({ pathname: "/category/[id]", params: { id: category.id } });
   };
   const handleOpenAllPockets = () => router.push("/pockets");
-  const handleViewMorePockets = () =>
-    router.push({ pathname: "/pockets", params: { expanded: "all" } });
 
   return (
     <View className="flex-1 bg-background">
@@ -205,7 +203,6 @@ export function DashboardScreen() {
                     pockets={pockets}
                     onPressPocket={openPocketDetail}
                     onPressSeeAll={handleOpenAllPockets}
-                    onViewMore={handleViewMorePockets}
                   />
 
                   <DashboardGoalsCard className="w-full" />
@@ -228,7 +225,6 @@ export function DashboardScreen() {
                   pockets={pockets}
                   onPressPocket={openPocketDetail}
                   onPressSeeAll={handleOpenAllPockets}
-                  onViewMore={handleViewMorePockets}
                 />
 
                 <DashboardCategoryList
