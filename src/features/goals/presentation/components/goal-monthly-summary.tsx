@@ -24,7 +24,8 @@ export function GoalMonthlySummary({
     .map((goal) => ({ goal, amount: getGoalContributionTotal(goal, month) }))
     .filter(
       ({ goal, amount }) =>
-        amount > 0 || (includeActive && getSavedAmount(goal) < goal.targetAmount)
+        amount > 0 ||
+        (includeActive && !goal.archivedOn && getSavedAmount(goal) < goal.targetAmount)
     );
   const total = rows.reduce((sum, row) => sum + row.amount, 0);
   const prefix = t("dashboard.currency_prefix");

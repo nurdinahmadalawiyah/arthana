@@ -136,6 +136,7 @@ export function createTransactionActions(
           const goal = state.goals.find(({ id }) => id === record.goalId);
           const entry = goal?.contributions.find(({ id }) => id === record.id);
           if (!goal || !entry?.pocket) throw new NotFoundException("goal-contribution-unavailable");
+          if (goal.archivedOn) throw new ValidationException("goal-archived");
           const base = getTransactionEditBase(state, record);
           const pocket = base.pockets[source.id] ?? source;
           const amountChanged = entry.amount !== record.amount || entry.pocket.id !== source.id;
@@ -203,7 +204,7 @@ export function createTransactionActions(
               original.date === record.date
                 ? state.goals
                 : state.goals.map((goal) =>
-                    goal.movements?.some(({ id }) => id === record.id)
+                    !goal.archivedOn && goal.movements?.some(({ id }) => id === record.id)
                       ? {
                           ...goal,
                           movements: goal.movements.map((movement) =>
@@ -251,9 +252,11 @@ export function createTransactionActions(
           };
         }
 
-        const entry = state.goals
-          .flatMap((goal) => goal.contributions)
-          .find((contribution) => contribution.id === id);
+        const goal = state.goals.find(({ contributions }) =>
+          contributions.some((entry) => entry.id === id)
+        );
+        if (goal?.archivedOn) throw new ValidationException("goal-archived");
+        const entry = goal?.contributions.find((contribution) => contribution.id === id);
         const pocketId = entry?.pocket?.id;
         if (pocketId) {
           const goals = withoutContribution(state.goals, id);

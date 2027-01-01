@@ -112,10 +112,14 @@ export function useTransactionForm({
   const availablePockets = formPockets.map((pocket) => base.pockets[pocket.id] ?? pocket);
   const pocket = availablePockets.find(({ id }) => id === pocketId);
   const destination = availablePockets.find(({ id }) => id === destinationId && id !== pocketId);
-  const activeGoals = goals.filter((goal) => getSavedAmount(goal) < goal.targetAmount);
-  const selectedGoal = (transaction ? goals : activeGoals).find((goal) => goal.id === goalId);
+  const availableGoals = goals.filter((goal) => !goal.archivedOn);
+  const activeGoals = availableGoals.filter((goal) => getSavedAmount(goal) < goal.targetAmount);
+  const selectedGoal = (transaction ? availableGoals : activeGoals).find(
+    (goal) => goal.id === goalId
+  );
   const {
     missingBudget,
+    unbudgetedPastExpense,
     sameFunding,
     pocketSavings,
     goalExcess,
@@ -130,6 +134,7 @@ export function useTransactionForm({
     type,
     amount,
     date,
+    today,
     pocket,
     destination,
     selectedGoal,
@@ -361,6 +366,7 @@ export function useTransactionForm({
     subcategoryIcon,
     categorySummary,
     missingBudget,
+    unbudgetedPastExpense,
     overLimit,
     isImpulsive,
     hasUnsavedChanges,

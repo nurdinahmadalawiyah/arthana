@@ -148,16 +148,20 @@ test("SQLite finance snapshot and ledger writes are owner scoped, atomic and mon
       assert.equal(reloaded.goals[0].contributions.length, 1);
       assert.equal(reloaded.goals[0].contributions[0].amount, 6000);
       assert.equal(reloaded.pockets[cash.id].balance, 7000);
-      assert.equal(await actions.removeGoal("nonexistent"), false);
+      assert.equal(await actions.archiveGoal("nonexistent"), false);
     }
   );
   await t.test(
-    "missing period rejects expense with no partial balance or sequence change",
+    "a past expense without a budget period updates the balance and keeps its date",
     async () => {
       const before = (await financeRepositoryImpl.openFinanceState(profile.id)).state;
-      assert.equal(await actions.recordTransaction({ ...draft, date: "2000-01-01" }, cash), false);
+      const date = "2000-01-01";
+      assert.equal(await actions.recordTransaction({ ...draft, date }, cash), true);
       const after = (await financeRepositoryImpl.openFinanceState(profile.id)).state;
-      assert.deepEqual(after, before);
+      assert.deepEqual(after.budgetPeriods, before.budgetPeriods);
+      assert.equal(after.transactions[0].date, date);
+      assert.equal(after.pockets[cash.id].balance, 6000);
+      assert.equal(await actions.deleteTransaction(after.transactions[0].id), true);
     }
   );
   await t.test(

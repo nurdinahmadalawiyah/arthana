@@ -36,14 +36,15 @@ export function GoalDetailScreen({ goalId }: { goalId?: string }) {
   const goal = useFinanceStore((state) => state.goals.find(({ id }) => id === goalId));
   const updateGoal = useFinanceStore((state) => state.updateGoal);
   const recordContribution = useFinanceStore((state) => state.recordContribution);
-  const removeGoal = useFinanceStore((state) => state.removeGoal);
+  const archiveGoal = useFinanceStore((state) => state.archiveGoal);
   const pocketEdits = useFinanceStore((state) => state.pockets);
   const {
     session: sheet,
     open: openSession,
     onOpenChange,
   } = useSheetSession<{ kind: "edit" | "contribution" }>();
-  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [archiveOpen, setArchiveOpen] = useState(false);
+  const [isArchiving, setIsArchiving] = useState(false);
 
   const goBack = () => {
     if (router.canGoBack()) router.back();
@@ -58,7 +59,9 @@ export function GoalDetailScreen({ goalId }: { goalId?: string }) {
       backAccessibilityLabel={t("goals.back")}
       onBackPress={goBack}
       rightElement={
-        goal && (
+        goal &&
+        !goal.archivedOn &&
+        !isArchiving && (
           <ArthanaActionMenu
             accessibilityLabel={t("goals.actions")}
             items={[
@@ -69,11 +72,10 @@ export function GoalDetailScreen({ goalId }: { goalId?: string }) {
                 onPress: () => openSheet("edit"),
               },
               {
-                id: "delete",
-                label: t("goals.delete.action"),
-                icon: "trash",
-                danger: true,
-                onPress: () => setDeleteOpen(true),
+                id: "archive",
+                label: t("goals.archive.action"),
+                icon: "documentText",
+                onPress: () => setArchiveOpen(true),
               },
             ]}
           />
@@ -120,7 +122,7 @@ export function GoalDetailScreen({ goalId }: { goalId?: string }) {
       })),
   ].sort((first, second) => second.date.localeCompare(first.date));
 
-  const contributionButton = !isComplete && (
+  const contributionButton = !goal.archivedOn && !isComplete && (
     <ArthanaButton
       size="md"
       accessibilityLabel={t("goals.contribution.add")}
@@ -150,43 +152,46 @@ export function GoalDetailScreen({ goalId }: { goalId?: string }) {
     >
       <View
         className="mx-auto w-full max-w-2xl px-5 pt-4 tablet:max-w-5xl tablet:px-8"
-        style={{ paddingBottom: isTabletLayout || isComplete ? Math.max(insets.bottom, 16) : 8 }}
+        style={{
+          paddingBottom: isTabletLayout || !contributionButton ? Math.max(insets.bottom, 16) : 8,
+        }}
       >
         <View className="gap-5 tablet:flex-row tablet:items-start tablet:gap-6">
           <View className="gap-3 tablet:w-[42%]">
             <GoalProgressCard goal={goal} today={today} />
-            {isComplete ? (
-              <View className="flex-row items-center gap-3 rounded-2xl border border-accent-soft-hover bg-accent-soft px-3.5 py-2">
-                <ArthanaCatMascot pose="pose_06_target_tercapai" size={60} />
-                <Text className="flex-1 text-sm font-semibold leading-5 text-foreground">
-                  {t("goals.plan.celebrate")}
-                </Text>
-              </View>
-            ) : (
-              <>
-                <View className="flex-row flex-wrap items-baseline justify-between gap-x-2 rounded-2xl bg-surface-secondary px-3.5 py-2.5">
-                  <Text className="text-sm text-muted">{t("goals.remaining")}</Text>
-                  <Text className="text-sm font-bold tabular-nums text-foreground">
-                    {formatRupiahDisplay(remaining, prefix)}
+            {!goal.archivedOn &&
+              (isComplete ? (
+                <View className="flex-row items-center gap-3 rounded-2xl border border-accent-soft-hover bg-accent-soft px-3.5 py-2">
+                  <ArthanaCatMascot pose="pose_06_target_tercapai" size={60} />
+                  <Text className="flex-1 text-sm font-semibold leading-5 text-foreground">
+                    {t("goals.plan.celebrate")}
                   </Text>
                 </View>
-                {monthlyAmount !== null ? (
-                  <GoalPlanCallout amount={monthlyAmount} />
-                ) : (
-                  <View className="flex-row items-center gap-3 rounded-2xl border border-border bg-surface p-3">
-                    <ArthanaIconBox
-                      name={overdue ? "alertCircle" : "calendar"}
-                      tone={overdue ? "warning" : "neutral"}
-                      boxSize={36}
-                      size={18}
-                    />
-                    <Text className="flex-1 text-xs leading-5 text-muted">
-                      {t(overdue ? "goals.plan.overdue_hint" : "goals.plan.no_date_hint")}
+              ) : (
+                <>
+                  <View className="flex-row flex-wrap items-baseline justify-between gap-x-2 rounded-2xl bg-surface-secondary px-3.5 py-2.5">
+                    <Text className="text-sm text-muted">{t("goals.remaining")}</Text>
+                    <Text className="text-sm font-bold tabular-nums text-foreground">
+                      {formatRupiahDisplay(remaining, prefix)}
                     </Text>
                   </View>
-                )}
-              </>
-            )}
+                  {monthlyAmount !== null ? (
+                    <GoalPlanCallout amount={monthlyAmount} />
+                  ) : (
+                    <View className="flex-row items-center gap-3 rounded-2xl border border-border bg-surface p-3">
+                      <ArthanaIconBox
+                        name={overdue ? "alertCircle" : "calendar"}
+                        tone={overdue ? "warning" : "neutral"}
+                        boxSize={36}
+                        size={18}
+                      />
+                      <Text className="flex-1 text-xs leading-5 text-muted">
+                        {t(overdue ? "goals.plan.overdue_hint" : "goals.plan.no_date_hint")}
+                      </Text>
+                    </View>
+                  )}
+                </>
+              ))}
             {isTabletLayout && contributionButton}
           </View>
 
@@ -231,7 +236,7 @@ export function GoalDetailScreen({ goalId }: { goalId?: string }) {
           </View>
         </View>
       </View>
-      {sheet?.kind === "edit" && (
+      {!goal.archivedOn && sheet?.kind === "edit" && (
         <GoalFormSheet
           key={sheet.key}
           isOpen={sheet.isOpen}
@@ -241,7 +246,7 @@ export function GoalDetailScreen({ goalId }: { goalId?: string }) {
           onSave={(settings) => updateGoal(goal.id, settings)}
         />
       )}
-      {sheet?.kind === "contribution" && (
+      {!goal.archivedOn && sheet?.kind === "contribution" && (
         <GoalContributionSheet
           key={sheet.key}
           goalName={name}
@@ -260,17 +265,21 @@ export function GoalDetailScreen({ goalId }: { goalId?: string }) {
         />
       )}
       <ArthanaDialog
-        isOpen={deleteOpen}
-        onOpenChange={setDeleteOpen}
+        isOpen={archiveOpen && !goal.archivedOn}
+        onOpenChange={setArchiveOpen}
         presentation={isTabletLayout ? "modal" : "portal"}
-        title={t("goals.delete.title")}
-        description={t("goals.delete.description", { name })}
+        title={t("goals.archive.title")}
+        description={t("goals.archive.description", { name })}
         cancelLabel={t("calendar.cancel")}
-        cancelVariant="primary"
-        confirmLabel={t("goals.delete.action")}
-        confirmVariant="danger-soft"
+        confirmLabel={t("goals.archive.action")}
+        isConfirmDisabled={isArchiving}
         onConfirm={async () => {
-          if (await removeGoal(goal.id)) goBack();
+          setIsArchiving(true);
+          try {
+            await archiveGoal(goal.id);
+          } finally {
+            setIsArchiving(false);
+          }
         }}
       />
     </BodyWrapper>

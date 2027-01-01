@@ -32,7 +32,8 @@ export async function readFinanceRows({ database, userId }: ProfileDatabase) {
         userId
       ),
       database.getAllAsync<GoalRow>(
-        "SELECT id,name,icon_name AS icon,target_rp AS targetAmount,deadline FROM goals WHERE user_id=? ORDER BY position",
+        `SELECT id,name,icon_name AS icon,target_rp AS targetAmount,deadline,archived_on AS archivedOn
+         FROM goals WHERE user_id=? ORDER BY position`,
         userId
       ),
       database.getAllAsync<ContributionRow>(
@@ -172,24 +173,24 @@ async function saveGoals(
 ) {
   const old = new Map(previous.goals.map((goal, position) => [goal.id, { goal, position }]));
   const retainedIds = new Set(state.goals.map((goal) => goal.id));
-  for (const id of old.keys()) {
-    if (!retainedIds.has(id))
-      await database.runAsync("DELETE FROM goals WHERE user_id=? AND id=?", userId, id);
-  }
+  if (previous.goals.some(({ id }) => !retainedIds.has(id)))
+    throw new ConflictException("goal-archive-required");
   for (const [position, goal] of state.goals.entries()) {
     const prior = old.get(goal.id);
     if (goal !== prior?.goal || position !== prior.position)
       await database.runAsync(
-        `INSERT INTO goals VALUES (?,?,?,?,?,?,?)
+        `INSERT INTO goals (user_id,id,position,name,icon_name,target_rp,deadline,archived_on)
+         VALUES (?,?,?,?,?,?,?,?)
       ON CONFLICT(user_id,id) DO UPDATE SET position=excluded.position,name=excluded.name,icon_name=excluded.icon_name,
-        target_rp=excluded.target_rp,deadline=excluded.deadline`,
+        target_rp=excluded.target_rp,deadline=excluded.deadline,archived_on=excluded.archived_on`,
         userId,
         goal.id,
         position,
         goal.name,
         goal.icon,
         goal.targetAmount,
-        goal.deadline
+        goal.deadline,
+        goal.archivedOn ?? null
       );
     if (goal.contributions !== prior?.goal.contributions) {
       await database.runAsync(

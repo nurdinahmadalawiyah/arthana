@@ -30,7 +30,7 @@ export interface FinanceActions {
   saveMonthlyBudget: (plan: BudgetPeriod) => Promise<boolean>;
   createGoal: (settings: GoalSettings) => Promise<boolean>;
   updateGoal: (id: string, settings: GoalSettings) => Promise<boolean>;
-  removeGoal: (id: string) => Promise<boolean>;
+  archiveGoal: (id: string) => Promise<boolean>;
   recordContribution: (
     goalId: string,
     draft: ContributionDraft,

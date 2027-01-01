@@ -785,12 +785,14 @@
     "filters": {
       "all": "All",
       "active": "Active",
-      "completed": "Reached"
+      "completed": "Reached",
+      "archived": "Archive"
     },
     "empty": {
       "all": "No savings goals yet",
       "active": "No active goals yet",
       "completed": "No goals reached yet",
+      "archived": "No archived goals yet",
       "description": "Saving for a trip or an emergency fund? Start with one goal."
     },
     "samples": {
@@ -860,10 +862,11 @@
       "released": "Goal savings reduced",
       "spending_warning": "This will reduce your goal savings by {{amount}}."
     },
-    "delete": {
-      "title": "Delete this goal?",
-      "description": "{{name}} and its contribution history will be deleted.",
-      "action": "Delete goal"
+    "archive": {
+      "title": "Archive this goal?",
+      "description": "You can still view the contribution history for {{name}} in Archive. Money set aside for this goal becomes available in the pockets where it’s held.",
+      "action": "Archive goal",
+      "status": "Archived {{date}}"
     }
   },
   "calendar": {
@@ -885,6 +888,7 @@
     "subcategory_load_error": "Some categories could not be loaded.",
     "subcategory_unavailable": "Category unavailable",
     "budget_period_unavailable": "There is no category budget for this date. Choose a date with an available budget.",
+    "past_expense_without_budget": "This expense will be recorded in the selected month as an unbudgeted expense.",
     "title": "Transactions",
     "subtitle": "See what's coming in and going out.",
     "add_a11y": "Add new transaction",

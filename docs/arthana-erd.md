@@ -1,6 +1,6 @@
 # ERD Arthana
 
-Rancangan Fase 1 mencakup 12 tabel logis untuk akun, anggaran, transaksi, dan Goals. Dashboard serta Arthana Pulse menghitung ringkasan dari data tersebut. Fase 2 menambahkan Gold Vault dan target emas. SQLite versi 4 menyimpan profil lokal, identitas, anggaran, dan ledger finansial dalam tabel relasional. [README](../README.md) · [PRD](arthana-prd.md) · [Skema SQLite saat ini](../src/core/storage/database.ts)
+Rancangan Fase 1 mencakup 12 tabel logis untuk akun, anggaran, transaksi, dan Goals. Dashboard serta Arthana Pulse menghitung ringkasan dari data tersebut. Fase 2 menambahkan Gold Vault dan target emas. SQLite versi 5 menyimpan profil lokal, identitas, anggaran, dan ledger finansial dalam tabel relasional. [README](../README.md) · [PRD](arthana-prd.md) · [Skema SQLite saat ini](../src/core/storage/database.ts)
 
 ## Sumber data Fase 1
 
@@ -285,7 +285,7 @@ erDiagram
 - Setoran target uang membuat satu `goal_contribution` dan satu perubahan dana tersisih positif sebesar nominal setoran di kantong yang sama. Contoh, setoran Rp200.000 dari BRI menaikkan dana tersisih dan progres target Rp200.000. Saldo total BRI tetap sama dan dana yang tersedia turun Rp200.000.
 - Bila pengeluaran memakai dana tersisih, catat perubahan negatif sebesar dana yang terpakai. Transfer yang ikut membawa dana tersisih mencatat perubahan negatif di kantong asal dan positif di kantong tujuan untuk target yang sama. Beberapa target bisa terdampak oleh satu transaksi.
 - Jumlahkan `delta_rp` per kantong untuk mengetahui dana tersisih, atau per target `idr` untuk menghitung progres. Dana tersedia adalah saldo kantong dikurangi dana tersisih, dengan minimum nol. Untuk penyesuaian manual, gunakan satu `reservation_adjustment` per kantong dan alokasi dengan `amount_rp` sebesar nilai absolut perubahan. Estimasi setoran rutin dihitung dari sisa target dan tenggat.
-- Simpan, edit, dan hapus transaksi beserta perubahan dana tersisihnya dalam satu transaksi SQLite. Validasi ulang bahwa hasilnya menjaga dana tersisih per alokasi tetap nonnegatif dan sesuai dengan saldo kantong. Saat target aktif diarsipkan, lepaskan dana yang masih tersisih dengan `reservation_adjustment` agar riwayat tetap tercatat.
+- Simpan, edit, dan hapus transaksi beserta perubahan dana tersisihnya dalam satu transaksi SQLite. Validasi ulang bahwa hasilnya menjaga dana tersisih per alokasi tetap nonnegatif dan sesuai dengan saldo kantong. Di SQLite, `goals.archived_on` menandai tanggal lokal saat target diarsipkan. Target arsip dikecualikan dari perhitungan dana tersisih kantong. Saldo kantong, progres terakhir, dan ledger setoran serta pergerakan target dipertahankan.
 
 ## Integritas kepemilikan data Fase 1
 

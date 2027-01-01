@@ -87,6 +87,7 @@ export interface GoalRow {
   icon: Goal["icon"];
   targetAmount: number;
   deadline: string | null;
+  archivedOn: string | null;
 }
 
 export function toGoal(
@@ -100,10 +101,12 @@ export function toGoal(
     !GOAL_ICONS.includes(row.icon) ||
     !Number.isSafeInteger(row.targetAmount) ||
     row.targetAmount <= 0 ||
-    (row.deadline !== null && !isCalendarDate(row.deadline))
+    (row.deadline !== null && !isCalendarDate(row.deadline)) ||
+    (row.archivedOn !== null && !isCalendarDate(row.archivedOn))
   )
     throw new DatabaseException("invalid-stored-goal");
-  return { ...row, contributions, movements };
+  const { archivedOn, ...goal } = row;
+  return { ...goal, ...(archivedOn && { archivedOn }), contributions, movements };
 }
 
 export interface ContributionRow {

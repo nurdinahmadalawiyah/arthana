@@ -174,6 +174,7 @@ export function AddTransactionScreen({
     subcategoryIcon,
     categorySummary,
     missingBudget,
+    unbudgetedPastExpense,
     overLimit,
     isImpulsive,
     hasUnsavedChanges,
@@ -433,8 +434,12 @@ export function AddTransactionScreen({
         />
 
         {missingBudget && (
-          <ArthanaInlineFeedback variant="error">
-            {t("transactions.budget_period_unavailable")}
+          <ArthanaInlineFeedback variant={unbudgetedPastExpense ? "info" : "error"}>
+            {t(
+              unbudgetedPastExpense
+                ? "transactions.past_expense_without_budget"
+                : "transactions.budget_period_unavailable"
+            )}
           </ArthanaInlineFeedback>
         )}
         {hasSaveError && (transaction || (!isGoal && !isTransfer)) && (

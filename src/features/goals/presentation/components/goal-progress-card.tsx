@@ -66,7 +66,22 @@ export function GoalProgressCard({
   const deadline = goal.deadline
     ? formatCalendarDate(goal.deadline, i18n.resolvedLanguage ?? "id")
     : t("goals.no_deadline");
-  const status = isComplete ? t("goals.completed") : overdue ? t("goals.overdue") : deadline;
+  const status = goal.archivedOn
+    ? t("goals.archive.status", {
+        date: formatCalendarDate(goal.archivedOn, i18n.resolvedLanguage ?? "id"),
+      })
+    : isComplete
+      ? t("goals.completed")
+      : overdue
+        ? t("goals.overdue")
+        : deadline;
+  const statusIcon = goal.archivedOn
+    ? "documentText"
+    : isComplete
+      ? "checkCircle"
+      : overdue
+        ? "alertCircle"
+        : "calendar";
 
   const card = (
     <ArthanaCard className="p-4">
@@ -82,9 +97,9 @@ export function GoalProgressCard({
             </Text>
             <View className="flex-row items-center gap-1.5">
               <ArthanaIcon
-                name={isComplete ? "checkCircle" : overdue ? "alertCircle" : "calendar"}
+                name={statusIcon}
                 size={13}
-                color={isComplete ? accent : overdue ? warning : muted}
+                color={goal.archivedOn ? muted : isComplete ? accent : overdue ? warning : muted}
               />
               <Text className="shrink text-xs font-medium text-muted">{status}</Text>
             </View>

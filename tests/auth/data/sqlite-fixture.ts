@@ -93,7 +93,10 @@ export function seedFinance(profileId: string) {
     .prepare("INSERT INTO transaction_adjustments VALUES (?, 'transaction', ?, -1000, 0, 0)")
     .run(profileId, pocketId);
   inspector
-    .prepare("INSERT INTO goals VALUES (?, 'goal', 0, 'Emergency fund', 'cash', 100000, NULL)")
+    .prepare(
+      `INSERT INTO goals (user_id,id,position,name,icon_name,target_rp,deadline)
+       VALUES (?, 'goal', 0, 'Emergency fund', 'cash', 100000, NULL)`
+    )
     .run(profileId);
   inspector
     .prepare(

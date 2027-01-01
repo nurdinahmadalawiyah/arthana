@@ -6,12 +6,14 @@ import { migrateFinanceLedger } from "./002-normalize-finance";
 import { migrateSingleLocalProfile } from "./003-single-local-profile";
 
 import { migrateGreetingNamePreference } from "./004-greeting-name-preference";
+import { migrateGoalArchive } from "./005-goal-archive";
 
 const migrations = [
   migrateInitialSchema,
   migrateFinanceLedger,
   migrateSingleLocalProfile,
   migrateGreetingNamePreference,
+  migrateGoalArchive,
 ];
 export const DATABASE_SCHEMA_VERSION = migrations.length;
 

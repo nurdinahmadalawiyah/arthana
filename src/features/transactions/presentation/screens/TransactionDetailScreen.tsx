@@ -35,6 +35,11 @@ export function TransactionDetailScreen({ transactionId }: { transactionId?: str
   const [warning, muted] = useThemeColor(["warning", "muted"]);
   const { getLabel } = useExpenseSubcategories();
   const transaction = usePreviewTransaction(transactionId, i18n.resolvedLanguage ?? "id");
+  const isArchivedContribution = useFinanceStore(
+    (state) =>
+      transaction?.type === "goal" &&
+      Boolean(state.goals.find(({ id }) => id === transaction.goalId)?.archivedOn)
+  );
   const deleteTransaction = useFinanceStore((state) => state.deleteTransaction);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleteFailed, setDeleteFailed] = useState(false);
@@ -52,7 +57,8 @@ export function TransactionDetailScreen({ transactionId }: { transactionId?: str
       backAccessibilityLabel={t("transactions.detail.back")}
       onBackPress={goBack}
       rightElement={
-        transaction && (
+        transaction &&
+        !isArchivedContribution && (
           <ArthanaActionMenu
             accessibilityLabel={t("transactions.detail.actions")}
             items={[

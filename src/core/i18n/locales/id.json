@@ -785,12 +785,14 @@
     "filters": {
       "all": "Semua",
       "active": "Aktif",
-      "completed": "Tercapai"
+      "completed": "Tercapai",
+      "archived": "Arsip"
     },
     "empty": {
       "all": "Belum ada target tabungan",
       "active": "Belum ada target aktif",
       "completed": "Belum ada target yang tercapai",
+      "archived": "Belum ada target di arsip",
       "description": "Punya rencana liburan atau mau siapin dana darurat? Mulai dari satu target."
     },
     "samples": {
@@ -860,10 +862,11 @@
       "released": "Dana target berkurang",
       "spending_warning": "Sebanyak {{amount}} akan mengurangi progres target tabunganmu."
     },
-    "delete": {
-      "title": "Hapus target ini?",
-      "description": "Target {{name}} dan riwayat setorannya akan dihapus.",
-      "action": "Hapus target"
+    "archive": {
+      "title": "Arsipkan target ini?",
+      "description": "Riwayat setoran {{name}} tetap bisa dilihat di Arsip. Dana yang disisihkan kembali tersedia di kantong tempat dana itu tersimpan.",
+      "action": "Arsipkan target",
+      "status": "Diarsipkan {{date}}"
     }
   },
   "calendar": {
@@ -885,6 +888,7 @@
     "subcategory_load_error": "Beberapa kategori belum berhasil dimuat.",
     "subcategory_unavailable": "Kategori tidak tersedia",
     "budget_period_unavailable": "Tanggal ini belum memiliki budget kategori. Pilih tanggal dengan budget yang tersedia.",
+    "past_expense_without_budget": "Pengeluaran ini tetap tercatat di bulan yang dipilih, di luar budget kategori.",
     "title": "Transaksi",
     "subtitle": "Lihat uang masuk dan keluar.",
     "add_a11y": "Tambah transaksi baru",

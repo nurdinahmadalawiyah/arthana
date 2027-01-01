@@ -24,7 +24,7 @@ import { GoalFormSheet } from "../components/goal-form-sheet";
 import { GoalSearchButton } from "../components/goal-search-button";
 import { useFinanceStore } from "@/features/finance/presentation";
 
-const GOAL_FILTERS = ["all", "active", "completed"] as const;
+const GOAL_FILTERS = ["all", "active", "completed", "archived"] as const;
 type GoalFilter = (typeof GOAL_FILTERS)[number];
 const SCREEN_WIDTH = "mx-auto w-full max-w-2xl px-5 tablet:max-w-5xl tablet:px-8";
 
@@ -44,11 +44,16 @@ export function GoalsScreen() {
   } = useSheetSession<Record<never, never>>();
   const today = getGoalDate();
   const goalAmounts = goals.map((goal) => ({ goal, saved: getSavedAmount(goal) }));
-  const total = goalAmounts.reduce((sum, item) => sum + item.saved, 0);
-  const completed = goalAmounts.filter(({ goal, saved }) => saved >= goal.targetAmount).length;
-  const visibleGoals = goalAmounts.filter(
-    ({ goal, saved }) => filter === "all" || saved >= goal.targetAmount === (filter === "completed")
-  );
+  const currentGoals = goalAmounts.filter(({ goal }) => !goal.archivedOn);
+  const total = currentGoals.reduce((sum, item) => sum + item.saved, 0);
+  const completed = currentGoals.filter(({ goal, saved }) => saved >= goal.targetAmount).length;
+  const visibleGoals =
+    filter === "archived"
+      ? goalAmounts.filter(({ goal }) => Boolean(goal.archivedOn))
+      : currentGoals.filter(
+          ({ goal, saved }) =>
+            filter === "all" || saved >= goal.targetAmount === (filter === "completed")
+        );
 
   const addLabel = t("goals.create");
 
@@ -84,7 +89,7 @@ export function GoalsScreen() {
                 <ArthanaIcon name="trendingUp" size={15} color={accent} />
               </View>
               <Text className="text-base font-bold tabular-nums text-foreground">
-                {goals.length - completed}
+                {currentGoals.length - completed}
               </Text>
             </View>
             <Text className="shrink text-xs font-medium text-muted">{t("goals.active_goals")}</Text>
@@ -132,7 +137,13 @@ export function GoalsScreen() {
     ) : (
       <ArthanaEmptyState
         variant="icon"
-        icon={filter === "completed" ? "checkCircle" : "goalsOutline"}
+        icon={
+          filter === "archived"
+            ? "documentText"
+            : filter === "completed"
+              ? "checkCircle"
+              : "goalsOutline"
+        }
         title={t(goals.length === 0 ? "goals.empty.all" : `goals.empty.${filter}`)}
         description={goals.length === 0 ? t("goals.empty.description") : undefined}
       />
@@ -184,7 +195,7 @@ export function GoalsScreen() {
           onOpenChange={onOpenChange}
           onSave={async (settings) => {
             if (!(await createGoal(settings))) return false;
-            if (filter === "completed") setFilter("active");
+            if (filter === "completed" || filter === "archived") setFilter("active");
             return true;
           }}
         />

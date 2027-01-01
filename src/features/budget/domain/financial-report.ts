@@ -57,6 +57,13 @@ export function getFinancialReport(
   const allocations = selectedPeriod?.allocations ?? currentPeriod?.allocations ?? {};
   const budget = getMonthlyBudget(transactions, allocations, month);
   const budgetedExpense = budget.totalAllocated - budget.budgetBalance;
+  const plannedExpense = EXPENSE_CATEGORIES.reduce(
+    (sum, id) =>
+      selectedPeriod && Object.hasOwn(selectedPeriod.allocations, id)
+        ? sum + budget.spentByCategory[id]
+        : sum,
+    0
+  );
   const impulsive = transactions.filter(
     (tx) => tx.type === "expense" && tx.isImpulsive && tx.date.startsWith(month + "-")
   );
@@ -65,7 +72,7 @@ export function getFinancialReport(
     budget,
     priorities: getCategoryPriorities(budget),
     budgetedExpense,
-    unbudgetedExpense: budget.totalExpense - budgetedExpense,
+    unbudgetedExpense: budget.totalExpense - plannedExpense,
     impulsiveCount: impulsive.length,
     impulsiveAmount: impulsive.reduce((sum, tx) => sum + tx.amount, 0),
     allocationSource: selectedPeriod ? "selected" : currentPeriod ? "current" : "unavailable",

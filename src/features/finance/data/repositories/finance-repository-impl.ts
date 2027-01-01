@@ -75,7 +75,7 @@ export async function openFinanceState(userId: string): Promise<FinanceSession> 
           withException(
             () =>
               withOwnedProfileTransaction(userId, async (context) => {
-                // Validate expense dates against the actual period and category, not the latest budget.
+                const currentMonth = currentBudgetMonth();
                 const previousTransactions = new Map(
                   previous.transactions.map((record) => [record.id, record])
                 );
@@ -83,22 +83,27 @@ export async function openFinanceState(userId: string): Promise<FinanceSession> 
                   if (record.type !== "expense" || record === previousTransactions.get(record.id))
                     continue;
                   if (!record.categoryId) throw new ValidationException("invalid-budget-category");
-                  const limit = await context.database.getFirstAsync<{ amount: number }>(
-                    `SELECT limits.limit_rp AS amount FROM budget_limits limits
-             JOIN budget_periods period ON period.user_id=limits.user_id AND period.id=limits.budget_period_id
-             JOIN budget_categories category ON category.user_id=limits.user_id AND category.id=limits.category_id
-             WHERE limits.user_id=? AND period.month_start=? AND category.category_key=?`,
+                  const month = record.date.slice(0, 7);
+                  const category = await context.database.getFirstAsync<{ hasLimit: 0 | 1 }>(
+                    `SELECT EXISTS (
+                       SELECT 1 FROM budget_limits limits
+                       JOIN budget_periods period ON period.user_id=limits.user_id AND period.id=limits.budget_period_id
+                       WHERE limits.user_id=category.user_id AND limits.category_id=category.id AND period.month_start=?
+                     ) AS hasLimit
+                     FROM budget_categories category WHERE category.user_id=? AND category.category_key=?`,
+                    month + "-01",
                     userId,
-                    record.date.slice(0, 7) + "-01",
                     record.categoryId
                   );
-                  if (!limit) throw new ConflictException("budget-period-missing");
+                  if (!category) throw new ValidationException("invalid-budget-category");
+                  if (month >= currentMonth && !category.hasLimit)
+                    throw new ConflictException("budget-period-missing");
                 }
                 for (const [month, plan] of Object.entries(next.budgetPeriods)) {
                   const prior = previous.budgetPeriods[month];
                   if (plan === prior) continue;
                   if (
-                    month !== currentBudgetMonth() ||
+                    month !== currentMonth ||
                     plan.month !== month ||
                     !validMonthlyPlan(plan) ||
                     (prior &&

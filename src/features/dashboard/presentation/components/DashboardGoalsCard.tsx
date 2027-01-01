@@ -24,7 +24,9 @@ export function DashboardGoalsCard({ className }: { className?: string }) {
     persona === "sinking_fund" && monthlyBudget !== undefined && goals.length === 0;
   const createGoal = useFinanceStore((state) => state.createGoal);
   const { session: form, open: openForm, onOpenChange } = useSheetSession<Record<never, never>>();
-  const featured = goals.find((goal) => getSavedAmount(goal) < goal.targetAmount);
+  const featured = goals.find(
+    (goal) => !goal.archivedOn && getSavedAmount(goal) < goal.targetAmount
+  );
 
   return (
     <View className={className ?? "mx-auto mt-4 w-full max-w-2xl px-5"}>

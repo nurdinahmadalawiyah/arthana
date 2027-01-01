@@ -2,6 +2,7 @@ import { NotFoundException, ValidationException } from "@/core/errors";
 import { isCalendarDate } from "@/core/utils/date";
 import {
   GOAL_ICONS,
+  getGoalDate,
   getPocketSavings,
   getSavedAmount,
   type GoalContribution,
@@ -13,7 +14,7 @@ import type { FinanceActions, CommitFinance } from "./finance-action-contracts";
 
 export function createGoalActions(
   set: CommitFinance
-): Pick<FinanceActions, "createGoal" | "updateGoal" | "removeGoal" | "recordContribution"> {
+): Pick<FinanceActions, "createGoal" | "updateGoal" | "archiveGoal" | "recordContribution"> {
   return {
     createGoal: (settings) =>
       set(({ goals, goalSequence }) => ({
@@ -25,14 +26,21 @@ export function createGoalActions(
       })),
     updateGoal: (id, settings) =>
       set(({ goals }) => {
-        if (!goals.some((goal) => goal.id === id)) throw new NotFoundException("goal-unavailable");
+        const goal = goals.find((item) => item.id === id);
+        if (!goal) throw new NotFoundException("goal-unavailable");
+        if (goal.archivedOn) throw new ValidationException("goal-archived");
         const validated = validGoal(settings);
-        return { goals: goals.map((goal) => (goal.id === id ? { ...goal, ...validated } : goal)) };
+        return { goals: goals.map((item) => (item === goal ? { ...goal, ...validated } : item)) };
       }),
-    removeGoal: (id) =>
-      set(({ goals }) => {
-        if (!goals.some((goal) => goal.id === id)) throw new NotFoundException("goal-unavailable");
-        return { goals: goals.filter((goal) => goal.id !== id) };
+    archiveGoal: (id) =>
+      set((state) => {
+        const goal = state.goals.find((item) => item.id === id);
+        if (!goal) throw new NotFoundException("goal-unavailable");
+        if (goal.archivedOn) return state;
+        const archivedOn = getGoalDate();
+        return {
+          goals: state.goals.map((item) => (item === goal ? { ...goal, archivedOn } : item)),
+        };
       }),
     recordContribution: async (goalId, draft, pocket, confirmedBudget) => {
       let warning: GoalBudgetWarning | undefined;
@@ -43,6 +51,7 @@ export function createGoalActions(
         const goal = state.goals.find(({ id }) => id === goalId);
         const { available } = getPocketSavings(current, state.goals);
         if (!goal) throw new NotFoundException("goal-unavailable");
+        if (goal.archivedOn) throw new ValidationException("goal-archived");
         if (
           getSavedAmount(goal) >= goal.targetAmount ||
           !canTransferFromBalance(draft.amount, available)

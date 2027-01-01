@@ -15,6 +15,7 @@ export function evaluateTransactionDraft(input: {
   type: TransactionType;
   amount: number | null;
   date: string;
+  today: string;
   pocket?: PocketEntity;
   destination?: PocketEntity;
   selectedGoal?: Goal;
@@ -33,6 +34,7 @@ export function evaluateTransactionDraft(input: {
     type,
     amount,
     date,
+    today,
     pocket,
     destination,
     selectedGoal,
@@ -66,10 +68,12 @@ export function evaluateTransactionDraft(input: {
     date
   );
   const missingBudget = Boolean(isExpense && categoryId && !Object.hasOwn(allocations, categoryId));
+  const unbudgetedPastExpense = missingBudget && date.slice(0, 7) < today.slice(0, 7);
   const categoryLimit =
     categoryId && !missingBudget ? limits.remainingByCategory[categoryId] : undefined;
   const overLimit =
     isExpense &&
+    !unbudgetedPastExpense &&
     amount !== null &&
     amount > 0 &&
     (amount > limits.dailyRemaining || (categoryLimit !== undefined && amount > categoryLimit));
@@ -98,10 +102,11 @@ export function evaluateTransactionDraft(input: {
       ? selectedGoal && (sameFunding || canTransferFromBalance(amount, pocketSavings?.available))
       : isTransfer
         ? destination && hasTransferBalance
-        : !isExpense || (categoryId && Object.hasOwn(allocations, categoryId)))
+        : !isExpense || (categoryId && (!missingBudget || unbudgetedPastExpense)))
   );
   return {
     missingBudget,
+    unbudgetedPastExpense,
     sameFunding,
     pocketSavings,
     goalExcess,

@@ -34,6 +34,7 @@ export interface GoalFundMovement {
 
 export interface Goal extends GoalSettings {
   id: string;
+  archivedOn?: string;
   contributions: readonly GoalContribution[];
   movements?: readonly GoalFundMovement[];
 }
@@ -50,6 +51,8 @@ export function getSavedAmount(goal: Goal) {
 }
 
 export function getGoalPocketAmount(goal: Goal, pocketId: string) {
+  if (goal.archivedOn) return 0;
+
   const contributed = goal.contributions.reduce(
     (sum, entry) => sum + (entry.pocket?.id === pocketId ? entry.amount : 0),
     0

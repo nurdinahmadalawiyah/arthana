@@ -104,7 +104,7 @@ export function reversePostedTransaction(
   return {
     pockets: adjustPockets(state, original, true),
     goals: state.goals.map((goal) =>
-      goal.movements?.some(({ id }) => id === record.id)
+      !goal.archivedOn && goal.movements?.some(({ id }) => id === record.id)
         ? { ...goal, movements: goal.movements.filter(({ id }) => id !== record.id) }
         : goal
     ),
