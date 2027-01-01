@@ -74,6 +74,7 @@ export function DashboardScreen() {
   }));
   const { pockets } = useAllPockets();
   const openPocketDetail = useOpenPocketDetail();
+  const [tabletBudgetHeight, setTabletBudgetHeight] = useState<number>();
   const [isStickyVisible, setIsStickyVisible] = useState(false);
   const scrollY = useSharedValue(0);
   const heroHeight = useSharedValue(220);
@@ -115,6 +116,8 @@ export function DashboardScreen() {
     router.push({ pathname: "/category/[id]", params: { id: category.id } });
   };
   const handleOpenAllPockets = () => router.push("/pockets");
+  const handleViewMorePockets = () =>
+    router.push({ pathname: "/pockets", params: { expanded: "all" } });
 
   return (
     <View className="flex-1 bg-background">
@@ -179,14 +182,14 @@ export function DashboardScreen() {
                   <DashboardHighlightCard
                     budget={highlightBudget}
                     onPress={handleOpenFinancialReport}
+                    onLayout={({ nativeEvent }) => setTabletBudgetHeight(nativeEvent.layout.height)}
                     className="w-full"
                   />
 
-                  <DashboardWalletCard
+                  <DashboardCategoryList
+                    categories={categories}
+                    onPressCategory={handlePressCategory}
                     className="w-full gap-3"
-                    pockets={pockets}
-                    onPressPocket={openPocketDetail}
-                    onPressSeeAll={handleOpenAllPockets}
                   />
 
                   <DashboardGoldVaultCard
@@ -196,11 +199,13 @@ export function DashboardScreen() {
                 </View>
 
                 <View className="flex-[1.2] gap-4">
-                  <DashboardCategoryList
-                    categories={categories}
-                    onPressCategory={handlePressCategory}
-                    className="w-full gap-3"
-                    showSectionHeader={false}
+                  <DashboardWalletCard
+                    className="w-full"
+                    minHeight={tabletBudgetHeight}
+                    pockets={pockets}
+                    onPressPocket={openPocketDetail}
+                    onPressSeeAll={handleOpenAllPockets}
+                    onViewMore={handleViewMorePockets}
                   />
 
                   <DashboardGoalsCard className="w-full" />
@@ -223,6 +228,7 @@ export function DashboardScreen() {
                   pockets={pockets}
                   onPressPocket={openPocketDetail}
                   onPressSeeAll={handleOpenAllPockets}
+                  onViewMore={handleViewMorePockets}
                 />
 
                 <DashboardCategoryList

@@ -190,6 +190,7 @@ jest.mock("heroui-native/card", () => {
   return { Card: Object.assign(View, { Body: View, Title: Text, Description: Text }) };
 });
 jest.mock("uniwind", () => ({
+  useResolveClassNames: jest.fn(() => ({})),
   useUniwind: jest.fn(() => ({ theme: "light", hasAdaptiveThemes: true })),
   Uniwind: { updateCSSVariables: jest.fn(), setTheme: jest.fn() },
 }));

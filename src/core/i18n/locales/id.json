@@ -18,6 +18,7 @@
     "transactions_label": "Cari transaksi",
     "transactions": "Cari transaksi atau kantong",
     "pocket_transactions": "Cari transaksi di kantong ini",
+    "pockets_label": "Cari kantong",
     "pockets": "Cari nama kantong",
     "no_pockets": "Belum ketemu kantongnya",
     "no_transactions": "Belum ketemu transaksinya",
@@ -565,8 +566,14 @@
       "title": "Kantong",
       "primary": "Kantong utama",
       "see_all": "Lihat semua kantong",
+      "view_more": "Lihat lainnya",
       "all_title": "Semua kantong",
       "category_title": "Kantong · {{category}}",
+      "wallet_balance": "Total saldo · {{count}} kantong",
+      "open_wallet": "Buka",
+      "close_wallet": "Tutup",
+      "next_pocket": "Kantong berikutnya",
+      "pocket_position": "Kantong {{current}} dari {{total}}",
       "empty": "Belum ada kantong di sini.",
       "loading": "Memuat kantong…",
       "retry": "Coba lagi"
@@ -599,6 +606,7 @@
       "category_placeholder": "Pilih satu atau beberapa kategori",
       "save": "Simpan kantong",
       "saving": "Menyimpan…",
+      "created": "Kantong berhasil dibuat",
       "saved_to": "Kantong tersimpan. Lihat {{category}}",
       "save_error": "Kantong belum bisa disimpan. Coba lagi.",
       "load_error": "Kantong yang tersimpan belum bisa dimuat."
@@ -775,8 +783,7 @@
       "title": "Target di kantong ini",
       "reserved": "Dana disisihkan",
       "available": "Saldo tersedia",
-      "action": "Sisihkan",
-      "empty": "Belum ada dana untuk target di kantong ini."
+      "action": "Sisihkan"
     },
     "monthly": {
       "total": "Total setoran",

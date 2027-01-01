@@ -11,6 +11,7 @@ import { ArthanaGroupedCard, ArthanaIcon } from "@/shared/components/ui";
 import type { PocketEntity } from "@/features/pockets/domain/entities/pocket-entity";
 import { getPocketIcon } from "@/features/pockets/domain/pocket-config";
 import { PocketIconBox } from "@/features/pockets/presentation/components/PocketIconBox";
+import { PocketMiniCard } from "./PocketWalletCard";
 
 export function CategoryPocketList({
   pockets,
@@ -23,7 +24,7 @@ export function CategoryPocketList({
   pockets: readonly PocketEntity[];
   onPressPocket: (pocket: PocketEntity) => void;
   onAddPocket?: () => void;
-  layout?: "list" | "grid";
+  layout?: "list" | "grid" | "mini";
   query?: string;
   emptyLabel?: string;
 }) {
@@ -64,6 +65,16 @@ export function CategoryPocketList({
         className="px-1 py-4"
         title={emptyTitle}
       />
+    );
+  }
+
+  if (layout === "mini") {
+    return (
+      <View className="gap-2.5">
+        {visiblePockets.map((pocket) => (
+          <PocketMiniCard key={pocket.id} pocket={pocket} onPressPocket={onPressPocket} />
+        ))}
+      </View>
     );
   }
 

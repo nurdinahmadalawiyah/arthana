@@ -37,6 +37,7 @@ export function DashboardCategoryList({
       {showSectionHeader ? (
         <ArthanaSectionHeader
           title={t("dashboard.active_pockets.title")}
+          className="tablet:min-h-9"
           actionLabel={t("dashboard.active_pockets.see_all")}
           onPressAction={onPressSeeAll}
         />
