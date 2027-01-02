@@ -290,6 +290,6 @@ export function setActiveMethod(profileId: string, methodId: BudgetingPersonaId)
     if (!profile || profile.id !== profileId)
       throw new AuthenticationException("local-profile-required");
     await authUseCases.setActiveMethod(methodId);
-    await publishProfile({ ...profile, methodId });
+    await publishProfile({ ...profile, methodId }, true);
   });
 }

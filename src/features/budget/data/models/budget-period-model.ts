@@ -6,6 +6,7 @@ export interface BudgetPeriodRow {
   month: string;
   method: string;
   income: number;
+  useTemplateForNextPeriod: 0 | 1 | null;
   key: string | null;
   amount: number | null;
 }
@@ -25,6 +26,9 @@ export function toBudgetPeriods(rows: BudgetPeriodRow[]): BudgetPeriods {
       !/^\d{4}-(0[1-9]|1[0-2])$/.test(row.month) ||
       !Number.isSafeInteger(row.income) ||
       row.income <= 0 ||
+      (row.useTemplateForNextPeriod !== null &&
+        row.useTemplateForNextPeriod !== 0 &&
+        row.useTemplateForNextPeriod !== 1) ||
       (row.key === null
         ? row.amount !== null
         : !row.key.trim() ||
@@ -38,6 +42,7 @@ export function toBudgetPeriods(rows: BudgetPeriodRow[]): BudgetPeriods {
       method: row.method,
       income: row.income,
       allocations: {},
+      ...(row.useTemplateForNextPeriod === 1 && { useTemplateForNextPeriod: true as const }),
     });
     if (row.key !== null && row.amount !== null)
       Object.defineProperty(period.allocations, row.key, {

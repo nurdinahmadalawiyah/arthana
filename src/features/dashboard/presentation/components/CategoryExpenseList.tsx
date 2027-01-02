@@ -6,6 +6,7 @@ import { useCallback, useRef, useState, type ComponentRef } from "react";
 import { ScrollView, Text, View, useWindowDimensions } from "react-native";
 import { useTranslation } from "react-i18next";
 import { formatRupiahDisplay } from "@/core/utils/currency";
+import type { BudgetingPersonaId } from "@/shared/types/budgeting-persona";
 import {
   DEFAULT_TRANSACTION_FILTERS,
   getExpenseSubcategoryNameKey,
@@ -40,12 +41,14 @@ const PREVIEW_SUBCATEGORIES = {
 export function CategoryExpenseList({
   categoryId,
   month,
+  budgetMethod,
   customSubcategories,
   getLabel,
   expenseSummaries,
 }: {
   categoryId: ExpenseCategory;
   month: string;
+  budgetMethod: BudgetingPersonaId;
   customSubcategories: CustomExpenseSubcategories;
   getLabel: (id: SelectableExpenseSubcategory) => string;
   expenseSummaries: ReadonlyMap<SelectableExpenseSubcategory, ExpenseSummary<TransactionListItem>>;
@@ -154,7 +157,11 @@ export function CategoryExpenseList({
         </ArthanaResponsiveGrid.Item>
       </ArthanaResponsiveGrid>
       {sheet?.kind === "create" && (
-        <CreateExpenseSubcategorySheet categoryId={categoryId} onDismissed={finishClose} />
+        <CreateExpenseSubcategorySheet
+          categoryId={categoryId}
+          budgetMethod={budgetMethod}
+          onDismissed={finishClose}
+        />
       )}
       {history && (
         <ArthanaBottomSheet

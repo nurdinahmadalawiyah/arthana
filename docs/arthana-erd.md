@@ -1,6 +1,6 @@
 # ERD Arthana
 
-Rancangan Fase 1 mencakup 12 tabel logis untuk akun, anggaran, transaksi, dan Goals. Dashboard serta Arthana Pulse menghitung ringkasan dari data tersebut. Fase 2 menambahkan Gold Vault dan target emas. SQLite versi 6 menyimpan profil lokal, identitas, anggaran, dan ledger finansial dalam tabel relasional. [README](../README.md) · [PRD](arthana-prd.md) · [Skema SQLite saat ini](../src/core/storage/database.ts)
+Rancangan Fase 1 mencakup 12 tabel logis untuk akun, anggaran, transaksi, dan Goals. Dashboard serta Arthana Pulse menghitung ringkasan dari data tersebut. Fase 2 menambahkan Gold Vault dan target emas. SQLite versi 7 menyimpan profil lokal, identitas, anggaran, dan ledger finansial dalam tabel relasional. [README](../README.md) · [PRD](arthana-prd.md) · [Skema SQLite saat ini](../src/core/storage/database.ts)
 
 ## Sumber data Fase 1
 
@@ -92,6 +92,7 @@ erDiagram
         text method_id FK
         date month_start
         integer planned_income_rp
+        integer use_template_for_next_period
         datetime created_at
         datetime updated_at
     }
@@ -108,12 +109,14 @@ erDiagram
 
 Gunakan tanggal pertama bulan untuk `month_start`. Terapkan `UNIQUE(user_id, month_start)`. Saat profil dibuka, cari periode bulan berjalan terlebih dahulu. Jika sudah ada, gunakan metode dan alokasi periode itu. Saat membuat periode baru, ambil metode pilihan dari `USERS.active_method_id` dan simpan di `BUDGET_PERIODS.method_id`.
 
-| Kondisi saat periode belum ada         | Rencana pemasukan dan limit awal                                                                                                                                                    |
-| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Setup pertama                          | Gunakan pemasukan yang dimasukkan dan persentase metode pilihan. Simpan nominal akhir setelah pengguna mengonfirmasi preview.                                                       |
-| Metode sama dengan periode terakhir    | Salin rencana pemasukan dan nominal limit terakhir, termasuk kategori pribadi yang masih aktif. Pakai periode terakhir sebelum bulan tujuan meski pengguna melewati beberapa bulan. |
-| Pemasukan rencana berubah, metode sama | Sesuaikan nominal secara proporsional terhadap alokasi terakhir. Misalnya, limit Rp2 juta dari Rp8 juta menjadi Rp2,5 juta dari Rp10 juta.                                          |
-| Pengguna mengganti metode              | Terapkan template metode baru mulai periode berikutnya. Gunakan pemasukan rencana terakhir kecuali pengguna mengubahnya.                                                            |
+| Kondisi saat periode belum ada           | Rencana pemasukan dan limit awal                                                                                                                                                    |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Setup pertama                            | Gunakan pemasukan yang dimasukkan dan persentase metode pilihan. Simpan nominal akhir setelah pengguna mengonfirmasi preview.                                                       |
+| Metode sama, tanpa jadwal template baru  | Salin rencana pemasukan dan nominal limit terakhir, termasuk kategori pribadi yang masih aktif. Pakai periode terakhir sebelum bulan tujuan meski pengguna melewati beberapa bulan. |
+| Pemasukan rencana berubah, metode sama   | Sesuaikan nominal secara proporsional terhadap alokasi terakhir. Misalnya, limit Rp2 juta dari Rp8 juta menjadi Rp2,5 juta dari Rp10 juta.                                          |
+| Metode berbeda atau template dijadwalkan | Gunakan template metode aktif dan pemasukan rencana terakhir.                                                                                                                       |
+
+`BUDGET_PERIODS.use_template_for_next_period` menandai bahwa periode baru setelah periode ini harus memakai template metode aktif. Penanda disimpan saat metode periode berjalan berubah, bersama perubahan metode aktif. Periode baru yang dibentuk mulai dengan nilai `0`, sehingga pembaruan berlaku sekali. Baris dari skema lama bernilai `NULL` dan dapat dijadwalkan ketika pengguna mengonfirmasi kembali metode aktifnya.
 
 Untuk pembagian proporsional, gunakan bobot `limit_rp` terakhir dibagi jumlah seluruh limit periode tersebut. Bulatkan batas kumulatif ke Rupiah terdekat lalu ambil selisih antarbatas. Saat menyalin periode yang memiliki kategori arsip dengan limit positif atau total alokasi nol, tampilkan pembagian untuk ditinjau sebelum menyimpan. Semua limit harus nonnegatif dan jumlahnya sama dengan pemasukan rencana saat dikonfirmasi.
 
@@ -130,7 +133,7 @@ Simpan periode, kategori baru, dan limit dalam satu transaksi SQLite. Jika permi
 1. Mulai kelima metode dari nol. Ambil satu jawaban terakhir per pertanyaan. Setiap jawaban memberi satu poin kepada `method_id` opsi tersebut. Hitung ulang dari jawaban akhir setelah semua pertanyaan terisi.
 2. Ambil metode dengan skor tertinggi. Jika seri, telusuri pertanyaan menurut `tieBreakOrder` dan pilih metode pertama yang termasuk dalam kelompok skor tertinggi. Urutan bawaan adalah `["q3", "q4", "q5", "q1", "q2"]`, dengan prioritas pada tujuan finansial dan kenyamanan budgeting. Validasi bahwa daftar ini memuat semua ID pertanyaan tepat sekali saat memuat konfigurasi lokal.
 3. Tampilkan rekomendasi dan izinkan pengguna memilih metode lain. Pertahankan rekomendasi asli selama sesi agar pemilihan metode lain dapat dibedakan.
-4. Pada onboarding, simpan pilihan akhir di `USERS.active_method_id` bersama setup budget awal dalam satu transaksi SQLite. Tolak setup awal jika periode budget sudah ada. Kuis ulang hanya memperbarui metode aktif setelah pengguna mengonfirmasi. Periode dan limit yang sudah ada, transaksi, kantong, saldo, dan Goals tetap utuh. Template metode baru digunakan saat pembentukan periode berikutnya. Jawaban, skor, dan riwayat kuis tidak disimpan.
+4. Pada onboarding, simpan pilihan akhir di `USERS.active_method_id` bersama setup budget awal dalam satu transaksi SQLite. Tolak setup awal jika periode budget sudah ada. Setelah pengguna mengonfirmasi metode baru, perbarui `USERS.active_method_id`, `BUDGET_PERIODS.method_id`, dan penanda template berikutnya untuk bulan berjalan dalam satu transaksi. Pertahankan nominal limit, pemasukan rencana, metode periode lain, transaksi, kantong, saldo, dan Goals. Saat membuka workspace lama, selaraskan metode periode berjalan dengan metode aktif yang sudah dikonfirmasi. Jawaban, skor, dan riwayat kuis tidak disimpan.
 
 Misalnya, Kakeibo dan Sinking Fund masing-masing mendapat dua poin, sedangkan FIRE satu poin. Jika jawaban `q3` mengarah ke FIRE dan `q4` ke Kakeibo, aplikasi merekomendasikan Kakeibo.
 

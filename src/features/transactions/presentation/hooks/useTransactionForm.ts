@@ -6,9 +6,12 @@ import { useTranslation } from "react-i18next";
 import { toLocalTimeLabel } from "@/core/utils/date";
 import { formatRupiahDisplay } from "@/core/utils/currency";
 import { BUDGET_CATEGORY_CATALOG } from "@/core/utils/budget-category-catalog";
+import { useBudgetPeriodMethod } from "@/features/budget/presentation/hooks/useBudgetPeriodMethod";
+import { getBudgetBucketLabelKey } from "@/features/budget/presentation/utils/budget-bucket-label";
 import { useAllPockets } from "@/features/pockets/presentation/hooks/useAllPockets";
 import { useFinanceStore } from "@/features/finance/presentation";
 import type { GoalBudgetWarning } from "@/features/finance/domain/goal-budget";
+import type { ExpenseFundingWarning } from "@/features/finance/domain/transaction-balances";
 import { getTransactionEditBase } from "@/features/finance/domain/usecases/finance-actions";
 import { getSavedAmount } from "@/features/goals/domain/goal";
 import { useArthanaAmountKeypad } from "@/shared/hooks/useArthanaAmountKeypad";
@@ -42,7 +45,6 @@ export function useTransactionForm({
   const transactions = useFinanceStore((state) => state.transactions);
   const knownPockets = useFinanceStore((state) => state.pockets);
   const transactionAdjustments = useFinanceStore((state) => state.transactionAdjustments);
-  const budgetPeriods = useFinanceStore((state) => state.budgetPeriods);
   const recordTransaction = useFinanceStore((state) => state.recordTransaction);
   const recordTransfer = useFinanceStore((state) => state.recordTransfer);
   const goals = useFinanceStore((state) => state.goals);
@@ -72,15 +74,16 @@ export function useTransactionForm({
   const [destinationId, setDestinationId] = useState(initialDestinationId);
   const [goalId, setGoalId] = useState(initialGoalId);
   const [date, setDate] = useState(initialDate);
+  const month = date.slice(0, 7);
+  const budgetMethod = useBudgetPeriodMethod(month);
+  const allocations = useFinanceStore((state) => state.budgetPeriods[month]?.allocations);
   const [subcategoryId, setSubcategoryId] = useState<SelectableExpenseSubcategory | null>(
     initialSubcategoryId
   );
   const [note, setNote] = useState(initialNote);
   const [isCategorySheetOpen, setIsCategorySheetOpen] = useState(false);
-  const [impulsiveOverride, setImpulsiveOverride] = useState<boolean | null>(
-    transaction?.isImpulsive ?? null
-  );
-  const [isConfirmingSavings, setIsConfirmingSavings] = useState(false);
+  const [impulsiveOverride, setImpulsiveOverride] = useState<boolean | null>(null);
+  const [expenseWarning, setExpenseWarning] = useState<ExpenseFundingWarning>();
   const [budgetWarning, setBudgetWarning] = useState<GoalBudgetWarning>();
   const [discardAction, setDiscardAction] = useState<() => void>();
   const [leaving, setLeaving] = useState(false);
@@ -126,8 +129,7 @@ export function useTransactionForm({
     categoryId,
     categoryLimit,
     overLimit,
-    savingsUsed,
-    goalSavingsUsed,
+    historicalSavingsUnavailable,
     transferSavings,
     canSave,
   } = evaluateTransactionDraft({
@@ -139,10 +141,11 @@ export function useTransactionForm({
     destination,
     selectedGoal,
     baseGoals: base.goals,
+    goals,
     subcategoryId,
     customSubcategories,
     transactions,
-    allocations: budgetPeriods?.[date.slice(0, 7)]?.allocations ?? {},
+    allocations: allocations ?? {},
     transaction,
     pocketId,
     destinationId,
@@ -155,14 +158,25 @@ export function useTransactionForm({
   const subcategoryIcon = subcategoryId
     ? getExpenseSubcategoryIcon(subcategoryId, customSubcategories)
     : "grid";
+  const categoryLabel = categoryId
+    ? t(getBudgetBucketLabelKey(budgetMethod, categoryId))
+    : undefined;
   const categorySummary =
-    categoryId && categoryLimit !== undefined
+    categoryLabel && categoryLimit !== undefined
       ? t("transactions.add.category_limit", {
-          category: t(`transactions.filters.categories.${categoryId}`),
+          category: categoryLabel,
           amount: formatRupiahDisplay(categoryLimit, currencyPrefix),
         })
-      : undefined;
-  const isImpulsive = isExpense && (impulsiveOverride ?? overLimit);
+      : categoryLabel;
+  const budgetInputsChanged =
+    !transaction ||
+    amount !== transaction.amount ||
+    date !== transaction.date ||
+    categoryId !== transaction.categoryId;
+  const automaticImpulsive = Boolean(
+    transaction?.isImpulsive || (budgetInputsChanged && overLimit)
+  );
+  const isImpulsive = isExpense && (impulsiveOverride ?? automaticImpulsive);
   const hasUnsavedChanges =
     amount !== (transaction?.amount ?? null) ||
     note !== initialNote ||
@@ -209,7 +223,10 @@ export function useTransactionForm({
     else router.replace("/(tabs)/transactions");
   }
 
-  async function save(confirmation?: { savings?: boolean; goalBudget?: GoalBudgetWarning }) {
+  async function save(confirmation?: {
+    expenseFunding?: ExpenseFundingWarning;
+    goalBudget?: GoalBudgetWarning;
+  }) {
     if (didSave.current || !canSave || !pocket || amount === null) return;
     const source = formPockets.find(({ id }) => id === pocket.id);
     const target = formPockets.find(({ id }) => id === destination?.id);
@@ -217,11 +234,6 @@ export function useTransactionForm({
     const expense =
       type === "expense" && subcategoryId ? { type, subcategoryId, isImpulsive } : null;
     Keyboard.dismiss();
-    if (savingsUsed > 0 && !confirmation?.savings) {
-      setIsConfirmingSavings(true);
-      return;
-    }
-
     didSave.current = true;
     const now = new Date();
     const draft = {
@@ -234,7 +246,7 @@ export function useTransactionForm({
       date,
       timeLabel: transaction?.timeLabel ?? toLocalTimeLabel(now),
     };
-    let saved: boolean | GoalBudgetWarning = false;
+    let saved: boolean | GoalBudgetWarning | ExpenseFundingWarning = false;
     if (transaction) {
       const updated = { ...transaction, ...draft, pocketId: pocket.id, pocketLabel: pocket.name };
       if (updated.type === "transfer" && destination && target) {
@@ -252,7 +264,7 @@ export function useTransactionForm({
           { ...updated, title: draft.note || updated.goalName },
           source,
           undefined,
-          confirmation?.goalBudget
+          confirmation
         );
       } else if (updated.type === "income" || updated.type === "expense") {
         saved = await editTransaction(
@@ -266,7 +278,9 @@ export function useTransactionForm({
                 ? subcategoryIcon
                 : updated.iconName,
           },
-          source
+          source,
+          undefined,
+          confirmation
         );
       }
     } else if (type === "goal") {
@@ -299,7 +313,8 @@ export function useTransactionForm({
                 ? BUDGET_CATEGORY_CATALOG[categoryId].iconName
                 : "wallet",
         },
-        source
+        source,
+        confirmation?.expenseFunding
       );
     }
     if (saved !== true) {
@@ -307,7 +322,8 @@ export function useTransactionForm({
       setHasSaveError(saved === false);
       if (saved) {
         closeKeypad();
-        setBudgetWarning(saved);
+        if ("pocketId" in saved) setExpenseWarning(saved);
+        else setBudgetWarning(saved);
       }
       return;
     }
@@ -329,6 +345,7 @@ export function useTransactionForm({
     setGoalId,
     date,
     setDate,
+    budgetMethod,
     subcategoryId,
     setSubcategoryId,
     note,
@@ -336,8 +353,8 @@ export function useTransactionForm({
     isCategorySheetOpen,
     setIsCategorySheetOpen,
     setImpulsiveOverride,
-    isConfirmingSavings,
-    setIsConfirmingSavings,
+    expenseWarning,
+    setExpenseWarning,
     budgetWarning,
     setBudgetWarning,
     discardAction,
@@ -371,8 +388,7 @@ export function useTransactionForm({
     isImpulsive,
     hasUnsavedChanges,
     sameFunding,
-    savingsUsed,
-    goalSavingsUsed,
+    historicalSavingsUnavailable,
     transferSavings,
     canSave,
     amountLabel,

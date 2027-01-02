@@ -11,10 +11,15 @@ import type {
 } from "@/features/pockets/domain/entities/pocket-entity";
 import type { FinanceWorkspace } from "../entities/finance-state";
 import type { GoalBudgetWarning } from "../goal-budget";
+import type { ExpenseFundingWarning } from "../transaction-balances";
 type ContributionDraft = Pick<GoalContribution, "amount" | "date" | "timeLabel" | "note">;
 export interface FinanceActions {
   updatePocket: (id: string, edits: PocketDetailEdits) => Promise<boolean>;
-  recordTransaction: (transaction: CashflowDraft, pocket: PocketEntity) => Promise<boolean>;
+  recordTransaction: (
+    transaction: CashflowDraft,
+    pocket: PocketEntity,
+    confirmedFunding?: ExpenseFundingWarning
+  ) => Promise<boolean | ExpenseFundingWarning>;
   recordTransfer: (
     draft: Pick<CashflowTransaction, "title" | "note" | "amount" | "date" | "timeLabel">,
     source: PocketEntity,
@@ -24,8 +29,8 @@ export interface FinanceActions {
     record: TransactionRecord,
     source: PocketEntity,
     destination?: PocketEntity,
-    confirmedBudget?: GoalBudgetWarning
-  ) => Promise<boolean | GoalBudgetWarning>;
+    confirmation?: { goalBudget?: GoalBudgetWarning; expenseFunding?: ExpenseFundingWarning }
+  ) => Promise<boolean | GoalBudgetWarning | ExpenseFundingWarning>;
   deleteTransaction: (id: string) => Promise<boolean>;
   saveMonthlyBudget: (plan: BudgetPeriod) => Promise<boolean>;
   createGoal: (settings: GoalSettings) => Promise<boolean>;

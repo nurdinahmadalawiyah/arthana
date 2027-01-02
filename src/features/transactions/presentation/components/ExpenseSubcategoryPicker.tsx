@@ -3,6 +3,8 @@ import { useState } from "react";
 import { ScrollView, View, useWindowDimensions } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useThemeColor } from "heroui-native/hooks";
+import { getBudgetCategoryIds } from "@/features/budget/domain/autoBudgetConfig";
+import type { BudgetingPersonaId } from "@/shared/types/budgeting-persona";
 import {
   ArthanaIcon,
   ArthanaSectionHeader,
@@ -19,11 +21,13 @@ import {
 } from "../../domain/transactionConfig";
 import { getExpenseSubcategoryIcon } from "../expenseSubcategoryIcons";
 import { useExpenseSubcategories } from "../hooks/useExpenseSubcategories";
+import { getExpenseCategoryLabelKey } from "../utils/expense-category-label";
 import { ExpenseSubcategoryCard } from "./ExpenseSubcategoryCard";
 
 type ExpenseSubcategoryPickerProps = {
   categoryIds?: readonly ExpenseCategory[];
   layout?: "grid" | "horizontal";
+  budgetMethod?: BudgetingPersonaId;
   onSelect: (id: SelectableExpenseSubcategory) => void;
   onAddSubcategory?: (categoryId: ExpenseCategory) => void;
 } & (
@@ -35,6 +39,7 @@ export function ExpenseSubcategoryPicker(props: ExpenseSubcategoryPickerProps) {
   const {
     categoryIds = EXPENSE_CATEGORIES,
     layout = "grid",
+    budgetMethod,
     onSelect,
     onAddSubcategory,
     multiple,
@@ -97,8 +102,13 @@ export function ExpenseSubcategoryPicker(props: ExpenseSubcategoryPickerProps) {
     );
   }
 
-  const groups = categoryIds.map((categoryId) => {
-    const title = t(`transactions.filters.categories.${categoryId}`);
+  const orderedCategories = budgetMethod
+    ? getBudgetCategoryIds(budgetMethod).filter((id): id is ExpenseCategory =>
+        categoryIds.some((categoryId) => categoryId === id)
+      )
+    : categoryIds;
+  const groups = orderedCategories.map((categoryId) => {
+    const title = t(getExpenseCategoryLabelKey(categoryId, budgetMethod));
     const options = getExpenseSubcategories(categoryId, customSubcategories);
     const addLabel = t("dashboard.create_expense_category.title");
 

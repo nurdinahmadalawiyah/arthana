@@ -26,7 +26,6 @@ import {
 } from "@/shared/components/ui";
 import { useResponsive } from "@/shared/hooks/useResponsive";
 import type { PocketDetailEdits } from "../../domain/entities/pocket-entity";
-import { BUDGET_CATEGORY_CATALOG } from "@/core/utils/budget-category-catalog";
 import { POCKET_TYPE_ICONS } from "../../domain/pocket-config";
 import { getPocketDetail } from "../../domain/pocket-detail";
 import { PocketFormSheet } from "../components/PocketFormSheet";
@@ -87,9 +86,6 @@ export function PocketDetailScreen({
   const formIcon = pocket?.iconName ?? POCKET_TYPE_ICONS[formType];
   const updateBalanceLabel = t("dashboard.pocket_detail.update_balance");
   const editPocketLabel = t("dashboard.pocket_detail.edit");
-  const categories = Object.values(BUDGET_CATEGORY_CATALOG).filter(({ id }) =>
-    data?.categoryIds.includes(id)
-  );
   const openAction = (mode: PocketActionMode) => {
     openSession({ mode });
   };
@@ -134,7 +130,7 @@ export function PocketDetailScreen({
         {data && pocket ? (
           <View className={isTabletLayout ? "flex-row items-start gap-6" : "gap-5"}>
             <View className={isTabletLayout ? "w-[48%]" : undefined}>
-              <PocketDetailCard pocket={pocket} categories={categories}>
+              <PocketDetailCard pocket={pocket} categoryIds={data.categoryIds}>
                 {showSavings && (
                   <View className="gap-1">
                     <ArthanaListRow

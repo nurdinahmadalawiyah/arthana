@@ -311,7 +311,7 @@
           }
         },
         "active_tag": "Active method",
-        "active_subtitle": "Choose a method that feels right. This month's budget stays the same."
+        "active_subtitle": "Changing methods updates this month's labels and keeps your limits. The next new period uses the new method's default split."
       },
       "personas": {
         "rule_50_30_20": {
@@ -492,8 +492,8 @@
           "bucket3": "Savings & future"
         },
         "kakeibo": {
-          "bucket1": "Needs",
-          "bucket2": "Wants",
+          "bucket1": "Needs · Essentials",
+          "bucket2": "Wants · Desires",
           "bucket3": "Experiences & savings"
         },
         "zero_based": {
@@ -977,7 +977,10 @@
       "transfer_insufficient_balance": "The transfer amount exceeds the source pocket balance.",
       "transfer_savings": "{{amount}} set aside for savings will move to the destination pocket.",
       "transfer_save_error": "The transfer couldn’t be saved. Check your pockets and balance, then try again.",
-      "savings_title": "This transaction uses goal savings",
+      "goal_funds_unavailable_on_date": "The goal savings needed were unavailable on this date or used later. Try changing the date, amount, or pocket.",
+      "negative_balance_title": "Your pocket balance will go negative",
+      "negative_balance_warning": "After this transaction, the balance in {{pocket}} will be {{amount}}.",
+      "savings_title": "This transaction uses savings",
       "savings_warning": "This will use {{amount}} of the savings in {{pocket}}.",
       "edit_draft": "Edit transaction",
       "save_anyway": "Save anyway"

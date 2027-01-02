@@ -66,6 +66,81 @@ export function getGoalPocketAmount(goal: Goal, pocketId: string) {
   );
 }
 
+function getGoalPocketDailyChanges(goal: Goal, pocketId: string) {
+  const changes = new Map<string, number>();
+  for (const { date, amount, pocket } of goal.contributions) {
+    if (pocket?.id === pocketId) changes.set(date, (changes.get(date) ?? 0) + amount);
+  }
+  for (const { date, amount, fromPocketId, toPocketId } of goal.movements ?? []) {
+    if (fromPocketId === pocketId) changes.set(date, (changes.get(date) ?? 0) - amount);
+    if (toPocketId === pocketId) changes.set(date, (changes.get(date) ?? 0) + amount);
+  }
+  return changes;
+}
+
+export function getGoalPocketAmountAvailableFrom(goal: Goal, pocketId: string, date: string) {
+  let balance = getGoalPocketAmount(goal, pocketId);
+  if (balance <= 0) return 0;
+
+  // Money taken on this date must remain available through every later movement.
+  let available = balance;
+  const changes = getGoalPocketDailyChanges(goal, pocketId);
+  for (const day of [...changes.keys()].sort().reverse()) {
+    if (day <= date) break;
+    balance -= changes.get(day) ?? 0;
+    available = Math.min(available, balance);
+  }
+  return Math.max(0, available);
+}
+
+export function canUseGoalSavingsOnDate(
+  goals: readonly Goal[],
+  pocketId: string,
+  amount: number,
+  date: string
+) {
+  return (
+    amount <= 0 ||
+    amount <=
+      goals.reduce(
+        (total, goal) => total + getGoalPocketAmountAvailableFrom(goal, pocketId, date),
+        0
+      )
+  );
+}
+
+export function preservesGoalFundingHistory(previous: Goal, next: Goal) {
+  const pocketIds = new Set(
+    [...(previous.movements ?? []), ...(next.movements ?? [])].flatMap(
+      ({ fromPocketId, toPocketId }) => (toPocketId ? [fromPocketId, toPocketId] : [fromPocketId])
+    )
+  );
+  for (const pocketId of pocketIds) {
+    const before = getGoalPocketDailyChanges(previous, pocketId);
+    const after = getGoalPocketDailyChanges(next, pocketId);
+    const dates = [...new Set([...before.keys(), ...after.keys()])].sort();
+    let priorBalance = 0;
+    let balance = 0;
+    for (const date of dates) {
+      priorBalance += before.get(date) ?? 0;
+      balance += after.get(date) ?? 0;
+      // Older records can already contain movements before the funds were available.
+      if (balance < Math.min(0, priorBalance)) return false;
+    }
+  }
+  return true;
+}
+
+export function rescheduleGoalFundMovement(goal: Goal, id: string, date: string): Goal {
+  if (goal.archivedOn || !goal.movements?.some((movement) => movement.id === id)) return goal;
+  return {
+    ...goal,
+    movements: goal.movements.map((movement) =>
+      movement.id === id ? { ...movement, date } : movement
+    ),
+  };
+}
+
 export function getGoalContributionTotal(goal: Goal, month: string) {
   return goal.contributions.reduce(
     (sum, entry) => sum + (entry.date.startsWith(month) ? entry.amount : 0),
@@ -105,13 +180,14 @@ export function getPocketSavings(
 
 export function applyGoalFundMovement(
   goals: readonly Goal[],
-  movement: GoalFundMovement
+  movement: GoalFundMovement,
+  getAvailable: (goal: Goal, pocketId: string, date: string) => number = getGoalPocketAmount
 ): readonly Goal[] {
   if (movement.amount <= 0) return goals;
 
   let remaining = movement.amount;
   return goals.map((goal) => {
-    const amount = Math.min(remaining, getGoalPocketAmount(goal, movement.fromPocketId));
+    const amount = Math.min(remaining, getAvailable(goal, movement.fromPocketId, movement.date));
     if (amount <= 0) return goal;
 
     remaining -= amount;

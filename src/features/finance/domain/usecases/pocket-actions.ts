@@ -16,11 +16,21 @@ export function createPocketActions(set: CommitFinance): Pick<FinanceActions, "u
         const excess = Math.max(0, reserved - Math.max(0, values.balance));
         const unlinked = reserved - linked;
         const releasedFromGoals = Math.max(0, excess - unlinked);
+        const transactionAdjustments = { ...state.transactionAdjustments };
+        for (const [transactionId, adjustments] of Object.entries(transactionAdjustments)) {
+          if (!adjustments[id]?.balanceWasUnknown) continue;
+          // An explicit balance supersedes the unknown balance recorded by earlier transactions.
+          transactionAdjustments[transactionId] = {
+            ...adjustments,
+            [id]: { ...adjustments[id], balanceWasUnknown: false },
+          };
+        }
         return {
           pockets: {
             ...pockets,
             [id]: { ...pocket, reservedSavings: Math.max(0, unlinked - excess) },
           },
+          transactionAdjustments,
           goals: applyGoalFundMovement(goals, {
             id: `balance-${goalSequence}`,
             amount: releasedFromGoals,

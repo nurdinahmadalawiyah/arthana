@@ -53,7 +53,7 @@ export function buildMonthlyPlan(
   const previous = getPreviousBudget(periods, month);
   if (!previous) return undefined;
   const allocations =
-    previous.method === method
+    previous.method === method && !previous.useTemplateForNextPeriod
       ? Object.fromEntries(
           Object.entries(previous.allocations).filter(([key]) => activeKeys.includes(key))
         )

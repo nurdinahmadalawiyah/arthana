@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { formatRupiahDisplay } from "@/core/utils/currency";
+import { useBudgetPeriodMethod } from "@/features/budget/presentation/hooks/useBudgetPeriodMethod";
 import { useFinanceStore } from "@/features/finance/presentation";
 import { type ArthanaIconName } from "@/shared/components/icons";
 import { AppBarWrapper, BodyWrapper } from "@/shared/components/layout";
@@ -20,6 +21,7 @@ import {
 import { getTransactionExpenseSubcategoryId } from "../../domain/transactionConfig";
 import { useExpenseSubcategories } from "../hooks/useExpenseSubcategories";
 import { usePreviewTransaction } from "../hooks/usePreviewTransactions";
+import { getExpenseCategoryLabelKey } from "../utils/expense-category-label";
 
 interface DetailRow {
   icon: ArthanaIconName;
@@ -35,6 +37,7 @@ export function TransactionDetailScreen({ transactionId }: { transactionId?: str
   const [warning, muted] = useThemeColor(["warning", "muted"]);
   const { getLabel } = useExpenseSubcategories();
   const transaction = usePreviewTransaction(transactionId, i18n.resolvedLanguage ?? "id");
+  const budgetMethod = useBudgetPeriodMethod(transaction?.date.slice(0, 7));
   const isArchivedContribution = useFinanceStore(
     (state) =>
       transaction?.type === "goal" &&
@@ -141,7 +144,7 @@ export function TransactionDetailScreen({ transactionId }: { transactionId?: str
     rows.push({
       icon: "grid",
       label: t("transactions.filters.category"),
-      value: t(`transactions.filters.categories.${transaction.categoryId}`),
+      value: t(getExpenseCategoryLabelKey(transaction.categoryId, budgetMethod)),
     });
   }
   if (subcategory) {

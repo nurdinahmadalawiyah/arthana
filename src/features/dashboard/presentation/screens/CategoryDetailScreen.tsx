@@ -36,6 +36,8 @@ import { CreatePocketSheet } from "@/features/pockets/presentation/components/Cr
 import { useOpenPocketDetail } from "@/features/pockets/presentation/hooks/useOpenPocketDetail";
 import { usePocketList } from "@/features/pockets/presentation/hooks/useAllPockets";
 import { selectCurrentAllocations, useFinanceStore } from "@/features/finance/presentation";
+import { useBudgetPeriodMethod } from "@/features/budget/presentation/hooks/useBudgetPeriodMethod";
+import { getBudgetBucketLabelKey } from "@/features/budget/presentation/utils/budget-bucket-label";
 
 export interface CategoryDetailScreenProps {
   categoryId?: string;
@@ -60,6 +62,7 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
   const spendingId = EXPENSE_CATEGORIES.find((id) => id === category.id);
   const today = getLocalTransactionDate(new Date());
   const month = today.slice(0, 7);
+  const budgetMethod = useBudgetPeriodMethod(month);
   const previewTransactions = usePreviewTransactions(i18n.resolvedLanguage ?? "id");
   const { customSubcategories, getLabel } = useExpenseSubcategories();
   const expenseBreakdown = spendingId
@@ -189,7 +192,9 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
             router.push({ pathname: "/category/[id]", params: { id: savedCategory.id } });
           }}
         >
-          {t("dashboard.create_pocket.saved_to", { category: t(savedCategory.titleKey) })}
+          {t("dashboard.create_pocket.saved_to", {
+            category: t(getBudgetBucketLabelKey(budgetMethod, savedCategory.id)),
+          })}
         </ArthanaLinkButton>
       ))}
       <CategoryPocketList
@@ -236,6 +241,7 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
     <CategoryExpenseList
       categoryId={spendingId}
       month={month}
+      budgetMethod={budgetMethod}
       customSubcategories={customSubcategories}
       getLabel={getLabel}
       expenseSummaries={expenseBreakdown.bySubcategory}
@@ -251,7 +257,12 @@ export function CategoryDetailScreen({ categoryId }: CategoryDetailScreenProps) 
         scrollable
         withScrollShadow
         noPadding
-        header={<AppBarWrapper title={t(category.titleKey)} className="px-5 tablet:px-8" />}
+        header={
+          <AppBarWrapper
+            title={t(getBudgetBucketLabelKey(budgetMethod, category.id))}
+            className="px-5 tablet:px-8"
+          />
+        }
       >
         {isTabletLayout ? (
           <View

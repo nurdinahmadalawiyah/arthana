@@ -6,6 +6,7 @@ import type { BudgetPeriodModel, BudgetPeriodRow } from "../models/budget-period
 export async function readBudgetPeriodRows({ database, userId }: ProfileDatabase) {
   return database.getAllAsync<BudgetPeriodRow>(
     `SELECT substr(period.month_start,1,7) AS month, period.method_id AS method, period.planned_income_rp AS income,
+       period.use_template_for_next_period AS useTemplateForNextPeriod,
        category.category_key AS key, limits.limit_rp AS amount
        FROM budget_periods period
        LEFT JOIN budget_limits limits ON limits.user_id=period.user_id AND limits.budget_period_id=period.id
@@ -46,7 +47,8 @@ export async function writeBudgetPeriod(
     if (updated.changes !== 1) throw new ConflictException("budget-period-missing");
   } else {
     await database.runAsync(
-      "INSERT INTO budget_periods(id,user_id,method_id,month_start,planned_income_rp) VALUES (?,?,?,?,?)",
+      `INSERT INTO budget_periods(id,user_id,method_id,month_start,planned_income_rp,use_template_for_next_period)
+       VALUES (?,?,?,?,?,0)`,
       userId + ":" + month,
       userId,
       plan.method,

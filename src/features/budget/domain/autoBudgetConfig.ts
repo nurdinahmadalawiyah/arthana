@@ -46,6 +46,10 @@ export const EDITABLE_BUCKET_PERSONAS: ReadonlySet<BudgetingPersonaId> = new Set
 
 export const BUCKET_STEP_PERCENT = 5;
 
+export function getBudgetCategoryIds(method: BudgetingPersonaId): BudgetCategoryId[] {
+  return PERSONA_BUDGET_BUCKETS[method].map(({ categoryId }) => categoryId);
+}
+
 export function isBudgetEditablePersona(personaId: BudgetingPersonaId): boolean {
   return EDITABLE_BUCKET_PERSONAS.has(personaId);
 }

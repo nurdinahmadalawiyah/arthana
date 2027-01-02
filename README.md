@@ -14,7 +14,7 @@ Arthana akan menggunakan **Firebase Authentication** untuk login dengan akun Goo
 
 Satu instalasi Arthana memiliki satu profil lokal. Guest adalah status penggunaan lokal tanpa identitas Google yang sedang terverifikasi, termasuk ketika akun perlu dihubungkan ulang. Menghubungkan atau memutuskan koneksi Google tidak membuat profil baru, mengulang onboarding, atau menghapus data keuangan. Nama panggilan dan UUID lokal tetap sama. Saat aplikasi dibuka, profil dan data keuangan dimuat dari SQLite terlebih dahulu. Kegagalan SDK atau ketidakcocokan identitas Google hanya menonaktifkan fitur khusus Google; UID yang tersimpan tidak dihapus otomatis. [Detail alur akun di ERD](docs/arthana-erd.md#akun-google-dan-profil-tamu)
 
-SQLite versi 6 menyimpan satu profil lokal, setup budget, kantong beserta gambar ikon kustom, subkategori, transaksi, dan Goals beserta status arsip. Mode tamu, pemulihan sesi, dan proteksi route sudah terintegrasi dalam kode aplikasi. [Verifikasi manual autentikasi](#verifikasi-autentikasi)
+SQLite versi 7 menyimpan satu profil lokal, setup budget, kantong beserta gambar ikon kustom, subkategori, transaksi, dan Goals beserta status arsip. Mode tamu, pemulihan sesi, dan proteksi route sudah terintegrasi dalam kode aplikasi. [Verifikasi manual autentikasi](#verifikasi-autentikasi)
 
 #### 🔒 Keamanan aplikasi dan backup Google Drive
 
@@ -44,7 +44,7 @@ Kuis interaktif saat _onboarding_ untuk menganalisis gaya _spending_, tingkat im
 
 **Status:** Kuis fungsional secara lokal dan offline. Sumber konfigurasi ada di `src/features/quiz/data/datasources/local-quiz-datasource.ts`, dengan copy di locale `id.json` dan `en.json`. Setiap opsi memberi satu poin ke metode terkait. Hasil seri ditentukan berdasarkan jawaban Q3, Q4, Q5, Q1, Q2 secara berurutan. Jawaban, skor, dan rekomendasi sementara berada di memori sesi saja; SQLite hanya menyimpan metode aktif dan data budget. Perubahan pertanyaan atau aturan scoring memerlukan kenaikan versi konfigurasi serta pembaruan aplikasi.
 
-Guest dan Google memakai alur kuis yang sama. Pengguna dapat mengganti pilihan rekomendasi sebelum membuat budget. Ulangi kuis dari Profil untuk menyimpan metode aktif baru tanpa menimpa limit bulan berjalan, transaksi, saldo kantong, atau Goals. Saat workspace dimuat ulang dan bulan berganti, periode baru dibentuk dari periode lampau terakhir jika alokasinya valid. Metode aktif yang berubah memakai template baru untuk periode berikutnya. Jika rencana perlu ditinjau, pengguna dapat menyimpannya lewat **Pengaturan → Budget bulanan** tanpa mengulang onboarding. Event analytics kuis mengikuti PRD; SDK Analytics belum diintegrasikan.
+Guest dan Google memakai alur kuis yang sama. Pengguna dapat mengganti pilihan rekomendasi sebelum membuat budget. Mengganti metode dari Profil atau lewat kuis ulang langsung memperbarui label dan urutan kategori bulan berjalan sambil mempertahankan limit, pemasukan rencana, transaksi, saldo kantong, dan Goals. Periode yang baru dibentuk berikutnya memakai pembagian default metode baru. Jika metode sudah diganti sebelum pembaruan aplikasi, konfirmasi kembali metode aktif dari Profil untuk menjadwalkan pembagian default. Event analytics kuis mengikuti PRD; SDK Analytics belum diintegrasikan.
 
 Sesi profil diekspos melalui `auth/presentation/services/profile-session.ts`, sedangkan pilihan metode untuk setup diekspos melalui `quiz/presentation/services/quiz-session.ts`. Maskot dan tampilan profil mengikuti metode aktif melalui `useProfilePersona`. Module [Onboarding](src/features/onboarding/) memeriksa kepemilikan sesi kuis dan mengoordinasikan setup awal.
 
@@ -308,7 +308,7 @@ Gunakan development build dengan konfigurasi OAuth valid dan perangkat pengujian
 - Kembali ke pertanyaan sebelumnya dan ganti jawaban. Periksa bahwa jawaban terakhir menggantikan jawaban lama dan tombol lanjut hanya aktif setelah opsi dipilih.
 - Pada hasil kuis, preview metode lain lalu batalkan. Periksa bahwa persona dan tema kembali ke pilihan sebelumnya. Pilih metode lain dan selesaikan setup, lalu buka ulang aplikasi untuk memastikan metode akhir yang tersimpan.
 - Untuk Sinking Fund, ubah alokasi Target Utama di Budget Preview, selesaikan Cash Setup, lalu buat target pertama. Cocokkan saran setoran dan estimasi dengan alokasi final. Pastikan target muncul di Dashboard/Goals dengan setoran Rp0, tanpa perubahan saldo Cash. Pada profil uji lain, tutup form, pilih Nanti aja atau tutup paksa aplikasi saat Setup Target; pembukaan aplikasi berikutnya harus masuk Dashboard tanpa mengulang kuis, dan target dapat dibuat dari Dashboard. Metode lain langsung menuju Setup Complete.
-- Dari Profil, ulangi kuis, batalkan di intro atau hasil, lalu ulangi dan konfirmasi metode berbeda. Bandingkan periode, limit, transaksi, saldo kantong, dan Goals sebelum/sesudah. Semuanya harus tetap sama, kecuali metode aktif dan tema setelah konfirmasi.
+- Dari Profil, ulangi kuis, batalkan di intro atau hasil, lalu ulangi dan konfirmasi metode berbeda. Pastikan tema dan label kategori periode berjalan mengikuti metode baru. Bandingkan periode lampau, pemasukan, limit, transaksi, saldo kantong, dan Goals sebelum dan sesudah. Semuanya harus tetap sama.
 - Jika penyimpanan kuis ulang gagal, pastikan pilihan dan warna pratinjau tetap sesuai. Coba simpan lagi, lalu periksa metode aktif di Profil. Jika pengguna membatalkan, tema harus kembali ke metode yang tersimpan.
 - Buka halaman loading, hasil, atau setup tanpa sesi kuis yang sah. Aplikasi harus mengarahkan ke alur kuis atau dashboard tanpa menyimpan metode fallback. Reset profil harus membuang sesi kuis sementara.
 - Periksa tampilan pada mobile/tablet, bahasa ID/EN, dan mode terang/gelap.
@@ -316,7 +316,7 @@ Gunakan development build dengan konfigurasi OAuth valid dan perangkat pengujian
 ### Verifikasi workspace finansial dan foundation UI
 
 - Buka Pengaturan → Budget bulanan. Ubah alokasi hingga jumlahnya sesuai pemasukan rencana, simpan, lalu periksa dashboard. Limit bulan lain, saldo kantong dan Goals tidak berubah. Preset dari detail kategori membuka editor yang sama untuk ditinjau. Metode dan label kategori mengikuti periode yang dibuka. **Kembalikan pembagian awal** membagi ulang draft sesuai template dengan pemasukan yang sedang diedit; data baru berubah setelah simpan.
-- Pada profil uji, periksa pergantian bulan: periode berjalan yang sudah ada tetap utuh; periode baru menyalin plan lampau terakhir untuk metode yang sama atau menggunakan template metode aktif baru. Jika plan memerlukan peninjauan, konfirmasi melalui editor.
+- Pada profil uji, ubah metode dari Sinking Fund ke FIRE dengan limit yang berbeda dari template FIRE. Pastikan budget bulan ini mempertahankan seluruh nominal. Buka ulang aplikasi pada bulan berikutnya dan pastikan periode baru memakai pembagian FIRE 70/20/10. Periksa bahwa periode lama dan transaksi tetap utuh. Pada pergantian berikutnya tanpa ganti metode, pastikan periode baru menyalin rencana terakhir yang valid.
 - Uji transaksi pada bulan dengan limit tersedia, lalu tanggal yang belum memiliki periode atau limit kategori; penolakan tidak boleh mengubah saldo, transaksi atau dana target. Uji transfer, edit, hapus, serta setoran target dan buka ulang aplikasi.
 - Uji setoran di kelima metode melalui Detail Target, Tambah Transaksi, dan Edit Transaksi. Cocokkan nama pos dengan Budget Preview dalam bahasa Indonesia dan Inggris. Nominal tepat sebesar sisa budget langsung tersimpan, sedangkan kelebihan Rp1 memicu dialog. Batalkan dan cek isian tetap ada. Konfirmasi sekali, buka ulang aplikasi, lalu cek riwayat dan total di Dashboard. Cek juga alokasi Rp0, saldo kurang, dan tanggal di bulan lain.
 - Uji pilihan bahasa, tema dan tab awal dalam kondisi sukses/gagal, lalu buka ulang aplikasi. Gunakan Android/iOS HP dan tablet: buka ketiga picker Settings; scroll panjang, geser untuk menutup, batal/konfirmasi, fokus dan backspace pada input, keyboard terbuka/tertutup, serta sheet samping tablet.
@@ -325,7 +325,7 @@ Gunakan development build dengan konfigurasi OAuth valid dan perangkat pengujian
 **Periksa SQLite:** buka SQLite inspector atau salinan konsisten database `arthana.db` (sertakan WAL bila diperlukan). Jalankan query read-only:
 
 ```sql
-PRAGMA user_version;      -- 5
+PRAGMA user_version;      -- 7
 PRAGMA foreign_key_check; -- tidak ada baris
 SELECT id, display_name, firebase_uid FROM users;
 SELECT COUNT(*) AS profile_count FROM users; -- 0 sebelum setup, 1 setelah masuk

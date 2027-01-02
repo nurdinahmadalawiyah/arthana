@@ -16,6 +16,9 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { BUDGET_CATEGORY_CATALOG } from "@/core/utils/budget-category-catalog";
+import { getBudgetCategoryIds } from "@/features/budget/domain/autoBudgetConfig";
+import { useBudgetPeriodMethod } from "@/features/budget/presentation/hooks/useBudgetPeriodMethod";
+import { getBudgetBucketLabelKey } from "@/features/budget/presentation/utils/budget-bucket-label";
 import type { DashboardActivePocket } from "../models/dashboard-model";
 import { DashboardCategoryList } from "../components/DashboardCategoryList";
 import { DashboardGoldVaultCard } from "@/features/gold-vault/presentation/components/DashboardGoldVaultCard";
@@ -47,6 +50,7 @@ export function DashboardScreen() {
   const transactions = useFinanceStore((state) => state.transactions);
   const goals = useFinanceStore((state) => state.goals);
   const allocations = useFinanceStore(selectCurrentAllocations);
+  const budgetMethod = useBudgetPeriodMethod();
   const summary = getDashboardSummary(transactions, goals, allocations);
   const { milestone, spending } = summary;
   const insightMessage = milestone
@@ -65,13 +69,16 @@ export function DashboardScreen() {
         ? Math.round((spending.remainingSpending / spending.totalAllocated) * 100)
         : 0,
   };
-  const categories = summary.categories.map(({ id, amount, progressPercent }) => ({
-    id,
-    amount,
-    progressPercent,
-    nameKey: BUDGET_CATEGORY_CATALOG[id].titleKey,
-    iconName: BUDGET_CATEGORY_CATALOG[id].iconName,
-  }));
+  const categoryOrder = getBudgetCategoryIds(budgetMethod);
+  const categories = [...summary.categories]
+    .sort((left, right) => categoryOrder.indexOf(left.id) - categoryOrder.indexOf(right.id))
+    .map(({ id, amount, progressPercent }) => ({
+      id,
+      amount,
+      progressPercent,
+      nameKey: getBudgetBucketLabelKey(budgetMethod, id),
+      iconName: BUDGET_CATEGORY_CATALOG[id].iconName,
+    }));
   const { pockets } = useAllPockets();
   const openPocketDetail = useOpenPocketDetail();
   const [tabletBudgetHeight, setTabletBudgetHeight] = useState<number>();

@@ -1,5 +1,8 @@
 import { BUDGET_CATEGORY_CATALOG } from "@/core/utils/budget-category-catalog";
+import { currentBudgetMonth } from "@/core/utils/date";
+import { updateBudgetPeriodMethod } from "@/core/storage/budget-period";
 import { ConflictException, DatabaseException, NotFoundException } from "@/core/errors";
+import { isBudgetingPersonaId } from "@/shared/types/budgeting-persona";
 import type { SQLiteDatabase } from "expo-sqlite";
 import {
   getDatabase,
@@ -175,11 +178,13 @@ export async function deleteLocalProfile(profileId: string): Promise<void> {
 }
 
 export async function setActiveMethod(methodId: string) {
-  await withProfileTransaction(async ({ database, userId }) => {
-    await database.runAsync(
+  await withProfileTransaction(async (context) => {
+    await context.database.runAsync(
       "UPDATE users SET active_method_id=?, updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?",
       methodId,
-      userId
+      context.userId
     );
+    if (isBudgetingPersonaId(methodId))
+      await updateBudgetPeriodMethod(context, currentBudgetMonth(), methodId);
   });
 }

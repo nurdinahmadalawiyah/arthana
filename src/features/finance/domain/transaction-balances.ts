@@ -1,7 +1,9 @@
 import { NotFoundException, ValidationException } from "@/core/errors";
 import {
   applyGoalFundMovement,
+  canUseGoalSavingsOnDate,
   getGoalPocketAmount,
+  getGoalPocketAmountAvailableFrom,
   getPocketSavings,
   type Goal,
 } from "@/features/goals/domain/goal";
@@ -24,6 +26,15 @@ interface PocketAdjustment {
 }
 
 export type TransactionAdjustments = Record<string, PocketAdjustment>;
+
+export interface ExpenseFundingWarning {
+  pocketId: string;
+  date: string;
+  amount: number;
+  savingsUsed: number;
+  goalSavingsUsed: number;
+  negativeBalance: number | null;
+}
 
 export interface TransactionBalanceState {
   pockets: Record<string, PocketEntity>;
@@ -55,6 +66,9 @@ export function applyPostedTransaction(
       ? 0
       : getSavingsUsed(record.amount, from.balance, getPocketSavings(from, state.goals).reserved);
   const unlinkedUsed = Math.max(0, Math.min(from.reservedSavings ?? 0, savingsUsed));
+  const goalSavingsUsed = savingsUsed - unlinkedUsed;
+  if (!canUseGoalSavingsOnDate(state.goals, from.id, goalSavingsUsed, record.date))
+    throw new ValidationException("goal-funds-unavailable-on-date");
   const adjustments: TransactionAdjustments = {
     [from.id]: {
       balance: record.type === "income" ? record.amount : -record.amount,
@@ -76,13 +90,50 @@ export function applyPostedTransaction(
   return {
     adjustments,
     pockets: adjustPockets({ ...state, pockets }, adjustments),
-    goals: applyGoalFundMovement(state.goals, {
-      id: record.id,
-      date: record.date,
-      amount: savingsUsed - unlinkedUsed,
-      fromPocketId: from.id,
-      toPocketId: isTransfer ? record.destinationPocketId : undefined,
-    }),
+    goals: applyGoalFundMovement(
+      state.goals,
+      {
+        id: record.id,
+        date: record.date,
+        amount: goalSavingsUsed,
+        fromPocketId: from.id,
+        toPocketId: isTransfer ? record.destinationPocketId : undefined,
+      },
+      getGoalPocketAmountAvailableFrom
+    ),
+  };
+}
+
+export function getExpenseFundingWarning(
+  state: TransactionBalanceState,
+  record: PostedTransaction,
+  confirmed?: ExpenseFundingWarning
+): ExpenseFundingWarning | undefined {
+  if (record.type !== "expense") return;
+  const pocket = getLedgerPocket(state, record.pocketId);
+  const { reserved } = getPocketSavings(pocket, state.goals);
+  const savingsUsed = getSavingsUsed(record.amount, pocket.balance, reserved);
+  const balanceAfter = (pocket.balance ?? 0) - record.amount;
+  const negativeBalance = balanceAfter < 0 ? balanceAfter : null;
+  if (savingsUsed === 0 && negativeBalance === null) return;
+
+  const goalSavingsUsed = Math.max(0, savingsUsed - (pocket.reservedSavings ?? 0));
+  if (
+    confirmed?.pocketId === pocket.id &&
+    confirmed.amount === record.amount &&
+    confirmed.date === record.date &&
+    confirmed.savingsUsed === savingsUsed &&
+    confirmed.goalSavingsUsed === goalSavingsUsed &&
+    confirmed.negativeBalance === negativeBalance
+  )
+    return;
+  return {
+    pocketId: pocket.id,
+    date: record.date,
+    amount: record.amount,
+    savingsUsed,
+    goalSavingsUsed,
+    negativeBalance,
   };
 }
 

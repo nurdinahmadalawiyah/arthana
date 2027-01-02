@@ -5,6 +5,7 @@ import {
   withException,
 } from "@/core/errors";
 import { withOwnedProfileTransaction } from "@/core/storage/database";
+import { updateBudgetPeriodMethod } from "@/core/storage/budget-period";
 import { currentBudgetMonth } from "@/core/utils/date";
 import { isBudgetingPersonaId } from "@/shared/types/budgeting-persona";
 import { buildMonthlyPlan, validMonthlyPlan } from "@/features/budget/domain/usecases/monthly-plan";
@@ -46,11 +47,23 @@ export async function openFinanceState(userId: string): Promise<FinanceSession> 
         const budgetPeriods = toBudgetPeriods(await readBudgetPeriodRows(context));
         const budgetMonth = currentBudgetMonth();
         const { method, activeKeys } = await readBudgetProfile(context);
-        if (!budgetPeriods[budgetMonth] && isBudgetingPersonaId(method)) {
-          const plan = buildMonthlyPlan(budgetPeriods, budgetMonth, method, activeKeys);
-          if (plan) {
-            await writeBudgetPeriod(context, plan);
-            budgetPeriods[budgetMonth] = plan;
+        if (isBudgetingPersonaId(method)) {
+          const currentPeriod = budgetPeriods[budgetMonth];
+          if (!currentPeriod) {
+            const plan = buildMonthlyPlan(budgetPeriods, budgetMonth, method, activeKeys);
+            if (plan) {
+              await writeBudgetPeriod(context, plan);
+              budgetPeriods[budgetMonth] = plan;
+            }
+          } else if (currentPeriod.method !== method) {
+            // Earlier app versions stored method changes only on the profile.
+            if (await updateBudgetPeriodMethod(context, budgetMonth, method)) {
+              budgetPeriods[budgetMonth] = {
+                ...currentPeriod,
+                method,
+                useTemplateForNextPeriod: true,
+              };
+            }
           }
         }
         return {

@@ -15,7 +15,6 @@ import {
   ArthanaSubtitle,
 } from "@/shared/components/ui";
 import { useFinanceStore } from "@/features/finance/presentation";
-import { useProfilePersona } from "@/shared/hooks/useProfilePersona";
 import { useResponsive } from "@/shared/hooks/useResponsive";
 import { formatRupiahInput } from "@/core/utils/currency";
 import { currentBudgetMonth, formatCalendarDate } from "@/core/utils/date";
@@ -36,6 +35,7 @@ import {
 } from "../../domain/usecases/monthly-plan";
 import { AutoBudgetBucketCard } from "../components/AutoBudgetBucketCard";
 import { BudgetSetupFooter } from "../components/BudgetSetupFooter";
+import { useBudgetPeriodMethod } from "../hooks/useBudgetPeriodMethod";
 import { getBudgetBucketLabelKey } from "../utils/budget-bucket-label";
 
 export function MonthlyBudgetScreen() {
@@ -50,10 +50,9 @@ export function MonthlyBudgetScreen() {
   const [month] = useState(currentBudgetMonth);
   const periods = useFinanceStore((state) => state.budgetPeriods);
   const saveMonthlyBudget = useFinanceStore((state) => state.saveMonthlyBudget);
-  const activePersona = useProfilePersona();
+  const method = useBudgetPeriodMethod(month);
   const existing = periods[month];
   const previous = getPreviousBudget(periods, month);
-  const [method] = useState(existing?.method ?? activePersona);
   const [income, setIncome] = useState(existing?.income ?? previous?.income ?? 0);
   const [allocations, setAllocations] = useState<Record<string, number>>(() => {
     const initial = {
@@ -133,7 +132,8 @@ export function MonthlyBudgetScreen() {
     <View className="gap-3">
       <ArthanaSectionHeader title={t("budget.preview.limits")} />
       <ArthanaGroupedCard>
-        {Object.entries(allocations).map(([key, amount], index) => {
+        {Object.keys(defaultAllocations).map((key, index) => {
+          const amount = allocations[key];
           const catalog = Object.hasOwn(BUDGET_CATEGORY_CATALOG, key)
             ? BUDGET_CATEGORY_CATALOG[key as BudgetCategoryId]
             : undefined;

@@ -2,6 +2,8 @@ import { useRef, useState } from "react";
 import { Keyboard, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { logException } from "@/core/logger/logger";
+import { getBudgetBucketLabelKey } from "@/features/budget/presentation/utils/budget-bucket-label";
+import type { BudgetingPersonaId } from "@/shared/types/budgeting-persona";
 import {
   CUSTOM_EXPENSE_SUBCATEGORY_ICONS,
   DEFAULT_EXPENSE_SUBCATEGORY_ICON,
@@ -24,9 +26,11 @@ import {
 
 export function CreateExpenseSubcategorySheet({
   categoryId,
+  budgetMethod,
   onDismissed,
 }: {
   categoryId: ExpenseCategory;
+  budgetMethod: BudgetingPersonaId;
   onDismissed: (createdId: CustomExpenseSubcategoryId | null) => void;
 }) {
   const { t } = useTranslation();
@@ -134,7 +138,7 @@ export function CreateExpenseSubcategorySheet({
       }}
       onDismissed={finishDismissal}
       title={t("dashboard.create_expense_category.title")}
-      description={t(`transactions.filters.categories.${categoryId}`)}
+      description={t(getBudgetBucketLabelKey(budgetMethod, categoryId))}
       closeLabel={t("dashboard.create_expense_category.close")}
       avoidKeyboard
       scrollable

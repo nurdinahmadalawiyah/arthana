@@ -1,6 +1,12 @@
 import { NotFoundException, ValidationException } from "@/core/errors";
 import { isCalendarDate } from "@/core/utils/date";
-import { getGoalPocketAmount, getPocketSavings, type Goal } from "@/features/goals/domain/goal";
+import {
+  getGoalPocketAmount,
+  getPocketSavings,
+  preservesGoalFundingHistory,
+  rescheduleGoalFundMovement,
+  type Goal,
+} from "@/features/goals/domain/goal";
 import {
   getExpenseCategoryForSubcategory,
   getTransactionExpenseSubcategoryId,
@@ -13,8 +19,10 @@ import type { FinanceWorkspace } from "../entities/finance-state";
 import { getGoalBudgetWarning, type GoalBudgetWarning } from "../goal-budget";
 import {
   applyPostedTransaction,
+  getExpenseFundingWarning,
   hasValidTransactionFunding,
   reversePostedTransaction,
+  type ExpenseFundingWarning,
   type PostedTransaction,
 } from "../transaction-balances";
 import type { FinanceActions, CommitFinance } from "./finance-action-contracts";
@@ -51,6 +59,39 @@ function withoutContribution(goals: readonly Goal[], contributionId: string) {
   );
 }
 
+function validateGoalFundingHistory(previous: readonly Goal[], next: readonly Goal[]) {
+  if (previous === next) return;
+  for (const [index, goal] of next.entries()) {
+    const original = previous[index];
+    if (original !== goal && !goal.archivedOn && !preservesGoalFundingHistory(original, goal))
+      throw new ValidationException("goal-funds-unavailable-on-date");
+  }
+}
+
+function removePostedTransactionFunding(
+  state: Pick<FinanceWorkspace, "pockets" | "goals" | "transactionAdjustments">,
+  record: PostedTransaction
+) {
+  const { [record.id]: original, ...transactionAdjustments } = state.transactionAdjustments;
+  const reversed = reversePostedTransaction(state, record, original);
+  for (const [pocketId, adjustment] of Object.entries(original ?? {})) {
+    if (!adjustment.balanceWasUnknown) continue;
+    const successorId = Object.keys(transactionAdjustments).find(
+      (id) => transactionAdjustments[id][pocketId]
+    );
+    if (!successorId) continue;
+    // Carry the unknown opening balance until the last adjustment is removed.
+    const successor = transactionAdjustments[successorId];
+    transactionAdjustments[successorId] = {
+      ...successor,
+      [pocketId]: { ...successor[pocketId], balanceWasUnknown: true },
+    };
+    const pocket = reversed.pockets[pocketId];
+    if (pocket.balance === null) reversed.pockets[pocketId] = { ...pocket, balance: 0 };
+  }
+  return { ...reversed, transactionAdjustments };
+}
+
 export function getTransactionEditBase(
   state: Pick<FinanceWorkspace, "pockets" | "goals" | "transactions" | "transactionAdjustments">,
   record: TransactionRecord
@@ -58,9 +99,7 @@ export function getTransactionEditBase(
   if (record.type === "goal")
     return { ...state, goals: withoutContribution(state.goals, record.id) };
   const posted = state.transactions.find(({ id }) => id === record.id);
-  return posted && posted.type !== "goal"
-    ? reversePostedTransaction(state, posted, state.transactionAdjustments[posted.id])
-    : state;
+  return posted && posted.type !== "goal" ? removePostedTransactionFunding(state, posted) : state;
 }
 
 export function createTransactionActions(
@@ -71,8 +110,8 @@ export function createTransactionActions(
   "recordTransaction" | "recordTransfer" | "editTransaction" | "deleteTransaction"
 > {
   return {
-    recordTransaction: async (transaction, pocket) => {
-      let saved = false;
+    recordTransaction: async (transaction, pocket, confirmedFunding) => {
+      let warning: ExpenseFundingWarning | undefined;
       const committed = await set((state) => {
         const categoryId =
           transaction.type === "expense"
@@ -84,14 +123,15 @@ export function createTransactionActions(
         const record = { ...transaction, id, categoryId };
         const posted = postTransaction(state, record, pocket);
         if (!posted) throw new ValidationException("invalid-transaction-funding");
-        saved = true;
+        warning = getExpenseFundingWarning(state, record, confirmedFunding);
+        if (warning) return state;
         return {
           ...posted,
           transactionSequence: sequence + 1,
           transactions: [record, ...state.transactions],
         };
       });
-      return committed && saved;
+      return warning ?? committed;
     },
     recordTransfer: async (draft, source, destination) => {
       let saved = false;
@@ -120,8 +160,8 @@ export function createTransactionActions(
       });
       return committed && saved;
     },
-    editTransaction: async (record, source, destination, confirmedBudget) => {
-      let warning: GoalBudgetWarning | undefined;
+    editTransaction: async (record, source, destination, confirmation) => {
+      let warning: GoalBudgetWarning | ExpenseFundingWarning | undefined;
       const committed = await set((state) => {
         if (
           !Number.isSafeInteger(record.amount) ||
@@ -170,7 +210,8 @@ export function createTransactionActions(
             !hasValidTransactionFunding({ ...state, pockets, goals }, [record, affected])
           )
             throw new ValidationException("invalid-transaction-funding");
-          warning = getGoalBudgetWarning(state, record, confirmedBudget, entry);
+          validateGoalFundingHistory(state.goals, goals);
+          warning = getGoalBudgetWarning(state, record, confirmation?.goalBudget, entry);
           if (warning) return state;
           return { goals, pockets };
         }
@@ -204,16 +245,7 @@ export function createTransactionActions(
               original.date === record.date
                 ? state.goals
                 : state.goals.map((goal) =>
-                    !goal.archivedOn && goal.movements?.some(({ id }) => id === record.id)
-                      ? {
-                          ...goal,
-                          movements: goal.movements.map((movement) =>
-                            movement.id === record.id
-                              ? { ...movement, date: record.date }
-                              : movement
-                          ),
-                        }
-                      : goal
+                    rescheduleGoalFundMovement(goal, record.id, record.date)
                   ),
           };
         } else {
@@ -221,8 +253,12 @@ export function createTransactionActions(
           const posted = postTransaction({ ...state, ...base }, record, source, destination);
           if (!posted || !hasValidTransactionFunding(posted, [original, record]))
             throw new ValidationException("invalid-transaction-funding");
+          validateGoalFundingHistory(state.goals, posted.goals);
+          warning = getExpenseFundingWarning(base, record, confirmation?.expenseFunding);
+          if (warning) return state;
           balanceChanges = posted;
         }
+        if (sameFunding) validateGoalFundingHistory(state.goals, balanceChanges.goals);
         return {
           ...balanceChanges,
           transactions: state.transactions.map((item) => (item === original ? record : item)),
@@ -235,19 +271,13 @@ export function createTransactionActions(
       const committed = await set((state) => {
         const original = state.transactions.find((record) => record.id === id);
         if (original && original.type !== "goal") {
-          const reversed = reversePostedTransaction(
-            state,
-            original,
-            state.transactionAdjustments[id]
-          );
+          const reversed = removePostedTransactionFunding(state, original);
           if (!hasValidTransactionFunding(reversed, [original]))
             throw new ValidationException("invalid-transaction-funding");
-          const transactionAdjustments = { ...state.transactionAdjustments };
-          delete transactionAdjustments[id];
+          validateGoalFundingHistory(state.goals, reversed.goals);
           deleted = true;
           return {
             ...reversed,
-            transactionAdjustments,
             transactions: state.transactions.filter((record) => record !== original),
           };
         }
@@ -262,6 +292,7 @@ export function createTransactionActions(
           const goals = withoutContribution(state.goals, id);
           if (goals.some((goal) => getGoalPocketAmount(goal, pocketId) < 0))
             throw new ValidationException("invalid-transaction-funding");
+          validateGoalFundingHistory(state.goals, goals);
           deleted = true;
           return { goals };
         }

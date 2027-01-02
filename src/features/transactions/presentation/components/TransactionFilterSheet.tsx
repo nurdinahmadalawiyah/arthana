@@ -33,6 +33,8 @@ import {
   type TransactionPeriod,
 } from "../../domain/transactionConfig";
 import { useExpenseSubcategories } from "../hooks/useExpenseSubcategories";
+import { useTransactionFilterBudgetMethod } from "../hooks/useTransactionFilterBudgetMethod";
+import { getExpenseCategoryLabelKey } from "../utils/expense-category-label";
 import { ExpenseSubcategoryPicker } from "./ExpenseSubcategoryPicker";
 import { TransactionDateRange } from "./TransactionDateRange";
 
@@ -132,6 +134,7 @@ export function TransactionFilterSheet({
   const [draft, setDraft] = useState(initialFilter);
   const [periodMenuOpen, setPeriodMenuOpen] = useState(false);
   const { period } = draft;
+  const budgetMethod = useTransactionFilterBudgetMethod(period);
   const months = [...new Set([...transactions.map(({ date }) => date.slice(0, 7))])]
     .sort()
     .reverse();
@@ -204,7 +207,7 @@ export function TransactionFilterSheet({
             {categories.map((id) => (
               <FilterChoiceChip
                 key={id}
-                label={t(`transactions.filters.categories.${id}`)}
+                label={t(getExpenseCategoryLabelKey(id, budgetMethod))}
                 iconName={BUDGET_CATEGORY_CATALOG[id].iconName}
                 selected={draft.categoryIds.includes(id)}
                 onPress={() => toggleCategory(id)}
@@ -219,6 +222,7 @@ export function TransactionFilterSheet({
             multiple
             layout="horizontal"
             categoryIds={draft.categoryIds}
+            budgetMethod={budgetMethod}
             value={draft.subcategoryIds}
             onSelect={(id) => {
               setDraft((current) => ({

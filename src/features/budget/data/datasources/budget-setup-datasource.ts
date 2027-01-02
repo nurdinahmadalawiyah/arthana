@@ -17,7 +17,8 @@ export async function saveSetup({ profileId, method, income, limits, cash }: Bud
 
     const periodId = `${userId}:${month}`;
     await database.runAsync(
-      "INSERT INTO budget_periods(id,user_id,method_id,month_start,planned_income_rp) VALUES (?,?,?,?,?)",
+      `INSERT INTO budget_periods(id,user_id,method_id,month_start,planned_income_rp,use_template_for_next_period)
+       VALUES (?,?,?,?,?,0)`,
       periodId,
       userId,
       method,

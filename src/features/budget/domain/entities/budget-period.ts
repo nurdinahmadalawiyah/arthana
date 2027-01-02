@@ -5,6 +5,7 @@ export interface BudgetPeriod {
   method: BudgetingPersonaId;
   income: number;
   allocations: Record<string, number>;
+  useTemplateForNextPeriod?: true;
 }
 
 export type BudgetPeriods = Record<string, BudgetPeriod>;

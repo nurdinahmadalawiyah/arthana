@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ArthanaBottomSheet } from "@/shared/components/ui";
+import type { BudgetingPersonaId } from "@/shared/types/budgeting-persona";
 import type { ExpenseCategory, SelectableExpenseSubcategory } from "../../domain/transactionConfig";
 import { CreateExpenseSubcategorySheet } from "./CreateExpenseSubcategorySheet";
 import { ExpenseSubcategoryPicker } from "./ExpenseSubcategoryPicker";
@@ -11,9 +12,11 @@ type PickerAction =
 
 export function TransactionCategorySheet({
   category,
+  budgetMethod,
   onDismissed,
 }: {
   category: SelectableExpenseSubcategory | null;
+  budgetMethod: BudgetingPersonaId;
   onDismissed: (selection: SelectableExpenseSubcategory | null) => void;
 }) {
   const { t } = useTranslation();
@@ -40,6 +43,7 @@ export function TransactionCategorySheet({
     return (
       <CreateExpenseSubcategorySheet
         categoryId={creatingIn}
+        budgetMethod={budgetMethod}
         onDismissed={(createdId) => {
           if (createdId) {
             onDismissed(createdId);
@@ -64,6 +68,7 @@ export function TransactionCategorySheet({
     >
       <ExpenseSubcategoryPicker
         value={category}
+        budgetMethod={budgetMethod}
         onSelect={(id) => closePicker({ kind: "select", id })}
         onAddSubcategory={(categoryId) => closePicker({ kind: "create", categoryId })}
       />

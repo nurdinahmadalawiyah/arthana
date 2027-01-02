@@ -2,7 +2,6 @@ import { useRef, useState, type ComponentRef } from "react";
 import { ScrollView } from "react-native";
 import { useTranslation } from "react-i18next";
 import { formatCalendarDate } from "@/core/utils/date";
-import { BUDGET_CATEGORY_CATALOG } from "@/core/utils/budget-category-catalog";
 import {
   DEFAULT_TRANSACTION_FILTERS,
   type ExpenseCategory,
@@ -13,11 +12,13 @@ import { ArthanaBottomSheet, ArthanaSheetBody } from "@/shared/components/ui";
 
 export function ReportCategorySheet({
   categoryId,
+  categoryLabel,
   month,
   transactions,
   onDismissed,
 }: {
   categoryId: ExpenseCategory;
+  categoryLabel: string;
   month: string;
   transactions: readonly TransactionListItem[];
   onDismissed: () => void;
@@ -32,7 +33,7 @@ export function ReportCategorySheet({
       isOpen={isOpen}
       onOpenChange={setIsOpen}
       scrollableRef={scrollRef}
-      title={t(BUDGET_CATEGORY_CATALOG[categoryId].titleKey)}
+      title={categoryLabel}
       description={formatCalendarDate(month, i18n.resolvedLanguage ?? "id", true)}
       onDismissed={() => {
         const open = afterDismiss.current;

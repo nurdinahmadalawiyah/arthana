@@ -31,6 +31,8 @@ import { ReportPeriodPicker } from "../components/ReportPeriodPicker";
 import { ReportPocketBalances } from "../components/ReportPocketBalances";
 import { ReportPriorityCard } from "../components/ReportPriorityCard";
 import { ReportSummaryCard } from "../components/ReportSummaryCard";
+import { useBudgetPeriodMethod } from "../hooks/useBudgetPeriodMethod";
+import { getBudgetBucketLabelKey } from "../utils/budget-bucket-label";
 
 type ReportTab = "cashflow" | "balances";
 
@@ -70,6 +72,10 @@ export function FinancialReportScreen({ initialMonth }: { initialMonth?: string 
     () => getFinancialReport(transactions, periods, month, currentMonth),
     [transactions, periods, month, currentMonth]
   );
+  const budgetMethod = useBudgetPeriodMethod(
+    allocationSource === "selected" ? month : currentMonth
+  );
+  const getCategoryLabel = (id: ExpenseCategory) => t(getBudgetBucketLabelKey(budgetMethod, id));
   const months = useMemo(
     () => getReportMonths(transactions, periods, currentMonth, month),
     [transactions, periods, currentMonth, month]
@@ -154,6 +160,7 @@ export function FinancialReportScreen({ initialMonth }: { initialMonth?: string 
                 {index > 0 && <ArthanaGroupedCard.Divider />}
                 <ReportPriorityCard
                   category={category}
+                  categoryLabel={getCategoryLabel(category.id)}
                   onPress={() => {
                     if (month === currentMonth) {
                       router.push({ pathname: "/category/[id]", params: { id: category.id } });
@@ -286,6 +293,7 @@ export function FinancialReportScreen({ initialMonth }: { initialMonth?: string 
       {ready && selectedCategory && (
         <ReportCategorySheet
           categoryId={selectedCategory}
+          categoryLabel={getCategoryLabel(selectedCategory)}
           month={month}
           transactions={transactions}
           onDismissed={() => setSelectedCategory(null)}

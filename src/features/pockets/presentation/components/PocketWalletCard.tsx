@@ -12,7 +12,10 @@ import Animated, {
   type SharedValue,
 } from "react-native-reanimated";
 import { useUniwind } from "uniwind";
-import type { BudgetCategory } from "@/core/utils/budget-category-catalog";
+import { BUDGET_CATEGORY_CATALOG } from "@/core/utils/budget-category-catalog";
+import { getBudgetCategoryIds } from "@/features/budget/domain/autoBudgetConfig";
+import { useBudgetPeriodMethod } from "@/features/budget/presentation/hooks/useBudgetPeriodMethod";
+import { getBudgetBucketLabelKey } from "@/features/budget/presentation/utils/budget-bucket-label";
 import {
   ArthanaCard,
   ArthanaChip,
@@ -158,14 +161,16 @@ function PocketCardBalance({
 
 export function PocketDetailCard({
   pocket,
-  categories,
+  categoryIds,
   children,
 }: {
   pocket: PocketEntity;
-  categories: readonly BudgetCategory[];
+  categoryIds: readonly string[];
   children: ReactNode;
 }) {
   const { t } = useTranslation();
+  const budgetMethod = useBudgetPeriodMethod();
+  const categories = getBudgetCategoryIds(budgetMethod).filter((id) => categoryIds.includes(id));
   const [surface, foreground] = useThemeColor(["surface", "foreground"]);
   const { icon, color, tint, name, amount, type } = usePocketCardAppearance(pocket);
 
@@ -204,7 +209,7 @@ export function PocketDetailCard({
           </View>
           {categories.length > 0 && (
             <View className="flex-row flex-wrap gap-2">
-              {categories.map(({ id, iconName, titleKey }) => (
+              {categories.map((id) => (
                 <ArthanaChip
                   key={id}
                   size="sm"
@@ -219,9 +224,9 @@ export function PocketDetailCard({
                     />
                   }
                 >
-                  <ArthanaIcon name={iconName} size={14} color={tint} />
+                  <ArthanaIcon name={BUDGET_CATEGORY_CATALOG[id].iconName} size={14} color={tint} />
                   <ArthanaChip.Label className="shrink font-medium" style={{ color: foreground }}>
-                    {t(titleKey)}
+                    {t(getBudgetBucketLabelKey(budgetMethod, id))}
                   </ArthanaChip.Label>
                 </ArthanaChip>
               ))}

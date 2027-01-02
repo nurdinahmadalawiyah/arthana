@@ -1,5 +1,10 @@
-import type { Goal } from "@/features/goals/domain/goal";
-import { getPocketSavings } from "@/features/goals/domain/goal";
+import {
+  canUseGoalSavingsOnDate,
+  getPocketSavings,
+  preservesGoalFundingHistory,
+  rescheduleGoalFundMovement,
+  type Goal,
+} from "@/features/goals/domain/goal";
 import type { PocketEntity } from "@/features/pockets/domain/entities/pocket-entity";
 import {
   getExpenseCategoryForSubcategory,
@@ -20,6 +25,7 @@ export function evaluateTransactionDraft(input: {
   destination?: PocketEntity;
   selectedGoal?: Goal;
   baseGoals: readonly Goal[];
+  goals: readonly Goal[];
   subcategoryId: SelectableExpenseSubcategory | null;
   customSubcategories: CustomExpenseSubcategories;
   transactions: readonly TransactionRecord[];
@@ -39,6 +45,7 @@ export function evaluateTransactionDraft(input: {
     destination,
     selectedGoal,
     baseGoals,
+    goals,
     subcategoryId,
     customSubcategories,
     transactions,
@@ -63,7 +70,7 @@ export function evaluateTransactionDraft(input: {
       null)
     : null;
   const limits = getPreviewSpending(
-    transaction ? transactions.filter(({ id }) => id !== transaction.id) : transactions,
+    transactions.filter((record) => record.date <= date && record.id !== transaction?.id),
     allocations,
     date
   );
@@ -76,7 +83,7 @@ export function evaluateTransactionDraft(input: {
     !unbudgetedPastExpense &&
     amount !== null &&
     amount > 0 &&
-    (amount > limits.dailyRemaining || (categoryLimit !== undefined && amount > categoryLimit));
+    (amount > limits.dailyLimit || (categoryLimit !== undefined && amount > categoryLimit));
   const sameFunding =
     transaction &&
     amount === transaction.amount &&
@@ -86,15 +93,28 @@ export function evaluateTransactionDraft(input: {
     isExpense && !editingSample && !sameFunding && amount !== null
       ? getSavingsUsed(amount, pocket?.balance, pocketSavings?.reserved)
       : 0;
-  const goalSavingsUsed = Math.max(0, savingsUsed - (pocket?.reservedSavings ?? 0));
   const hasTransferBalance =
     sameFunding || (amount !== null && canTransferFromBalance(amount, pocket?.balance));
   const transferSavings =
     isTransfer && !sameFunding && hasTransferBalance && amount !== null
       ? getSavingsUsed(amount, pocket?.balance, pocketSavings?.reserved)
       : 0;
+  const goalSavingsUsed = Math.max(
+    0,
+    savingsUsed + transferSavings - (pocket?.reservedSavings ?? 0)
+  );
+  const historicalSavingsUnavailable = Boolean(
+    (pocket && !canUseGoalSavingsOnDate(baseGoals, pocket.id, goalSavingsUsed, date)) ||
+    (sameFunding &&
+      transaction.date !== date &&
+      goals.some((goal) => {
+        const rescheduled = rescheduleGoalFundMovement(goal, transaction.id, date);
+        return rescheduled !== goal && !preservesGoalFundingHistory(goal, rescheduled);
+      }))
+  );
   const canSave = Boolean(
     pocket &&
+    !historicalSavingsUnavailable &&
     amount !== null &&
     Number.isSafeInteger(amount) &&
     amount > 0 &&
@@ -114,8 +134,7 @@ export function evaluateTransactionDraft(input: {
     limits,
     categoryLimit,
     overLimit,
-    savingsUsed,
-    goalSavingsUsed,
+    historicalSavingsUnavailable,
     hasTransferBalance,
     transferSavings,
     canSave,

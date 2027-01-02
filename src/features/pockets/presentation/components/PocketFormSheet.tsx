@@ -16,7 +16,9 @@ import {
   ArthanaTextField,
   ArthanaChoiceChip,
 } from "@/shared/components/ui";
-import { BUDGET_CATEGORY_CATALOG } from "@/core/utils/budget-category-catalog";
+import { getBudgetCategoryIds } from "@/features/budget/domain/autoBudgetConfig";
+import { useBudgetPeriodMethod } from "@/features/budget/presentation/hooks/useBudgetPeriodMethod";
+import { getBudgetBucketLabelKey } from "@/features/budget/presentation/utils/budget-bucket-label";
 import {
   POCKET_ICON_COLORS,
   POCKET_TYPE_ICONS,
@@ -33,7 +35,6 @@ import { PocketIconColorPicker } from "./PocketIconColorPicker";
 import { PocketIconSourcePicker, type PocketIconSource } from "./PocketIconSourcePicker";
 import { usePocketIconImage } from "../hooks/usePocketIconImage";
 
-const categories = Object.values(BUDGET_CATEGORY_CATALOG);
 const DEFAULT_CUSTOM_ICON_COLOR = "#F97316";
 const ICON_COLOR_OPTIONS = [...POCKET_ICON_COLORS, "custom"] as const;
 type PocketFormMode = "create" | "edit" | "balance";
@@ -61,6 +62,8 @@ export function PocketFormSheet({
   onSaved,
 }: PocketFormSheetProps) {
   const { t } = useTranslation();
+  const budgetMethod = useBudgetPeriodMethod();
+  const categoryIds = getBudgetCategoryIds(budgetMethod);
   const [type, setType] = useState(initialValues.type);
   const [name, setName] = useState(initialValues.name);
   const {
@@ -79,9 +82,7 @@ export function PocketFormSheet({
   const lastCustomColor = useRef<PocketIconHex>(
     isPocketIconHex(iconColor) ? iconColor : DEFAULT_CUSTOM_ICON_COLOR
   );
-  const initialCategoryIds = categories
-    .filter(({ id }) => initialValues.categoryIds.includes(id))
-    .map(({ id }) => id);
+  const initialCategoryIds = categoryIds.filter((id) => initialValues.categoryIds.includes(id));
   const [selectedCategoryIds, setSelectedCategoryIds] = useState<string[]>(initialCategoryIds);
   const [isCategoryExpanded, setIsCategoryExpanded] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -335,7 +336,10 @@ export function PocketFormSheet({
             multiple
             label={t("dashboard.create_pocket.category")}
             placeholder={t("dashboard.create_pocket.category_placeholder")}
-            options={categories.map(({ id, titleKey }) => ({ value: id, label: t(titleKey) }))}
+            options={categoryIds.map((id) => ({
+              value: id,
+              label: t(getBudgetBucketLabelKey(budgetMethod, id)),
+            }))}
             value={selectedCategoryIds}
             onValueChange={setSelectedCategoryIds}
             isOpen={isCategoryExpanded}

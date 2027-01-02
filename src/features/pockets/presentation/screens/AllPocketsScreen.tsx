@@ -15,6 +15,8 @@ import {
   BUDGET_CATEGORY_CATALOG,
   type BudgetCategoryId,
 } from "@/core/utils/budget-category-catalog";
+import { useBudgetPeriodMethod } from "@/features/budget/presentation/hooks/useBudgetPeriodMethod";
+import { getBudgetBucketLabelKey } from "@/features/budget/presentation/utils/budget-bucket-label";
 import type { PocketEntity } from "../../domain/entities/pocket-entity";
 import { CreatePocketSheet } from "../components/CreatePocketSheet";
 import { PocketSearchButton } from "../components/PocketSearchButton";
@@ -28,6 +30,7 @@ interface AllPocketsScreenProps {
 
 export function AllPocketsScreen({ categoryId }: AllPocketsScreenProps) {
   const { t } = useTranslation();
+  const budgetMethod = useBudgetPeriodMethod();
   const router = useRouter();
   const { isTabletLayout } = useResponsive();
   const insets = useSafeAreaInsets();
@@ -40,7 +43,7 @@ export function AllPocketsScreen({ categoryId }: AllPocketsScreenProps) {
   const category = categoryId ? BUDGET_CATEGORY_CATALOG[categoryId] : undefined;
   const title = category
     ? t("dashboard.pocket_list.category_title", {
-        category: t(category.titleKey),
+        category: t(getBudgetBucketLabelKey(budgetMethod, category.id)),
       })
     : t("dashboard.pocket_list.all_title");
   const emptyLabel = !hasLoadError && !isLoading ? t("dashboard.pocket_list.empty") : undefined;
@@ -114,7 +117,9 @@ export function AllPocketsScreen({ categoryId }: AllPocketsScreenProps) {
           toast.show({
             variant: "success",
             title: t("dashboard.create_pocket.created"),
-            description: categories.map(({ titleKey }) => t(titleKey)).join(", "),
+            description: categories
+              .map(({ id }) => t(getBudgetBucketLabelKey(budgetMethod, id)))
+              .join(", "),
           })
         }
       />

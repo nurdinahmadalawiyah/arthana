@@ -14,9 +14,11 @@ import type { CategoryPriority } from "../../domain/financial-report";
 
 export function ReportPriorityCard({
   category,
+  categoryLabel,
   onPress,
 }: {
   category: CategoryPriority;
+  categoryLabel: string;
   onPress?: () => void;
 }) {
   const { t } = useTranslation();
@@ -43,7 +45,7 @@ export function ReportPriorityCard({
             <ArthanaIconBox name={BUDGET_CATEGORY_CATALOG[id].iconName} tone="neutral" />
           </View>
           <Text className="flex-1 text-lg font-bold tracking-tight text-foreground">
-            {t(`transactions.filters.categories.${id}`)}
+            {categoryLabel}
           </Text>
           {onPress && <ArthanaIcon name="chevronRight" color={foreground} size={19} />}
         </View>

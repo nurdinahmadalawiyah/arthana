@@ -137,6 +137,7 @@ export function AddTransactionScreen({
     setGoalId,
     date,
     setDate,
+    budgetMethod,
     subcategoryId,
     setSubcategoryId,
     note,
@@ -144,8 +145,8 @@ export function AddTransactionScreen({
     isCategorySheetOpen,
     setIsCategorySheetOpen,
     setImpulsiveOverride,
-    isConfirmingSavings,
-    setIsConfirmingSavings,
+    expenseWarning,
+    setExpenseWarning,
     budgetWarning,
     setBudgetWarning,
     discardAction,
@@ -179,8 +180,7 @@ export function AddTransactionScreen({
     isImpulsive,
     hasUnsavedChanges,
     sameFunding,
-    savingsUsed,
-    goalSavingsUsed,
+    historicalSavingsUnavailable,
     transferSavings,
     canSave,
     amountLabel,
@@ -312,7 +312,7 @@ export function AddTransactionScreen({
                 setDestinationId(value);
               }}
             />
-            {transferSavings > 0 && destination && (
+            {transferSavings > 0 && destination && !historicalSavingsUnavailable && (
               <ArthanaInlineFeedback>
                 {t("transactions.add.transfer_savings", {
                   amount: formatRupiahDisplay(transferSavings, currencyPrefix),
@@ -442,6 +442,11 @@ export function AddTransactionScreen({
             )}
           </ArthanaInlineFeedback>
         )}
+        {historicalSavingsUnavailable && (
+          <ArthanaInlineFeedback variant="error">
+            {t("transactions.add.goal_funds_unavailable_on_date")}
+          </ArthanaInlineFeedback>
+        )}
         {hasSaveError && (transaction || (!isGoal && !isTransfer)) && (
           <ArthanaInlineFeedback variant="error">
             {t(transaction ? "transactions.edit.error" : "transactions.add.save_error")}
@@ -517,7 +522,7 @@ export function AddTransactionScreen({
       )}
     </ArthanaButton>
   );
-  const amountKeypad = keypad && <ArthanaCurrencyKeypad {...keypad} showDivider={false} />;
+  const amountKeypad = keypad && <ArthanaCurrencyKeypad {...keypad} />;
 
   return (
     // Keep the area exposed by keyboard avoidance neutral. The visible header
@@ -718,6 +723,7 @@ export function AddTransactionScreen({
       {isCategorySheetOpen && (
         <TransactionCategorySheet
           category={subcategoryId}
+          budgetMethod={budgetMethod}
           onDismissed={(selection) => {
             setIsCategorySheetOpen(false);
             if (selection) setSubcategoryId(selection);
@@ -730,25 +736,42 @@ export function AddTransactionScreen({
         onConfirm={(goalBudget) => save({ goalBudget })}
       />
       <ArthanaDialog
-        isOpen={isConfirmingSavings}
+        isOpen={!!expenseWarning}
         presentation="modal"
-        onOpenChange={setIsConfirmingSavings}
-        title={t("transactions.add.savings_title")}
-        description={[
-          t("transactions.add.savings_warning", {
-            amount: formatRupiahDisplay(savingsUsed, currencyPrefix),
-            pocket: pocket?.name,
-          }),
-          goalSavingsUsed > 0 &&
-            t("goals.contribution.spending_warning", {
-              amount: formatRupiahDisplay(goalSavingsUsed, currencyPrefix),
-            }),
-        ]
-          .filter(Boolean)
-          .join(" ")}
+        onOpenChange={(open) => {
+          if (!open) setExpenseWarning(undefined);
+        }}
+        title={t(
+          expenseWarning?.negativeBalance != null
+            ? "transactions.add.negative_balance_title"
+            : "transactions.add.savings_title"
+        )}
+        description={
+          expenseWarning &&
+          [
+            expenseWarning.negativeBalance !== null &&
+              t("transactions.add.negative_balance_warning", {
+                amount: formatRupiahDisplay(expenseWarning.negativeBalance, currencyPrefix),
+                pocket: pocket?.name,
+              }),
+            expenseWarning.savingsUsed > 0 &&
+              t("transactions.add.savings_warning", {
+                amount: formatRupiahDisplay(expenseWarning.savingsUsed, currencyPrefix),
+                pocket: pocket?.name,
+              }),
+            expenseWarning.goalSavingsUsed > 0 &&
+              t("goals.contribution.spending_warning", {
+                amount: formatRupiahDisplay(expenseWarning.goalSavingsUsed, currencyPrefix),
+              }),
+          ]
+            .filter(Boolean)
+            .join(" ")
+        }
         cancelLabel={t("transactions.add.edit_draft")}
         confirmLabel={t("transactions.add.save_anyway")}
-        onConfirm={() => save({ savings: true })}
+        onConfirm={() => {
+          if (expenseWarning) void save({ expenseFunding: expenseWarning });
+        }}
       />
       <ArthanaDialog
         isOpen={!!discardAction}

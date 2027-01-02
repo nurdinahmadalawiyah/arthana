@@ -24,7 +24,16 @@ export function createBudgetActions(set: CommitFinance): Pick<FinanceActions, "s
           throw new ValidationException("invalid-budget-category");
         return {
           budgetMonth: plan.month,
-          budgetPeriods: { ...state.budgetPeriods, [plan.month]: plan },
+          budgetPeriods: {
+            ...state.budgetPeriods,
+            [plan.month]: {
+              ...existing,
+              month: plan.month,
+              method: plan.method,
+              income: plan.income,
+              allocations: plan.allocations,
+            },
+          },
         };
       }),
   };

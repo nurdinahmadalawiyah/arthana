@@ -61,22 +61,13 @@ export function getPreviewSpending(
 ) {
   const month = date.slice(0, 7);
   const budget = getMonthlyBudget(records, allocations, month);
-  const { budgetBalance, remainingSpending } = budget;
-  let spentThatDay = 0;
-  for (const record of records) {
-    if (record.type === "expense" && record.categoryId && record.date === date) {
-      spentThatDay += record.amount;
-    }
-  }
-
+  const { remainingSpending } = budget;
   const [year, monthNumber, day] = date.split("-").map(Number);
   const daysRemaining = new Date(year, monthNumber, 0).getDate() - day + 1;
-  const openingDailyLimit = Math.floor((budgetBalance + spentThatDay) / daysRemaining);
 
   return {
     ...budget,
     dailyLimit: Math.floor(remainingSpending / daysRemaining),
-    dailyRemaining: Math.max(0, openingDailyLimit - spentThatDay),
     weeklyLimit: Math.floor((remainingSpending * Math.min(7, daysRemaining)) / daysRemaining),
   };
 }

@@ -59,10 +59,7 @@ export function DashboardCategoryList({
 
                 <View className="flex-1 gap-2">
                   <View className="flex-row items-center justify-between gap-2">
-                    <Text
-                      numberOfLines={1}
-                      className="flex-1 text-[15px] font-semibold text-foreground"
-                    >
+                    <Text className="min-w-0 flex-1 text-[15px] font-semibold text-foreground">
                       {t(category.nameKey)}
                     </Text>
                     <Text

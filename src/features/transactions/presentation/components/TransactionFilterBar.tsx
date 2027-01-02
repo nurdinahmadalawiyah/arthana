@@ -12,6 +12,8 @@ import {
   type TransactionFilters,
 } from "../../domain/transactionConfig";
 import { useExpenseSubcategories } from "../hooks/useExpenseSubcategories";
+import { useTransactionFilterBudgetMethod } from "../hooks/useTransactionFilterBudgetMethod";
+import { getExpenseCategoryLabelKey } from "../utils/expense-category-label";
 import { TransactionFilterSheet } from "./TransactionFilterSheet";
 
 export interface TransactionFilterBarProps {
@@ -37,6 +39,7 @@ export function TransactionFilterBar({
   const [foreground, accentForeground] = useThemeColor(["foreground", "accent-foreground"]);
   const { session: sheet, open: openSheet, onOpenChange } = useSheetSession<Record<never, never>>();
   const { type, period, categoryIds, subcategoryIds, pocketIds, impulsiveOnly } = selectedFilter;
+  const budgetMethod = useTransactionFilterBudgetMethod(period);
   const chips: { key: string; label: string; clear: () => void }[] = [];
   if (TRANSACTION_SHEET_TYPES.some((value) => value === type)) {
     chips.push({
@@ -60,7 +63,7 @@ export function TransactionFilterBar({
       key: "category",
       label:
         categoryIds.length === 1
-          ? t(`transactions.filters.categories.${categoryIds[0]}`)
+          ? t(getExpenseCategoryLabelKey(categoryIds[0], budgetMethod))
           : t("transactions.filters.category_count", { count: categoryIds.length }),
       clear: () => onSelectFilter({ ...selectedFilter, categoryIds: [], subcategoryIds: [] }),
     });

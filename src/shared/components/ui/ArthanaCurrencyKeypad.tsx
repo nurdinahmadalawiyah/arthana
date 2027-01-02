@@ -17,14 +17,12 @@ export interface ArthanaCurrencyKeypadProps {
   amount: number | null;
   onKeyPress: (key: RupiahKey) => void;
   onDone: () => void;
-  showDivider?: boolean;
 }
 
 export function ArthanaCurrencyKeypad({
   amount,
   onKeyPress,
   onDone,
-  showDivider = true,
 }: ArthanaCurrencyKeypadProps) {
   const { t } = useTranslation();
   const { height } = useWindowDimensions();
@@ -35,7 +33,7 @@ export function ArthanaCurrencyKeypad({
 
   return (
     <View
-      className={`w-full max-w-96 self-center pt-2 tablet:self-end ${showDivider ? "border-t border-border" : ""}`}
+      className={`w-full max-w-96 self-center pt-2 tablet:self-end`}
     >
       <View className="-mx-1 flex-row">
         <View className="w-3/4" style={{ gap: rowGap }}>

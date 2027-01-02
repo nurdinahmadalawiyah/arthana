@@ -311,7 +311,7 @@
           }
         },
         "active_tag": "Metode aktif",
-        "active_subtitle": "Pilih metode yang nyaman buat kamu. Budget bulan ini tetap sama."
+        "active_subtitle": "Ganti metode untuk memperbarui label bulan ini. Limit tetap sama dan periode baru berikutnya memakai pembagian default metode baru."
       },
       "personas": {
         "rule_50_30_20": {
@@ -488,28 +488,28 @@
       "buckets": {
         "rule_50_30_20": {
           "bucket1": "Kebutuhan",
-          "bucket2": "Gaya hidup",
+          "bucket2": "Gaya Hidup",
           "bucket3": "Tabungan & masa depan"
         },
         "kakeibo": {
-          "bucket1": "Kebutuhan",
-          "bucket2": "Keinginan",
+          "bucket1": "Needs · Pokok",
+          "bucket2": "Wants · Keinginan",
           "bucket3": "Pengalaman & tabungan"
         },
         "zero_based": {
-          "bucket1": "Tagihan & kebutuhan",
-          "bucket2": "Pengeluaran harian",
+          "bucket1": "Tagihan & Kebutuhan",
+          "bucket2": "Pengeluaran Harian",
           "bucket3": "Tabungan & target"
         },
         "sinking_fund": {
-          "bucket1": "Kebutuhan rutin",
-          "bucket2": "Target utama",
-          "bucket3": "Gaya hidup"
+          "bucket1": "Kebutuhan Rutin",
+          "bucket2": "Target Utama",
+          "bucket3": "Gaya Hidup"
         },
         "fire_mode": {
-          "bucket1": "Investasi & kebebasan",
-          "bucket2": "Kebutuhan pokok",
-          "bucket3": "Gaya hidup"
+          "bucket1": "Investasi & Kebebasan",
+          "bucket2": "Kebutuhan Pokok",
+          "bucket3": "Gaya Hidup"
         }
       }
     }
@@ -976,7 +976,10 @@
       "transfer_insufficient_balance": "Nominal transfer melebihi saldo kantong sumber.",
       "transfer_savings": "{{amount}} dana tabungan ikut pindah ke kantong tujuan.",
       "transfer_save_error": "Transfer belum tersimpan. Periksa kantong dan saldo lalu coba lagi.",
-      "savings_title": "Transaksi memakai dana target tabungan",
+      "goal_funds_unavailable_on_date": "Dana target yang dibutuhkan belum tersedia pada tanggal ini atau sudah terpakai setelahnya. Coba ubah tanggal, nominal, atau kantong.",
+      "negative_balance_title": "Saldo kantong akan minus",
+      "negative_balance_warning": "Setelah transaksi ini, saldo {{pocket}} akan menjadi {{amount}}.",
+      "savings_title": "Transaksi memakai dana tabungan",
       "savings_warning": "{{amount}} dari dana tabungan di {{pocket}} akan terpakai.",
       "edit_draft": "Ubah transaksi",
       "save_anyway": "Tetap simpan"
