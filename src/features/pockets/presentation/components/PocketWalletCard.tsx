@@ -96,7 +96,7 @@ function PocketCardSurface({
   const edgeStyle = {
     stack: "rounded-b-none shadow-none",
     mini: "rounded-[18px] shadow-sm",
-    detail: "shadow-sm",
+    detail: "z-10 shadow-sm",
   }[variant];
   return (
     <ArthanaCard className={`overflow-hidden border-0 p-0 ${edgeStyle}`} style={{ height }}>
@@ -107,13 +107,12 @@ function PocketCardSurface({
         end={{ x: mini ? 0.88 : 1, y: 1 }}
         style={[StyleSheet.absoluteFill, { opacity: mini ? 0.14 : 0.22 }]}
       />
-      {variant !== "detail" && (
-        <View
-          pointerEvents="none"
-          className={`absolute rounded-full ${mini ? "-right-9 -bottom-[87px] size-30 border-[15px] opacity-[0.08]" : "-bottom-24 -right-20 size-60 border-[24px] opacity-10"}`}
-          style={{ borderColor: tint }}
-        />
-      )}
+      <View
+        aria-hidden
+        pointerEvents="none"
+        className={`absolute rounded-full ${mini ? "-right-9 -bottom-21.75 size-30 border-15 opacity-[0.08]" : "-bottom-24 -right-20 size-60 border-24 opacity-10"}`}
+        style={{ borderColor: tint }}
+      />
       {children}
     </ArthanaCard>
   );
@@ -123,20 +122,16 @@ function PocketCardBalance({
   icon,
   tint,
   amount,
-  withRing = false,
-}: Pick<ReturnType<typeof usePocketCardAppearance>, "icon" | "tint" | "amount"> & {
-  withRing?: boolean;
-}) {
+}: Pick<ReturnType<typeof usePocketCardAppearance>, "icon" | "tint" | "amount">) {
   const { t } = useTranslation();
   return (
     <>
       <View
         aria-hidden
         pointerEvents="none"
-        className={`absolute -rotate-12 opacity-15 ${withRing ? "bottom-0 right-0 size-20 items-center justify-center rounded-full border-[6px]" : "-bottom-4 right-3"}`}
-        style={withRing ? { borderColor: tint } : undefined}
+        className="absolute -bottom-4 right-3 -rotate-12 opacity-15"
       >
-        <ArthanaIcon name={icon} color={tint} size={withRing ? 46 : 92} />
+        <ArthanaIcon name={icon} color={tint} size={92} />
       </View>
       <Text className="text-xs font-medium text-foreground/75">
         {t("dashboard.create_pocket.balance")}
@@ -160,29 +155,36 @@ export function PocketDetailCard({
   children: ReactNode;
 }) {
   const { icon, colors, tint, name, amount, type } = usePocketCardAppearance(pocket);
+
   return (
-    <PocketCardSurface variant="detail" tint={tint}>
-      <ArthanaCard.Body className="gap-3 p-4 tablet:p-5">
-        <View className="flex-row items-center gap-2.5">
-          <ArthanaIconBox name={icon} {...colors} size={20} boxSize={38} className="rounded-xl" />
-          <Text className={`flex-1 ${arthanaTypography.cardTitle}`} numberOfLines={2}>
-            {name}
-          </Text>
-          {type && (
-            <Text
-              className="max-w-[40%] shrink text-xs font-semibold text-foreground"
-              numberOfLines={2}
-            >
-              {type}
+    <View>
+      <PocketCardSurface variant="detail" tint={tint}>
+        <ArthanaCard.Body className="gap-3 p-4 tablet:p-5">
+          <View className="flex-row items-center gap-2.5">
+            <ArthanaIconBox name={icon} {...colors} size={20} boxSize={38} className="rounded-xl" />
+            <Text className={`min-w-0 flex-1 ${arthanaTypography.cardTitle}`} numberOfLines={2}>
+              {name}
             </Text>
-          )}
-        </View>
-        <View className="min-h-20 justify-end gap-0.5 pt-4">
-          <PocketCardBalance icon={icon} tint={tint} amount={amount} withRing />
-        </View>
-        {children}
-      </ArthanaCard.Body>
-    </PocketCardSurface>
+            {type && (
+              <Text
+                className="max-w-[40%] shrink text-xs font-semibold text-foreground"
+                numberOfLines={2}
+              >
+                {type}
+              </Text>
+            )}
+          </View>
+          <View className="min-h-20 justify-end gap-0.5 pt-4 pr-22">
+            <PocketCardBalance icon={icon} tint={tint} amount={amount} />
+          </View>
+        </ArthanaCard.Body>
+      </PocketCardSurface>
+      <ArthanaCard background={null} className="-mt-6 rounded-t-none border-t-0 p-0 shadow-sm">
+        <ArthanaCard.Body className="gap-3 p-4 pt-10 tablet:p-5 tablet:pt-11">
+          {children}
+        </ArthanaCard.Body>
+      </ArthanaCard>
+    </View>
   );
 }
 
@@ -202,7 +204,7 @@ export function PocketMiniCard({
         onPress={() => onPressPocket(pocket)}
         accessibilityLabel={[name, type, amount].filter(Boolean).join(", ")}
         accessibilityHint={t("dashboard.pocket_detail.title")}
-        className="min-h-[74px] gap-2.5 px-3.5 py-3"
+        className="min-h-18.5 gap-2.5 px-3.5 py-3"
       >
         <ArthanaIconBox name={icon} {...colors} size={21} boxSize={40} className="rounded-xl" />
         <View className="min-w-0 flex-1 flex-row flex-wrap items-center gap-x-2 gap-y-1">

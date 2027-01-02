@@ -105,6 +105,7 @@ export function PocketDetailScreen({
         <AppBarWrapper
           className="px-5 tablet:px-8"
           title={pocket?.name ?? t("dashboard.pocket_detail.title")}
+          centerTitle={isTabletLayout}
           rightElement={
             data && (
               <TransactionSearchButton
@@ -137,7 +138,7 @@ export function PocketDetailScreen({
             <View className={isTabletLayout ? "w-[48%] gap-5" : "gap-5"}>
               <PocketDetailCard pocket={pocket}>
                 {showSavings && (
-                  <View className="gap-1 border-t border-border pt-2">
+                  <View className="gap-1">
                     <ArthanaListRow
                       accessibilityHint={t("goals.pocket.breakdown_title")}
                       accessibilityState={{ expanded: isSavingsOpen }}

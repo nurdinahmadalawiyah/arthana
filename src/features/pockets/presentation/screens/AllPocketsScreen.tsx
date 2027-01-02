@@ -78,8 +78,9 @@ export function AllPocketsScreen({ categoryId }: AllPocketsScreenProps) {
         noPadding
         header={
           <AppBarWrapper
-            className="px-5 tablet:max-w-[640px] tablet:px-0"
+            className="px-5 tablet:max-w-160 tablet:px-0"
             title={title}
+            centerTitle={isTabletLayout}
             backAccessibilityLabel={t("dashboard.pocket_detail.back")}
             rightElement={
               <PocketSearchButton
@@ -98,7 +99,7 @@ export function AllPocketsScreen({ categoryId }: AllPocketsScreenProps) {
         }
       >
         <View
-          className="min-h-0 w-full max-w-2xl flex-1 gap-3 self-center px-5 pt-3 tablet:max-w-[640px] tablet:px-0 tablet:pt-4"
+          className="min-h-0 w-full max-w-2xl flex-1 gap-3 self-center px-5 pt-3 tablet:max-w-160 tablet:px-0 tablet:pt-4"
           style={{ paddingBottom: bottomInset }}
         >
           {status}

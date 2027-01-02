@@ -260,7 +260,7 @@ export function PocketWallet({
       <ArthanaSurface
         variant="transparent"
         style={minHeight ? { flexGrow: 1 } : undefined}
-        className={`overflow-hidden border-0 bg-transparent p-0 shadow-none ${carousel ? "" : "z-[1]"}`}
+        className={`overflow-hidden border-0 bg-transparent p-0 shadow-none ${carousel ? "" : "z-1"}`}
       >
         <WalletCoverBackground
           onPress={onPressWallet}
@@ -277,7 +277,7 @@ export function PocketWallet({
           }
         />
         <Animated.View
-          className={`grow flex-row items-center gap-2 pt-4 ${carousel ? "min-h-[108px]" : "min-h-32"}`}
+          className={`grow flex-row items-center gap-2 pt-4 ${carousel ? "min-h-27" : "min-h-32"}`}
           pointerEvents="box-none"
           style={coverRowStyle}
         >
