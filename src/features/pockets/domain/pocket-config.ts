@@ -4,6 +4,7 @@ export const POCKET_TYPE_ICONS = {
   cash: "cash",
   bank: "bank",
   ewallet: "wallet",
+  investment: "trendingUp",
   other: "card",
 } as const satisfies Record<string, ArthanaIconName>;
 

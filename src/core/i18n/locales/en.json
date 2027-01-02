@@ -587,6 +587,7 @@
         "cash": "Cash",
         "bank": "Bank",
         "ewallet": "E-wallet",
+        "investment": "Investment",
         "other": "Other"
       },
       "name": "Pocket name",

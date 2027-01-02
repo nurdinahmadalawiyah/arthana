@@ -29,6 +29,7 @@ const DEFAULT_TINT = {
   bank: "blue",
   cash: "green",
   ewallet: "purple",
+  investment: "green",
   other: "orange",
 } satisfies Record<PocketType, PocketIconPreset>;
 

@@ -193,7 +193,7 @@ erDiagram
         text id PK
         text user_id FK
         text name
-        text kind "cash, bank, ewallet, other"
+        text kind "cash, bank, ewallet, investment, other"
         text funding_source
         text icon_name
         text icon_color "Preset atau warna heksadesimal"

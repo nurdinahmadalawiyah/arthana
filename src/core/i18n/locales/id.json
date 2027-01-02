@@ -586,6 +586,7 @@
         "cash": "Cash",
         "bank": "Bank",
         "ewallet": "E-wallet",
+        "investment": "Investasi",
         "other": "Lainnya"
       },
       "name": "Nama kantong",
