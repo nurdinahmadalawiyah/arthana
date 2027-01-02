@@ -591,7 +591,13 @@
         "other": "Other"
       },
       "name": "Pocket name",
-      "name_placeholder": "Example: Monthly groceries",
+      "name_placeholders": {
+        "cash": "Example: Cash wallet",
+        "bank": "Example: Bank Mandiri",
+        "ewallet": "Example: GoPay",
+        "investment": "Example: Bibit",
+        "other": "Example: Cooperative"
+      },
       "balance": "Balance",
       "icon": "Pocket icon",
       "icons": {

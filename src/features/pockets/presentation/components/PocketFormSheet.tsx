@@ -207,7 +207,7 @@ export function PocketFormSheet({
             label={nameLabel}
             isRequired
             isDisabled={isSaving}
-            placeholder={t("dashboard.create_pocket.name_placeholder")}
+            placeholder={t(`dashboard.create_pocket.name_placeholders.${type}`)}
             value={name}
             onChangeText={setName}
             onFocus={closeBalanceKeypad}

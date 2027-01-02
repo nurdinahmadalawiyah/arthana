@@ -590,7 +590,13 @@
         "other": "Lainnya"
       },
       "name": "Nama kantong",
-      "name_placeholder": "Contoh: Belanja bulanan",
+      "name_placeholders": {
+        "cash": "Contoh: Dompet tunai",
+        "bank": "Contoh: Bank Mandiri",
+        "ewallet": "Contoh: GoPay",
+        "investment": "Contoh: Bibit",
+        "other": "Contoh: Koperasi"
+      },
       "balance": "Saldo",
       "icon": "Ikon kantong",
       "icons": {
