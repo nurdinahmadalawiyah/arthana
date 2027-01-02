@@ -70,6 +70,7 @@ Pantau persentase pengguna yang bebas dari crash per versi aplikasi dan platform
     4. **Sinking Fund Strategy (_The Goal Crusher_ — _editable_):** Kebutuhan Rutin (`55%`, _spending_), Target Utama (`30%`, _saving/sinking fund_), Gaya Hidup (`15%`, _spending_).
     5. **FIRE Mode (_The Freedom Fighter_):** Investasi & Kebebasan (`70%`, _investing_), Kebutuhan Pokok (`20%`, _spending_), Gaya Hidup (`10%`, _spending_).
   - **Kategori budget** menentukan tujuan alokasi dan limit. **Kantong (_Pocket_)** menunjukkan tempat uang disimpan, misalnya Cash, GoPay, atau rekening BRI. Satu kantong dapat digunakan untuk beberapa kategori, dan satu kategori dapat digunakan di beberapa kantong. Shortcut **Lihat semua** dan pencarian dari detail kategori hanya menampilkan kantong anggota kategori tersebut; daftar kantong dari dashboard tetap menampilkan seluruh kantong.
+  - Saat membuat atau mengedit kantong, pengguna dapat memilih ikon bawaan atau memilih dan memotong gambar dari galeri dengan rasio 1:1. Aplikasi mengecilkan hasil potongan dan menyimpannya bersama kantong di SQLite lokal. Gradasi kartu mengikuti warna rata-rata bagian gambar yang terlihat.
 
 ### 4.3. Core Budget Tracker
 
@@ -189,7 +190,7 @@ Fase 1 menggunakan Firebase Analytics (GA4) untuk mengukur penggunaan fitur dan 
 - Backup berhasil hanya ditandai setelah salinan selesai disimpan; jika offline atau izin ditolak, data SQLite tetap utuh.
 - Pemulihan dengan akun yang tepat, validasi skema, dan persetujuan pengguna mengembalikan data tanpa duplikasi. Jika cadangan tidak ada atau rusak, data lokal tidak berubah.
 
-**Status implementasi:** Mode tamu, setup SQLite per profil, pemulihan sesi, dan proteksi route telah diimplementasikan. SQLite versi 5 menggunakan satu profil lokal dan tabel relasional untuk transaksi, Goals, kontribusi, dan saldo kantong; status onboarding diturunkan dari setup lokal tanpa flag SecureStore. Kode Google Sign-In, koneksi Firebase UID langsung melalui `users.firebase_uid` di SQLite, dan SDK native tersedia. Cloud Functions dan Firestore tidak diperlukan; konfigurasi OAuth dan validasi perangkat masih diperlukan. PIN/biometrik serta operasi Drive masih tahap UI slicing. [Verifikasi manual autentikasi](../README.md#verifikasi-autentikasi).
+**Status implementasi:** Mode tamu, setup SQLite per profil, pemulihan sesi, dan proteksi route telah diimplementasikan. SQLite versi 6 menggunakan satu profil lokal dan tabel relasional untuk transaksi, Goals, kontribusi, dan saldo kantong; status onboarding diturunkan dari setup lokal tanpa flag SecureStore. Kode Google Sign-In, koneksi Firebase UID langsung melalui `users.firebase_uid` di SQLite, dan SDK native tersedia. Cloud Functions dan Firestore tidak diperlukan; konfigurasi OAuth dan validasi perangkat masih diperlukan. PIN/biometrik serta operasi Drive masih tahap UI slicing. [Verifikasi manual autentikasi](../README.md#verifikasi-autentikasi).
 
 ### 4.9. Pencapaian (_Achievements_)
 

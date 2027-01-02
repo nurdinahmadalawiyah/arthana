@@ -91,6 +91,7 @@ export function CategoryPocketList({
     const icon = (
       <PocketIconBox
         name={getPocketIcon(pocket.id, current.iconName)}
+        imageBase64={current.iconImageBase64}
         color={current.iconColor}
         size={isGrid ? iconSize : undefined}
         boxSize={isGrid ? iconBoxSize : undefined}

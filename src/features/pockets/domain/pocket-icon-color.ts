@@ -1,4 +1,4 @@
-import type { PocketIconColor, PocketIconHex, PocketIconPreset } from "./pocket-config";
+import type { PocketIconColor, PocketIconHex } from "./pocket-config";
 
 export function isPocketIconHex(color: PocketIconColor): color is PocketIconHex {
   return color.startsWith("#");
@@ -31,15 +31,6 @@ export function getPocketIconHue(hex: PocketIconHex): number {
   else hue = (red - green) / chroma + 4;
 
   return (hue * 60 + 360) % 360;
-}
-
-export function getMatchingPocketIconPreset(hex: PocketIconHex): PocketIconPreset {
-  const hue = getPocketIconHue(hex);
-  if (hue < 15 || hue >= 315) return "red";
-  if (hue < 65) return "orange";
-  if (hue < 170) return "green";
-  if (hue < 237) return "blue";
-  return "purple";
 }
 
 export function pocketIconHueToHex(hue: number): PocketIconHex {

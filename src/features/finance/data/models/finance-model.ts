@@ -200,7 +200,15 @@ export function toAdjustments(rows: AdjustmentRow[]): Record<string, Transaction
 
 export type PocketWriteModel = Pick<
   import("@/features/pockets/domain/entities/pocket-entity").PocketEntity,
-  "id" | "name" | "type" | "balance" | "reservedSavings" | "iconName" | "iconColor" | "categoryIds"
+  | "id"
+  | "name"
+  | "type"
+  | "balance"
+  | "reservedSavings"
+  | "iconName"
+  | "iconColor"
+  | "iconImageBase64"
+  | "categoryIds"
 >;
 
 export interface FinanceWorkspaceModel {

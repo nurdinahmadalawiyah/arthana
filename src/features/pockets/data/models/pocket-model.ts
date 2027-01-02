@@ -9,6 +9,7 @@ import {
   type PocketIconColor,
 } from "../../domain/pocket-config";
 import { normalizePocketIconHex } from "../../domain/pocket-icon-color";
+import { isPocketIconImageBase64 } from "../../domain/pocket-icon-image";
 import type { PocketEntity } from "../../domain/entities/pocket-entity";
 
 export interface PocketModel {
@@ -20,6 +21,7 @@ export interface PocketModel {
   reservedSavings?: number;
   iconName?: PocketIcon | null;
   iconColor: PocketIconColor | null;
+  iconImageBase64?: string | null;
   spent: number;
   allocated: number;
   categoryIdsJson: string;
@@ -28,6 +30,7 @@ export interface PocketModel {
 export function toPocketEntity({
   categoryIdsJson,
   iconColor,
+  iconImageBase64,
   ...pocket
 }: PocketModel): PocketEntity {
   let categoryIds: unknown;
@@ -54,6 +57,8 @@ export function toPocketEntity({
   return {
     ...pocket,
     iconColor: iconColor ?? undefined,
+    // A damaged optional icon must not block access to the pocket or its balance.
+    iconImageBase64: isPocketIconImageBase64(iconImageBase64) ? iconImageBase64 : undefined,
     categoryIds,
   };
 }
@@ -65,4 +70,5 @@ export interface NewPocketModel {
   balance: number;
   iconName: string;
   iconColor?: string;
+  iconImageBase64?: string | null;
 }

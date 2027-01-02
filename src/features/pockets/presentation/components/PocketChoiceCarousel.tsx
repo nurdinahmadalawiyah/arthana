@@ -5,7 +5,10 @@ import type { PocketEntity } from "../../domain/entities/pocket-entity";
 import { getPocketIcon } from "../../domain/pocket-config";
 import { PocketIconBox } from "./PocketIconBox";
 
-type PocketOption = Pick<PocketEntity, "id" | "name" | "iconName" | "iconColor">;
+type PocketOption = Pick<
+  PocketEntity,
+  "id" | "name" | "iconName" | "iconColor" | "iconImageBase64"
+>;
 export function PocketChoiceCarousel({
   entries,
   prefix,
@@ -24,6 +27,7 @@ export function PocketChoiceCarousel({
         icon: (
           <PocketIconBox
             name={getPocketIcon(pocket.id, pocket.iconName)}
+            imageBase64={pocket.iconImageBase64}
             color={pocket.iconColor}
             size={17}
             className="h-8 w-8 rounded-full bg-overlay"

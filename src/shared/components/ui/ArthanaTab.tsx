@@ -42,6 +42,7 @@ export interface ArthanaTabProps<Value extends string> {
   value: Value;
   onValueChange: (value: Value) => void;
   accessibilityLabel?: string;
+  isDisabled?: boolean;
   triggerClassName?: string;
   trackVariant?: "default" | "surface";
   /** Give every tab the same width, with a per-tab limit or enough width to fill the track. */
@@ -53,11 +54,13 @@ export interface ArthanaTabProps<Value extends string> {
 function AdaptiveTabTrigger({
   item,
   isActive,
+  isDisabled,
   iconColor,
   triggerClassName,
 }: {
   item: ArthanaTabItem;
   isActive: boolean;
+  isDisabled: boolean;
   iconColor: string;
   triggerClassName: string;
 }) {
@@ -67,6 +70,7 @@ function AdaptiveTabTrigger({
   return (
     <AnimatedTabTrigger
       value={item.value}
+      isDisabled={isDisabled}
       accessibilityLabel={item.accessibilityLabel ?? item.label}
       onPressIn={onPressIn}
       onPressOut={onPressOut}
@@ -104,6 +108,7 @@ function AdaptiveTabTrigger({
 function StandardTabTrigger({
   item,
   isActive,
+  isDisabled,
   iconColor,
   triggerClassName,
   hasEqualWidths,
@@ -111,6 +116,7 @@ function StandardTabTrigger({
 }: {
   item: ArthanaTabItem;
   isActive: boolean;
+  isDisabled: boolean;
   iconColor: string;
   triggerClassName: string;
   hasEqualWidths: boolean;
@@ -123,6 +129,7 @@ function StandardTabTrigger({
   return (
     <AnimatedTabTrigger
       value={item.value}
+      isDisabled={isDisabled}
       accessibilityLabel={item.accessibilityLabel ?? (item.iconName ? item.label : undefined)}
       onPressIn={onPressIn}
       onPressOut={onPressOut}
@@ -147,6 +154,7 @@ export function ArthanaTab<Value extends string>({
   value,
   onValueChange,
   accessibilityLabel,
+  isDisabled = false,
   triggerClassName = "min-h-8",
   trackVariant = "default",
   preferredTabWidth,
@@ -196,7 +204,7 @@ export function ArthanaTab<Value extends string>({
       value={value}
       onValueChange={(nextValue) => {
         const item = items.find(({ value }) => value === nextValue);
-        if (item) onValueChange(item.value);
+        if (item && !isDisabled) onValueChange(item.value);
       }}
     >
       <Tabs.List
@@ -261,6 +269,7 @@ export function ArthanaTab<Value extends string>({
                 key={item.value}
                 item={item}
                 isActive={isActive}
+                isDisabled={isDisabled}
                 iconColor={iconColor}
                 triggerClassName={triggerClassName}
               />
@@ -272,6 +281,7 @@ export function ArthanaTab<Value extends string>({
               key={item.value}
               item={item}
               isActive={isActive}
+              isDisabled={isDisabled}
               iconColor={iconColor}
               triggerClassName={triggerClassName}
               hasEqualWidths={hasEqualWidths}

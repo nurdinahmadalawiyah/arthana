@@ -15,15 +15,15 @@ import { useUniwind } from "uniwind";
 import {
   ArthanaCard,
   ArthanaIcon,
-  ArthanaIconBox,
   ArthanaListRow,
   ArthanaPressableSurface,
   arthanaTypography,
 } from "@/shared/components/ui";
 import type { PocketEntity } from "../../domain/entities/pocket-entity";
 import { getPocketIcon, type PocketIconPreset, type PocketType } from "../../domain/pocket-config";
+import { usePocketImageTint } from "../hooks/usePocketImageTint";
 import { getPocketDisplay } from "../models/pocket-display";
-import { usePocketIconColors } from "./PocketIconBox";
+import { PocketIconBox, usePocketIconColors } from "./PocketIconBox";
 
 const DEFAULT_TINT = {
   bank: "blue",
@@ -72,15 +72,16 @@ function usePocketCardAppearance(pocket: PocketEntity) {
     t("dashboard.pocket_detail.balance_unavailable")
   );
   const icon = getPocketIcon(pocket.id, pocket.iconName);
-  const colors = usePocketIconColors(
+  const color =
     pocket.iconColor && pocket.iconColor !== "default"
       ? pocket.iconColor
-      : DEFAULT_TINT[pocket.type ?? "other"]
-  );
+      : DEFAULT_TINT[pocket.type ?? "other"];
+  const { iconColor } = usePocketIconColors(color);
+  const imageTint = usePocketImageTint(pocket.iconImageBase64);
   const type = pocket.type
     ? t(`dashboard.create_pocket.types.${pocket.type}`)
     : pocket.fundingSource;
-  return { icon, colors, tint: colors.iconColor ?? accent, name, amount, type };
+  return { icon, color, tint: imageTint ?? iconColor ?? accent, name, amount, type };
 }
 
 function PocketCardSurface({
@@ -123,17 +124,22 @@ function PocketCardBalance({
   icon,
   tint,
   amount,
-}: Pick<ReturnType<typeof usePocketCardAppearance>, "icon" | "tint" | "amount">) {
+  hasCustomIcon,
+}: Pick<ReturnType<typeof usePocketCardAppearance>, "icon" | "tint" | "amount"> & {
+  hasCustomIcon: boolean;
+}) {
   const { t } = useTranslation();
   return (
     <>
-      <View
-        aria-hidden
-        pointerEvents="none"
-        className="absolute -bottom-4 right-3 -rotate-12 opacity-15"
-      >
-        <ArthanaIcon name={icon} color={tint} size={92} />
-      </View>
+      {!hasCustomIcon && (
+        <View
+          aria-hidden
+          pointerEvents="none"
+          className="absolute -bottom-4 right-3 -rotate-12 opacity-15"
+        >
+          <ArthanaIcon name={icon} color={tint} size={92} />
+        </View>
+      )}
       <Text className="text-xs font-medium text-foreground/75">
         {t("dashboard.create_pocket.balance")}
       </Text>
@@ -155,14 +161,21 @@ export function PocketDetailCard({
   pocket: PocketEntity;
   children: ReactNode;
 }) {
-  const { icon, colors, tint, name, amount, type } = usePocketCardAppearance(pocket);
+  const { icon, color, tint, name, amount, type } = usePocketCardAppearance(pocket);
 
   return (
     <View>
       <PocketCardSurface variant="detail" tint={tint}>
         <ArthanaCard.Body className="gap-3 p-4 tablet:p-5">
           <View className="flex-row items-center gap-2.5">
-            <ArthanaIconBox name={icon} {...colors} size={20} boxSize={38} className="rounded-xl" />
+            <PocketIconBox
+              name={icon}
+              color={color}
+              imageBase64={pocket.iconImageBase64}
+              size={20}
+              boxSize={38}
+              className="rounded-xl"
+            />
             <Text className={`min-w-0 flex-1 ${arthanaTypography.cardTitle}`} numberOfLines={2}>
               {name}
             </Text>
@@ -176,7 +189,12 @@ export function PocketDetailCard({
             )}
           </View>
           <View className="min-h-20 justify-end gap-0.5 pt-4 pr-22">
-            <PocketCardBalance icon={icon} tint={tint} amount={amount} />
+            <PocketCardBalance
+              icon={icon}
+              tint={tint}
+              amount={amount}
+              hasCustomIcon={Boolean(pocket.iconImageBase64)}
+            />
           </View>
         </ArthanaCard.Body>
       </PocketCardSurface>
@@ -198,7 +216,7 @@ export function PocketMiniCard({
 }) {
   const { t } = useTranslation();
   const muted = useThemeColor("muted");
-  const { icon, colors, tint, name, amount, type } = usePocketCardAppearance(pocket);
+  const { icon, color, tint, name, amount, type } = usePocketCardAppearance(pocket);
   return (
     <PocketCardSurface variant="mini" tint={tint}>
       <ArthanaListRow
@@ -207,7 +225,14 @@ export function PocketMiniCard({
         accessibilityHint={t("dashboard.pocket_detail.title")}
         className="min-h-18.5 gap-2.5 px-3.5 py-3"
       >
-        <ArthanaIconBox name={icon} {...colors} size={21} boxSize={40} className="rounded-xl" />
+        <PocketIconBox
+          name={icon}
+          color={color}
+          imageBase64={pocket.iconImageBase64}
+          size={21}
+          boxSize={40}
+          className="rounded-xl"
+        />
         <View className="min-w-0 flex-1 flex-row flex-wrap items-center gap-x-2 gap-y-1">
           <View className="min-w-0 grow basis-20 gap-0.5">
             <Text className={arthanaTypography.rowTitle + " text-foreground"} numberOfLines={2}>
@@ -241,7 +266,7 @@ export function PocketWalletSlide({
   onPressPocket: (pocket: PocketEntity) => void;
 }) {
   const { t } = useTranslation();
-  const { icon, colors, tint, name, amount } = usePocketCardAppearance(pocket);
+  const { icon, color, tint, name, amount } = usePocketCardAppearance(pocket);
   return (
     <ArthanaPressableSurface
       onPress={() => onPressPocket(pocket)}
@@ -255,7 +280,14 @@ export function PocketWalletSlide({
           className={`flex-row items-center gap-2.5 pl-3.5 ${positionLabel ? "pr-14" : "pr-4"}`}
           style={{ height: headerHeight }}
         >
-          <ArthanaIconBox name={icon} {...colors} size={20} boxSize={38} className="rounded-xl" />
+          <PocketIconBox
+            name={icon}
+            color={color}
+            imageBase64={pocket.iconImageBase64}
+            size={20}
+            boxSize={38}
+            className="rounded-xl"
+          />
           <View className="min-w-0 flex-1 gap-0.5">
             <Text className={arthanaTypography.rowTitle + " text-foreground"} numberOfLines={1}>
               {name}
@@ -299,7 +331,7 @@ export function PocketWalletCard({
 }: PocketWalletCardProps) {
   const foreground = useThemeColor("foreground");
   const shadow = usePocketCardShadow();
-  const { icon, colors, tint, name, amount, type } = usePocketCardAppearance(pocket);
+  const { icon, color, tint, name, amount, type } = usePocketCardAppearance(pocket);
   // Extend the last card behind the curved cover without moving its balance.
   const expandedOverlap = hasNextCard ? EXPANDED_CARD_OVERLAP : EXPANDED_COVER_OVERLAP;
   const surfaceHeight = cardHeight - EXPANDED_CARD_OVERLAP + expandedOverlap;
@@ -330,7 +362,10 @@ export function PocketWalletCard({
   const detailsStyle = useAnimatedStyle(() => ({ opacity: rise ? 1 : reveal.get() }));
 
   return (
-    <Animated.View style={[shadow, slotStyle]} className="overflow-hidden rounded-t-3xl">
+    <Animated.View
+      style={[revealIndex > 0 && shadow, slotStyle]}
+      className="overflow-hidden rounded-t-3xl"
+    >
       <ArthanaPressableSurface
         pressable
         disabled={!expanded}
@@ -340,7 +375,14 @@ export function PocketWalletCard({
       >
         <PocketCardSurface tint={tint} height={surfaceHeight}>
           <View className="flex-row items-center gap-2.5 px-4" style={{ height: headerHeight }}>
-            <ArthanaIconBox name={icon} {...colors} size={19} boxSize={34} className="rounded-xl" />
+            <PocketIconBox
+              name={icon}
+              color={color}
+              imageBase64={pocket.iconImageBase64}
+              size={19}
+              boxSize={34}
+              className="rounded-xl"
+            />
             <Text
               className={`flex-1 ${arthanaTypography.cardTitle}`}
               numberOfLines={expanded ? 2 : 1}
@@ -375,7 +417,12 @@ export function PocketWalletCard({
             className="flex-1 justify-end gap-0.5 px-5 pb-4"
             style={[detailsStyle, { marginBottom: expandedOverlap }]}
           >
-            <PocketCardBalance icon={icon} tint={tint} amount={amount} />
+            <PocketCardBalance
+              icon={icon}
+              tint={tint}
+              amount={amount}
+              hasCustomIcon={Boolean(pocket.iconImageBase64)}
+            />
           </Animated.View>
         </PocketCardSurface>
       </ArthanaPressableSurface>

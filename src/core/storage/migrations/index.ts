@@ -7,6 +7,7 @@ import { migrateSingleLocalProfile } from "./003-single-local-profile";
 
 import { migrateGreetingNamePreference } from "./004-greeting-name-preference";
 import { migrateGoalArchive } from "./005-goal-archive";
+import { migratePocketIconImage } from "./006-pocket-icon-image";
 
 const migrations = [
   migrateInitialSchema,
@@ -14,6 +15,7 @@ const migrations = [
   migrateSingleLocalProfile,
   migrateGreetingNamePreference,
   migrateGoalArchive,
+  migratePocketIconImage,
 ];
 export const DATABASE_SCHEMA_VERSION = migrations.length;
 

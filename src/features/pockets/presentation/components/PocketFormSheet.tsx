@@ -2,8 +2,7 @@ import { ArthanaSelectablePressable } from "@/shared/components/ui/ArthanaSelect
 import { ArthanaSheetBody } from "@/shared/components/ui/ArthanaSheetBody";
 import { ArthanaInlineFeedback } from "@/shared/components/ui/ArthanaInlineFeedback";
 import { useRef, useState, type ComponentRef } from "react";
-import { Keyboard, ScrollView, Text, View, processColor } from "react-native";
-import { useThemeColor } from "heroui-native/hooks";
+import { Keyboard, ScrollView, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { logException } from "@/core/logger/logger";
 import { useArthanaAmountKeypad } from "@/shared/hooks/useArthanaAmountKeypad";
@@ -13,14 +12,12 @@ import {
   ArthanaCurrencyField,
   ArthanaCurrencyActions,
   ArthanaFormField,
-  ArthanaIconPicker,
   ArthanaSelect,
   ArthanaTextField,
   ArthanaChoiceChip,
 } from "@/shared/components/ui";
 import { BUDGET_CATEGORY_CATALOG } from "@/core/utils/budget-category-catalog";
 import {
-  POCKET_ICONS,
   POCKET_ICON_COLORS,
   POCKET_TYPE_ICONS,
   POCKET_TYPES,
@@ -30,13 +27,11 @@ import {
   type PocketIconHex,
   type PocketType,
 } from "../../domain/pocket-config";
-import {
-  getMatchingPocketIconPreset,
-  isPocketIconHex,
-  normalizePocketIconHex,
-} from "../../domain/pocket-icon-color";
+import { isPocketIconHex } from "../../domain/pocket-icon-color";
 import { PocketIconBox } from "./PocketIconBox";
 import { PocketIconColorPicker } from "./PocketIconColorPicker";
+import { PocketIconSourcePicker, type PocketIconSource } from "./PocketIconSourcePicker";
+import { usePocketIconImage } from "../hooks/usePocketIconImage";
 
 const categories = Object.values(BUDGET_CATEGORY_CATALOG);
 const DEFAULT_CUSTOM_ICON_COLOR = "#F97316";
@@ -66,14 +61,6 @@ export function PocketFormSheet({
   onSaved,
 }: PocketFormSheetProps) {
   const { t } = useTranslation();
-  const accentColor = useThemeColor("accent");
-  const accentRgb = processColor(accentColor);
-  const accentHex =
-    normalizePocketIconHex(accentColor) ??
-    (typeof accentRgb === "number"
-      ? `#${(accentRgb & 0xffffff).toString(16).padStart(6, "0")}`
-      : "#17C964");
-  const matchingPreset = getMatchingPocketIconPreset(accentHex);
   const [type, setType] = useState(initialValues.type);
   const [name, setName] = useState(initialValues.name);
   const {
@@ -85,6 +72,9 @@ export function PocketFormSheet({
   } = useArthanaAmountKeypad(initialValues.balance);
   const [iconName, setIconName] = useState<PocketIcon>(initialValues.iconName);
   const [iconColor, setIconColor] = useState<PocketIconColor>(initialValues.iconColor ?? "default");
+  const initialIconSource = initialValues.iconImageBase64 ? "custom" : "built_in";
+  const [iconSource, setIconSource] = useState<PocketIconSource>(initialIconSource);
+  const iconImage = usePocketIconImage(initialValues.iconImageBase64);
   const [isIconColorValid, setIsIconColorValid] = useState(true);
   const lastCustomColor = useRef<PocketIconHex>(
     isPocketIconHex(iconColor) ? iconColor : DEFAULT_CUSTOM_ICON_COLOR
@@ -101,11 +91,12 @@ export function PocketFormSheet({
   const showSettings = mode !== "balance";
   const showBalance = mode !== "edit";
   const customIconColor = isPocketIconHex(iconColor) ? iconColor : null;
-  const visibleIconColor = iconColor === matchingPreset ? "default" : iconColor;
+  const isCustomImageSelected = iconSource === "custom";
+  const isIconReady = isCustomImageSelected ? iconImage.imageBase64 !== null : isIconColorValid;
   const canSave =
-    (!showSettings || (Boolean(name.trim()) && selectedCategoryIds.length > 0)) &&
+    (!showSettings || (Boolean(name.trim()) && selectedCategoryIds.length > 0 && isIconReady)) &&
     (!showBalance || balance !== null) &&
-    isIconColorValid;
+    !iconImage.isPicking;
 
   const handleOpenChange = (open: boolean) => {
     if (!open) {
@@ -115,6 +106,8 @@ export function PocketFormSheet({
       setBalance(initialValues.balance);
       setIconName(initialValues.iconName);
       setIconColor(initialValues.iconColor ?? "default");
+      setIconSource(initialIconSource);
+      iconImage.reset();
       setIsIconColorValid(true);
       lastCustomColor.current =
         initialValues.iconColor && isPocketIconHex(initialValues.iconColor)
@@ -133,6 +126,14 @@ export function PocketFormSheet({
     setType(value);
   };
 
+  const handleIconSourceChange = (source: PocketIconSource) => {
+    if (iconSource === source) return;
+    Keyboard.dismiss();
+    closeBalanceKeypad();
+    setIsIconColorValid(true);
+    setIconSource(source);
+  };
+
   const handleSave = async () => {
     if (isSavingRef.current || !canSave) return;
 
@@ -147,7 +148,10 @@ export function PocketFormSheet({
         type,
         balance,
         iconName,
-        ...(showSettings && { iconColor }),
+        ...(showSettings && {
+          iconColor,
+          iconImageBase64: isCustomImageSelected ? iconImage.imageBase64 : null,
+        }),
       });
     } catch (error) {
       logException("[Pockets] save", error);
@@ -238,84 +242,94 @@ export function PocketFormSheet({
 
       {showSettings && (
         <>
-          <ArthanaIconPicker
-            label={t("dashboard.create_pocket.icon")}
-            icons={POCKET_ICONS}
-            value={iconName}
-            getIconLabel={(icon) => t(`dashboard.create_pocket.icons.${icon}`)}
+          <PocketIconSourcePicker
+            source={iconSource}
+            iconName={iconName}
+            imageBase64={iconImage.imageBase64}
+            isPickingImage={iconImage.isPicking}
+            hasImageError={iconImage.hasError}
             isDisabled={isSaving}
-            onValueChange={(icon) => {
+            onSourceChange={handleIconSourceChange}
+            onIconChange={(icon) => {
               setIconName(icon);
               closeBalanceKeypad();
             }}
+            onPickImage={() => {
+              if (isSavingRef.current) return;
+              Keyboard.dismiss();
+              closeBalanceKeypad();
+              void iconImage.pick();
+            }}
           />
 
-          <View className="gap-2">
-            <View className="flex-row flex-wrap items-center justify-between gap-2">
-              <ArthanaFormField.Label isDisabled={isSaving}>
-                {t("dashboard.pocket_detail.icon_color")}
-              </ArthanaFormField.Label>
-              <Text className="text-[13px] font-medium text-muted">
-                {isPocketIconHex(iconColor)
-                  ? iconColor
-                  : t(`dashboard.pocket_detail.icon_colors.${visibleIconColor}`)}
-              </Text>
-            </View>
-            <View className="flex-row flex-wrap gap-2">
-              {ICON_COLOR_OPTIONS.filter((color) => color !== matchingPreset).map((color) => {
-                const isCustom = color === "custom";
-                const isSelected = isCustom ? customIconColor !== null : color === visibleIconColor;
-                return (
-                  <ArthanaSelectablePressable
-                    key={color}
-                    selectionRole="radio"
-                    accessibilityLabel={t(
-                      isCustom
-                        ? "dashboard.pocket_detail.color_picker.custom"
-                        : `dashboard.pocket_detail.icon_colors.${color}`
-                    )}
-                    isSelected={isSelected}
-                    disabled={isSaving}
-                    onPress={() => {
-                      if (isCustom) {
-                        setIconColor(lastCustomColor.current);
-                        return;
-                      }
-                      setIsIconColorValid(true);
-                      setIconColor(color);
-                    }}
-                    className={`relative h-11 w-11 rounded-2xl ${isSaving ? "opacity-disabled" : "active:opacity-80"}`}
-                  >
-                    <PocketIconBox
-                      name={isCustom ? "sliders" : iconName}
-                      color={isCustom ? (customIconColor ?? "default") : color}
-                      tone="accent"
-                    />
-                    {isSelected && (
-                      <View
-                        pointerEvents="none"
-                        className="absolute inset-0 rounded-2xl border border-accent"
+          {!isCustomImageSelected && (
+            <View className="gap-2">
+              <View className="flex-row flex-wrap items-center justify-between gap-2">
+                <ArthanaFormField.Label isDisabled={isSaving}>
+                  {t("dashboard.pocket_detail.icon_color")}
+                </ArthanaFormField.Label>
+                <Text className="text-[13px] font-medium text-muted">
+                  {isPocketIconHex(iconColor)
+                    ? iconColor
+                    : t(`dashboard.pocket_detail.icon_colors.${iconColor}`)}
+                </Text>
+              </View>
+              <View className="flex-row flex-wrap gap-2">
+                {ICON_COLOR_OPTIONS.map((color) => {
+                  const isCustom = color === "custom";
+                  const isSelected = isCustom ? customIconColor !== null : color === iconColor;
+                  return (
+                    <ArthanaSelectablePressable
+                      key={color}
+                      selectionRole="radio"
+                      accessibilityLabel={t(
+                        isCustom
+                          ? "dashboard.pocket_detail.color_picker.custom"
+                          : `dashboard.pocket_detail.icon_colors.${color}`
+                      )}
+                      isSelected={isSelected}
+                      disabled={isSaving}
+                      onPress={() => {
+                        if (isCustom) {
+                          setIconColor(lastCustomColor.current);
+                          return;
+                        }
+                        setIsIconColorValid(true);
+                        setIconColor(color);
+                      }}
+                      className={`relative h-11 w-11 rounded-2xl ${isSaving ? "opacity-disabled" : "active:opacity-80"}`}
+                    >
+                      <PocketIconBox
+                        name={isCustom ? "sliders" : iconName}
+                        color={isCustom ? (customIconColor ?? "default") : color}
+                        tone="accent"
                       />
-                    )}
-                  </ArthanaSelectablePressable>
-                );
-              })}
+                      {isSelected && (
+                        <View
+                          pointerEvents="none"
+                          className="absolute inset-0 rounded-2xl border border-accent"
+                        />
+                      )}
+                    </ArthanaSelectablePressable>
+                  );
+                })}
+              </View>
+              {customIconColor && (
+                <PocketIconColorPicker
+                  color={customIconColor}
+                  icon={iconName}
+                  isDisabled={isSaving}
+                  onChange={(color) => {
+                    setIsIconColorValid(color !== null);
+                    if (color) {
+                      lastCustomColor.current = color;
+                      setIconColor(color);
+                    }
+                  }}
+                />
+              )}
             </View>
-            {customIconColor && (
-              <PocketIconColorPicker
-                color={customIconColor}
-                icon={iconName}
-                isDisabled={isSaving}
-                onChange={(color) => {
-                  setIsIconColorValid(color !== null);
-                  if (color) {
-                    lastCustomColor.current = color;
-                    setIconColor(color);
-                  }
-                }}
-              />
-            )}
-          </View>
+          )}
 
           <ArthanaSelect
             multiple
@@ -353,7 +367,7 @@ export function PocketFormSheet({
         mode === "balance" ? t("dashboard.pocket_detail.update_balance_desc") : undefined
       }
       avoidKeyboard
-      sideSheetSwipeToDismiss={!showSettings || !customIconColor}
+      sideSheetSwipeToDismiss={!showSettings || isCustomImageSelected || !customIconColor}
       scrollableRef={scrollableRef}
       footer={
         <ArthanaCurrencyActions keypad={keypad}>

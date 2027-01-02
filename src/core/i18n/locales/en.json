@@ -600,6 +600,14 @@
       },
       "balance": "Balance",
       "icon": "Pocket icon",
+      "icon_image": {
+        "built_in": "Icon library",
+        "custom": "Gallery",
+        "choose": "Choose from gallery",
+        "change": "Change image",
+        "crop_hint": "Adjust the square crop after choosing.",
+        "error": "We couldn't load that image. Try choosing another one."
+      },
       "icons": {
         "cash": "Cash",
         "bank": "Bank building",
@@ -608,7 +616,13 @@
         "shoppingBag": "Shopping bag",
         "coffee": "Coffee",
         "gift": "Gift",
-        "trendingUp": "Growth chart"
+        "trendingUp": "Growth chart",
+        "restaurant": "Cutlery",
+        "bus": "Bus",
+        "medkit": "First aid kit",
+        "airplane": "Airplane",
+        "laptop": "Laptop",
+        "pieChart": "Pie chart"
       },
       "category": "Budget categories",
       "category_placeholder": "Select one or more categories",

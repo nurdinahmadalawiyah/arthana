@@ -276,17 +276,21 @@ export function PocketDetailScreen({
             balance: pocket.balance ?? null,
             iconName: formIcon,
             iconColor: pocket.iconColor,
+            iconImageBase64: pocket.iconImageBase64,
           }}
           isOpen={action.isOpen}
           onOpenChange={onOpenChange}
           onSave={async ({ balance, type, iconName, ...values }) => {
+            const switchesToBuiltInIcon =
+              Boolean(pocket.iconImageBase64) && values.iconImageBase64 === null;
             const changes: PocketDetailEdits =
               action.mode === "balance"
                 ? { balance }
                 : {
                     ...values,
                     type: type === formType ? pocket.type : type,
-                    iconName: iconName === formIcon ? pocket.iconName : iconName,
+                    iconName:
+                      switchesToBuiltInIcon || iconName !== formIcon ? iconName : pocket.iconName,
                   };
             if (!(await updatePocket(pocket.id, changes)))
               throw new DatabaseException("finance-save-failed");

@@ -11,7 +11,7 @@ import type { NewPocketModel, PocketModel } from "../models/pocket-model";
 const POCKET_QUERY = `
   SELECT 'custom-' || pocket.id AS id, pocket.name, pocket.funding_source AS fundingSource,
     pocket.kind AS type, pocket.balance_rp AS balance, pocket.reserved_savings_rp AS reservedSavings, pocket.icon_name AS iconName,
-    pocket.icon_color AS iconColor, 0 AS spent, 0 AS allocated,
+    pocket.icon_color AS iconColor, pocket.icon_image_base64 AS iconImageBase64, 0 AS spent, 0 AS allocated,
     json_group_array(category.category_key) FILTER (WHERE category.id IS NOT NULL) AS categoryIdsJson
   FROM pockets AS pocket
   LEFT JOIN pocket_categories AS membership
@@ -108,15 +108,16 @@ export async function createCategoryPocket(
     const { database, userId } = context;
     const categoryIds = await resolveCategories(context, pocket.categoryIds);
     const { lastInsertRowId } = await database.runAsync(
-      `INSERT INTO pockets (user_id, name, kind, opening_balance_rp, balance_rp, icon_name, icon_color)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO pockets (user_id, name, kind, opening_balance_rp, balance_rp, icon_name, icon_color, icon_image_base64)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
       userId,
       pocket.name.trim(),
       pocket.type,
       pocket.balance,
       pocket.balance,
       pocket.iconName,
-      pocket.iconColor ?? null
+      pocket.iconColor ?? null,
+      pocket.iconImageBase64 ?? null
     );
     await insertMemberships(context, lastInsertRowId, categoryIds);
     return `custom-${lastInsertRowId}`;
