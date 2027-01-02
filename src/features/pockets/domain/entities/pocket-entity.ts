@@ -10,6 +10,7 @@ export interface PocketEntity {
   reservedSavings?: number;
   iconName?: PocketIcon | null;
   iconColor?: PocketIconColor;
+  iconImageBase64?: string | null;
   categoryIds?: readonly string[];
   spent: number;
   allocated: number;
@@ -22,7 +23,7 @@ export interface PocketDetailData {
 }
 
 export type PocketDetailEdits = Partial<
-  Pick<PocketEntity, "name" | "type" | "iconName" | "iconColor" | "balance"> & {
+  Pick<PocketEntity, "name" | "type" | "iconName" | "iconColor" | "iconImageBase64" | "balance"> & {
     categoryIds: readonly string[];
   }
 >;

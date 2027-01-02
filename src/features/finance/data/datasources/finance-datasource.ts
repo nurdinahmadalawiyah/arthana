@@ -58,8 +58,11 @@ async function updatePocket(
   previous?: PocketWriteModel
 ) {
   const id = pocketId(current.id);
+  const imageChanged = current.iconImageBase64 !== previous?.iconImageBase64;
   const result = await database.runAsync(
-    `UPDATE pockets SET name=?,kind=?,balance_rp=?,reserved_savings_rp=?,icon_name=?,icon_color=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')
+    `UPDATE pockets SET name=?,kind=?,balance_rp=?,reserved_savings_rp=?,icon_name=?,icon_color=?,
+      icon_image_base64=CASE WHEN ? THEN ? ELSE icon_image_base64 END,
+      updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')
       WHERE user_id=? AND id=? AND archived_at IS NULL`,
     current.name,
     current.type ?? null,
@@ -67,6 +70,8 @@ async function updatePocket(
     current.reservedSavings ?? 0,
     current.iconName ?? null,
     current.iconColor ?? null,
+    imageChanged ? 1 : 0,
+    imageChanged ? (current.iconImageBase64 ?? null) : null,
     userId,
     id
   );

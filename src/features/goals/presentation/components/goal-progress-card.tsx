@@ -7,6 +7,7 @@ import { formatRupiahDisplay } from "@/core/utils/currency";
 import {
   ArthanaProgressTrack,
   ArthanaCard,
+  ArthanaGroupedCard,
   ArthanaIcon,
   ArthanaIconBox,
 } from "@/shared/components/ui";
@@ -15,7 +16,7 @@ import { getGoalProgress, getSavedAmount, type Goal } from "../../domain/goal";
 interface GoalProgressCardProps {
   goal: Goal;
   today: string;
-  variant?: "full" | "compact";
+  variant?: "full" | "compact" | "grouped";
   onPress?: () => void;
 }
 
@@ -38,6 +39,28 @@ export function GoalProgressCard({
   const prefix = t("dashboard.currency_prefix");
   const savedLabel = formatRupiahDisplay(savedAmount, prefix);
   const targetLabel = formatRupiahDisplay(goal.targetAmount, prefix);
+
+  if (variant === "grouped") {
+    return (
+      <ArthanaGroupedCard.Row onPress={onPress}>
+        <ArthanaIconBox name={goal.icon} tone="neutral" />
+        <View className="min-w-0 flex-1 gap-2">
+          <View className="flex-row flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+            <Text className="shrink text-[15px] font-semibold text-foreground" numberOfLines={1}>
+              {name}
+            </Text>
+            <Text className="shrink text-[15px] font-bold tabular-nums text-foreground">
+              {t("goals.dashboard.progress_amount", { saved: savedLabel, target: targetLabel })}
+            </Text>
+          </View>
+          <View className="flex-row items-center gap-2.5">
+            <ArthanaProgressTrack value={percent} className="flex-1" />
+            <Text className="text-[12px] font-medium text-muted">{percent}%</Text>
+          </View>
+        </View>
+      </ArthanaGroupedCard.Row>
+    );
+  }
 
   if (variant === "compact") {
     return (

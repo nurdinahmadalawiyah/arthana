@@ -13,6 +13,7 @@ export interface AppBarWrapperProps extends ViewProps {
   backButtonVariant?: "secondary" | "on-accent";
   title?: string;
   titleColor?: ColorValue;
+  centerTitle?: boolean;
   rightElement?: React.ReactNode;
   children?: React.ReactNode;
 }
@@ -26,6 +27,7 @@ export function AppBarWrapper({
   backButtonVariant = "secondary",
   title,
   titleColor,
+  centerTitle = false,
   rightElement,
   children,
   className = "",
@@ -33,8 +35,13 @@ export function AppBarWrapper({
 }: AppBarWrapperProps) {
   const router = useRouter();
   const { t } = useTranslation();
+  const [leadingWidth, setLeadingWidth] = React.useState(0);
+  const [trailingWidth, setTrailingWidth] = React.useState(0);
   const widthClassName = fullWidth ? "" : "mx-auto max-w-5xl";
   const onAccent = backButtonVariant === "on-accent";
+  const balanceTitle = centerTitle && Boolean(title);
+  // Reserve the same space on both sides, even when the actions have different widths.
+  const titleOffset = balanceTitle ? trailingWidth - leadingWidth : 0;
 
   const handleBack = () => {
     if (onBackPress) {
@@ -53,7 +60,14 @@ export function AppBarWrapper({
         children
       ) : (
         <>
-          <View className="h-9 min-w-9 items-start justify-center">
+          <View
+            className="h-9 min-w-9 items-start justify-center"
+            onLayout={
+              balanceTitle
+                ? ({ nativeEvent }) => setLeadingWidth(nativeEvent.layout.width)
+                : undefined
+            }
+          >
             {showBackButton && (
               <ArthanaIconButton
                 icon="back"
@@ -69,7 +83,13 @@ export function AppBarWrapper({
             <Text
               numberOfLines={1}
               className="flex-1 px-3 text-center text-[16px] font-bold text-foreground"
-              style={titleColor === undefined ? undefined : { color: titleColor }}
+              style={[
+                titleColor === undefined ? undefined : { color: titleColor },
+                balanceTitle && {
+                  marginStart: Math.max(0, titleOffset),
+                  marginEnd: Math.max(0, -titleOffset),
+                },
+              ]}
             >
               {title}
             </Text>
@@ -87,7 +107,16 @@ export function AppBarWrapper({
             <View className="flex-1" />
           )}
 
-          <View className="h-9 min-w-9 items-end justify-center">{rightElement}</View>
+          <View
+            className="h-9 min-w-9 items-end justify-center"
+            onLayout={
+              balanceTitle
+                ? ({ nativeEvent }) => setTrailingWidth(nativeEvent.layout.width)
+                : undefined
+            }
+          >
+            {rightElement}
+          </View>
         </>
       )}
     </View>

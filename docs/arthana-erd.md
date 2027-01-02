@@ -1,6 +1,6 @@
 # ERD Arthana
 
-Rancangan Fase 1 mencakup 12 tabel logis untuk akun, anggaran, transaksi, dan Goals. Dashboard serta Arthana Pulse menghitung ringkasan dari data tersebut. Fase 2 menambahkan Gold Vault dan target emas. SQLite versi 5 menyimpan profil lokal, identitas, anggaran, dan ledger finansial dalam tabel relasional. [README](../README.md) · [PRD](arthana-prd.md) · [Skema SQLite saat ini](../src/core/storage/database.ts)
+Rancangan Fase 1 mencakup 12 tabel logis untuk akun, anggaran, transaksi, dan Goals. Dashboard serta Arthana Pulse menghitung ringkasan dari data tersebut. Fase 2 menambahkan Gold Vault dan target emas. SQLite versi 6 menyimpan profil lokal, identitas, anggaran, dan ledger finansial dalam tabel relasional. [README](../README.md) · [PRD](arthana-prd.md) · [Skema SQLite saat ini](../src/core/storage/database.ts)
 
 ## Sumber data Fase 1
 
@@ -193,10 +193,11 @@ erDiagram
         text id PK
         text user_id FK
         text name
-        text kind "cash, bank, ewallet, other"
+        text kind "cash, bank, ewallet, investment, other"
         text funding_source
         text icon_name
         text icon_color "Preset atau warna heksadesimal"
+        text icon_image_base64 "PNG Base64 opsional"
         integer opening_balance_rp "Opsional jika saldo awal belum diketahui"
         datetime created_at
         datetime updated_at
@@ -232,6 +233,8 @@ erDiagram
 `POCKET_CATEGORIES` mencatat hubungan banyak-ke-banyak untuk konfigurasi kantong. Kategori budget menunjukkan peruntukan uang, kantong menunjukkan tempat uang tersimpan, dan subkategori merinci pengeluaran. Satu transaksi menyimpan pilihan kategorinya sendiri sehingga perubahan konfigurasi kantong tetap mempertahankan pengelompokan transaksi yang sudah tercatat.
 
 Simpan `POCKETS.icon_color` sebagai salah satu preset `default`, `orange`, `blue`, `green`, `purple`, `red` atau warna kustom dalam format `#RRGGBB`. Gunakan `default` untuk kantong lama yang belum memiliki warna.
+
+Migrasi 006 menambahkan `POCKETS.icon_image_base64` untuk gambar ikon kustom. Simpan sebagai PNG Base64 dengan sisi terpanjang maksimal 128 piksel. Gunakan nilai `NULL` saat kantong memakai ikon bawaan. `POCKETS.icon_name` juga menyimpan ikon cadangan saat kantong memakai gambar.
 
 | `TRANSACTIONS.kind`      | Kantong sumber          | Kantong tujuan             | Kategori budget | Efek pada saldo kantong                                    |
 | ------------------------ | ----------------------- | -------------------------- | --------------- | ---------------------------------------------------------- |

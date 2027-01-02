@@ -47,6 +47,7 @@ export const ARTHANA_ICON_MAP = {
   filter: "funnel",
   filterOutline: "funnel-outline",
   grid: "grid-outline",
+  image: "image-outline",
   documentText: "document-text-outline",
   download: "download-outline",
   logIn: "log-in-outline",

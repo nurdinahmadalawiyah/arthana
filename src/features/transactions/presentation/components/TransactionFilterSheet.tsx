@@ -8,6 +8,7 @@ import { useTranslation } from "react-i18next";
 import { useThemeColor } from "heroui-native/hooks";
 import { BUDGET_CATEGORY_CATALOG } from "@/core/utils/budget-category-catalog";
 import { getPocketIcon } from "@/features/pockets/domain/pocket-config";
+import { PocketIconImage } from "@/features/pockets/presentation/components/PocketIconImage";
 import { usePocketList } from "@/features/pockets/presentation/hooks/useAllPockets";
 import { useFinanceStore } from "@/features/finance/presentation";
 import {
@@ -68,15 +69,18 @@ function FilterToggle({
 function FilterChoiceChip({
   label,
   iconName,
+  iconImageBase64,
   selected,
   onPress,
 }: {
   label: string;
   iconName: ArthanaIconName;
+  iconImageBase64?: string | null;
   selected: boolean;
   onPress: () => void;
 }) {
   const iconColor = useThemeColor(selected ? "accent-foreground" : "default-soft-foreground");
+  const icon = <ArthanaIcon name={iconName} size={14} color={iconColor} />;
   return (
     <ArthanaChoiceChip
       isSelected={selected}
@@ -86,7 +90,11 @@ function FilterChoiceChip({
       hitSlop={{ top: 6, bottom: 6 }}
       onPress={onPress}
     >
-      <ArthanaIcon name={iconName} size={14} color={iconColor} />
+      {iconImageBase64 ? (
+        <PocketIconImage base64={iconImageBase64} size={14} fallback={icon} />
+      ) : (
+        icon
+      )}
       <ArthanaChoiceChip.Label className="shrink font-semibold">{label}</ArthanaChoiceChip.Label>
     </ArthanaChoiceChip>
   );
@@ -148,7 +156,7 @@ export function TransactionFilterSheet({
   const valid = period.kind !== "range" || !!(period.from && period.to && period.from <= period.to);
   const count = filterTransactions(transactions, draft, query, includePockets, getLabel).length;
   const pockets = new Map(transactions.flatMap(getTransactionPockets));
-  const pocketIcons = new Map(availablePockets.map(({ id, iconName }) => [id, iconName]));
+  const availablePocketsById = new Map(availablePockets.map((pocket) => [pocket.id, pocket]));
   const showsExpenseFilters = draft.type === "all" || draft.type === "expense";
   const categories = [
     ...new Set(transactions.flatMap((tx) => (tx.categoryId ? [tx.categoryId] : []))),
@@ -224,15 +232,20 @@ export function TransactionFilterSheet({
       {includePockets && (
         <FilterSection label={t("transactions.filters.pocket")}>
           <View className="flex-row flex-wrap gap-x-2 gap-y-3 py-1.5">
-            {[...pockets].map(([id, label]) => (
-              <FilterChoiceChip
-                key={id}
-                label={label}
-                iconName={getPocketIcon(id, pocketEdits[id]?.iconName ?? pocketIcons.get(id))}
-                selected={draft.pocketIds.includes(id)}
-                onPress={() => setDraft({ ...draft, pocketIds: toggleId(draft.pocketIds, id) })}
-              />
-            ))}
+            {[...pockets].map(([id, label]) => {
+              const availablePocket = availablePocketsById.get(id);
+              const pocket = pocketEdits[id] ?? availablePocket;
+              return (
+                <FilterChoiceChip
+                  key={id}
+                  label={label}
+                  iconName={getPocketIcon(id, pocket?.iconName ?? availablePocket?.iconName)}
+                  iconImageBase64={pocket?.iconImageBase64}
+                  selected={draft.pocketIds.includes(id)}
+                  onPress={() => setDraft({ ...draft, pocketIds: toggleId(draft.pocketIds, id) })}
+                />
+              );
+            })}
           </View>
         </FilterSection>
       )}

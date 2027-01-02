@@ -18,6 +18,7 @@
     "transactions_label": "Search transactions",
     "transactions": "Search transactions or pockets",
     "pocket_transactions": "Search transactions in this pocket",
+    "pockets_label": "Search pockets",
     "pockets": "Search by pocket name",
     "no_pockets": "No matching pockets",
     "no_transactions": "No matching transactions",
@@ -565,8 +566,15 @@
       "title": "Pockets",
       "primary": "Primary pocket",
       "see_all": "See all pockets",
+      "view_more": "View more",
       "all_title": "All pockets",
       "category_title": "Pockets · {{category}}",
+      "wallet_balance_one": "Total balance · {{count}} pocket",
+      "wallet_balance_other": "Total balance · {{count}} pockets",
+      "open_wallet": "Open",
+      "close_wallet": "Close",
+      "next_pocket": "Next pocket",
+      "pocket_position": "Pocket {{current}} of {{total}}",
       "empty": "No pockets here yet.",
       "loading": "Loading pockets…",
       "retry": "Try again"
@@ -579,12 +587,27 @@
         "cash": "Cash",
         "bank": "Bank",
         "ewallet": "E-wallet",
+        "investment": "Investment",
         "other": "Other"
       },
       "name": "Pocket name",
-      "name_placeholder": "Example: Monthly groceries",
+      "name_placeholders": {
+        "cash": "Example: Cash wallet",
+        "bank": "Example: Bank Mandiri",
+        "ewallet": "Example: GoPay",
+        "investment": "Example: Bibit",
+        "other": "Example: Cooperative"
+      },
       "balance": "Balance",
       "icon": "Pocket icon",
+      "icon_image": {
+        "built_in": "Icon library",
+        "custom": "Gallery",
+        "choose": "Choose from gallery",
+        "change": "Change image",
+        "crop_hint": "Adjust the square crop after choosing.",
+        "error": "We couldn't load that image. Try choosing another one."
+      },
       "icons": {
         "cash": "Cash",
         "bank": "Bank building",
@@ -593,12 +616,19 @@
         "shoppingBag": "Shopping bag",
         "coffee": "Coffee",
         "gift": "Gift",
-        "trendingUp": "Growth chart"
+        "trendingUp": "Growth chart",
+        "restaurant": "Cutlery",
+        "bus": "Bus",
+        "medkit": "First aid kit",
+        "airplane": "Airplane",
+        "laptop": "Laptop",
+        "pieChart": "Pie chart"
       },
       "category": "Budget categories",
       "category_placeholder": "Select one or more categories",
       "save": "Save pocket",
       "saving": "Saving…",
+      "created": "Pocket created",
       "saved_to": "Pocket saved. Open {{category}}",
       "save_error": "Couldn't save the pocket. Try again.",
       "load_error": "Couldn't load your saved pockets."
@@ -772,11 +802,10 @@
       "milestone": "You reached your {{name}} goal this week! Your effort paid off."
     },
     "pocket": {
-      "title": "Goals in this pocket",
       "reserved": "Set aside",
       "available": "Available balance",
-      "action": "Set aside",
-      "empty": "No money set aside for goals in this pocket yet."
+      "breakdown_title": "Set-aside funds",
+      "unassigned": "Funds without a goal"
     },
     "monthly": {
       "total": "Total contributions",

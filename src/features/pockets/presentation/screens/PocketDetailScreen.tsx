@@ -1,10 +1,8 @@
 import { useSheetSession } from "@/shared/hooks/useSheetSession";
 import { getRecordedTransactionItems } from "@/features/transactions/presentation/models/transaction-list-model";
 import { ArthanaInlineFeedback } from "@/shared/components/ui/ArthanaInlineFeedback";
-import { arthanaTypography } from "@/shared/components/ui/ArthanaTypography";
-import { GoalAmountRow } from "@/features/goals/presentation/components/GoalAmountRow";
 import { DatabaseException } from "@/core/errors";
-import { Fragment, useState } from "react";
+import { useState } from "react";
 import { Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useThemeColor } from "heroui-native/hooks";
@@ -21,21 +19,19 @@ import { AppBarWrapper, BodyWrapper } from "@/shared/components/layout";
 import {
   ArthanaButton,
   ArthanaCard,
-  ArthanaCatMascot,
-  ArthanaChip,
-  ArthanaGroupedCard,
   ArthanaIcon,
   ArthanaIconButton,
-  ArthanaSectionHeader,
+  ArthanaListRow,
   ArthanaSpinner,
 } from "@/shared/components/ui";
 import { useResponsive } from "@/shared/hooks/useResponsive";
 import type { PocketDetailEdits } from "../../domain/entities/pocket-entity";
 import { BUDGET_CATEGORY_CATALOG } from "@/core/utils/budget-category-catalog";
-import { getPocketIcon, POCKET_TYPE_ICONS } from "../../domain/pocket-config";
+import { POCKET_TYPE_ICONS } from "../../domain/pocket-config";
 import { getPocketDetail } from "../../domain/pocket-detail";
 import { PocketFormSheet } from "../components/PocketFormSheet";
-import { PocketIconBox } from "../components/PocketIconBox";
+import { PocketSavingsSheet } from "../components/PocketSavingsSheet";
+import { PocketDetailCard } from "../components/PocketWalletCard";
 import { useFinanceStore } from "@/features/finance/presentation";
 
 type PocketActionMode = "balance" | "edit";
@@ -60,6 +56,8 @@ export function PocketDetailScreen({
     "accent-soft-foreground",
   ]);
   const [selectedFilter, setSelectedFilter] = useState(DEFAULT_TRANSACTION_FILTERS);
+  const [isSavingsOpen, setSavingsOpen] = useState(false);
+  const [isSavingsHovered, setSavingsHovered] = useState(false);
   const {
     session: action,
     open: openSession,
@@ -84,6 +82,7 @@ export function PocketDetailScreen({
         .filter(({ amount }) => amount > 0)
     : [];
   const prefix = t("dashboard.currency_prefix");
+  const showSavings = savings && linkedGoals.length > 0;
   const formType = pocket?.type ?? "other";
   const formIcon = pocket?.iconName ?? POCKET_TYPE_ICONS[formType];
   const updateBalanceLabel = t("dashboard.pocket_detail.update_balance");
@@ -104,9 +103,11 @@ export function PocketDetailScreen({
         <AppBarWrapper
           className="px-5 tablet:px-8"
           title={pocket?.name ?? t("dashboard.pocket_detail.title")}
+          centerTitle={isTabletLayout}
           rightElement={
             data && (
               <TransactionSearchButton
+                showLabel={isTabletLayout}
                 pocketId={pocketId}
                 transactions={history}
                 selectedFilter={selectedFilter}
@@ -132,152 +133,77 @@ export function PocketDetailScreen({
       >
         {data && pocket ? (
           <View className={isTabletLayout ? "flex-row items-start gap-6" : "gap-5"}>
-            <View className={isTabletLayout ? "w-[48%] gap-5" : "gap-5"}>
-              <ArthanaCard className="w-full p-4 tablet:p-5">
-                <ArthanaCard.Body className="gap-3">
-                  <View className="flex-row items-center justify-between gap-3">
-                    <View className="flex-1 gap-1">
-                      <Text className="text-[12px] font-medium text-muted">
-                        {t("dashboard.create_pocket.balance")}
-                      </Text>
-                      <Text
-                        style={{ fontVariant: ["tabular-nums"] }}
-                        className={arthanaTypography.metricValue}
-                      >
-                        {pocket.balance == null
-                          ? t("dashboard.pocket_detail.balance_unavailable")
-                          : formatRupiahDisplay(pocket.balance, t("dashboard.currency_prefix"))}
-                      </Text>
-                    </View>
-                    <PocketIconBox
-                      name={getPocketIcon(pocket.id, pocket.iconName)}
-                      color={pocket.iconColor}
-                      size={22}
-                      tone="accent"
-                    />
-                  </View>
-                  {pocket.type ? (
-                    <ArthanaChip className="self-start" size="sm">
-                      {t(`dashboard.create_pocket.types.${pocket.type}`)}
-                    </ArthanaChip>
-                  ) : (
-                    pocket.fundingSource && (
-                      <Text className="text-[13px] font-medium text-muted">
-                        {pocket.fundingSource}
-                      </Text>
-                    )
-                  )}
-                  {savings?.available != null && (
-                    <View className="gap-2 border-t border-border pt-3">
-                      {[
-                        { label: t("goals.pocket.reserved"), amount: savings.reserved },
-                        { label: t("goals.pocket.available"), amount: savings.available },
-                      ].map(({ label, amount }) => (
-                        <View
-                          key={label}
-                          className="flex-row flex-wrap items-baseline justify-between gap-x-3"
-                        >
-                          <Text className="text-sm text-muted">{label}</Text>
-                          <Text className="text-sm font-semibold tabular-nums text-foreground">
-                            {formatRupiahDisplay(amount, prefix)}
-                          </Text>
+            <View className={isTabletLayout ? "w-[48%]" : undefined}>
+              <PocketDetailCard pocket={pocket} categories={categories}>
+                {showSavings && (
+                  <View className="gap-1">
+                    <ArthanaListRow
+                      accessibilityHint={t("goals.pocket.breakdown_title")}
+                      accessibilityState={{ expanded: isSavingsOpen }}
+                      feedback="none"
+                      className={`-mx-2 min-h-10 gap-2 rounded-xl px-2 py-0 active:bg-accent-soft ${isSavingsHovered ? "bg-accent-soft/60" : ""}`}
+                      hitSlop={{ top: 4, bottom: 4 }}
+                      onHoverIn={() => setSavingsHovered(true)}
+                      onHoverOut={() => setSavingsHovered(false)}
+                      onPress={() => {
+                        setSavingsHovered(false);
+                        setSavingsOpen(true);
+                      }}
+                    >
+                      <View className="min-w-0 flex-1 flex-row items-center gap-1">
+                        <Text className="shrink text-sm text-muted">
+                          {t("goals.pocket.reserved")}
+                        </Text>
+                        <View aria-hidden>
+                          <ArthanaIcon name="chevronRight" size={14} color={accentColor} />
                         </View>
-                      ))}
-                    </View>
-                  )}
-                  <View className="w-full flex-row flex-wrap gap-2 py-1">
-                    <View className="min-w-36 flex-1">
-                      <ArthanaButton
-                        size="sm"
-                        accessibilityLabel={updateBalanceLabel}
-                        hitSlop={{ top: 4, bottom: 4 }}
-                        onPress={() => openAction("balance")}
-                      >
-                        <ArthanaIcon name="wallet" size={16} color={accentForeground} />
-                        <ArthanaButton.Label className="font-semibold">
-                          {updateBalanceLabel}
-                        </ArthanaButton.Label>
-                      </ArthanaButton>
-                    </View>
-                    <View className="min-w-36 flex-1">
-                      <ArthanaButton
-                        size="sm"
-                        variant="secondary"
-                        accessibilityLabel={editPocketLabel}
-                        hitSlop={{ top: 4, bottom: 4 }}
-                        onPress={() => openAction("edit")}
-                      >
-                        <ArthanaIcon name="edit" size={16} color={secondaryForeground} />
-                        <ArthanaButton.Label className="font-semibold">
-                          {editPocketLabel}
-                        </ArthanaButton.Label>
-                      </ArthanaButton>
-                    </View>
-                  </View>
-                </ArthanaCard.Body>
-              </ArthanaCard>
-
-              {(linkedGoals.length > 0 || savings?.available != null) && (
-                <View className="gap-3">
-                  <ArthanaSectionHeader
-                    title={t("goals.pocket.title")}
-                    actionLabel={savings?.available ? t("goals.pocket.action") : undefined}
-                    onPressAction={() =>
-                      router.push({
-                        pathname: "/add-transaction",
-                        params: { pocketId: pocket.id, mode: "goal" },
-                      })
-                    }
-                  />
-                  <ArthanaGroupedCard>
-                    {linkedGoals.length === 0 && (
-                      <Text className="px-4 py-3 text-sm text-muted">
-                        {t("goals.pocket.empty")}
+                      </View>
+                      <Text className="shrink text-right text-sm font-semibold tabular-nums text-foreground">
+                        {formatRupiahDisplay(savings.reserved, prefix)}
                       </Text>
+                    </ArthanaListRow>
+                    {savings.available != null && (
+                      <View className="flex-row items-center gap-2">
+                        <Text className="min-w-0 flex-1 text-sm text-muted">
+                          {t("goals.pocket.available")}
+                        </Text>
+                        <Text className="shrink text-right text-sm font-semibold tabular-nums text-foreground">
+                          {formatRupiahDisplay(savings.available, prefix)}
+                        </Text>
+                      </View>
                     )}
-                    {linkedGoals.map(({ goal, amount }, index) => (
-                      <Fragment key={goal.id}>
-                        {index > 0 && <ArthanaGroupedCard.Divider />}
-                        <GoalAmountRow
-                          goal={goal}
-                          amount={amount}
-                          prefix={prefix}
-                          onPress={() =>
-                            router.push({ pathname: "/goal/[id]", params: { id: goal.id } })
-                          }
-                        />
-                      </Fragment>
-                    ))}
-                  </ArthanaGroupedCard>
+                  </View>
+                )}
+                <View className="w-full flex-row flex-wrap gap-2 py-1">
+                  <View className="min-w-36 flex-1">
+                    <ArthanaButton
+                      size="sm"
+                      accessibilityLabel={updateBalanceLabel}
+                      hitSlop={{ top: 4, bottom: 4 }}
+                      onPress={() => openAction("balance")}
+                    >
+                      <ArthanaIcon name="wallet" size={16} color={accentForeground} />
+                      <ArthanaButton.Label className="font-semibold">
+                        {updateBalanceLabel}
+                      </ArthanaButton.Label>
+                    </ArthanaButton>
+                  </View>
+                  <View className="min-w-36 flex-1">
+                    <ArthanaButton
+                      size="sm"
+                      variant="secondary"
+                      accessibilityLabel={editPocketLabel}
+                      hitSlop={{ top: 4, bottom: 4 }}
+                      onPress={() => openAction("edit")}
+                    >
+                      <ArthanaIcon name="edit" size={16} color={secondaryForeground} />
+                      <ArthanaButton.Label className="font-semibold">
+                        {editPocketLabel}
+                      </ArthanaButton.Label>
+                    </ArthanaButton>
+                  </View>
                 </View>
-              )}
-
-              {categories.length > 0 && (
-                <View className="gap-3">
-                  <ArthanaSectionHeader title={t("dashboard.create_pocket.category")} />
-                  <ArthanaCard className="w-full p-4">
-                    <ArthanaCard.Body className="flex-row flex-wrap gap-2">
-                      {categories.map((category) => (
-                        <ArthanaChip
-                          key={category.id}
-                          variant="soft"
-                          className="max-w-full gap-1.5"
-                        >
-                          <ArthanaIcon name={category.iconName} size={15} color={accentColor} />
-                          <ArthanaChip.Label className="shrink font-medium">
-                            {t(category.titleKey)}
-                          </ArthanaChip.Label>
-                        </ArthanaChip>
-                      ))}
-                    </ArthanaCard.Body>
-                  </ArthanaCard>
-                </View>
-              )}
-              {isTabletLayout && (
-                <View className="items-center pt-2">
-                  <ArthanaCatMascot pose="pose_24_pindah_kantong" size={180} />
-                </View>
-              )}
+              </PocketDetailCard>
             </View>
 
             <View className={isTabletLayout ? "flex-1 gap-3" : "gap-3"}>
@@ -311,6 +237,16 @@ export function PocketDetailScreen({
           </ArthanaCard>
         )}
       </View>
+      {pocket && showSavings && (
+        <PocketSavingsSheet
+          isOpen={isSavingsOpen}
+          onOpenChange={setSavingsOpen}
+          pocketName={pocket.name}
+          totalReserved={savings.reserved}
+          unassignedAmount={pocket.reservedSavings ?? 0}
+          allocations={linkedGoals}
+        />
+      )}
       {data && pocket && action && (
         <PocketFormSheet
           key={action.key}
@@ -322,17 +258,21 @@ export function PocketDetailScreen({
             balance: pocket.balance ?? null,
             iconName: formIcon,
             iconColor: pocket.iconColor,
+            iconImageBase64: pocket.iconImageBase64,
           }}
           isOpen={action.isOpen}
           onOpenChange={onOpenChange}
           onSave={async ({ balance, type, iconName, ...values }) => {
+            const switchesToBuiltInIcon =
+              Boolean(pocket.iconImageBase64) && values.iconImageBase64 === null;
             const changes: PocketDetailEdits =
               action.mode === "balance"
                 ? { balance }
                 : {
                     ...values,
                     type: type === formType ? pocket.type : type,
-                    iconName: iconName === formIcon ? pocket.iconName : iconName,
+                    iconName:
+                      switchesToBuiltInIcon || iconName !== formIcon ? iconName : pocket.iconName,
                   };
             if (!(await updatePocket(pocket.id, changes)))
               throw new DatabaseException("finance-save-failed");

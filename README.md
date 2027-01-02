@@ -14,7 +14,7 @@ Arthana akan menggunakan **Firebase Authentication** untuk login dengan akun Goo
 
 Satu instalasi Arthana memiliki satu profil lokal. Guest adalah status penggunaan lokal tanpa identitas Google yang sedang terverifikasi, termasuk ketika akun perlu dihubungkan ulang. Menghubungkan atau memutuskan koneksi Google tidak membuat profil baru, mengulang onboarding, atau menghapus data keuangan. Nama panggilan dan UUID lokal tetap sama. Saat aplikasi dibuka, profil dan data keuangan dimuat dari SQLite terlebih dahulu. Kegagalan SDK atau ketidakcocokan identitas Google hanya menonaktifkan fitur khusus Google; UID yang tersimpan tidak dihapus otomatis. [Detail alur akun di ERD](docs/arthana-erd.md#akun-google-dan-profil-tamu)
 
-SQLite versi 5 menyimpan satu profil lokal, setup budget, kantong, subkategori, transaksi, dan Goals beserta status arsip. Mode tamu, pemulihan sesi, dan proteksi route sudah terintegrasi dalam kode aplikasi. [Verifikasi manual autentikasi](#verifikasi-autentikasi)
+SQLite versi 6 menyimpan satu profil lokal, setup budget, kantong beserta gambar ikon kustom, subkategori, transaksi, dan Goals beserta status arsip. Mode tamu, pemulihan sesi, dan proteksi route sudah terintegrasi dalam kode aplikasi. [Verifikasi manual autentikasi](#verifikasi-autentikasi)
 
 #### 🔒 Keamanan aplikasi dan backup Google Drive
 

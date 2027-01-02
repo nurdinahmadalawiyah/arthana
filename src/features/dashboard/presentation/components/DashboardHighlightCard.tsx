@@ -2,7 +2,7 @@ import { ArthanaPressableSurface } from "@/shared/components/ui/ArthanaPressable
 import { arthanaTypography } from "@/shared/components/ui/ArthanaTypography";
 import { ArthanaCard } from "@/shared/components/ui";
 import React from "react";
-import { Text, View } from "react-native";
+import { Text, View, type ViewProps } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { useThemeColor } from "heroui-native/hooks";
 import { useTranslation } from "react-i18next";
@@ -13,12 +13,14 @@ import { CircularProgressRing } from "./CircularProgressRing";
 export interface DashboardHighlightCardProps {
   budget: DashboardHighlightBudget;
   onPress?: () => void;
+  onLayout?: ViewProps["onLayout"];
   className?: string;
 }
 
 export function DashboardHighlightCard({
   budget,
   onPress,
+  onLayout,
   className,
 }: DashboardHighlightCardProps) {
   const { t } = useTranslation();
@@ -28,6 +30,7 @@ export function DashboardHighlightCard({
   return (
     <Animated.View
       entering={FadeInDown.duration(300).delay(60)}
+      onLayout={onLayout}
       className={className ?? "mx-auto -mt-14 w-full max-w-2xl px-5"}
     >
       <ArthanaPressableSurface

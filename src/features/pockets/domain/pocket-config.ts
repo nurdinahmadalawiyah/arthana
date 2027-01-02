@@ -4,6 +4,7 @@ export const POCKET_TYPE_ICONS = {
   cash: "cash",
   bank: "bank",
   ewallet: "wallet",
+  investment: "trendingUp",
   other: "card",
 } as const satisfies Record<string, ArthanaIconName>;
 
@@ -20,6 +21,12 @@ export const POCKET_ICONS = [
   "coffee",
   "gift",
   "trendingUp",
+  "restaurant",
+  "bus",
+  "medkit",
+  "airplane",
+  "laptop",
+  "pieChart",
 ] as const satisfies readonly ArthanaIconName[];
 
 export type PocketIcon = (typeof POCKET_ICONS)[number];
@@ -43,4 +50,5 @@ export interface NewCategoryPocket {
   balance: number;
   iconName: PocketIcon;
   iconColor?: PocketIconColor;
+  iconImageBase64?: string | null;
 }

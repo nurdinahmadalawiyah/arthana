@@ -18,6 +18,7 @@
     "transactions_label": "Cari transaksi",
     "transactions": "Cari transaksi atau kantong",
     "pocket_transactions": "Cari transaksi di kantong ini",
+    "pockets_label": "Cari kantong",
     "pockets": "Cari nama kantong",
     "no_pockets": "Belum ketemu kantongnya",
     "no_transactions": "Belum ketemu transaksinya",
@@ -565,8 +566,14 @@
       "title": "Kantong",
       "primary": "Kantong utama",
       "see_all": "Lihat semua kantong",
+      "view_more": "Lihat lainnya",
       "all_title": "Semua kantong",
       "category_title": "Kantong · {{category}}",
+      "wallet_balance": "Total saldo · {{count}} kantong",
+      "open_wallet": "Buka",
+      "close_wallet": "Tutup",
+      "next_pocket": "Kantong berikutnya",
+      "pocket_position": "Kantong {{current}} dari {{total}}",
       "empty": "Belum ada kantong di sini.",
       "loading": "Memuat kantong…",
       "retry": "Coba lagi"
@@ -579,12 +586,27 @@
         "cash": "Cash",
         "bank": "Bank",
         "ewallet": "E-wallet",
+        "investment": "Investasi",
         "other": "Lainnya"
       },
       "name": "Nama kantong",
-      "name_placeholder": "Contoh: Belanja bulanan",
+      "name_placeholders": {
+        "cash": "Contoh: Dompet tunai",
+        "bank": "Contoh: Bank Mandiri",
+        "ewallet": "Contoh: GoPay",
+        "investment": "Contoh: Bibit",
+        "other": "Contoh: Koperasi"
+      },
       "balance": "Saldo",
       "icon": "Ikon kantong",
+      "icon_image": {
+        "built_in": "Koleksi ikon",
+        "custom": "Galeri",
+        "choose": "Pilih dari galeri",
+        "change": "Ganti gambar",
+        "crop_hint": "Atur potongan 1:1 setelah memilih.",
+        "error": "Gambarnya gagal dimuat. Coba pilih gambar lain."
+      },
       "icons": {
         "cash": "Uang tunai",
         "bank": "Gedung bank",
@@ -593,12 +615,19 @@
         "shoppingBag": "Tas belanja",
         "coffee": "Kopi",
         "gift": "Hadiah",
-        "trendingUp": "Grafik naik"
+        "trendingUp": "Grafik naik",
+        "restaurant": "Alat makan",
+        "bus": "Bus",
+        "medkit": "Kotak P3K",
+        "airplane": "Pesawat",
+        "laptop": "Laptop",
+        "pieChart": "Diagram lingkaran"
       },
       "category": "Kategori budget",
       "category_placeholder": "Pilih satu atau beberapa kategori",
       "save": "Simpan kantong",
       "saving": "Menyimpan…",
+      "created": "Kantong berhasil dibuat",
       "saved_to": "Kantong tersimpan. Lihat {{category}}",
       "save_error": "Kantong belum bisa disimpan. Coba lagi.",
       "load_error": "Kantong yang tersimpan belum bisa dimuat."
@@ -772,11 +801,10 @@
       "milestone": "Target {{name}} tercapai minggu ini! Keren, usahamu membuahkan hasil."
     },
     "pocket": {
-      "title": "Target di kantong ini",
       "reserved": "Dana disisihkan",
       "available": "Saldo tersedia",
-      "action": "Sisihkan",
-      "empty": "Belum ada dana untuk target di kantong ini."
+      "breakdown_title": "Rincian dana disisihkan",
+      "unassigned": "Dana tanpa target"
     },
     "monthly": {
       "total": "Total setoran",

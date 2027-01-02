@@ -4,7 +4,7 @@ import { POCKET_TYPE_ICONS } from "../../domain/pocket-config";
 import { PocketFormSheet } from "./PocketFormSheet";
 
 interface CreatePocketSheetProps {
-  category: BudgetCategory;
+  category?: BudgetCategory;
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   onCreated: (categories: BudgetCategory[]) => void;
@@ -21,7 +21,7 @@ export function CreatePocketSheet({
     <PocketFormSheet
       mode="create"
       initialValues={{
-        categoryIds: [category.id],
+        categoryIds: category ? [category.id] : [],
         name: "",
         type: "cash",
         balance: null,
