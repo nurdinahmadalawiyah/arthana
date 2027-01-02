@@ -19,11 +19,9 @@ import { AppBarWrapper, BodyWrapper } from "@/shared/components/layout";
 import {
   ArthanaButton,
   ArthanaCard,
-  ArthanaChip,
   ArthanaIcon,
   ArthanaIconButton,
   ArthanaListRow,
-  ArthanaSectionHeader,
   ArthanaSpinner,
 } from "@/shared/components/ui";
 import { useResponsive } from "@/shared/hooks/useResponsive";
@@ -135,8 +133,8 @@ export function PocketDetailScreen({
       >
         {data && pocket ? (
           <View className={isTabletLayout ? "flex-row items-start gap-6" : "gap-5"}>
-            <View className={isTabletLayout ? "w-[48%] gap-5" : "gap-5"}>
-              <PocketDetailCard pocket={pocket}>
+            <View className={isTabletLayout ? "w-[48%]" : undefined}>
+              <PocketDetailCard pocket={pocket} categories={categories}>
                 {showSavings && (
                   <View className="gap-1">
                     <ArthanaListRow
@@ -206,22 +204,6 @@ export function PocketDetailScreen({
                   </View>
                 </View>
               </PocketDetailCard>
-
-              {categories.length > 0 && (
-                <View className="gap-3">
-                  <ArthanaSectionHeader title={t("dashboard.create_pocket.category")} />
-                  <View className="flex-row flex-wrap gap-2">
-                    {categories.map((category) => (
-                      <ArthanaChip key={category.id} variant="soft" className="max-w-full gap-1.5">
-                        <ArthanaIcon name={category.iconName} size={15} color={accentColor} />
-                        <ArthanaChip.Label className="shrink font-medium">
-                          {t(category.titleKey)}
-                        </ArthanaChip.Label>
-                      </ArthanaChip>
-                    ))}
-                  </View>
-                </View>
-              )}
             </View>
 
             <View className={isTabletLayout ? "flex-1 gap-3" : "gap-3"}>

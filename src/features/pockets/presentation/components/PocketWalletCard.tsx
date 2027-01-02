@@ -12,8 +12,10 @@ import Animated, {
   type SharedValue,
 } from "react-native-reanimated";
 import { useUniwind } from "uniwind";
+import type { BudgetCategory } from "@/core/utils/budget-category-catalog";
 import {
   ArthanaCard,
+  ArthanaChip,
   ArthanaIcon,
   ArthanaListRow,
   ArthanaPressableSurface,
@@ -156,11 +158,15 @@ function PocketCardBalance({
 
 export function PocketDetailCard({
   pocket,
+  categories,
   children,
 }: {
   pocket: PocketEntity;
+  categories: readonly BudgetCategory[];
   children: ReactNode;
 }) {
+  const { t } = useTranslation();
+  const [surface, foreground] = useThemeColor(["surface", "foreground"]);
   const { icon, color, tint, name, amount, type } = usePocketCardAppearance(pocket);
 
   return (
@@ -196,6 +202,31 @@ export function PocketDetailCard({
               hasCustomIcon={Boolean(pocket.iconImageBase64)}
             />
           </View>
+          {categories.length > 0 && (
+            <View className="flex-row flex-wrap gap-2">
+              {categories.map(({ id, iconName, titleKey }) => (
+                <ArthanaChip
+                  key={id}
+                  size="sm"
+                  variant="soft"
+                  className="max-w-full gap-1.5"
+                  style={{ backgroundColor: surface }}
+                  background={
+                    <View
+                      aria-hidden
+                      pointerEvents="none"
+                      style={[StyleSheet.absoluteFill, { backgroundColor: tint, opacity: 0.15 }]}
+                    />
+                  }
+                >
+                  <ArthanaIcon name={iconName} size={14} color={tint} />
+                  <ArthanaChip.Label className="shrink font-medium" style={{ color: foreground }}>
+                    {t(titleKey)}
+                  </ArthanaChip.Label>
+                </ArthanaChip>
+              ))}
+            </View>
+          )}
         </ArthanaCard.Body>
       </PocketCardSurface>
       <ArthanaCard background={null} className="-mt-6 rounded-t-none border-t-0 p-0 shadow-sm">
